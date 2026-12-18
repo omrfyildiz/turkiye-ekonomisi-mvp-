@@ -221,10 +221,18 @@ def build_dashboard() -> Path:
     .heat-warn {{ background: rgba(251, 191, 36, 0.16); color: var(--amber); }}
     .heat-bad {{ background: rgba(248, 113, 113, 0.18); color: var(--red); }}
     .seg-insight {{ margin-top: 12px; padding: 11px 14px; border-radius: 8px; background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); font-size: 0.84rem; color: #cbd5e1; }}
+    .save-bar {{ display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); align-items: center; }}
+    .save-input {{ flex: 1; min-width: 180px; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 7px 11px; font-size: 0.82rem; outline: none; }}
+    .save-input:focus {{ border-color: var(--accent); }}
+    .mini-btn {{ background: var(--surface-2); color: var(--text); border: 1px solid var(--border); padding: 4px 9px; border-radius: 6px; font-size: 0.76rem; font-weight: 600; cursor: pointer; }}
+    .mini-btn:hover {{ border-color: var(--accent); color: var(--accent); }}
+    .mini-btn-del:hover {{ border-color: var(--red); color: var(--red); }}
+    .scenario-meta {{ font-size: 0.74rem; color: var(--muted); margin-top: 2px; }}
+    .empty-state {{ padding: 18px 14px; text-align: center; color: var(--muted); font-size: 0.86rem; border: 1px dashed var(--border); border-radius: 10px; background: rgba(30, 41, 59, 0.35); }}
     @media print {{
       body {{ background: #ffffff; color: #0f172a; padding: 0; }}
       .card, .kpi-card {{ background: #ffffff; border-color: #cbd5e1; break-inside: avoid; }}
-      .guide-banner, .print-btn, .preset-row, .upload-strip, input[type="range"] {{ display: none !important; }}
+      .guide-banner, .print-btn, .preset-row, .upload-strip, .save-bar, .no-print, input[type="range"] {{ display: none !important; }}
       .summary-box {{ background: #f8fafc; color: #0f172a; }}
     }}
   </style>
@@ -338,12 +346,19 @@ def build_dashboard() -> Path:
       </div>
 
       <div class="action-impact-box" id="actionImpactBox"></div>
+      <div class="save-bar">
+        <input id="scenarioNameInput" class="save-input" type="text" maxlength="60" placeholder="Senaryo adı (örn. Q1 Yönetim Kurulu Planı)" />
+        <button class="preset-btn active" onclick="saveCurrentScenario()">Senaryoyu Kaydet</button>
+      </div>
     </div>
 
     <div class="card">
       <h2>
         <span>Aylık P&amp;L ve Nakit Akışı Simülasyon Çıktısı (Milyon TL)</span>
-        <span style="font-size:0.78rem;color:var(--muted);font-weight:500;">Fark sütunu = Simülasyon − Baz</span>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span style="font-size:0.78rem;color:var(--muted);font-weight:500;">Fark = Simülasyon − Baz</span>
+          <button class="print-btn" onclick="exportCurrentSimCsv()">Simülasyonu CSV İndir</button>
+        </div>
       </h2>
       <table class="sim-table">
         <thead>
@@ -365,6 +380,19 @@ def build_dashboard() -> Path:
         <span><span class="legend-dot" style="background:#f87171"></span> Simülasyon (Negatif)</span>
       </div>
     </div>
+  </div>
+
+  <div class="card">
+    <h2>
+      <span>Kaydedilmiş Senaryolar — Yan Yana Karşılaştırma &amp; Excel (CSV) Dışa Aktarım</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="print-btn" onclick="seedDefaultScenarios()">Hazır 3 Senaryoyu Ekle</button>
+        <button class="print-btn" onclick="exportComparisonCsv()">Karşılaştırmayı Excel (CSV) İndir</button>
+        <button class="print-btn" onclick="clearSavedScenarios()">Listeyi Temizle</button>
+      </div>
+    </h2>
+    <div id="savedScenariosContainer"></div>
+    <div class="seg-insight" id="savedScenariosInsight" style="display:none;"></div>
   </div>
 
   <div class="card">
@@ -1167,6 +1195,302 @@ function renderSegments(sim, fx, rate, ppi, pass, dsoCut) {{
   }}
 }}
 
+const SCENARIO_STORAGE_KEY = 'tr_ekonomi_saved_scenarios_v1';
+let SAVED_SCENARIOS = [];
+
+function loadStoredScenarios() {{
+  try {{
+    if (typeof localStorage === 'undefined') return [];
+    const raw = localStorage.getItem(SCENARIO_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  }} catch (e) {{
+    return [];
+  }}
+}}
+
+function persistScenarios() {{
+  try {{
+    if (typeof localStorage !== 'undefined') {{
+      localStorage.setItem(SCENARIO_STORAGE_KEY, JSON.stringify(SAVED_SCENARIOS));
+    }}
+  }} catch (e) {{}}
+}}
+
+function escapeHtml(str) {{
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}}
+
+function getSeverityOf(sim) {{
+  if (sim.ocf <= -45) return 'KRİTİK';
+  if (sim.ocf <= -20) return 'YÜKSEK';
+  if (sim.ocf < 0 || sim.finCost > sim.ebitda) return 'ORTA';
+  return 'DÜŞÜK';
+}}
+
+function buildScenarioSnapshot(name, params, cfoOverride=null) {{
+  const cfo = cfoOverride || getCfoParams();
+  const prevImport = document.getElementById('slImportShare').value;
+  const prevCredit = document.getElementById('slCreditShare').value;
+  const prevNwc = document.getElementById('slNwcMonths').value;
+  const prevOpenFx = document.getElementById('slOpenFx').value;
+  if (cfoOverride) {{
+    document.getElementById('slImportShare').value = Math.round(cfo.importShare * 100);
+    document.getElementById('slCreditShare').value = Math.round(cfo.creditShare * 100);
+    document.getElementById('slNwcMonths').value = cfo.nwcMonths;
+    document.getElementById('slOpenFx').value = cfo.openFxUsd;
+  }}
+  const sim = computeScenario(params.fx, params.rate, params.ppi, params.pass, params.dsoCut, params.churn);
+  if (cfoOverride) {{
+    document.getElementById('slImportShare').value = prevImport;
+    document.getElementById('slCreditShare').value = prevCredit;
+    document.getElementById('slNwcMonths').value = prevNwc;
+    document.getElementById('slOpenFx').value = prevOpenFx;
+  }}
+  return {{
+    id: Date.now() + Math.floor(Math.random() * 10000),
+    name: name,
+    savedAt: new Date().toLocaleTimeString('tr-TR', {{ hour: '2-digit', minute: '2-digit' }}),
+    source: DATA.summary.company_data_source || 'varsayilan',
+    params: {{ ...params }},
+    cfo: {{ ...cfo }},
+    severity: getSeverityOf(sim),
+    metrics: {{
+      vol: sim.vol,
+      rev: sim.rev,
+      gmPct: sim.gmPct,
+      ebitda: sim.ebitda,
+      dso: sim.dso,
+      nwc: sim.nwc,
+      finCost: sim.finCost,
+      ocf: sim.ocf,
+      fxBalanceImpact: sim.fxBalanceImpact,
+      netAfterFx: sim.netAfterFx,
+    }}
+  }};
+}}
+
+function saveCurrentScenario() {{
+  const inputEl = document.getElementById('scenarioNameInput');
+  const fx = Number(document.getElementById('slFx').value);
+  const rate = Number(document.getElementById('slRate').value);
+  const ppi = Number(document.getElementById('slPpi').value);
+  const pass = Number(document.getElementById('slPass').value);
+  const dsoCut = Number(document.getElementById('slDsoCut').value);
+  const churn = Number(document.getElementById('slChurn').value);
+
+  const rawName = (inputEl?.value || '').trim();
+  const autoName = `Senaryo #${{SAVED_SCENARIOS.length + 1}} (Kur ${{fx >= 0 ? '+' : ''}}${{fx}}%, Faiz ${{rate >= 0 ? '+' : ''}}${{rate}}p)`;
+  const snap = buildScenarioSnapshot(rawName || autoName, {{ fx, rate, ppi, pass, dsoCut, churn }});
+  SAVED_SCENARIOS.push(snap);
+  persistScenarios();
+  if (inputEl) inputEl.value = '';
+  renderSavedScenarios();
+}}
+
+function seedDefaultScenarios() {{
+  const presets = [
+    {{ name: '1) Baz Senaryo', params: {{ fx: 0, rate: 0, ppi: 0, pass: 55, dsoCut: 0, churn: 0 }} }},
+    {{ name: '2) C: Kombine Stres', params: {{ fx: 20, rate: 10, ppi: 6.5, pass: 55, dsoCut: 0, churn: 0 }} }},
+    {{ name: '3) C + Aksiyon Paketi', params: {{ fx: 20, rate: 10, ppi: 6.5, pass: 75, dsoCut: -15, churn: 0 }} }},
+  ];
+  presets.forEach(p => {{
+    SAVED_SCENARIOS.push(buildScenarioSnapshot(p.name, p.params));
+  }});
+  persistScenarios();
+  renderSavedScenarios();
+}}
+
+function loadSavedScenario(id) {{
+  const item = SAVED_SCENARIOS.find(s => s.id === id);
+  if (!item) return;
+  document.getElementById('slImportShare').value = Math.round(item.cfo.importShare * 100);
+  document.getElementById('slCreditShare').value = Math.round(item.cfo.creditShare * 100);
+  document.getElementById('slNwcMonths').value = item.cfo.nwcMonths;
+  document.getElementById('slOpenFx').value = item.cfo.openFxUsd;
+  document.getElementById('slFx').value = item.params.fx;
+  document.getElementById('slRate').value = item.params.rate;
+  document.getElementById('slPpi').value = item.params.ppi;
+  document.getElementById('slPass').value = item.params.pass;
+  document.getElementById('slDsoCut').value = item.params.dsoCut;
+  document.getElementById('slChurn').value = item.params.churn;
+  document.querySelectorAll('.preset-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('activeScenarioLabel').textContent = `Yüklendi: ${{item.name}}`;
+  onCfoParamChange();
+}}
+
+function deleteSavedScenario(id) {{
+  SAVED_SCENARIOS = SAVED_SCENARIOS.filter(s => s.id !== id);
+  persistScenarios();
+  renderSavedScenarios();
+}}
+
+function clearSavedScenarios() {{
+  SAVED_SCENARIOS = [];
+  persistScenarios();
+  renderSavedScenarios();
+}}
+
+function renderSavedScenarios() {{
+  const container = document.getElementById('savedScenariosContainer');
+  const insight = document.getElementById('savedScenariosInsight');
+  if (!container || !insight) return;
+
+  if (SAVED_SCENARIOS.length === 0) {{
+    container.innerHTML = `<div class="empty-state">Henüz kayıtlı senaryo yok. Yukarıdaki simülatörden <strong>Senaryoyu Kaydet</strong> butonuna basın veya tek tıkla <strong>Hazır 3 Senaryoyu Ekle</strong> seçeneğiyle yan yana karşılaştırmaya başlayın.</div>`;
+    insight.style.display = 'none';
+    return;
+  }}
+
+  const rowsHtml = SAVED_SCENARIOS.map(s => {{
+    const m = s.metrics;
+    const p = s.params;
+    const metaTxt = `Kur ${{p.fx >= 0 ? '+' : ''}}${{p.fx}}% · Faiz ${{p.rate >= 0 ? '+' : ''}}${{p.rate}}p · Geçiş %${{p.pass}} · DSO ${{p.dsoCut}}g · Churn -%${{p.churn}} · İthal %${{Math.round(s.cfo.importShare * 100)}}`;
+    const ocfCls = m.ocf >= 0 ? 'pos' : 'neg';
+    const ebtCls = m.netAfterFx >= 0 ? 'pos' : 'neg';
+    return `
+      <tr>
+        <td>
+          <div style="font-weight:650;">${{escapeHtml(s.name)}}</div>
+          <div class="scenario-meta">${{metaTxt}}</div>
+        </td>
+        <td><span class="pill pill-${{s.severity}}">${{s.severity}}</span></td>
+        <td class="num">${{fmt(m.rev, 1)}}</td>
+        <td class="num">%${{fmt(m.gmPct, 1)}}</td>
+        <td class="num">${{fmt(m.ebitda, 1)}}</td>
+        <td class="num">${{fmt(m.dso, 1)}}</td>
+        <td class="num">${{fmt(m.nwc, 0)}}</td>
+        <td class="num">${{fmt(m.finCost, 1)}}</td>
+        <td class="num ${{ocfCls}}" style="font-weight:700;">${{fmt(m.ocf, 1)}}</td>
+        <td class="num ${{ebtCls}}" style="font-weight:600;">${{fmt(m.netAfterFx, 1)}}</td>
+        <td class="no-print" style="white-space:nowrap;text-align:right;">
+          <button class="mini-btn" onclick="loadSavedScenario(${{s.id}})">Yükle</button>
+          <button class="mini-btn mini-btn-del" onclick="deleteSavedScenario(${{s.id}})">Sil</button>
+        </td>
+      </tr>`;
+  }}).join('');
+
+  container.innerHTML = `
+    <div style="overflow-x:auto;">
+      <table class="sim-table">
+        <thead>
+          <tr>
+            <th>Senaryo &amp; Varsayımlar</th>
+            <th>Risk</th>
+            <th class="num">Ciro (M₺)</th>
+            <th class="num">Brüt Marj</th>
+            <th class="num">FAVÖK (M₺)</th>
+            <th class="num">DSO (Gün)</th>
+            <th class="num">NWC (M₺)</th>
+            <th class="num">Fin. Mal.</th>
+            <th class="num">Nakit Akışı</th>
+            <th class="num">Net EBT (FX)</th>
+            <th class="num no-print">İşlem</th>
+          </tr>
+        </thead>
+        <tbody>${{rowsHtml}}</tbody>
+      </table>
+    </div>`;
+
+  if (SAVED_SCENARIOS.length >= 2) {{
+    let best = SAVED_SCENARIOS[0], worst = SAVED_SCENARIOS[0];
+    SAVED_SCENARIOS.forEach(s => {{
+      if (s.metrics.ocf > best.metrics.ocf) best = s;
+      if (s.metrics.ocf < worst.metrics.ocf) worst = s;
+    }});
+    const spread = best.metrics.ocf - worst.metrics.ocf;
+    insight.style.display = 'block';
+    insight.innerHTML = `<strong>Karşılaştırma Özeti (${{SAVED_SCENARIOS.length}} senaryo):</strong> En güçlü aylık nakit akışı <strong>${{escapeHtml(best.name)}}</strong> (<strong>${{fmt(best.metrics.ocf, 2)}} M₺</strong>), en kırılgan tablo <strong>${{escapeHtml(worst.name)}}</strong> (<strong>${{fmt(worst.metrics.ocf, 2)}} M₺</strong>) senaryosunda. İki uç arasındaki aylık nakit farkı <strong>${{fmtSigned(spread, 2, ' M₺/ay')}}</strong> (yıllıklandırılmış ~<strong>${{fmt(spread * 12, 1)}} M₺</strong>).`;
+  }} else {{
+    insight.style.display = 'none';
+  }}
+}}
+
+function csvCell(val) {{
+  const s = String(val ?? '').replace(/"/g, '""');
+  return s.includes(';') || s.includes('"') || s.includes('\\n') ? `"${{s}}"` : s;
+}}
+
+function numTr(n, d=2) {{
+  return Number(n).toFixed(d).replace('.', ',');
+}}
+
+function triggerCsvDownload(filename, rows) {{
+  const content = '\\uFEFF' + rows.map(r => r.map(csvCell).join(';')).join('\\n');
+  const blob = new Blob([content], {{ type: 'text/csv;charset=utf-8;' }});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}}
+
+function exportCurrentSimCsv() {{
+  const fx = Number(document.getElementById('slFx').value);
+  const rate = Number(document.getElementById('slRate').value);
+  const ppi = Number(document.getElementById('slPpi').value);
+  const pass = Number(document.getElementById('slPass').value);
+  const dsoCut = Number(document.getElementById('slDsoCut').value);
+  const churn = Number(document.getElementById('slChurn').value);
+  const cfo = getCfoParams();
+  const sim = computeScenario(fx, rate, ppi, pass, dsoCut, churn);
+  const label = document.getElementById('activeScenarioLabel')?.textContent || 'Aktif Simülasyon';
+
+  const rows = [
+    ['Türkiye Ekonomisi Asistanı — Canlı Stres Testi P&L Çıktısı', label],
+    ['Veri Kaynağı', DATA.summary.company_data_source || 'varsayilan'],
+    ['Kur Şoku (%)', numTr(fx, 1), 'Faiz Şoku (puan)', numTr(rate, 1), 'Yİ-ÜFE Şoku (%)', numTr(ppi, 1)],
+    ['Kur Geçişkenliği (%)', numTr(pass, 0), 'DSO Hedefi (gün)', numTr(dsoCut, 0), 'Hacim Kaybı Churn (%)', numTr(churn, 0)],
+    ['İthal Hammadde Payı (%)', numTr(cfo.importShare * 100, 0), 'NWC Kredi Fonlama (%)', numTr(cfo.creditShare * 100, 0), 'Açık Döviz Poz. (M$)', numTr(cfo.openFxUsd, 1)],
+    [],
+    ['Metrik', 'Baz Senaryo', 'Simülasyon', 'Baz Göre Fark'],
+    ['Satış Hacmi (Ton)', numTr(BASE_SIM.vol, 1), numTr(sim.vol, 1), numTr(sim.vol - BASE_SIM.vol, 1)],
+    ['Aylık Ciro (M TL)', numTr(BASE_SIM.rev, 2), numTr(sim.rev, 2), numTr(sim.rev - BASE_SIM.rev, 2)],
+    ['Brüt Kâr Marjı (%)', numTr(BASE_SIM.gmPct, 2), numTr(sim.gmPct, 2), numTr(sim.gmPct - BASE_SIM.gmPct, 2)],
+    ['Aylık FAVÖK (M TL)', numTr(BASE_SIM.ebitda, 2), numTr(sim.ebitda, 2), numTr(sim.ebitda - BASE_SIM.ebitda, 2)],
+    ['Tahsilat Vadesi DSO (Gün)', numTr(BASE_SIM.dso, 1), numTr(sim.dso, 1), numTr(sim.dso - BASE_SIM.dso, 1)],
+    ['Net İşletme Sermayesi NWC (M TL)', numTr(BASE_SIM.nwc, 2), numTr(sim.nwc, 2), numTr(sim.nwc - BASE_SIM.nwc, 2)],
+    ['Aylık Finansman Maliyeti (M TL)', numTr(BASE_SIM.finCost, 2), numTr(sim.finCost, 2), numTr(sim.finCost - BASE_SIM.finCost, 2)],
+    ['İşletme Nakit Akışı OCF (M TL)', numTr(BASE_SIM.ocf, 2), numTr(sim.ocf, 2), numTr(sim.ocf - BASE_SIM.ocf, 2)],
+    ['Bilanço Kur Farkı (M TL)', numTr(BASE_SIM.fxBalanceImpact, 2), numTr(sim.fxBalanceImpact, 2), numTr(sim.fxBalanceImpact - BASE_SIM.fxBalanceImpact, 2)],
+    ['Kur Farkı Sonrası Net EBT (M TL)', numTr(BASE_SIM.netAfterFx, 2), numTr(sim.netAfterFx, 2), numTr(sim.netAfterFx - BASE_SIM.netAfterFx, 2)],
+  ];
+  triggerCsvDownload('canli_stres_testi_simulasyon.csv', rows);
+}}
+
+function exportComparisonCsv() {{
+  if (SAVED_SCENARIOS.length === 0) {{
+    seedDefaultScenarios();
+  }}
+  const header = [
+    'Senaryo_Adi', 'Risk_Seviyesi', 'Kur_Soku_Pct', 'Faiz_Soku_Puan', 'UFE_Soku_Pct',
+    'Kur_Geciskenligi_Pct', 'DSO_Hedefi_Gun', 'Churn_Pct', 'Ithal_Pay_Pct', 'NWC_Kredi_Pct',
+    'Acik_Doviz_MUSD', 'Hacim_Ton', 'Ciro_MTL', 'Brut_Marj_Pct', 'FAVOK_MTL',
+    'DSO_Gun', 'NWC_MTL', 'Finansman_Maliyeti_MTL', 'Isletme_Nakit_Akisi_MTL',
+    'Bilanco_Kur_Farki_MTL', 'Net_EBT_Kur_Farkli_MTL'
+  ];
+  const rows = [header];
+  SAVED_SCENARIOS.forEach(s => {{
+    const p = s.params, c = s.cfo, m = s.metrics;
+    rows.push([
+      s.name, s.severity, numTr(p.fx, 1), numTr(p.rate, 1), numTr(p.ppi, 1),
+      numTr(p.pass, 0), numTr(p.dsoCut, 0), numTr(p.churn, 0),
+      numTr(c.importShare * 100, 0), numTr(c.creditShare * 100, 0), numTr(c.openFxUsd, 1),
+      numTr(m.vol, 1), numTr(m.rev, 2), numTr(m.gmPct, 2), numTr(m.ebitda, 2),
+      numTr(m.dso, 1), numTr(m.nwc, 2), numTr(m.finCost, 2), numTr(m.ocf, 2),
+      numTr(m.fxBalanceImpact, 2), numTr(m.netAfterFx, 2)
+    ]);
+  }});
+  triggerCsvDownload('senaryo_karsilastirma_raporu.csv', rows);
+}}
+
+SAVED_SCENARIOS = loadStoredScenarios();
 initHeaderAndAgent();
 initDealDefaults();
 initCsvDropZone();
@@ -1174,6 +1498,7 @@ renderLegend();
 renderTrendChart();
 onCfoParamChange();
 recalcDeal();
+renderSavedScenarios();
 </script>
 </body>
 </html>
