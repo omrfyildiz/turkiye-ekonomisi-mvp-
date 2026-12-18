@@ -243,32 +243,59 @@ def executive_brief_node(state: AgentState) -> AgentState:
 
 
 def _call_gemini_cfo_commentary(api_key: str, model: str, prompt: str) -> str:
-    """Harici SDK gerektirmeden Gemini REST API üzerinden canlı doğal dil yorumu üretir."""
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+    """
+    Harici SDK gerektirmeden hem Google AI Studio hem de Vertex AI Express Mode
+    API anahtarlarıyla (x-goog-api-key header) canlı CFO doğal dil yorumu üretir.
+    """
+    urls = [
+        f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+        f"https://aiplatform.googleapis.com/v1/publishers/google/models/{model}:generateContent",
+    ]
+
     body = json.dumps({
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": 0.3, "maxOutputTokens": 650},
+        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+        "generationConfig": {"temperature": 0.3, "maxOutputTokens": 1200},
     }).encode("utf-8")
-    req = urllib.request.Request(
-        url,
-        data=body,
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=25) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
-    candidates = data.get("candidates", [])
-    if not candidates:
-        raise ValueError("Gemini API boş yanıt döndürdü.")
-    parts = candidates[0].get("content", {}).get("parts", [])
-    return "".join(p.get("text", "") for p in parts).strip()
+
+    errors: List[str] = []
+    for url in urls:
+        req = urllib.request.Request(
+            url,
+            data=body,
+            headers={
+                "Content-Type": "application/json",
+                "x-goog-api-key": api_key,
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=25) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            candidates = data.get("candidates", [])
+            if not candidates:
+                raise ValueError("Gemini API boş yanıt döndürdü.")
+            parts = candidates[0].get("content", {}).get("parts", [])
+            text = "".join(p.get("text", "") for p in parts).strip()
+            if text:
+                return text
+        except urllib.error.HTTPError as exc:
+            err_body = ""
+            try:
+                err_body = exc.read().decode("utf-8", errors="ignore")[:220]
+            except Exception:
+                pass
+            errors.append(f"{url.split('/')[2]} -> HTTP {exc.code}: {err_body}")
+        except Exception as exc:
+            errors.append(f"{url.split('/')[2]} -> {exc}")
+
+    raise ValueError(" | ".join(errors))
 
 
 def llm_commentary_node(state: AgentState) -> AgentState:
     """GEMINI_API_KEY varsa canlı Gemini CFO değerlendirmesi, yoksa deterministik yönetici yorumu üretir."""
     _load_dotenv(BASE_DIR / ".env")
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    model = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+    model = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
 
     diags = {d["scenario_id"]: d for d in state["diagnostics"]}
     base = diags["baseline"]
@@ -290,12 +317,13 @@ def llm_commentary_node(state: AgentState) -> AgentState:
     )
 
     if api_key:
-        try:
-            text = _call_gemini_cfo_commentary(api_key, model, prompt)
-            if text:
-                return {**state, "cfo_commentary": text, "cfo_commentary_mode": f"gemini_live:{model}"}
-        except (urllib.error.URLError, ValueError, KeyError, TimeoutError):
-            pass
+        for candidate_model in dict.fromkeys([model, "gemini-3.5-flash-lite", "gemini-flash-latest"]):
+            try:
+                text = _call_gemini_cfo_commentary(api_key, candidate_model, prompt)
+                if text:
+                    return {**state, "cfo_commentary": text, "cfo_commentary_mode": f"gemini_live:{candidate_model}"}
+            except (urllib.error.URLError, ValueError, KeyError, TimeoutError) as exc:
+                print(f"[Bilgi] Canlı LLM çağrısı ({candidate_model}) başarısız: {exc}")
 
     fallback = (
         f"Mevcut finansal yapı ({src}) incelendiğinde şirketin operasyonel kârlılığı baz senaryoda aylık "
