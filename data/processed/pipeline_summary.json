@@ -1,0 +1,28 @@
+{
+  "data_mode": "evds3_live",
+  "note": "TCMB EVDS 3 canlı serileri çekildi: usd_try, eur_try, policy_rate, commercial_loan_rate, tufe_index",
+  "rows": 48,
+  "columns": 38,
+  "date_range": {
+    "start": "2023-01-01",
+    "end": "2026-12-01"
+  },
+  "kpi_averages_48m": {
+    "avg_monthly_revenue_mn_try": 133.57,
+    "avg_gross_margin_pct": 23.35,
+    "avg_ebitda_margin_pct": 8.19,
+    "avg_dso_days": 98.3,
+    "avg_ccc_days": 98.3
+  },
+  "latest_month_snapshot": {
+    "date": "2026-12-01",
+    "usd_try": 51.06878667,
+    "eur_try": 55.2245,
+    "policy_rate_pct": 38.985,
+    "revenue_mn_try": 176.03,
+    "gross_margin_pct": 23.21,
+    "ebitda_margin_pct": 7.09,
+    "dso_days": 98.7
+  },
+  "output_csv": "/Users/omeryildiz/Desktop/turkiye-ekonomisi-mvp/data/processed/b2b_kimya_master_48m.csv"
+}

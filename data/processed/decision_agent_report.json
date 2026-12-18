@@ -1,0 +1,239 @@
+{
+  "orchestrator": "builtin_state_machine",
+  "executive_summary": "Baz senaryoda aylık 14.56 M TL FAVÖK üretilmesine karşın 16.08 M TL tutarındaki işletme sermayesi finansman maliyeti nakit akışını hafif negatifte (-1.52 M TL/ay) tutmaktadır. Kombine stres senaryosunda (Kur +%20 & Faiz +10 puan) aylık işletme nakit açığı -57.97 M TL seviyesine derinleşmektedir. Önerilen 4 aksiyon kaldıracı birlikte devreye alındığında aylık toplam +64.20 M TL nakit iyileşmesi sağlanarak kombine stres altındaki aylık nakit akışı +6.23 M TL seviyesine taşınabilmektedir.",
+  "diagnostics": [
+    {
+      "scenario_id": "baseline",
+      "scenario_name": "Baz Senaryo (Son 3 Ay Ort.)",
+      "severity": "ORTA",
+      "dominant_channel": "Yapısal İşletme Sermayesi Finansman Yükü",
+      "gm_drop_pp": 0.0,
+      "dso_jump_days": 0.0,
+      "ocf_mn_try": -1.52,
+      "ebitda_mn_try": 14.56,
+      "financing_cost_mn_try": 16.08,
+      "breaches": [
+        "Finansman maliyeti FAVÖK'ü aşıyor (+1.52 M TL/ay açık)",
+        "Negatif işletme nakit akışı (-1.52 M TL/ay)"
+      ]
+    },
+    {
+      "scenario_id": "scenario_a_fx_shock",
+      "scenario_name": "Senaryo A: Kur Şoku (+%20)",
+      "severity": "KRİTİK",
+      "dominant_channel": "İthal Hammadde Kur Şoku & Sözleşme Fiyat Katılığı",
+      "gm_drop_pp": 2.8,
+      "dso_jump_days": 1.9,
+      "ocf_mn_try": -36.88,
+      "ebitda_mn_try": 12.83,
+      "financing_cost_mn_try": 18.66,
+      "breaches": [
+        "Finansman maliyeti FAVÖK'ü aşıyor (+5.83 M TL/ay açık)",
+        "Brüt kâr marjı %22 eşiğinin altında (%21.3)",
+        "Tahsilat vadesi (DSO) 100 gün kritik sınırında/üzerinde (101.3 gün)",
+        "Şiddetli nakit çıkışı (-36.88 M TL/ay)"
+      ]
+    },
+    {
+      "scenario_id": "scenario_b_rate_tightening",
+      "scenario_name": "Senaryo B: Faiz & Likidite Sıkılaşması (+10 puan)",
+      "severity": "YÜKSEK",
+      "dominant_channel": "Tahsilat Vadesi (DSO) Uzaması & Ticari Kredi Maliyeti",
+      "gm_drop_pp": 0.0,
+      "dso_jump_days": 7.6,
+      "ocf_mn_try": -20.14,
+      "ebitda_mn_try": 14.14,
+      "financing_cost_mn_try": 20.11,
+      "breaches": [
+        "Finansman maliyeti FAVÖK'ü aşıyor (+5.97 M TL/ay açık)",
+        "Tahsilat vadesi (DSO) 100 gün kritik sınırında/üzerinde (107.0 gün)",
+        "Şiddetli nakit çıkışı (-20.14 M TL/ay)"
+      ]
+    },
+    {
+      "scenario_id": "scenario_c_combined_stress",
+      "scenario_name": "Senaryo C: Kombine Stres (Kur +%20 & Faiz +10 puan)",
+      "severity": "KRİTİK",
+      "dominant_channel": "Bileşik Marj Daralması + DSO/Finansman Sıkışması",
+      "gm_drop_pp": 2.88,
+      "dso_jump_days": 9.2,
+      "ocf_mn_try": -57.97,
+      "ebitda_mn_try": 12.03,
+      "financing_cost_mn_try": 23.27,
+      "breaches": [
+        "Finansman maliyeti FAVÖK'ü aşıyor (+11.24 M TL/ay açık)",
+        "Brüt kâr marjı %22 eşiğinin altında (%21.2)",
+        "Tahsilat vadesi (DSO) 100 gün kritik sınırında/üzerinde (108.6 gün)",
+        "Şiddetli nakit çıkışı (-57.97 M TL/ay)"
+      ]
+    }
+  ],
+  "mitigation_levers": {
+    "baseline": [
+      {
+        "lever": "Sözleşme Kur Geçişkenliği Revizyonu (Haftalık/Döviz Endeksli Fiyatlama)",
+        "owner": "Satış Direktörü & CFO",
+        "target_metric": "Brüt Marj +2,0 puan",
+        "monthly_ebitda_impact_mn_try": 3.51,
+        "nwc_release_mn_try": 0.0,
+        "monthly_cash_impact_mn_try": 3.51
+      },
+      {
+        "lever": "DSO Optimizasyonu (-15 Gün: DBS, Erken Ödeme İskontosu, Kredi Limiti)",
+        "owner": "CFO & Finans Müdürü",
+        "target_metric": "DSO 99.4 -> 84.4 gün",
+        "monthly_ebitda_impact_mn_try": 0.0,
+        "nwc_release_mn_try": 87.72,
+        "monthly_cash_impact_mn_try": 31.15
+      },
+      {
+        "lever": "Tedarik Zinciri & Stok Optimizasyonu (+7 Gün DPO / -5 Gün DIO)",
+        "owner": "Tedarik Zinciri & Satın Alma",
+        "target_metric": "CCC -12 gün",
+        "monthly_ebitda_impact_mn_try": 0.0,
+        "nwc_release_mn_try": 53.25,
+        "monthly_cash_impact_mn_try": 18.91
+      },
+      {
+        "lever": "İthal Hammadde FX Hedge Programı (%50 Forward / Opsiyon)",
+        "owner": "Hazine & CFO",
+        "target_metric": "Kur şoku COGS oynaklığında %50 koruma",
+        "monthly_ebitda_impact_mn_try": 0.72,
+        "nwc_release_mn_try": 0.0,
+        "monthly_cash_impact_mn_try": 0.72
+      }
+    ],
+    "scenario_a_fx_shock": [
+      {
+        "lever": "Sözleşme Kur Geçişkenliği Revizyonu (Haftalık/Döviz Endeksli Fiyatlama)",
+        "owner": "Satış Direktörü & CFO",
+        "target_metric": "Brüt Marj +2,0 puan",
+        "monthly_ebitda_impact_mn_try": 3.92,
+        "nwc_release_mn_try": 0.0,
+        "monthly_cash_impact_mn_try": 3.92
+      },
+      {
+        "lever": "DSO Optimizasyonu (-15 Gün: DBS, Erken Ödeme İskontosu, Kredi Limiti)",
+        "owner": "CFO & Finans Müdürü",
+        "target_metric": "DSO 101.3 -> 86.3 gün",
+        "monthly_ebitda_impact_mn_try": 0.0,
+        "nwc_release_mn_try": 98.08,
+        "monthly_cash_impact_mn_try": 34.82
+      },
+      {
+        "lever": "Tedarik Zinciri & Stok Optimizasyonu (+7 Gün DPO / -5 Gün DIO)",
+        "owner": "Tedarik Zinciri & Satın Alma",
+        "target_metric": "CCC -12 gün",
+        "monthly_ebitda_impact_mn_try": 0.0,
+        "nwc_release_mn_try": 61.74,
+        "monthly_cash_impact_mn_try": 21.92
+      },
+      {
+        "lever": "İthal Hammadde FX Hedge Programı (%50 Forward / Opsiyon)",
+        "owner": "Hazine & CFO",
+        "target_metric": "Kur şoku COGS oynaklığında %50 koruma",
+        "monthly_ebitda_impact_mn_try": 3.33,
+        "nwc_release_mn_try": 0.0,
+        "monthly_cash_impact_mn_try": 3.33
+      }
+    ],
+    "scenario_b_rate_tightening": [
+      {
+        "lever": "Sözleşme Kur Geçişkenliği Revizyonu (Haftalık/Döviz Endeksli Fiyatlama)",
+        "owner": "Satış Direktörü & CFO",
+        "target_metric": "Brüt Marj +2,0 puan",
+        "monthly_ebitda_impact_mn_try": 3.47,
+        "nwc_release_mn_try": 0.0,
+        "monthly_cash_impact_mn_try": 3.47
+      },
+      {
+        "lever": "DSO Optimizasyonu (-15 Gün: DBS, Erken Ödeme İskontosu, Kredi Limiti)",
+        "owner": "CFO & Finans Müdürü",
+        "target_metric": "DSO 107.0 -> 92.0 gün",
+        "monthly_ebitda_impact_mn_try": 0.0,
+        "nwc_release_mn_try": 86.83,
+        "monthly_cash_impact_mn_try": 31.23
+      },
+      {
+        "lever": "Tedarik Zinciri & Stok Optimizasyonu (+7 Gün DPO / -5 Gün DIO)",
+        "owner": "Tedarik Zinciri & Satın Alma",
+        "target_metric": "CCC -12 gün",
+        "monthly_ebitda_impact_mn_try": 0.0,
+        "nwc_release_mn_try": 52.71,
+        "monthly_cash_impact_mn_try": 18.96
+      },
+      {
+        "lever": "İthal Hammadde FX Hedge Programı (%50 Forward / Opsiyon)",
+        "owner": "Hazine & CFO",
+        "target_metric": "Kur şoku COGS oynaklığında %50 koruma",
+        "monthly_ebitda_impact_mn_try": 0.71,
+        "nwc_release_mn_try": 0.0,
+        "monthly_cash_impact_mn_try": 0.71
+      }
+    ],
+    "scenario_c_combined_stress": [
+      {
+        "lever": "Sözleşme Kur Geçişkenliği Revizyonu (Haftalık/Döviz Endeksli Fiyatlama)",
+        "owner": "Satış Direktörü & CFO",
+        "target_metric": "Brüt Marj +2,0 puan",
+        "monthly_ebitda_impact_mn_try": 3.89,
+        "nwc_release_mn_try": 0.0,
+        "monthly_cash_impact_mn_try": 3.89
+      },
+      {
+        "lever": "DSO Optimizasyonu (-15 Gün: DBS, Erken Ödeme İskontosu, Kredi Limiti)",
+        "owner": "CFO & Finans Müdürü",
+        "target_metric": "DSO 108.6 -> 93.6 gün",
+        "monthly_ebitda_impact_mn_try": 0.0,
+        "nwc_release_mn_try": 97.23,
+        "monthly_cash_impact_mn_try": 34.97
+      },
+      {
+        "lever": "Tedarik Zinciri & Stok Optimizasyonu (+7 Gün DPO / -5 Gün DIO)",
+        "owner": "Tedarik Zinciri & Satın Alma",
+        "target_metric": "CCC -12 gün",
+        "monthly_ebitda_impact_mn_try": 0.0,
+        "nwc_release_mn_try": 61.26,
+        "monthly_cash_impact_mn_try": 22.03
+      },
+      {
+        "lever": "İthal Hammadde FX Hedge Programı (%50 Forward / Opsiyon)",
+        "owner": "Hazine & CFO",
+        "target_metric": "Kur şoku COGS oynaklığında %50 koruma",
+        "monthly_ebitda_impact_mn_try": 3.31,
+        "nwc_release_mn_try": 0.0,
+        "monthly_cash_impact_mn_try": 3.31
+      }
+    ]
+  },
+  "action_plan_30_60_90": [
+    {
+      "horizon": "0-30 Gün (Acil Koruma)",
+      "priority": "P1",
+      "owner": "Satış Direktörü & CFO",
+      "action": "B2B kimya çerçeve sözleşmelerinde fiyat revizyon periyodunu 30 günden 7-14 güne çek; USD/EUR sepet (%60/%40) eskalasyon maddesi ekle.",
+      "expected_impact": "Kombine streste aylık +3.89 M TL FAVÖK ve nakit koruması."
+    },
+    {
+      "horizon": "0-30 Gün (Acil Koruma)",
+      "priority": "P1",
+      "owner": "CFO & Finans",
+      "action": "DSO'su 100 günü aşan müşteri segmentini DBS (Doğrudan Borçlandırma Sistemi) ve %2-3 peşin ödeme iskontosu programına geçir.",
+      "expected_impact": "15 günlük DSO düşüşüyle 97.2 M TL işletme sermayesi serbest bırakma (aylık +34.97 M TL nakit iyileşmesi)."
+    },
+    {
+      "horizon": "31-60 Gün (Yapısal Dengeleme)",
+      "priority": "P2",
+      "owner": "Hazine & CFO",
+      "action": "İthal hammadde (COGS'un %72'si) için 90 günlük dönen %50 FX forward/opsiyon hedge mekanizması kur; TL kısa vadeli kredi payını azalt.",
+      "expected_impact": "Kur şoku senaryosunda aylık +3.31 M TL marj tamponu."
+    },
+    {
+      "horizon": "61-90 Gün (Operasyonel Verimlilik)",
+      "priority": "P2",
+      "owner": "Tedarik Zinciri & Satın Alma",
+      "action": "Ana Avrupa/Asya kimya tedarikçileriyle tedarikçi finansmanı (DPO +7 gün) ve ABC bazlı stok sınıflandırması (DIO -5 gün) uygula.",
+      "expected_impact": "CCC'de 12 gün iyileşme ve 61.3 M TL ilave nakit serbestisi."
+    }
+  ]
+}
