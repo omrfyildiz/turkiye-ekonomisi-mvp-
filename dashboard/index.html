@@ -29,58 +29,76 @@
     .container { max-width: 1320px; margin: 0 auto; }
     header {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 16px; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
+      gap: 16px; margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
     }
     header h1 { font-size: 1.55rem; font-weight: 700; letter-spacing: -0.02em; }
-    header p { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+    header p { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
     .badge {
       display: inline-flex; align-items: center; gap: 8px;
       background: rgba(52, 211, 153, 0.14); color: var(--green);
       border: 1px solid rgba(52, 211, 153, 0.35);
       padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
     }
+    .print-btn {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    }
+    .print-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .guide-banner {
+      background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 10px; padding: 10px 14px; margin-bottom: 18px;
+      font-size: 0.86rem; color: #cbd5e1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    }
     .kpi-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
-      gap: 14px; margin-bottom: 24px;
+      gap: 14px; margin-bottom: 22px;
     }
     .kpi-card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; padding: 16px;
+      border-radius: 12px; padding: 16px; transition: border-color 0.15s ease;
     }
-    .kpi-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .kpi-value { font-size: 1.55rem; font-weight: 700; margin-top: 6px; }
-    .kpi-delta { font-size: 0.82rem; margin-top: 4px; color: var(--muted); }
+    .kpi-card:hover { border-color: #475569; }
+    .kpi-label { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 1.5rem; font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums; }
+    .kpi-delta { font-size: 0.8rem; margin-top: 5px; color: var(--muted); }
     .pos { color: var(--green); }
     .neg { color: var(--red); }
     .warn { color: var(--amber); }
     .grid-2 {
-      display: grid; grid-template-columns: 1.05fr 1.35fr; gap: 20px; margin-bottom: 24px;
+      display: grid; grid-template-columns: 1.05fr 1.35fr; gap: 20px; margin-bottom: 20px;
     }
     @media (max-width: 980px) { .grid-2 { grid-template-columns: 1fr; } }
     .card {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 14px; padding: 20px; margin-bottom: 20px;
     }
-    .card h2 { font-size: 1.08rem; font-weight: 650; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
-    .preset-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .card h2 { font-size: 1.06rem; font-weight: 650; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
     .preset-btn {
       background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
-      padding: 7px 12px; border-radius: 8px; cursor: pointer; font-size: 0.82rem; font-weight: 600;
+      padding: 7px 12px; border-radius: 8px; cursor: pointer; font-size: 0.81rem; font-weight: 600;
       transition: all 0.15s ease;
     }
     .preset-btn:hover, .preset-btn.active {
       background: rgba(56, 189, 248, 0.18); border-color: var(--accent); color: var(--accent);
     }
     .slider-group { margin-bottom: 14px; }
-    .slider-header { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 6px; }
-    .slider-header span:last-child { font-weight: 700; color: var(--accent); }
+    .slider-header { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 4px; }
+    .slider-header span:last-child { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+    .slider-hint { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
     input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
-    .divider { border-top: 1px solid var(--border); margin: 16px 0; }
+    .divider { border-top: 1px solid var(--border); margin: 14px 0; }
+    .action-impact-box {
+      margin-top: 12px; padding: 10px 12px; border-radius: 8px;
+      background: rgba(52, 211, 153, 0.10); border: 1px solid rgba(52, 211, 153, 0.30);
+      font-size: 0.84rem; color: #d1fae5; display: none;
+    }
     .sim-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
     .sim-table th, .sim-table td {
       padding: 10px 10px; border-bottom: 1px solid rgba(51, 65, 85, 0.65); text-align: left;
     }
-    .sim-table th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
+    .sim-table th { color: var(--muted); font-weight: 600; font-size: 0.76rem; text-transform: uppercase; }
     .sim-table td.num, .sim-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
     .pill {
       display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
@@ -89,14 +107,35 @@
     .pill-YÜKSEK { background: rgba(251, 191, 36, 0.18); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.4); }
     .pill-ORTA { background: rgba(56, 189, 248, 0.16); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.4); }
     .pill-DÜŞÜK { background: rgba(52, 211, 153, 0.16); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.4); }
-    .chart-wrap { width: 100%; overflow-x: auto; }
+    .chart-wrap { width: 100%; overflow-x: auto; position: relative; }
     svg text { font-family: inherit; }
     .summary-box {
       background: rgba(56, 189, 248, 0.08); border-left: 3px solid var(--accent);
       padding: 14px 16px; border-radius: 8px; font-size: 0.92rem; margin-bottom: 18px; color: #e2e8f0;
+      white-space: pre-line;
     }
-    .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
-    .legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.8rem; color: var(--muted); margin-top: 10px; }
+    .legend-btn {
+      display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; transition: opacity 0.15s ease;
+    }
+    .legend-btn.off { opacity: 0.35; text-decoration: line-through; }
+    .legend-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
+    .tooltip {
+      position: absolute; pointer-events: none; display: none;
+      background: rgba(15, 23, 42, 0.96); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 12px; font-size: 0.8rem; color: var(--text);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45); min-width: 195px; z-index: 20;
+    }
+    .tooltip-title { font-weight: 700; color: var(--accent); margin-bottom: 6px; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+    .tooltip-row { display: flex; justify-content: space-between; gap: 12px; margin-top: 3px; font-variant-numeric: tabular-nums; }
+    @media print {
+      body { background: #ffffff; color: #0f172a; padding: 0; }
+      .card, .kpi-card { background: #ffffff; border-color: #cbd5e1; break-inside: avoid; }
+      .guide-banner, .print-btn, .preset-row, input[type="range"] { display: none !important; }
+      .summary-box { background: #f8fafc; color: #0f172a; }
+    }
   </style>
 </head>
 <body>
@@ -104,62 +143,80 @@
   <header>
     <div>
       <h1>Türkiye Ekonomisi Asistanı — B2B Kimya Karar Destek MVP</h1>
-      <p id="subtitle">Canlı TCMB EVDS 3 Makro Verileri · Ekonometrik Duyarlılık Motoru · Yönetici Aksiyon Ajanı</p>
+      <p id="subtitle">Canlı TCMB EVDS 3 Makro Verileri · Ekonometrik Duyarlılık Motoru · Canlı Gemini CFO Ajanı</p>
     </div>
-    <div class="badge" id="dataModeBadge">● EVDS 3 Canlı Veri</div>
+    <div class="header-actions">
+      <div class="badge" id="dataModeBadge">● EVDS 3 Canlı Veri</div>
+      <button class="print-btn" onclick="window.print()">Raporu Yazdır / PDF</button>
+    </div>
   </header>
+
+  <div class="guide-banner">
+    <span><strong>Nasıl kullanılır?</strong> Aşağıdaki hazır stres senaryolarından birini seçin veya kur/faiz/aksiyon sürgülerini kaydırın; sağdaki P&amp;L, nakit akışı ve üstteki KPI kartları <strong>Baz Senaryo’ya göre farkıyla</strong> anlık güncellenir.</span>
+    <span id="activeScenarioLabel" style="color:var(--accent);font-weight:600;">Aktif: C: Kombine Stres</span>
+  </div>
 
   <div class="kpi-grid" id="kpiGrid"></div>
 
   <div class="grid-2">
     <div class="card">
       <h2>
-        <span>Canlı Stres Testi & Aksiyon Simülatörü</span>
-        <span id="liveSeverityBadge" class="pill pill-ORTA">ORTA</span>
+        <span>Canlı Stres Testi &amp; Aksiyon Simülatörü</span>
+        <span id="liveSeverityBadge" class="pill pill-KRİTİK">KRİTİK</span>
       </h2>
       <div class="preset-row">
-        <button class="preset-btn active" onclick="applyPreset(0, 0, 0, 55, 0, this)">Baz Senaryo</button>
-        <button class="preset-btn" onclick="applyPreset(20, 0, 5.5, 55, 0, this)">A: Kur Şoku (+%20)</button>
-        <button class="preset-btn" onclick="applyPreset(0, 10, 0, 55, 0, this)">B: Faiz (+10 puan)</button>
-        <button class="preset-btn" onclick="applyPreset(20, 10, 6.5, 55, 0, this)">C: Kombine Stres</button>
-        <button class="preset-btn" onclick="applyPreset(20, 10, 6.5, 75, -15, this)">C + Aksiyon Paketi</button>
+        <button class="preset-btn" data-name="Baz Senaryo" onclick="applyPreset(0, 0, 0, 55, 0, this)">Baz Senaryo</button>
+        <button class="preset-btn" data-name="A: Kur Şoku (+%20)" onclick="applyPreset(20, 0, 5.5, 55, 0, this)">A: Kur Şoku (+%20)</button>
+        <button class="preset-btn" data-name="B: Faiz Sıkılaşması (+10 puan)" onclick="applyPreset(0, 10, 0, 55, 0, this)">B: Faiz (+10 puan)</button>
+        <button class="preset-btn active" data-name="C: Kombine Stres" onclick="applyPreset(20, 10, 6.5, 55, 0, this)">C: Kombine Stres</button>
+        <button class="preset-btn" data-name="C + Aksiyon Paketi" onclick="applyPreset(20, 10, 6.5, 75, -15, this)">C + Aksiyon Paketi</button>
       </div>
 
       <div class="slider-group">
-        <div class="slider-header"><span>Sepet Kur Şoku (USD/EUR)</span><span id="valFx">+0%</span></div>
-        <input id="slFx" type="range" min="-10" max="40" step="1" value="0" oninput="recalculate()" />
+        <div class="slider-header"><span>Sepet Kur Şoku (USD/EUR)</span><span id="valFx">+20%</span></div>
+        <input id="slFx" type="range" min="-10" max="40" step="1" value="20" oninput="onManualSlider()" />
+        <div class="slider-hint">İthal hammadde (%72 COGS) kura anlık duyarlıdır; satış fiyatı sözleşme geçişkenliği oranında yansır.</div>
       </div>
       <div class="slider-group">
-        <div class="slider-header"><span>Ticari Kredi Faiz Şoku</span><span id="valRate">+0 puan</span></div>
-        <input id="slRate" type="range" min="-10" max="20" step="1" value="0" oninput="recalculate()" />
+        <div class="slider-header"><span>Ticari Kredi Faiz Şoku</span><span id="valRate">+10 puan</span></div>
+        <input id="slRate" type="range" min="-10" max="20" step="1" value="10" oninput="onManualSlider()" />
+        <div class="slider-hint">Faiz artışı 1 ay gecikmeli olarak tahsilat vadesini (DSO) ve kredi maliyetini yükseltir.</div>
       </div>
       <div class="slider-group">
-        <div class="slider-header"><span>Yİ-ÜFE / Maliyet Şoku</span><span id="valPpi">+0.0%</span></div>
-        <input id="slPpi" type="range" min="0" max="15" step="0.5" value="0" oninput="recalculate()" />
+        <div class="slider-header"><span>Yİ-ÜFE / Yerel Maliyet Şoku</span><span id="valPpi">+6.5%</span></div>
+        <input id="slPpi" type="range" min="0" max="15" step="0.5" value="6.5" oninput="onManualSlider()" />
+        <div class="slider-hint">Yerli enerji, lojistik ve OPEX giderlerini doğrudan etkiler.</div>
       </div>
 
       <div class="divider"></div>
-      <div style="font-size:0.8rem;color:var(--green);font-weight:700;margin-bottom:10px;text-transform:uppercase;">Yönetici Karşı Aksiyon Kaldıraçları</div>
+      <div style="font-size:0.78rem;color:var(--green);font-weight:700;margin-bottom:10px;text-transform:uppercase;">Yönetici Karşı Aksiyon Kaldıraçları</div>
 
       <div class="slider-group">
         <div class="slider-header"><span>B2B Sözleşme Kur Geçişkenliği (Baz: %55)</span><span id="valPass">%55</span></div>
-        <input id="slPass" type="range" min="55" max="85" step="5" value="55" oninput="recalculate()" />
+        <input id="slPass" type="range" min="55" max="85" step="5" value="55" oninput="onManualSlider()" />
+        <div class="slider-hint">Haftalık/döviz endeksli fiyatlamayla kur şokunun satış fiyatına yansıma oranı.</div>
       </div>
       <div class="slider-group">
         <div class="slider-header"><span>DSO Vade İyileştirme Hedefi (DBS / İskonto)</span><span id="valDsoCut">0 gün</span></div>
-        <input id="slDsoCut" type="range" min="-25" max="0" step="1" value="0" oninput="recalculate()" />
+        <input id="slDsoCut" type="range" min="-25" max="0" step="1" value="0" oninput="onManualSlider()" />
+        <div class="slider-hint">DBS ve erken ödeme iskontosuyla ortalama tahsilat süresinde hedeflenen kısalma.</div>
       </div>
+
+      <div class="action-impact-box" id="actionImpactBox"></div>
     </div>
 
     <div class="card">
-      <h2><span>Aylık P&amp;L ve Nakit Akışı Simülasyon Çıktısı (Milyon TL)</span></h2>
+      <h2>
+        <span>Aylık P&amp;L ve Nakit Akışı Simülasyon Çıktısı (Milyon TL)</span>
+        <span style="font-size:0.78rem;color:var(--muted);font-weight:500;">Fark sütunu = Simülasyon − Baz</span>
+      </h2>
       <table class="sim-table">
         <thead>
           <tr>
             <th>Metrik</th>
             <th class="num">Baz Senaryo</th>
             <th class="num">Simülasyon</th>
-            <th class="num">Fark</th>
+            <th class="num">Baz’a Göre Fark</th>
           </tr>
         </thead>
         <tbody id="simTableBody"></tbody>
@@ -167,24 +224,28 @@
       <div class="chart-wrap" style="margin-top:16px;">
         <svg id="barChart" width="100%" height="190" viewBox="0 0 640 190"></svg>
       </div>
+      <div style="display:flex;gap:16px;font-size:0.78rem;color:var(--muted);margin-top:6px;">
+        <span><span class="legend-dot" style="background:#475569"></span> Baz Senaryo</span>
+        <span><span class="legend-dot" style="background:#34d399"></span> Simülasyon (Pozitif)</span>
+        <span><span class="legend-dot" style="background:#f87171"></span> Simülasyon (Negatif)</span>
+      </div>
     </div>
   </div>
 
   <div class="card">
-    <h2><span>48 Aylık Canlı EVDS 3 Makro &amp; B2B Kimya Trendi (2023–2026)</span></h2>
-    <div class="chart-wrap">
-      <svg id="trendChart" width="100%" height="260" viewBox="0 0 1200 260"></svg>
+    <h2>
+      <span>48 Aylık Canlı EVDS 3 Makro &amp; B2B Kimya Trendi (2023–2026)</span>
+      <span style="font-size:0.78rem;color:var(--muted);font-weight:500;">Aylık detaylar için grafiğin üzerinde gezinin · serileri tıklayarak açıp kapatın</span>
+    </h2>
+    <div class="chart-wrap" id="trendWrap">
+      <div class="tooltip" id="trendTooltip"></div>
+      <svg id="trendChart" width="100%" height="270" viewBox="0 0 1200 270"></svg>
     </div>
-    <div class="legend">
-      <span><span class="legend-dot" style="background:#38bdf8"></span>USD/TRY Kuru</span>
-      <span><span class="legend-dot" style="background:#fbbf24"></span>Ticari Kredi Faizi (%)</span>
-      <span><span class="legend-dot" style="background:#34d399"></span>Brüt Kâr Marjı (%)</span>
-      <span><span class="legend-dot" style="background:#a78bfa"></span>Tahsilat Vadesi — DSO (Gün)</span>
-    </div>
+    <div class="legend" id="trendLegend"></div>
   </div>
 
   <div class="card">
-    <h2><span>Adım 3 Karar Ajanı — Yönetici Özeti &amp; 30-60-90 Gün Aksiyon Planı</span></h2>
+    <h2><span>Adım 3 Karar Ajanı — Canlı CFO Değerlendirmesi &amp; 30-60-90 Gün Aksiyon Planı</span></h2>
     <div class="summary-box" id="agentSummaryBox"></div>
     <table class="sim-table">
       <thead>
@@ -207,6 +268,13 @@ const DATA = {"summary": {"data_mode": "evds3_live", "company_data_source": "erp
 const fmt = (n, d=2) => Number(n).toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
 const fmtSigned = (n, d=2, suffix='') => `${n >= 0 ? '+' : ''}${fmt(n, d)}${suffix}`;
 
+const SERIES_META = [
+  { key: 'usd_try', label: 'USD/TRY Kuru', color: '#38bdf8', suffix: ' ₺', min: 15, visible: true },
+  { key: 'commercial_loan_rate', label: 'Ticari Kredi Faizi', color: '#fbbf24', suffix: '%', min: 10, visible: true },
+  { key: 'gross_margin_pct', label: 'Brüt Kâr Marjı', color: '#34d399', suffix: '%', min: 15, visible: true },
+  { key: 'dso_days', label: 'Tahsilat Vadesi (DSO)', color: '#a78bfa', suffix: ' gün', min: 55, visible: true },
+];
+
 function initHeaderAndAgent() {
   const s = DATA.summary;
   const srcLabel = s.company_data_source ? ` · Şirket Verisi: ${s.company_data_source}` : '';
@@ -216,9 +284,12 @@ function initHeaderAndAgent() {
     `${s.date_range.start} – ${s.date_range.end} (${s.rows} ay)${srcLabel} · ${s.note}`;
 
   const commentary = DATA.agent.cfo_commentary || DATA.agent.executive_summary;
-  const modeTag = DATA.agent.cfo_commentary_mode ? ` [${DATA.agent.cfo_commentary_mode}]` : '';
+  const modeRaw = DATA.agent.cfo_commentary_mode || '';
+  const modeLabel = modeRaw.startsWith('gemini_live:')
+    ? `Canlı AI Yorumu (${modeRaw.replace('gemini_live:', '')})`
+    : 'Yapılandırılmış CFO Özeti';
   document.getElementById('agentSummaryBox').innerHTML =
-    `<div style="font-size:0.76rem;color:var(--accent);font-weight:700;margin-bottom:6px;text-transform:uppercase;">CFO Doğal Dil Değerlendirmesi${modeTag}</div><div>${commentary}</div>`;
+    `<div style="font-size:0.76rem;color:var(--accent);font-weight:700;margin-bottom:8px;text-transform:uppercase;">${modeLabel}</div><div>${commentary}</div>`;
 
   const tbody = document.getElementById('actionPlanBody');
   tbody.innerHTML = DATA.agent.action_plan_30_60_90.map(a => `
@@ -276,8 +347,22 @@ function applyPreset(fx, rate, ppi, pass, dsoCut, btn) {
   document.getElementById('slPass').value = pass;
   document.getElementById('slDsoCut').value = dsoCut;
   document.querySelectorAll('.preset-btn').forEach(el => el.classList.remove('active'));
-  if (btn) btn.classList.add('active');
+  if (btn) {
+    btn.classList.add('active');
+    document.getElementById('activeScenarioLabel').textContent = `Aktif: ${btn.dataset.name}`;
+  }
   recalculate();
+}
+
+function onManualSlider() {
+  document.querySelectorAll('.preset-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('activeScenarioLabel').textContent = 'Aktif: Özel Simülasyon';
+  recalculate();
+}
+
+function formatDeltaText(diff, digits, suffix) {
+  if (Math.abs(diff) < 0.01) return 'Baz durum (şok yok)';
+  return `Baz’a göre: ${fmtSigned(diff, digits, suffix)}`;
 }
 
 function recalculate() {
@@ -287,16 +372,25 @@ function recalculate() {
   const pass = Number(document.getElementById('slPass').value);
   const dsoCut = Number(document.getElementById('slDsoCut').value);
 
-  document.getElementById('valFx').textContent = `${fx >= 0 ? '+' : ''}${fx}%`;
-  document.getElementById('valRate').textContent = `${rate >= 0 ? '+' : ''}${rate} puan`;
-  document.getElementById('valPpi').textContent = `+${ppi.toFixed(1)}%`;
+  document.getElementById('valFx').textContent = fx === 0 ? 'Şok yok (0%)' : `${fx > 0 ? '+' : ''}${fx}%`;
+  document.getElementById('valRate').textContent = rate === 0 ? 'Şok yok (0 puan)' : `${rate > 0 ? '+' : ''}${rate} puan`;
+  document.getElementById('valPpi').textContent = ppi === 0 ? 'Şok yok (0%)' : `+${ppi.toFixed(1)}%`;
   document.getElementById('valPass').textContent = `%${pass}`;
-  document.getElementById('valDsoCut').textContent = `${dsoCut} gün`;
+  document.getElementById('valDsoCut').textContent = dsoCut === 0 ? 'Değişiklik yok' : `${dsoCut} gün`;
 
   const sim = computeScenario(fx, rate, ppi, pass, dsoCut);
+  const noActionSim = computeScenario(fx, rate, ppi, 55, 0);
+  const actionCashGain = sim.ocf - noActionSim.ocf;
+  const actionBox = document.getElementById('actionImpactBox');
+  if (pass > 55 || dsoCut < 0) {
+    actionBox.style.display = 'block';
+    actionBox.innerHTML = `<strong>Karşı Aksiyon Kazanımı:</strong> Seçtiğiniz fiyatlama (%${pass}) ve DSO (${dsoCut} gün) aksiyonları, aynı stres şoku altında aylık nakit akışını <strong>${fmtSigned(actionCashGain, 2, ' M₺')}</strong> iyileştiriyor.`;
+  } else {
+    actionBox.style.display = 'none';
+  }
+
   const latest = DATA.summary.latest_month_snapshot;
 
-  // Risk rozeti
   let sev = 'DÜŞÜK';
   if (sim.ocf <= -45) sev = 'KRİTİK';
   else if (sim.ocf <= -20) sev = 'YÜKSEK';
@@ -305,14 +399,13 @@ function recalculate() {
   badge.className = `pill pill-${sev}`;
   badge.textContent = sev;
 
-  // Üst KPI şeridi
   const kpis = [
     { label: 'Güncel USD / TRY', value: fmt(latest.usd_try, 2) + ' ₺', delta: 'EUR/TRY: ' + fmt(latest.eur_try, 2) + ' ₺', cls: '' },
-    { label: 'Simüle Brüt Marj', value: '%' + fmt(sim.gmPct, 1), delta: fmtSigned(sim.gmPct - BASE_SIM.gmPct, 1, ' puan'), cls: sim.gmPct >= BASE_SIM.gmPct ? 'pos' : 'neg' },
-    { label: 'Simüle Aylık FAVÖK', value: fmt(sim.ebitda, 2) + ' M₺', delta: fmtSigned(sim.ebitda - BASE_SIM.ebitda, 2, ' M₺'), cls: sim.ebitda >= BASE_SIM.ebitda ? 'pos' : 'neg' },
-    { label: 'Simüle DSO Vadesi', value: fmt(sim.dso, 1) + ' gün', delta: fmtSigned(sim.dso - BASE_SIM.dso, 1, ' gün'), cls: sim.dso <= BASE_SIM.dso ? 'pos' : 'neg' },
-    { label: 'Aylık Fin. Maliyeti', value: fmt(sim.finCost, 2) + ' M₺', delta: fmtSigned(sim.finCost - BASE_SIM.finCost, 2, ' M₺'), cls: sim.finCost <= BASE_SIM.finCost ? 'pos' : 'neg' },
-    { label: 'İşletme Nakit Akışı', value: fmt(sim.ocf, 2) + ' M₺', delta: fmtSigned(sim.ocf - BASE_SIM.ocf, 2, ' M₺'), cls: sim.ocf >= 0 ? 'pos' : 'neg' },
+    { label: 'Simüle Brüt Marj', value: '%' + fmt(sim.gmPct, 1), delta: formatDeltaText(sim.gmPct - BASE_SIM.gmPct, 1, ' puan'), cls: Math.abs(sim.gmPct - BASE_SIM.gmPct) < 0.01 ? '' : (sim.gmPct >= BASE_SIM.gmPct ? 'pos' : 'neg') },
+    { label: 'Simüle Aylık FAVÖK', value: fmt(sim.ebitda, 2) + ' M₺', delta: formatDeltaText(sim.ebitda - BASE_SIM.ebitda, 2, ' M₺'), cls: Math.abs(sim.ebitda - BASE_SIM.ebitda) < 0.01 ? '' : (sim.ebitda >= BASE_SIM.ebitda ? 'pos' : 'neg') },
+    { label: 'Simüle DSO Vadesi', value: fmt(sim.dso, 1) + ' gün', delta: formatDeltaText(sim.dso - BASE_SIM.dso, 1, ' gün'), cls: Math.abs(sim.dso - BASE_SIM.dso) < 0.01 ? '' : (sim.dso <= BASE_SIM.dso ? 'pos' : 'neg') },
+    { label: 'Aylık Fin. Maliyeti', value: fmt(sim.finCost, 2) + ' M₺', delta: formatDeltaText(sim.finCost - BASE_SIM.finCost, 2, ' M₺'), cls: Math.abs(sim.finCost - BASE_SIM.finCost) < 0.01 ? '' : (sim.finCost <= BASE_SIM.finCost ? 'pos' : 'neg') },
+    { label: 'İşletme Nakit Akışı', value: fmt(sim.ocf, 2) + ' M₺', delta: formatDeltaText(sim.ocf - BASE_SIM.ocf, 2, ' M₺'), cls: sim.ocf >= 0 ? 'pos' : 'neg' },
   ];
   document.getElementById('kpiGrid').innerHTML = kpis.map(k => `
     <div class="kpi-card">
@@ -322,7 +415,6 @@ function recalculate() {
     </div>
   `).join('');
 
-  // Karşılaştırma tablosu
   const rows = [
     ['Aylık Ciro (M TL)', BASE_SIM.rev, sim.rev, true],
     ['Brüt Kâr Marjı (%)', BASE_SIM.gmPct, sim.gmPct, true],
@@ -334,14 +426,16 @@ function recalculate() {
   ];
   document.getElementById('simTableBody').innerHTML = rows.map(([label, bVal, sVal, higherBetter]) => {
     const diff = sVal - bVal;
+    const isZero = Math.abs(diff) < 0.01;
     const good = higherBetter ? diff >= -0.01 : diff <= 0.01;
-    const cls = Math.abs(diff) < 0.01 ? '' : (good ? 'pos' : 'neg');
+    const cls = isZero ? '' : (good ? 'pos' : 'neg');
+    const diffTxt = isZero ? '—' : fmtSigned(diff, 2);
     return `
       <tr>
         <td>${label}</td>
         <td class="num">${fmt(bVal, 2)}</td>
         <td class="num" style="font-weight:700;">${fmt(sVal, 2)}</td>
-        <td class="num ${cls}" style="font-weight:700;">${fmtSigned(diff, 2)}</td>
+        <td class="num ${cls}" style="font-weight:700;">${diffTxt}</td>
       </tr>
     `;
   }).join('');
@@ -380,24 +474,43 @@ function renderBarChart(sim) {
   svg.innerHTML = html;
 }
 
+function renderLegend() {
+  const el = document.getElementById('trendLegend');
+  el.innerHTML = SERIES_META.map((m, idx) => `
+    <button class="legend-btn ${m.visible ? '' : 'off'}" onclick="toggleSeries(${idx})">
+      <span class="legend-dot" style="background:${m.color}"></span>${m.label}
+    </button>
+  `).join('');
+}
+
+function toggleSeries(idx) {
+  SERIES_META[idx].visible = !SERIES_META[idx].visible;
+  renderLegend();
+  renderTrendChart();
+}
+
 function renderTrendChart() {
   const svg = document.getElementById('trendChart');
   const ts = DATA.timeseries;
-  const W = 1200, H = 260, padL = 45, padR = 45, padT = 20, padB = 34;
+  const W = 1200, H = 270, padL = 45, padR = 45, padT = 20, padB = 34;
   const plotW = W - padL - padR, plotH = H - padT - padB;
   const xOf = i => padL + (i / Math.max(ts.length - 1, 1)) * plotW;
 
-  const makePath = (key, color, minV, maxV) => {
+  const ranges = {
+    usd_try: [15, Math.max(...ts.map(r => r.usd_try)) * 1.08],
+    commercial_loan_rate: [10, Math.max(...ts.map(r => r.commercial_loan_rate)) * 1.1],
+    gross_margin_pct: [15, 32],
+    dso_days: [55, Math.max(...ts.map(r => r.dso_days)) * 1.08],
+  };
+
+  const makePath = (key, color) => {
+    const [minV, maxV] = ranges[key];
     const pts = ts.map((r, i) => {
       const y = padT + ((maxV - r[key]) / (maxV - minV)) * plotH;
       return `${xOf(i).toFixed(1)},${y.toFixed(1)}`;
     }).join(' ');
-    return `<polyline fill="none" stroke="${color}" stroke-width="2.4" points="${pts}" />`;
+    return `<polyline fill="none" stroke="${color}" stroke-width="2.5" points="${pts}" />`;
   };
-
-  const usdMax = Math.max(...ts.map(r => r.usd_try)) * 1.08;
-  const rateMax = Math.max(...ts.map(r => r.commercial_loan_rate)) * 1.1;
-  const dsoMax = Math.max(...ts.map(r => r.dso_days)) * 1.08;
 
   let html = '';
   for (let g = 0; g <= 4; g++) {
@@ -410,14 +523,56 @@ function renderTrendChart() {
     }
   });
 
-  html += makePath('usd_try', '#38bdf8', 15, usdMax);
-  html += makePath('commercial_loan_rate', '#fbbf24', 10, rateMax);
-  html += makePath('gross_margin_pct', '#34d399', 15, 32);
-  html += makePath('dso_days', '#a78bfa', 55, dsoMax);
+  SERIES_META.forEach(m => {
+    if (m.visible) html += makePath(m.key, m.color);
+  });
+
+  html += `<line id="hoverLine" x1="0" y1="${padT}" x2="0" y2="${H - padB}" stroke="#94a3b8" stroke-dasharray="3,3" visibility="hidden" />`;
+  html += `<rect id="hoverOverlay" x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="transparent" style="cursor:crosshair;" />`;
   svg.innerHTML = html;
+
+  const overlay = document.getElementById('hoverOverlay');
+  const hoverLine = document.getElementById('hoverLine');
+  const tooltip = document.getElementById('trendTooltip');
+  const wrap = document.getElementById('trendWrap');
+
+  overlay.addEventListener('mousemove', (evt) => {
+    const rect = svg.getBoundingClientRect();
+    const relX = ((evt.clientX - rect.left) / rect.width) * W;
+    const ratio = Math.min(Math.max((relX - padL) / plotW, 0), 1);
+    const idx = Math.round(ratio * (ts.length - 1));
+    const row = ts[idx];
+    const cx = xOf(idx);
+
+    hoverLine.setAttribute('x1', cx);
+    hoverLine.setAttribute('x2', cx);
+    hoverLine.setAttribute('visibility', 'visible');
+
+    tooltip.innerHTML = `
+      <div class="tooltip-title">${row.date.slice(0, 7)}</div>
+      ${SERIES_META.map(m => `
+        <div class="tooltip-row">
+          <span style="color:${m.color};">${m.label}</span>
+          <strong>${fmt(row[m.key], m.key === 'dso_days' ? 1 : 2)}${m.suffix}</strong>
+        </div>
+      `).join('')}
+    `;
+    tooltip.style.display = 'block';
+    const wrapRect = wrap.getBoundingClientRect();
+    let leftPx = evt.clientX - wrapRect.left + 14;
+    if (leftPx + 220 > wrapRect.width) leftPx = evt.clientX - wrapRect.left - 220;
+    tooltip.style.left = `${Math.max(leftPx, 8)}px`;
+    tooltip.style.top = '12px';
+  });
+
+  overlay.addEventListener('mouseleave', () => {
+    hoverLine.setAttribute('visibility', 'hidden');
+    tooltip.style.display = 'none';
+  });
 }
 
 initHeaderAndAgent();
+renderLegend();
 renderTrendChart();
 recalculate();
 </script>
