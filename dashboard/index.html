@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MakroView — B2B Kimya Finans &amp; Satış Karar Terminali</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='6' y1='34' x2='34' y2='6' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%232962ff'/%3E%3Cstop offset='100%25' stop-color='%23089981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='40' height='40' rx='10' fill='%23131722'/%3E%3Cpath d='M20 5.5L32.5 12.75V27.25L20 34.5L7.5 27.25V12.75L20 5.5Z' stroke='url(%23g)' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M11.5 24.5L17.2 18.8L21.3 22.3L28.5 14.5' stroke='url(%23g)' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M24 14.5H28.5V19' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
   <style>
     :root {
       --bg: #0f131a;
@@ -393,6 +394,38 @@
     .guide-faq-card { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 14px 16px; }
     .guide-faq-card h3 { font-size: 0.85rem; color: var(--text-strong); margin-bottom: 6px; }
     .guide-faq-card p { font-size: 0.79rem; color: var(--muted); line-height: 1.5; }
+    .col-mapper-box {
+      margin-top: 12px; padding: 14px; border-radius: 10px;
+      background: rgba(19,23,34,0.92); border: 1px solid rgba(41,98,255,0.45);
+      display: none;
+    }
+    .col-mapper-box.open { display: block; }
+    .col-mapper-header {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      flex-wrap: wrap; margin-bottom: 10px;
+    }
+    .col-mapper-title { font-size: 0.84rem; font-weight: 700; color: var(--text-strong); }
+    .col-mapper-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px;
+      margin-bottom: 12px;
+    }
+    .col-mapper-field label {
+      display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 4px; font-weight: 600;
+    }
+    .col-mapper-field label .req { color: var(--red); }
+    .col-mapper-field select {
+      width: 100%; background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; font-size: 0.78rem;
+    }
+    .col-mapper-preview {
+      overflow-x: auto; border: 1px solid var(--border); border-radius: 8px;
+      margin-bottom: 10px; font-size: 0.72rem;
+    }
+    .col-mapper-preview table { width: 100%; border-collapse: collapse; }
+    .col-mapper-preview th, .col-mapper-preview td {
+      padding: 5px 8px; border-bottom: 1px solid rgba(42,46,57,0.7); text-align: left; white-space: nowrap;
+    }
+    .col-mapper-preview th { color: var(--muted); background: rgba(255,255,255,0.03); }
     @media print {
       body { background: #ffffff; color: #0f172a; padding: 0; }
       .tv-ticker-bar, .tv-nav, .guide-banner, .print-btn, .preset-row, .upload-strip, .save-bar, .no-print, input[type="range"] { display: none !important; }
@@ -434,10 +467,10 @@
     </div>
     <div class="header-actions">
       <div class="badge" id="dataModeBadge">● EVDS 3 Canlı Veri</div>
-      <button class="print-btn" onclick="document.getElementById('csvFileInput').click()">ERP CSV Yükle</button>
+      <button class="print-btn" onclick="document.getElementById('csvFileInput').click()">ERP Excel / CSV Yükle</button>
       <button class="print-btn" onclick="downloadSampleCsv()">Örnek CSV</button>
       <button class="print-btn" onclick="window.print()">PDF / Yazdır</button>
-      <input id="csvFileInput" type="file" accept=".csv,text/csv" style="display:none" onchange="handleCsvUpload(event)" />
+      <input id="csvFileInput" type="file" accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" style="display:none" onchange="handleCsvUpload(event)" />
     </div>
   </header>
 
@@ -506,11 +539,26 @@
       </div>
     </div>
     <div class="upload-strip" id="csvDropZone">
-      <div class="upload-status" id="csvUploadStatus"><strong>Tarayıcıdan ERP CSV Yükle:</strong> Kendi aylık P&amp;L/bilanço CSV dosyanızı buraya sürükleyip bırakın (<code>;</code> veya <code>,</code> ayraçlı). Veriler yalnızca tarayıcınızda işlenir, sunucuya gönderilmez.</div>
+      <div class="upload-status" id="csvUploadStatus"><strong>Tarayıcıdan ERP Excel / CSV Yükle:</strong> Kendi aylık P&amp;L/bilanço <code>.xlsx</code>, <code>.xls</code> veya <code>.csv</code> dosyanızı buraya sürükleyip bırakın. Kolon adları farklıysa otomatik eşleştirici açılır; veriler tarayıcınızdan hiç çıkmaz.</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="print-btn" onclick="document.getElementById('csvFileInput').click()">Dosya Seç (.csv)</button>
+        <button class="print-btn" onclick="document.getElementById('csvFileInput').click()">Dosya Seç (.xlsx / .csv)</button>
+        <button class="print-btn" id="btnToggleMapper" style="display:none;" onclick="toggleColMapper()">Kolon Eşleştir</button>
         <button class="print-btn" onclick="downloadSampleCsv()">Şablon CSV İndir</button>
       </div>
+    </div>
+    <div class="col-mapper-box no-print" id="colMapperBox">
+      <div class="col-mapper-header">
+        <div>
+          <div class="col-mapper-title" id="colMapperTitle">Kolon Eşleştirme (Logo / Mikro / SAP / Özel Excel)</div>
+          <div style="font-size:0.73rem;color:var(--muted);" id="colMapperSub">Dosyanızdaki kolonları MakroView alanlarıyla eşleştirip uygulayın.</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="print-btn" onclick="applyMappedTable()">Eşleştirmeyi Uygula</button>
+          <button class="print-btn" onclick="closeColMapper()">Kapat</button>
+        </div>
+      </div>
+      <div class="col-mapper-grid" id="colMapperGrid"></div>
+      <div class="col-mapper-preview" id="colMapperPreview"></div>
     </div>
     <div class="seg-insight" id="cfoLiveImpactStrip" style="margin-top:12px;"></div>
   </div>
@@ -1689,57 +1737,243 @@ function downloadSampleCsv() {
   URL.revokeObjectURL(url);
 }
 
-function parseCsvText(text) {
+let PENDING_UPLOAD_TABLE = null;
+
+const ERP_FIELD_DEFS = [
+  { key: 'date', label: 'Tarih / Dönem', required: true, aliases: ['tarih', 'date', 'donem', 'ay', 'period', 'yil_ay', 'month'] },
+  { key: 'rev', label: 'Aylık Ciro / Net Satışlar (TL)', required: true, aliases: ['ciro_tl', 'ciro', 'revenue_try', 'revenue', 'net_satislar_tl', 'net_satislar', 'hasilat', 'satis_geliri', 'brut_satislar'] },
+  { key: 'cogs', label: 'SMM / COGS (TL)', required: true, aliases: ['smm_cogs_tl', 'cogs_try', 'smm_tl', 'smm', 'cogs', 'satilan_mal_maliyeti', 'satislarin_maliyeti', 'maliyet'] },
+  { key: 'opex', label: 'Faaliyet Giderleri / OPEX (TL)', required: true, aliases: ['faaliyet_giderleri_opex_tl', 'opex_try', 'opex_tl', 'opex', 'faaliyet_giderleri', 'genel_yonetim_pazarlama'] },
+  { key: 'vol', label: 'Satış Hacmi / Tonaj (Opsiyonel)', required: false, aliases: ['satis_hacmi_ton', 'sales_volume_ton', 'hacim_ton', 'tonaj', 'miktar', 'hacim', 'volume'] },
+  { key: 'rec', label: 'Ticari Alacaklar (TL, Opsiyonel)', required: false, aliases: ['ticari_alacaklar_tl', 'receivables_try', 'alacaklar_tl', 'ticari_alacaklar', 'alacaklar', 'receivables'] },
+  { key: 'inv', label: 'Stoklar (TL, Opsiyonel)', required: false, aliases: ['stoklar_tl', 'inventory_try', 'stok_tl', 'stoklar', 'stok', 'inventory'] },
+  { key: 'pay', label: 'Ticari Borçlar (TL, Opsiyonel)', required: false, aliases: ['ticari_borclar_tl', 'payables_try', 'borclar_tl', 'ticari_borclar', 'borclar', 'payables'] },
+];
+
+function _normHeader(s) {
+  return String(s ?? '').trim().toLowerCase()
+    .replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's')
+    .replace(/ı/g, 'i').replace(/İ/g, 'i').replace(/ö/g, 'o').replace(/ç/g, 'c')
+    .replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+}
+
+function _parseSmartNumber(v) {
+  if (typeof v === 'number') return isFinite(v) ? v : NaN;
+  if (v === undefined || v === null) return NaN;
+  let s = String(v).trim().replace(/^"|"$/g, '').replace(/[₺$€\s]/g, '');
+  if (!s) return NaN;
+  const hasComma = s.includes(',');
+  const hasDot = s.includes('.');
+  if (hasComma && hasDot) {
+    // Son ayraç ondalık ayracıdır (1.234.567,89 -> TR; 1,234,567.89 -> US)
+    if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+      s = s.replace(/\./g, '').replace(',', '.');
+    } else {
+      s = s.replace(/,/g, '');
+    }
+  } else if (hasComma) {
+    const parts = s.split(',');
+    if (parts.length === 2 && parts[1].length <= 2) s = s.replace(',', '.');
+    else s = s.replace(/,/g, '');
+  } else if (hasDot) {
+    const parts = s.split('.');
+    if (parts.length > 2 || (parts.length === 2 && parts[1].length === 3 && parts[0].length <= 3)) {
+      s = s.replace(/\./g, '');
+    }
+  }
+  return Number(s);
+}
+
+function _parseSmartDate(v) {
+  if (v instanceof Date && !isNaN(v.getTime())) {
+    const y = v.getFullYear();
+    const m = String(v.getMonth() + 1).padStart(2, '0');
+    const d = String(v.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+  if (typeof v === 'number' && v > 20000 && v < 80000) {
+    // Excel seri tarihi (1899-12-30 baz)
+    const dt = new Date(Math.round((v - 25569) * 86400 * 1000));
+    if (!isNaN(dt.getTime())) {
+      return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-01`;
+    }
+  }
+  const s = String(v ?? '').trim().replace(/^"|"$/g, '');
+  if (!s) return '';
+  let m = s.match(/^(\d{4})[-./](\d{1,2})(?:[-./](\d{1,2}))?$/);
+  if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${(m[3] || '01').padStart(2, '0')}`;
+  m = s.match(/^(\d{1,2})[-./](\d{1,2})[-./](\d{4})$/);
+  if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+  m = s.match(/^(\d{1,2})[-./](\d{4})$/);
+  if (m) return `${m[2]}-${m[1].padStart(2, '0')}-01`;
+  // Türkçe ay adları ("Ocak 2025", "Şub 2025" vb.)
+  const trMonths = { oca: '01', sub: '02', mar: '03', nis: '04', may: '05', haz: '06', tem: '07', agu: '08', eyl: '09', eki: '10', kas: '11', ara: '12' };
+  const norm = _normHeader(s);
+  const ymMatch = norm.match(/([a-z]{3})[a-z]*_?(\d{4})/) || norm.match(/(\d{4})_?([a-z]{3})/);
+  if (ymMatch) {
+    const monKey = isNaN(Number(ymMatch[1])) ? ymMatch[1] : ymMatch[2];
+    const yr = isNaN(Number(ymMatch[1])) ? ymMatch[2] : ymMatch[1];
+    if (trMonths[monKey]) return `${yr}-${trMonths[monKey]}-01`;
+  }
+  return s;
+}
+
+function autoDetectColumns(headers) {
+  const normHeaders = headers.map(_normHeader);
+  const map = {};
+  ERP_FIELD_DEFS.forEach(def => {
+    let idx = normHeaders.findIndex(h => def.aliases.includes(h));
+    if (idx < 0) {
+      idx = normHeaders.findIndex(h => def.aliases.some(a => a.length >= 3 && (h.includes(a) || a.includes(h))));
+    }
+    map[def.key] = idx;
+  });
+  return map;
+}
+
+function parseRowsWithMapping(rawRows, colMap) {
+  if (colMap.date < 0 || colMap.rev < 0 || colMap.cogs < 0 || colMap.opex < 0) {
+    throw new Error('Zorunlu kolonlar eşleşmedi: Tarih, Ciro, SMM/COGS ve OPEX kolonlarını seçin.');
+  }
+  const parsed = [];
+  for (let i = 0; i < rawRows.length; i++) {
+    const parts = rawRows[i];
+    if (!parts || parts.length === 0) continue;
+    const dStr = _parseSmartDate(parts[colMap.date]);
+    const rev = _parseSmartNumber(parts[colMap.rev]);
+    const cogs = _parseSmartNumber(parts[colMap.cogs]);
+    const opex = _parseSmartNumber(parts[colMap.opex]);
+    if (!dStr || isNaN(rev) || rev <= 0 || isNaN(cogs) || isNaN(opex)) continue;
+    const volRaw = colMap.vol >= 0 ? _parseSmartNumber(parts[colMap.vol]) : NaN;
+    const recRaw = colMap.rec >= 0 ? _parseSmartNumber(parts[colMap.rec]) : NaN;
+    const invRaw = colMap.inv >= 0 ? _parseSmartNumber(parts[colMap.inv]) : NaN;
+    const payRaw = colMap.pay >= 0 ? _parseSmartNumber(parts[colMap.pay]) : NaN;
+    const vol = !isNaN(volRaw) && volRaw > 0 ? volRaw : rev / 50000;
+    const rec = !isNaN(recRaw) && recRaw >= 0 ? recRaw : (rev / 30) * 90;
+    const inv = !isNaN(invRaw) && invRaw >= 0 ? invRaw : (cogs / 30) * 48;
+    const pay = !isNaN(payRaw) && payRaw >= 0 ? payRaw : (cogs / 30) * 52;
+    const gp = rev - cogs;
+    const ebitda = gp - opex;
+    parsed.push({
+      date: dStr, rev, cogs, opex, vol, rec, inv, pay,
+      gmPct: (gp / rev) * 100,
+      ebitdaPct: (ebitda / rev) * 100,
+      dso: (rec / rev) * 30,
+      dio: (inv / Math.max(cogs, 1)) * 30,
+      dpo: (pay / Math.max(cogs, 1)) * 30,
+    });
+  }
+  if (parsed.length < 3) throw new Error('Geçerli en az 3 aylık veri satırı bulunamadı. Kolon eşleştirmesini kontrol edin.');
+  return parsed;
+}
+
+function extractCsvTable(text, fileName) {
   const clean = text.replace(/^\uFEFF/, '').trim();
   const rawLines = clean.split(/\r?\n/).filter(l => l.trim().length > 0);
   if (rawLines.length < 4) throw new Error('CSV dosyasında en az 3 aylık veri satırı olmalıdır.');
   const sep = (rawLines[0].split(';').length > rawLines[0].split(',').length) ? ';' : ',';
   const headers = rawLines[0].split(sep).map(h => h.trim().replace(/^"|"$/g, ''));
-  const aliases = {
-    date: ['Tarih', 'tarih', 'date', 'Date', 'Donem', 'Ay'],
-    vol: ['Satis_Hacmi_Ton', 'sales_volume_ton', 'Hacim_Ton', 'Tonaj'],
-    rev: ['Ciro_TL', 'revenue_try', 'Net_Satislar_TL', 'Revenue'],
-    cogs: ['SMM_COGS_TL', 'cogs_try', 'SMM_TL', 'COGS'],
-    opex: ['Faaliyet_Giderleri_OPEX_TL', 'opex_try', 'OPEX_TL', 'Faaliyet_Giderleri'],
-    rec: ['Ticari_Alacaklar_TL', 'receivables_try', 'Alacaklar_TL'],
-    inv: ['Stoklar_TL', 'inventory_try', 'Stok_TL'],
-    pay: ['Ticari_Borclar_TL', 'payables_try', 'Borclar_TL'],
-  };
-  const colIdx = {};
-  Object.entries(aliases).forEach(([k, list]) => {
-    colIdx[k] = headers.findIndex(h => list.includes(h));
-  });
-  if (colIdx.date < 0 || colIdx.rev < 0 || colIdx.cogs < 0 || colIdx.opex < 0) {
-    throw new Error('Zorunlu kolonlar bulunamadı: Tarih, Ciro_TL, SMM_COGS_TL, Faaliyet_Giderleri_OPEX_TL');
+  const rows = rawLines.slice(1).map(l => l.split(sep).map(c => c.trim().replace(/^"|"$/g, '')));
+  return { headers, rows, fileName, sheetName: null };
+}
+
+function extractExcelTable(arrayBuffer, fileName) {
+  if (typeof XLSX === 'undefined') {
+    throw new Error('Excel okuyucu (SheetJS) yüklenemedi. İnternet bağlantınızı kontrol edin veya dosyanızı CSV olarak yükleyin.');
   }
-  const toNum = (v) => {
-    if (v === undefined || v === null) return NaN;
-    const s = String(v).trim().replace(/^"|"$/g, '');
-    if (!s) return NaN;
-    if (s.includes(',') && !s.includes('.')) return Number(s.replace(',', '.'));
-    return Number(s.replace(/,/g, ''));
-  };
-  const parsed = [];
-  for (let i = 1; i < rawLines.length; i++) {
-    const parts = rawLines[i].split(sep);
-    const dStr = (parts[colIdx.date] || '').trim().replace(/^"|"$/g, '');
-    const rev = toNum(parts[colIdx.rev]);
-    const cogs = toNum(parts[colIdx.cogs]);
-    const opex = toNum(parts[colIdx.opex]);
-    if (!dStr || isNaN(rev) || rev <= 0 || isNaN(cogs) || isNaN(opex)) continue;
-    const vol = colIdx.vol >= 0 && !isNaN(toNum(parts[colIdx.vol])) ? toNum(parts[colIdx.vol]) : rev / 50000;
-    const rec = colIdx.rec >= 0 && !isNaN(toNum(parts[colIdx.rec])) ? toNum(parts[colIdx.rec]) : (rev / 30) * 90;
-    const inv = colIdx.inv >= 0 && !isNaN(toNum(parts[colIdx.inv])) ? toNum(parts[colIdx.inv]) : (cogs / 30) * 48;
-    const pay = colIdx.pay >= 0 && !isNaN(toNum(parts[colIdx.pay])) ? toNum(parts[colIdx.pay]) : (cogs / 30) * 48;
-    const gmPct = ((rev - cogs) / rev) * 100;
-    const ebitdaPct = ((rev - cogs - opex) / rev) * 100;
-    const dso = Math.min(Math.max(rec / (rev / 30), 15), 180);
-    const dio = Math.min(Math.max(inv / (cogs / 30), 10), 150);
-    const dpo = Math.min(Math.max(pay / (cogs / 30), 10), 150);
-    parsed.push({ date: dStr.slice(0, 7), vol, rev, cogs, opex, gmPct, ebitdaPct, dso, dio, dpo });
+  const wb = XLSX.read(arrayBuffer, { type: 'array', cellDates: true });
+  if (!wb.SheetNames || wb.SheetNames.length === 0) throw new Error('Excel dosyasında sayfa bulunamadı.');
+  let bestSheet = wb.SheetNames[0];
+  let bestAoA = [];
+  for (const sn of wb.SheetNames) {
+    const aoa = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, raw: true, defval: '' });
+    const nonEmpty = aoa.filter(r => r.some(c => String(c ?? '').trim() !== ''));
+    if (nonEmpty.length > bestAoA.length) {
+      bestSheet = sn;
+      bestAoA = nonEmpty;
+    }
   }
-  if (parsed.length < 3) throw new Error('Geçerli en az 3 aylık sayısal satır okunamadı.');
-  return parsed;
+  if (bestAoA.length < 4) throw new Error('Excel sayfasında en az 3 aylık veri satırı bulunamadı.');
+  // Başlık satırını bul (en az 3 metin hücresi içeren ilk satır)
+  let headerRowIdx = 0;
+  for (let i = 0; i < Math.min(bestAoA.length, 10); i++) {
+    const strCount = bestAoA[i].filter(c => typeof c === 'string' && c.trim().length > 0).length;
+    if (strCount >= 3) { headerRowIdx = i; break; }
+  }
+  const headers = bestAoA[headerRowIdx].map((h, idx) => String(h ?? '').trim() || `Kolon_${idx + 1}`);
+  const rows = bestAoA.slice(headerRowIdx + 1).filter(r => r.some(c => String(c ?? '').trim() !== ''));
+  return { headers, rows, fileName, sheetName: bestSheet };
+}
+
+function openColMapper(tableObj, detectedMap, reasonText = '') {
+  PENDING_UPLOAD_TABLE = tableObj;
+  const box = document.getElementById('colMapperBox');
+  const titleEl = document.getElementById('colMapperTitle');
+  const subEl = document.getElementById('colMapperSub');
+  const gridEl = document.getElementById('colMapperGrid');
+  const prevEl = document.getElementById('colMapperPreview');
+  const btnEl = document.getElementById('btnToggleMapper');
+  if (btnEl) btnEl.style.display = 'inline-block';
+  if (!box || !gridEl || !prevEl) return;
+
+  const sheetInfo = tableObj.sheetName ? ` · Sayfa: ${tableObj.sheetName}` : '';
+  if (titleEl) titleEl.textContent = `Kolon Eşleştirme — ${tableObj.fileName}${sheetInfo} (${tableObj.rows.length} satır)`;
+  if (subEl) subEl.textContent = reasonText || 'Otomatik eşleştirilen kolonları kontrol edin veya Logo/Mikro/SAP başlıklarınıza göre güncelleyin.';
+
+  const optionsHtml = (selectedIdx) => {
+    let opts = `<option value="-1" ${selectedIdx < 0 ? 'selected' : ''}>— Eşleştirilmedi —</option>`;
+    tableObj.headers.forEach((h, idx) => {
+      opts += `<option value="${idx}" ${idx === selectedIdx ? 'selected' : ''}>${escapeHtml(h)}</option>`;
+    });
+    return opts;
+  };
+
+  gridEl.innerHTML = ERP_FIELD_DEFS.map(def => `
+    <div class="col-mapper-field">
+      <label>${def.label} ${def.required ? '<span class="req">*</span>' : ''}</label>
+      <select id="mapCol_${def.key}">${optionsHtml(detectedMap[def.key] ?? -1)}</select>
+    </div>
+  `).join('');
+
+  const sampleRows = tableObj.rows.slice(0, 3);
+  const headHtml = tableObj.headers.slice(0, 10).map(h => `<th>${escapeHtml(h)}</th>`).join('');
+  const bodyHtml = sampleRows.map(r => `<tr>${tableObj.headers.slice(0, 10).map((_, idx) => `<td>${escapeHtml(String(r[idx] ?? '').slice(0, 24))}</td>`).join('')}</tr>`).join('');
+  prevEl.innerHTML = `<table><thead><tr>${headHtml}</tr></thead><tbody>${bodyHtml}</tbody></table>`;
+  box.classList.add('open');
+}
+
+function closeColMapper() {
+  document.getElementById('colMapperBox')?.classList.remove('open');
+}
+
+function toggleColMapper() {
+  if (!PENDING_UPLOAD_TABLE) return;
+  const box = document.getElementById('colMapperBox');
+  if (!box) return;
+  if (box.classList.contains('open')) box.classList.remove('open');
+  else box.classList.add('open');
+}
+
+function applyMappedTable() {
+  const statusEl = document.getElementById('csvUploadStatus');
+  if (!PENDING_UPLOAD_TABLE) return;
+  try {
+    const colMap = {};
+    ERP_FIELD_DEFS.forEach(def => {
+      colMap[def.key] = Number(document.getElementById(`mapCol_${def.key}`)?.value ?? -1);
+    });
+    const parsedRows = parseRowsWithMapping(PENDING_UPLOAD_TABLE.rows, colMap);
+    applyParsedErpRows(parsedRows, PENDING_UPLOAD_TABLE.fileName, PENDING_UPLOAD_TABLE.sheetName);
+    closeColMapper();
+  } catch (err) {
+    if (statusEl) statusEl.innerHTML = `<span class="neg"><strong>Hata:</strong> ${err.message}</span>`;
+  }
+}
+
+function parseCsvText(text) {
+  const tbl = extractCsvTable(text, 'csv');
+  const map = autoDetectColumns(tbl.headers);
+  return parseRowsWithMapping(tbl.rows, map);
 }
 
 // --- Tarayıcı İçi Saf JS OLS + Newey-West (HAC) + Kesin Student-t ---
@@ -1926,138 +2160,170 @@ function fitBrowserOlsHac(yArr, XRows, featureNames, alpha = 0.10, maxlags = 3) 
   };
 }
 
+function applyParsedErpRows(rows, fileName, sheetName = null) {
+  const statusEl = document.getElementById('csvUploadStatus');
+  const recent = rows.slice(-3);
+  const avg = (arr, fn) => arr.reduce((s, r) => s + fn(r), 0) / arr.length;
+  DATA.base_params.base_rev = avg(recent, r => r.rev) / 1e6;
+  DATA.base_params.base_cogs = avg(recent, r => r.cogs) / 1e6;
+  DATA.base_params.base_opex = avg(recent, r => r.opex) / 1e6;
+  DATA.base_params.base_gm_pct = avg(recent, r => r.gmPct);
+  DATA.base_params.base_dso = avg(recent, r => r.dso);
+  DATA.base_params.base_dio = avg(recent, r => r.dio);
+  DATA.base_params.base_dpo = avg(recent, r => r.dpo);
+  DATA.base_params.base_vol = avg(recent, r => r.vol);
+
+  const byYm = new Map(rows.map(r => [r.date.slice(0, 7), r]));
+  const matchedPairs = [];
+  DATA.timeseries.forEach(tsRow => {
+    const match = byYm.get(tsRow.date.slice(0, 7));
+    if (match) {
+      tsRow.gross_margin_pct = Number(match.gmPct.toFixed(2));
+      tsRow.ebitda_margin_pct = Number(match.ebitdaPct.toFixed(2));
+      tsRow.dso_days = Number(match.dso.toFixed(1));
+      tsRow.revenue_mn_try = Number((match.rev / 1e6).toFixed(2));
+      matchedPairs.push({ ts: tsRow, erp: match });
+    }
+  });
+
+  DATA.summary.company_data_source = `tarayici_erp:${fileName}`;
+  IS_CUSTOM_COMPANY = true;
+  CUSTOM_ROW_COUNT = rows.length;
+
+  // Şirket ciro ölçeğine göre bilanço, D&A, kredi limiti ve teklif sürgülerini uyarla
+  const revScale = Math.max(DATA.base_params.base_rev / DEFAULT_BASE_REV, 0.15);
+  const scaledOpenFx = Math.min(Math.max(Math.round((5.0 * revScale) * 2) / 2, 0.5), 25);
+  const scaledDa = Math.min(Math.max(Math.round((DATA.base_params.base_rev * 0.02) * 2) / 2, 0.5), 20);
+  const scaledCreditLim = Math.min(Math.max(Math.round((450 * revScale) / 25) * 25, 100), 1200);
+  const scaledInitCash = Math.min(Math.max(Math.round((50 * revScale) / 5) * 5, 5), 300);
+  const scaledDebtRepay = Math.min(Math.max(Math.round(8 * revScale), 1), 50);
+  const scaledDealAmt = Math.min(Math.max(Math.round((10 * revScale) * 2) / 2, 1), 50);
+  ACTIVE_DEFAULT_OPEN_FX = scaledOpenFx;
+  ACTIVE_DEFAULT_DA = scaledDa;
+  DATA.base_params.base_da = scaledDa;
+  document.getElementById('slOpenFx').value = scaledOpenFx;
+  document.getElementById('slDa').value = scaledDa;
+  document.getElementById('slCreditLimit').value = scaledCreditLim;
+  document.getElementById('slInitCash').value = scaledInitCash;
+  document.getElementById('slDebtRepay').value = scaledDebtRepay;
+  document.getElementById('slDealAmt').value = scaledDealAmt;
+
+  // Tarayıcı içi canlı Newey-West HAC OLS yeniden tahmini (>= 12 eşleşen ay)
+  let olsNote = '';
+  if (matchedPairs.length >= 12) {
+    const validDso = matchedPairs.filter(p =>
+      isFinite(p.erp.dso) && isFinite(p.ts.commercial_loan_rate_lag1) &&
+      isFinite(p.ts.tufe_mom_pct) && isFinite(p.ts.fx_basket_mom_pct)
+    );
+    const dsoRes = validDso.length >= 12 ? fitBrowserOlsHac(
+      validDso.map(p => p.erp.dso),
+      validDso.map(p => [p.ts.commercial_loan_rate_lag1, p.ts.tufe_mom_pct, p.ts.fx_basket_mom_pct]),
+      ['commercial_loan_rate_lag1', 'tufe_mom_pct', 'fx_basket_mom_pct']
+    ) : null;
+
+    const diffY = [], diffX = [];
+    for (let i = 1; i < validDso.length; i++) {
+      diffY.push(validDso[i].erp.dso - validDso[i - 1].erp.dso);
+      diffX.push([
+        validDso[i].ts.commercial_loan_rate_lag1 - validDso[i - 1].ts.commercial_loan_rate_lag1,
+        validDso[i].ts.fx_basket_mom_pct - validDso[i - 1].ts.fx_basket_mom_pct,
+      ]);
+    }
+    const diffRes = diffY.length >= 10 ? fitBrowserOlsHac(diffY, diffX, ['loan_rate_lag1_diff', 'fx_basket_diff']) : null;
+
+    const validVol = matchedPairs.filter(p =>
+      isFinite(p.erp.vol) && isFinite(p.ts.commercial_loan_rate_lag1) &&
+      isFinite(p.ts.sue_chem_index) && isFinite(p.ts.kko_rate) && isFinite(p.ts.rkge_index)
+    );
+    const volRes = validVol.length >= 12 ? fitBrowserOlsHac(
+      validVol.map(p => p.erp.vol),
+      validVol.map(p => [p.ts.commercial_loan_rate_lag1, p.ts.sue_chem_index, p.ts.kko_rate, p.ts.rkge_index]),
+      ['commercial_loan_rate_lag1', 'sue_chem_index', 'kko_rate', 'rkge_index']
+    ) : null;
+
+    const validGm = matchedPairs.filter(p =>
+      isFinite(p.erp.gmPct) && isFinite(p.ts.yi_ufe_chem_mom_pct) &&
+      isFinite(p.ts.fx_basket_mom_pct) && isFinite(p.ts.tufe_mom_pct)
+    );
+    const gmRes = validGm.length >= 12 ? fitBrowserOlsHac(
+      validGm.map(p => p.erp.gmPct),
+      validGm.map(p => [p.ts.yi_ufe_chem_mom_pct, p.ts.fx_basket_mom_pct, p.ts.tufe_mom_pct]),
+      ['yi_ufe_chem_mom_pct', 'fx_basket_mom_pct', 'tufe_mom_pct']
+    ) : null;
+
+    if (dsoRes) {
+      DATA.base_params.dso_rate_coef = dsoRes.significant_coefficients.commercial_loan_rate_lag1 ?? 0;
+      DATA.base_params.dso_tufe_coef = dsoRes.significant_coefficients.tufe_mom_pct ?? 0;
+      DATA.base_params.dso_fx_coef = dsoRes.significant_coefficients.fx_basket_mom_pct ?? 0;
+      if (!DATA.stress.econometric_models) DATA.stress.econometric_models = {};
+      DATA.stress.econometric_models.dso_model = dsoRes;
+    }
+    if (diffRes && DATA.stress.econometric_models) {
+      DATA.stress.econometric_models.dso_first_diff_check = diffRes;
+    }
+    if (volRes) {
+      DATA.base_params.vol_rate_coef = volRes.significant_coefficients.commercial_loan_rate_lag1 ?? 0;
+      if (DATA.stress.econometric_models) DATA.stress.econometric_models.sales_volume_model = volRes;
+    }
+    if (gmRes && DATA.stress.econometric_models) {
+      DATA.stress.econometric_models.gross_margin_model = gmRes;
+    }
+    CUSTOM_OLS_STATUS = { mode: 'reestimated', n: matchedPairs.length };
+    olsNote = ` · Canlı Newey-West OLS (${matchedPairs.length} eşleşen ay) yenilendi`;
+  } else {
+    CUSTOM_OLS_STATUS = { mode: 'sector_default', n: matchedPairs.length };
+    olsNote = ` · Eşleşen ay (${matchedPairs.length} &lt; 12) az olduğu için sektör OLS katsayıları korundu`;
+  }
+
+  const sheetTxt = sheetName ? ` [${sheetName}]` : '';
+  if (statusEl) {
+    statusEl.innerHTML = `<span class="pos"><strong>Yüklendi:</strong> ${escapeHtml(fileName)}${escapeHtml(sheetTxt)} (${rows.length} ay · Son 3 ay ort. Ciro ${fmt(DATA.base_params.base_rev, 1)} M₺ · Brüt Marj %${fmt(DATA.base_params.base_gm_pct, 1)} · DSO ${fmt(DATA.base_params.base_dso, 1)} gün · D&amp;A ${fmt(scaledDa, 1)} M₺, kredi limiti ${scaledCreditLim} M₺, açık FX ${fmt(scaledOpenFx, 1)} M$${olsNote})</span>`;
+  }
+
+  initHeaderAndAgent();
+  initDealDefaults();
+  renderTrendChart();
+  onCfoParamChange();
+  recalcDeal();
+}
+
 function applyUploadedCsv(file) {
   const statusEl = document.getElementById('csvUploadStatus');
+  const isExcel = /\.(xlsx|xls)$/i.test(file.name);
   const reader = new FileReader();
   reader.onload = (e) => {
     try {
-      const rows = parseCsvText(e.target.result);
-      const recent = rows.slice(-3);
-      const avg = (arr, fn) => arr.reduce((s, r) => s + fn(r), 0) / arr.length;
-      DATA.base_params.base_rev = avg(recent, r => r.rev) / 1e6;
-      DATA.base_params.base_cogs = avg(recent, r => r.cogs) / 1e6;
-      DATA.base_params.base_opex = avg(recent, r => r.opex) / 1e6;
-      DATA.base_params.base_gm_pct = avg(recent, r => r.gmPct);
-      DATA.base_params.base_dso = avg(recent, r => r.dso);
-      DATA.base_params.base_dio = avg(recent, r => r.dio);
-      DATA.base_params.base_dpo = avg(recent, r => r.dpo);
-      DATA.base_params.base_vol = avg(recent, r => r.vol);
+      const tableObj = isExcel
+        ? extractExcelTable(e.target.result, file.name)
+        : extractCsvTable(e.target.result, file.name);
+      const detected = autoDetectColumns(tableObj.headers);
+      PENDING_UPLOAD_TABLE = tableObj;
+      const btnEl = document.getElementById('btnToggleMapper');
+      if (btnEl) btnEl.style.display = 'inline-block';
 
-      const byYm = new Map(rows.map(r => [r.date.slice(0, 7), r]));
-      const matchedPairs = [];
-      DATA.timeseries.forEach(tsRow => {
-        const match = byYm.get(tsRow.date.slice(0, 7));
-        if (match) {
-          tsRow.gross_margin_pct = Number(match.gmPct.toFixed(2));
-          tsRow.ebitda_margin_pct = Number(match.ebitdaPct.toFixed(2));
-          tsRow.dso_days = Number(match.dso.toFixed(1));
-          tsRow.revenue_mn_try = Number((match.rev / 1e6).toFixed(2));
-          matchedPairs.push({ ts: tsRow, erp: match });
-        }
-      });
-
-      DATA.summary.company_data_source = `tarayici_csv:${file.name}`;
-      IS_CUSTOM_COMPANY = true;
-      CUSTOM_ROW_COUNT = rows.length;
-
-      // Şirket ciro ölçeğine göre bilanço, D&A, kredi limiti ve teklif sürgülerini uyarla
-      const revScale = Math.max(DATA.base_params.base_rev / DEFAULT_BASE_REV, 0.15);
-      const scaledOpenFx = Math.min(Math.max(Math.round((5.0 * revScale) * 2) / 2, 0.5), 25);
-      const scaledDa = Math.min(Math.max(Math.round((DATA.base_params.base_rev * 0.02) * 2) / 2, 0.5), 20);
-      const scaledCreditLim = Math.min(Math.max(Math.round((450 * revScale) / 25) * 25, 100), 1200);
-      const scaledInitCash = Math.min(Math.max(Math.round((50 * revScale) / 5) * 5, 5), 300);
-      const scaledDebtRepay = Math.min(Math.max(Math.round(8 * revScale), 1), 50);
-      const scaledDealAmt = Math.min(Math.max(Math.round((10 * revScale) * 2) / 2, 1), 50);
-      ACTIVE_DEFAULT_OPEN_FX = scaledOpenFx;
-      ACTIVE_DEFAULT_DA = scaledDa;
-      DATA.base_params.base_da = scaledDa;
-      document.getElementById('slOpenFx').value = scaledOpenFx;
-      document.getElementById('slDa').value = scaledDa;
-      document.getElementById('slCreditLimit').value = scaledCreditLim;
-      document.getElementById('slInitCash').value = scaledInitCash;
-      document.getElementById('slDebtRepay').value = scaledDebtRepay;
-      document.getElementById('slDealAmt').value = scaledDealAmt;
-
-      // Tarayıcı içi canlı Newey-West HAC OLS yeniden tahmini (>= 12 eşleşen ay)
-      let olsNote = '';
-      if (matchedPairs.length >= 12) {
-        const validDso = matchedPairs.filter(p =>
-          isFinite(p.erp.dso) && isFinite(p.ts.commercial_loan_rate_lag1) &&
-          isFinite(p.ts.tufe_mom_pct) && isFinite(p.ts.fx_basket_mom_pct)
+      const missingReq = ERP_FIELD_DEFS.filter(d => d.required && detected[d.key] < 0);
+      if (missingReq.length > 0) {
+        openColMapper(
+          tableObj,
+          detected,
+          `Bazı zorunlu kolonlar otomatik eşleşmedi (${missingReq.map(d => d.label).join(', ')}). Aşağıdan seçip "Eşleştirmeyi Uygula" butonuna basın.`
         );
-        const dsoRes = validDso.length >= 12 ? fitBrowserOlsHac(
-          validDso.map(p => p.erp.dso),
-          validDso.map(p => [p.ts.commercial_loan_rate_lag1, p.ts.tufe_mom_pct, p.ts.fx_basket_mom_pct]),
-          ['commercial_loan_rate_lag1', 'tufe_mom_pct', 'fx_basket_mom_pct']
-        ) : null;
-
-        // 1. Fark sağlaması (ΔDSO ~ ΔFaiz(t-1) + ΔKur)
-        const diffY = [], diffX = [];
-        for (let i = 1; i < validDso.length; i++) {
-          diffY.push(validDso[i].erp.dso - validDso[i - 1].erp.dso);
-          diffX.push([
-            validDso[i].ts.commercial_loan_rate_lag1 - validDso[i - 1].ts.commercial_loan_rate_lag1,
-            validDso[i].ts.fx_basket_mom_pct - validDso[i - 1].ts.fx_basket_mom_pct,
-          ]);
+        if (statusEl) {
+          statusEl.innerHTML = `<span class="warn"><strong>Kolon Eşleştirme Gerekli:</strong> ${escapeHtml(file.name)} okundu (${tableObj.rows.length} satır). Aşağıdaki panelden kolonları seçip uygulayın.</span>`;
         }
-        const diffRes = diffY.length >= 10 ? fitBrowserOlsHac(diffY, diffX, ['loan_rate_lag1_diff', 'fx_basket_diff']) : null;
-
-        const validVol = matchedPairs.filter(p =>
-          isFinite(p.erp.vol) && isFinite(p.ts.commercial_loan_rate_lag1) &&
-          isFinite(p.ts.sue_chem_index) && isFinite(p.ts.kko_rate) && isFinite(p.ts.rkge_index)
-        );
-        const volRes = validVol.length >= 12 ? fitBrowserOlsHac(
-          validVol.map(p => p.erp.vol),
-          validVol.map(p => [p.ts.commercial_loan_rate_lag1, p.ts.sue_chem_index, p.ts.kko_rate, p.ts.rkge_index]),
-          ['commercial_loan_rate_lag1', 'sue_chem_index', 'kko_rate', 'rkge_index']
-        ) : null;
-
-        const validGm = matchedPairs.filter(p =>
-          isFinite(p.erp.gmPct) && isFinite(p.ts.yi_ufe_chem_mom_pct) &&
-          isFinite(p.ts.fx_basket_mom_pct) && isFinite(p.ts.tufe_mom_pct)
-        );
-        const gmRes = validGm.length >= 12 ? fitBrowserOlsHac(
-          validGm.map(p => p.erp.gmPct),
-          validGm.map(p => [p.ts.yi_ufe_chem_mom_pct, p.ts.fx_basket_mom_pct, p.ts.tufe_mom_pct]),
-          ['yi_ufe_chem_mom_pct', 'fx_basket_mom_pct', 'tufe_mom_pct']
-        ) : null;
-
-        if (dsoRes) {
-          DATA.base_params.dso_rate_coef = dsoRes.significant_coefficients.commercial_loan_rate_lag1 ?? 0;
-          DATA.base_params.dso_tufe_coef = dsoRes.significant_coefficients.tufe_mom_pct ?? 0;
-          DATA.base_params.dso_fx_coef = dsoRes.significant_coefficients.fx_basket_mom_pct ?? 0;
-          if (!DATA.stress.econometric_models) DATA.stress.econometric_models = {};
-          DATA.stress.econometric_models.dso_model = dsoRes;
-        }
-        if (diffRes && DATA.stress.econometric_models) {
-          DATA.stress.econometric_models.dso_first_diff_check = diffRes;
-        }
-        if (volRes) {
-          DATA.base_params.vol_rate_coef = volRes.significant_coefficients.commercial_loan_rate_lag1 ?? 0;
-          if (DATA.stress.econometric_models) DATA.stress.econometric_models.sales_volume_model = volRes;
-        }
-        if (gmRes && DATA.stress.econometric_models) {
-          DATA.stress.econometric_models.gross_margin_model = gmRes;
-        }
-        CUSTOM_OLS_STATUS = { mode: 'reestimated', n: matchedPairs.length };
-        olsNote = ` · Canlı Newey-West OLS (${matchedPairs.length} eşleşen ay) yenilendi`;
-      } else {
-        CUSTOM_OLS_STATUS = { mode: 'sector_default', n: matchedPairs.length };
-        olsNote = ` · Eşleşen ay (${matchedPairs.length} &lt; 12) az olduğu için sektör OLS katsayıları korundu`;
+        return;
       }
-
-      statusEl.innerHTML = `<span class="pos"><strong>Yüklendi:</strong> ${file.name} (${rows.length} ay · Son 3 ay ort. Ciro ${fmt(DATA.base_params.base_rev, 1)} M₺ · Brüt Marj %${fmt(DATA.base_params.base_gm_pct, 1)} · DSO ${fmt(DATA.base_params.base_dso, 1)} gün · D&amp;A ${fmt(scaledDa, 1)} M₺, kredi limiti ${scaledCreditLim} M₺, açık FX ${fmt(scaledOpenFx, 1)} M$${olsNote})</span>`;
-
-      initHeaderAndAgent();
-      initDealDefaults();
-      renderTrendChart();
-      onCfoParamChange();
-      recalcDeal();
+      // Tüm zorunlu kolonlar eşleşti: hemen uygula, yine de düzenleme panelini hazır tut
+      openColMapper(tableObj, detected);
+      closeColMapper();
+      const parsedRows = parseRowsWithMapping(tableObj.rows, detected);
+      applyParsedErpRows(parsedRows, tableObj.fileName, tableObj.sheetName);
     } catch (err) {
-      statusEl.innerHTML = `<span class="neg"><strong>Hata:</strong> ${err.message}</span>`;
+      if (statusEl) statusEl.innerHTML = `<span class="neg"><strong>Hata:</strong> ${err.message}</span>`;
     }
   };
-  reader.readAsText(file, 'utf-8');
+  if (isExcel) reader.readAsArrayBuffer(file);
+  else reader.readAsText(file, 'utf-8');
 }
 
 function handleCsvUpload(evt) {
