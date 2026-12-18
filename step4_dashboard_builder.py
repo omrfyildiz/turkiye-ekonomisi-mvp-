@@ -33,25 +33,35 @@ def build_dashboard() -> Path:
     summary_data = json.loads(summary_json.read_text(encoding="utf-8"))
 
     recent = df.tail(3)
+    dso_model_meta = stress_data["econometric_models"]["dso_model"]
+    dso_sig = dso_model_meta.get("significant_coefficients", dso_model_meta["coefficients"])
+    vol_model_meta = stress_data["econometric_models"]["sales_volume_model"]
+    vol_sig = vol_model_meta.get("significant_coefficients", vol_model_meta["coefficients"])
+    base_rev_mn = round(float(recent["revenue_try"].mean() / 1e6), 4)
+    base_da_mn = round(base_rev_mn * 0.02, 2)
+    base_da_tr = f"{base_da_mn:.1f}".replace(".", ",")
+
     base_params = {
-        "base_rev": round(float(recent["revenue_try"].mean() / 1e6), 4),
+        "base_rev": base_rev_mn,
         "base_cogs": round(float(recent["cogs_try"].mean() / 1e6), 4),
         "base_opex": round(float(recent["opex_try"].mean() / 1e6), 4),
+        "base_da": base_da_mn,
         "base_gm_pct": round(float(recent["gross_margin_pct"].mean()), 2),
         "base_dso": round(float(recent["dso_days"].mean()), 1),
         "base_dio": round(float(recent["dio_days"].mean()), 1),
         "base_dpo": round(float(recent["dpo_days"].mean()), 1),
         "base_loan_rate": round(float(recent["commercial_loan_rate"].mean()), 2),
         "base_vol": round(float(recent["sales_volume_ton"].mean()), 1),
-        "dso_rate_coef": float(stress_data["econometric_models"]["dso_model"]["coefficients"].get("commercial_loan_rate_lag1", 0.75)),
-        "dso_tufe_coef": float(stress_data["econometric_models"]["dso_model"]["coefficients"].get("tufe_mom_pct", 0.0)),
-        "dso_fx_coef": float(stress_data["econometric_models"]["dso_model"]["coefficients"].get("fx_basket_mom_pct", 0.0)),
-        "vol_rate_coef": float(stress_data["econometric_models"]["sales_volume_model"]["coefficients"].get("commercial_loan_rate_lag1", 0.0)),
+        "dso_rate_coef": float(dso_sig.get("commercial_loan_rate_lag1", 0.75)),
+        "dso_tufe_coef": float(dso_sig.get("tufe_mom_pct", 0.0)),
+        "dso_fx_coef": float(dso_sig.get("fx_basket_mom_pct", 0.0)),
+        "vol_rate_coef": float(vol_sig.get("commercial_loan_rate_lag1", 0.0)),
     }
 
     wanted_cols = [
         "date", "usd_try", "eur_try", "policy_rate", "commercial_loan_rate",
-        "tufe_yoy_pct", "yi_ufe_yoy_pct", "yi_ufe_chem_yoy_pct",
+        "commercial_loan_rate_lag1", "fx_basket_mom_pct", "tufe_mom_pct",
+        "tufe_yoy_pct", "yi_ufe_yoy_pct", "yi_ufe_chem_yoy_pct", "yi_ufe_chem_mom_pct",
         "kko_rate", "rkge_index", "sue_total_index", "sue_chem_index",
         "gross_margin_pct", "ebitda_margin_pct", "dso_days", "revenue_try"
     ]
@@ -544,7 +554,7 @@ def build_dashboard() -> Path:
       <span>CFO Bilanço Parametreleri &amp; Kendi ERP Verini Yükle</span>
       <button class="print-btn" onclick="resetCfoParams()">Varsayılanlara Sıfırla</button>
     </h2>
-    <div class="cfo-grid">
+    <div class="cfo-grid-3">
       <div class="slider-group" style="margin-bottom:0;">
         <div class="slider-header"><span>İthal Hammadde Payı (% COGS)</span><span id="valImportShare">%72</span></div>
         <input id="slImportShare" type="range" min="30" max="95" step="1" value="72" oninput="onCfoParamChange()" />
@@ -563,7 +573,17 @@ def build_dashboard() -> Path:
       <div class="slider-group" style="margin-bottom:0;">
         <div class="slider-header"><span>Net Açık Döviz Pozisyonu</span><span id="valOpenFx">5,0 M$</span></div>
         <input id="slOpenFx" type="range" min="0" max="25" step="0.5" value="5" oninput="onCfoParamChange()" />
-        <div class="slider-hint">Hedge edilmemiş döviz borç/alacak açığının kur farkı etkisi.</div>
+        <div class="slider-hint">Hedge edilmemiş döviz borç/alacak açığının tek seferlik kur farkı etkisi.</div>
+      </div>
+      <div class="slider-group" style="margin-bottom:0;">
+        <div class="slider-header"><span>Aylık Amortisman &amp; İtfa (D&amp;A)</span><span id="valDa">{base_da_tr} M₺/ay</span></div>
+        <input id="slDa" type="range" min="0" max="20" step="0.5" value="{base_da_mn}" oninput="onCfoParamChange()" />
+        <div class="slider-hint">EBIT ve kurumlar vergisi kalkanı (tax shield) hesabında kullanılır; nakit çıkışı yaratmaz.</div>
+      </div>
+      <div class="slider-group" style="margin-bottom:0;">
+        <div class="slider-header"><span>Mevcut Uzun Vadeli Kredi Faizi</span><span id="valFixedDebtInt">0,0 M₺/ay</span></div>
+        <input id="slFixedDebtInt" type="range" min="0" max="25" step="0.5" value="0" oninput="onCfoParamChange()" />
+        <div class="slider-hint">NWC rotatif kredisi dışındaki mevcut yatırım/taksitli kredilerin aylık faiz gideri.</div>
       </div>
     </div>
     <div class="upload-strip" id="csvDropZone">
@@ -860,23 +880,44 @@ let IS_CUSTOM_COMPANY = false;
 let CUSTOM_ROW_COUNT = 0;
 const DEFAULT_BASE_REV = DATA.base_params.base_rev || 190.13;
 let ACTIVE_DEFAULT_OPEN_FX = 5.0;
+let ACTIVE_DEFAULT_DA = DATA.base_params.base_da || 3.8;
+let CUSTOM_OLS_STATUS = null;
 
 function isDefaultCfoParams() {{
   const cfo = getCfoParams();
   return Math.round(cfo.importShare * 100) === 72
     && Math.round(cfo.creditShare * 100) === 55
     && cfo.nwcMonths === 3
-    && Math.abs(cfo.openFxUsd - ACTIVE_DEFAULT_OPEN_FX) < 0.01;
+    && Math.abs(cfo.openFxUsd - ACTIVE_DEFAULT_OPEN_FX) < 0.01
+    && Math.abs(cfo.daMonthly - ACTIVE_DEFAULT_DA) < 0.05
+    && Math.abs(cfo.fixedDebtInt) < 0.01;
 }}
 
 function renderMethodologyNote() {{
   const el = document.getElementById('methodologyNote');
   if (!el) return;
   const models = DATA.stress?.econometric_models || {{}};
-  const r2Dso = models.dso_model?.r2 ?? 0.93;
-  const r2Gm = models.gross_margin_model?.r2 ?? 0.36;
-  const r2Vol = models.sales_volume_model?.r2 ?? 0.02;
-  el.innerHTML = `<strong>Model Metodolojisi &amp; Güvenilirlik Şeffaflığı:</strong> Tahsilat vadesi (DSO) faiz duyarlılığı 48 aylık ekonometrik OLS regresyonundan gelir (<strong>R² = ${{fmt(r2Dso, 2)}}</strong>, yüksek uyum). Brüt marj (<strong>R² = ${{fmt(r2Gm, 2)}}</strong>) ve satış hacmi (<strong>R² = ${{fmt(r2Vol, 2)}}</strong>) için regresyon açıklayıcılığı düşük olduğundan, simülatör bu kalemlerde kara kutu tahmin yerine <strong>yapısal muhasebe kimliklerini</strong> (ithal COGS payı, sözleşme kur geçişkenliği, NWC devir hızı ve açık döviz pozisyonu) kullanır.`;
+  const dsoM = models.dso_model || {{}};
+  const diffM = models.dso_first_diff_check || {{}};
+  const gmM = models.gross_margin_model || {{}};
+  const volM = models.sales_volume_model || {{}};
+  const r2Dso = dsoM.r_squared ?? dsoM.r2 ?? 0.93;
+  const dwDso = dsoM.durbin_watson ?? 1.69;
+  const r2Gm = gmM.r_squared ?? gmM.r2 ?? 0.43;
+  const r2Vol = volM.r_squared ?? volM.r2 ?? 0.15;
+  const diffCoef = diffM.coefficients?.loan_rate_lag1_diff;
+  const diffP = diffM.p_values?.loan_rate_lag1_diff;
+  const filteredDso = (dsoM.filtered_out_features || []).join(', ') || 'yok';
+  const diffTxt = (diffCoef !== undefined && !isNaN(diffCoef))
+    ? ` · 1. Fark sağlaması (ΔDSO/ΔFaiz<sub>t-1</sub>): <strong>+${{fmt(diffCoef, 2)}}</strong> (p=${{fmt(diffP ?? 0, 3)}})`
+    : '';
+  let customOlsTxt = '';
+  if (CUSTOM_OLS_STATUS?.mode === 'reestimated') {{
+    customOlsTxt = ` <span class="pos"><strong>Tarayıcı İçi Canlı OLS Aktif:</strong> Yüklenen ERP verisinden eşleşen ${{CUSTOM_OLS_STATUS.n}} ay üzerinden Newey-West HAC katsayıları yeniden tahmin edildi.</span>`;
+  }} else if (CUSTOM_OLS_STATUS?.mode === 'sector_default') {{
+    customOlsTxt = ` <span class="warn"><strong>Uyarı:</strong> Eşleşen ay sayısı (${{CUSTOM_OLS_STATUS.n}} &lt; 12) yetersiz olduğundan sektör bazlı DSO/hacim katsayıları korundu.</span>`;
+  }}
+  el.innerHTML = `<strong>Ekonometri &amp; Muhasebe Metodolojisi:</strong> Katsayılar <strong>Newey-West (HAC) dirençli standart hatalar</strong> ve kesin <strong>Student-t</strong> dağılımıyla tahmin edilir; <strong>p &gt; 0,10</strong> olan anlamsız değişkenler (DSO filtrelenen: <code>${{filteredDso}}</code>) stres simülasyonuna sıfır ağırlıkla alınır. DSO seviye uyumu <strong>R² = ${{fmt(r2Dso, 2)}}</strong> (DW = ${{fmt(dwDso, 2)}})${{diffTxt}}. Brüt marj (<strong>R² = ${{fmt(r2Gm, 2)}}</strong>) ve satış hacmi (KKO/RKGE/Kimya SÜE, <strong>R² = ${{fmt(r2Vol, 2)}}</strong>) için kara kutu tahmin yerine <strong>yapısal muhasebe kimlikleri</strong> kullanılır.${{customOlsTxt}}<br/><strong>Muhasebe Notları:</strong> (1) Brüt kâr marjı <strong>yenileme maliyeti (replacement cost)</strong> bazlıdır; gerçek bilançoda FIFO stoklar nedeniyle kur şokunun ilk ayında kâğıt üstü stok kârı oluşabilir, ancak marj aşınması stok yenilenirken nakde yansır. (2) <strong>D&amp;A</strong> yalnızca EBIT ve çeyreklik %22 kurumlar vergisi kalkanını etkiler, nakit akışından (OCF) düşülmez. (3) Bilanço kur farkı <strong>tek seferlik stok</strong> etkisidir; aylık EBT akışına eklenmez, <strong>Çeyreklik Net EBT (3 Ay Akış + Kur Farkı)</strong> satırında ayrı izlenir.`;
 }}
 
 function renderAgentSection() {{
@@ -1060,7 +1101,9 @@ function getCfoParams() {{
   const creditShare = Number(document.getElementById('slCreditShare')?.value ?? 55) / 100.0;
   const nwcMonths = Number(document.getElementById('slNwcMonths')?.value ?? 3);
   const openFxUsd = Number(document.getElementById('slOpenFx')?.value ?? 5.0);
-  return {{ importShare, creditShare, nwcMonths, openFxUsd }};
+  const daMonthly = Number(document.getElementById('slDa')?.value ?? ACTIVE_DEFAULT_DA);
+  const fixedDebtInt = Number(document.getElementById('slFixedDebtInt')?.value ?? 0.0);
+  return {{ importShare, creditShare, nwcMonths, openFxUsd, daMonthly, fixedDebtInt }};
 }}
 
 function computeScenario(fxPct, ratePp, ppiPct, passPct, dsoCutDays, churnPct=0) {{
@@ -1082,6 +1125,7 @@ function computeScenario(fxPct, ratePp, ppiPct, passPct, dsoCutDays, churnPct=0)
   const gmPct = (gp / rev) * 100.0;
   const opex = b.base_opex * (1.0 + 0.65 * (cpiPct / 100.0) + 0.35 * (ppiPct / 100.0));
   const ebitda = gp - opex;
+  const ebit = ebitda - cfo.daMonthly;
 
   const deltaDso = b.dso_rate_coef * ratePp + b.dso_tufe_coef * cpiPct + b.dso_fx_coef * fxPct + dsoCutDays;
   const dso = Math.min(Math.max(b.base_dso + deltaDso, 55.0), 145.0);
@@ -1093,16 +1137,21 @@ function computeScenario(fxPct, ratePp, ppiPct, passPct, dsoCutDays, churnPct=0)
   const baseNwc = (b.base_rev / 30.0) * b.base_dso + (b.base_cogs / 30.0) * b.base_dio - (b.base_cogs / 30.0) * b.base_dpo;
 
   const loanRate = Math.max(b.base_loan_rate + ratePp, 10.0);
-  const finCost = nwc * cfo.creditShare * ((loanRate / 100.0) / 12.0);
-  const ebt = ebitda - finCost;
+  const nwcFinCost = nwc * cfo.creditShare * ((loanRate / 100.0) / 12.0);
+  const finCost = nwcFinCost + cfo.fixedDebtInt;
+  const ebt = ebit - finCost;
   const nwcShock = (nwc - baseNwc) / cfo.nwcMonths;
   const ocf = ebitda - finCost - nwcShock;
 
   const latestUsd = DATA.summary.latest_month_snapshot.usd_try || 50.0;
   const fxBalanceImpact = -(cfo.openFxUsd * latestUsd * (fxPct / 100.0));
-  const netAfterFx = ebt + fxBalanceImpact;
+  const quarterlyEbtAfterFx = 3.0 * ebt + fxBalanceImpact;
 
-  return {{ vol: simVol, rev, cogs, gp, gmPct, ebitda, dso, ccc, nwc, finCost, ebt, ocf, fxBalanceImpact, netAfterFx }};
+  return {{
+    vol: simVol, rev, cogs, gp, gmPct, ebitda, da: cfo.daMonthly, ebit,
+    dso, ccc, nwc, nwcFinCost, finCost, ebt, ocf, fxBalanceImpact,
+    quarterlyEbtAfterFx, netAfterFx: quarterlyEbtAfterFx
+  }};
 }}
 
 let BASE_SIM = computeScenario(0, 0, 0, 55, 0, 0);
@@ -1114,6 +1163,10 @@ function onCfoParamChange() {{
   document.getElementById('valCreditShare').textContent = `%${{Math.round(cfo.creditShare * 100)}}`;
   document.getElementById('valNwcMonths').textContent = `${{cfo.nwcMonths}} ay`;
   document.getElementById('valOpenFx').textContent = `${{fmt(cfo.openFxUsd, 1)}} M$`;
+  const valDaEl = document.getElementById('valDa');
+  if (valDaEl) valDaEl.textContent = `${{fmt(cfo.daMonthly, 1)}} M₺/ay`;
+  const valFixedEl = document.getElementById('valFixedDebtInt');
+  if (valFixedEl) valFixedEl.textContent = `${{fmt(cfo.fixedDebtInt, 1)}} M₺/ay`;
   const hintImp = document.getElementById('hintImportSharePct');
   if (hintImp) hintImp.textContent = `%${{impPct}}`;
   BASE_SIM = computeScenario(0, 0, 0, 55, 0, 0);
@@ -1126,6 +1179,10 @@ function resetCfoParams() {{
   document.getElementById('slCreditShare').value = 55;
   document.getElementById('slNwcMonths').value = 3;
   document.getElementById('slOpenFx').value = ACTIVE_DEFAULT_OPEN_FX;
+  const slDa = document.getElementById('slDa');
+  if (slDa) slDa.value = ACTIVE_DEFAULT_DA;
+  const slFixed = document.getElementById('slFixedDebtInt');
+  if (slFixed) slFixed.value = 0;
   onCfoParamChange();
 }}
 
@@ -1201,13 +1258,14 @@ function recalculate() {{
     const zeroShockNote = (fx === 0 && rate === 0 && ppi === 0)
       ? ' · <em>Baz Senaryo (0 şok) seçili — kur ve NWC şok etkisini görmek için A, B veya C stres senaryosunu seçin.</em>'
       : '';
-    cfoStrip.innerHTML = `<strong>Aktif Bilanço Etkisi:</strong> İthal Girdi <strong>%${{Math.round(cfo.importShare * 100)}}</strong> · NWC Kredi Finansmanı <strong>${{fmt(sim.finCost, 2)}} M₺/ay</strong> · NWC Şok Yayılımı <strong>${{fmtSigned(-nwcMonthly, 2, ' M₺/ay')}}</strong> (${{cfo.nwcMonths}} ay) · Bilanço Açık FX Kur Farkı <strong class="${{sim.fxBalanceImpact < 0 ? 'neg' : 'pos'}}">${{fmtSigned(sim.fxBalanceImpact, 1, ' M₺')}}</strong>${{zeroShockNote}}`;
+    const fixedNote = cfo.fixedDebtInt > 0 ? ` (+${{fmt(cfo.fixedDebtInt, 1)}} sabit borç)` : '';
+    cfoStrip.innerHTML = `<strong>Aktif Bilanço Etkisi:</strong> İthal Girdi <strong>%${{Math.round(cfo.importShare * 100)}}</strong> · D&amp;A <strong>${{fmt(cfo.daMonthly, 1)}} M₺/ay</strong> · Toplam Fin. Maliyeti <strong>${{fmt(sim.finCost, 2)}} M₺/ay</strong>${{fixedNote}} · NWC Yayılımı <strong>${{fmtSigned(-nwcMonthly, 2, ' M₺/ay')}}</strong> (${{cfo.nwcMonths}} ay) · Bilanço FX Stok Etkisi <strong class="${{sim.fxBalanceImpact < 0 ? 'neg' : 'pos'}}">${{fmtSigned(sim.fxBalanceImpact, 1, ' M₺')}}</strong>${{zeroShockNote}}`;
   }}
 
   const kpis = [
     {{ label: 'Güncel USD / TRY', value: fmt(latest.usd_try, 2) + ' ₺', delta: 'EUR/TRY: ' + fmt(latest.eur_try, 2) + ' ₺', cls: '' }},
-    {{ label: 'Simüle Brüt Marj', value: '%' + fmt(sim.gmPct, 1), delta: formatDeltaText(sim.gmPct - BASE_SIM.gmPct, 1, ' puan'), cls: Math.abs(sim.gmPct - BASE_SIM.gmPct) < 0.01 ? '' : (sim.gmPct >= BASE_SIM.gmPct ? 'pos' : 'neg') }},
-    {{ label: 'Simüle Aylık FAVÖK', value: fmt(sim.ebitda, 2) + ' M₺', delta: formatDeltaText(sim.ebitda - BASE_SIM.ebitda, 2, ' M₺'), cls: Math.abs(sim.ebitda - BASE_SIM.ebitda) < 0.01 ? '' : (sim.ebitda >= BASE_SIM.ebitda ? 'pos' : 'neg') }},
+    {{ label: 'Brüt Marj (Yenileme)', value: '%' + fmt(sim.gmPct, 1), delta: formatDeltaText(sim.gmPct - BASE_SIM.gmPct, 1, ' puan'), cls: Math.abs(sim.gmPct - BASE_SIM.gmPct) < 0.01 ? '' : (sim.gmPct >= BASE_SIM.gmPct ? 'pos' : 'neg') }},
+    {{ label: 'Simüle Aylık FAVÖK', value: fmt(sim.ebitda, 2) + ' M₺', delta: 'EBIT (FAVÖK−D&A): ' + fmt(sim.ebit, 2) + ' M₺', cls: Math.abs(sim.ebitda - BASE_SIM.ebitda) < 0.01 ? '' : (sim.ebitda >= BASE_SIM.ebitda ? 'pos' : 'neg') }},
     {{ label: 'Simüle DSO Vadesi', value: fmt(sim.dso, 1) + ' gün', delta: formatDeltaText(sim.dso - BASE_SIM.dso, 1, ' gün'), cls: Math.abs(sim.dso - BASE_SIM.dso) < 0.01 ? '' : (sim.dso <= BASE_SIM.dso ? 'pos' : 'neg') }},
     {{ label: 'Aylık Fin. Maliyeti', value: fmt(sim.finCost, 2) + ' M₺', delta: formatDeltaText(sim.finCost - BASE_SIM.finCost, 2, ' M₺'), cls: Math.abs(sim.finCost - BASE_SIM.finCost) < 0.01 ? '' : (sim.finCost <= BASE_SIM.finCost ? 'pos' : 'neg') }},
     {{ label: 'İşletme Nakit Akışı', value: fmt(sim.ocf, 2) + ' M₺', delta: formatDeltaText(sim.ocf - BASE_SIM.ocf, 2, ' M₺'), cls: sim.ocf >= 0 ? 'pos' : 'neg' }},
@@ -1225,14 +1283,16 @@ function recalculate() {{
   const rows = [
     ['Satış Hacmi (Ton)', BASE_SIM.vol, sim.vol, true],
     ['Aylık Ciro (M TL)', BASE_SIM.rev, sim.rev, true],
-    ['Brüt Kâr Marjı (%)', BASE_SIM.gmPct, sim.gmPct, true],
+    ['Brüt Kâr Marjı — Yenileme Maliyeti (%)', BASE_SIM.gmPct, sim.gmPct, true],
     ['Aylık FAVÖK (M TL)', BASE_SIM.ebitda, sim.ebitda, true],
+    ['Aylık Faaliyet Kârı — EBIT (FAVÖK − D&A)', BASE_SIM.ebit, sim.ebit, true],
     ['Tahsilat Vadesi — DSO (Gün)', BASE_SIM.dso, sim.dso, false],
     ['Net İşletme Sermayesi (M TL)', BASE_SIM.nwc, sim.nwc, false],
-    ['Aylık Finansman Maliyeti (M TL)', BASE_SIM.finCost, sim.finCost, false],
-    ['İşletme Nakit Akışı (M TL)', BASE_SIM.ocf, sim.ocf, true],
-    ['Bilanço Kur Farkı — Açık Pozisyon (M TL)', BASE_SIM.fxBalanceImpact, sim.fxBalanceImpact, true],
-    ['Kur Farkı Sonrası Net EBT (M TL)', BASE_SIM.netAfterFx, sim.netAfterFx, true],
+    ['Toplam Aylık Finansman Maliyeti (NWC + Sabit Borç)', BASE_SIM.finCost, sim.finCost, false],
+    ['Aylık Vergi Öncesi Kâr — EBT (Saf Akış)', BASE_SIM.ebt, sim.ebt, true],
+    ['İşletme Nakit Akışı — OCF (M TL)', BASE_SIM.ocf, sim.ocf, true],
+    ['Bilanço Kur Farkı — Tek Seferlik Stok (M TL)', BASE_SIM.fxBalanceImpact, sim.fxBalanceImpact, true],
+    ['Çeyreklik Net EBT (3 Ay Akış + Kur Farkı)', BASE_SIM.quarterlyEbtAfterFx, sim.quarterlyEbtAfterFx, true],
   ];
   document.getElementById('simTableBody').innerHTML = rows.map(([label, bVal, sVal, higherBetter]) => {{
     const diff = sVal - bVal;
@@ -1288,10 +1348,10 @@ function renderCashProjection(sim) {{
   for (let m = 1; m <= 12; m++) {{
     const seas = SEASONALITY_12M[m - 1];
     const mEbitda = sim.ebitda * seas;
-    const mFinCost = sim.finCost * (0.85 + 0.15 * seas);
-    const mEbt = mEbitda - mFinCost;
+    const mFinCost = sim.nwcFinCost * (0.85 + 0.15 * seas) + cfo.fixedDebtInt;
+    const mEbt = (mEbitda - cfo.daMonthly) - mFinCost;
     qtrEbtAcc += mEbt;
-    // Çeyreklik geçici kurumlar vergisi / KDV zamanlama çıkışı (Ay 3, 6, 9, 12)
+    // Çeyreklik geçici kurumlar vergisi (D&A vergi kalkanı sonrası gerçek EBT üzerinden %22)
     let taxOutflow = 0;
     if (m % 3 === 0) {{
       taxOutflow = qtrEbtAcc > 0 ? qtrEbtAcc * 0.22 : 0;
@@ -1330,7 +1390,7 @@ function renderCashProjection(sim) {{
     {{ label: '12. Ay Kümülatif Nakit', value: `${{fmt(finalCash, 1)}} M₺`, delta: `En düşük bakiye: ${{fmt(minCumCash, 1)}} M₺`, cls: finalCash >= 0 ? 'pos' : 'neg' }},
     {{ label: 'Pik Kredi İhtiyacı', value: `${{fmt(maxCreditNeed, 1)}} M₺`, delta: `Banka limiti: ${{fmt(creditLimit, 0)}} M₺`, cls: breachAmt > 0 ? 'neg' : 'pos' }},
     {{ label: 'Maks. Limit Doluluğu', value: `%${{fmt(utilPct, 0)}}`, delta: breachAmt > 0 ? `+${{fmt(breachAmt, 1)}} M₺ ek limit gerekli` : `${{fmt(creditLimit - maxCreditNeed, 1)}} M₺ boş kapasite`, cls: utilPct > 100 ? 'neg' : (utilPct >= 85 ? 'warn' : 'pos') }},
-    {{ label: 'İlk Limit Aşımı', value: firstBreachMonth ? `${{firstBreachMonth}}. Ay` : 'Aşım Yok', delta: 'Mevsimsellik + vergi + itfa dahil', cls: firstBreachMonth ? 'neg' : 'pos' }},
+    {{ label: 'İlk Limit Aşımı', value: firstBreachMonth ? `${{firstBreachMonth}}. Ay` : 'Aşım Yok', delta: 'Mevsimsellik + D&A vergi kalkanı + itfa', cls: firstBreachMonth ? 'neg' : 'pos' }},
   ].map(k => `
     <div class="deal-kpi">
       <div class="kpi-label">${{k.label}}</div>
@@ -1395,10 +1455,10 @@ function renderCashProjection(sim) {{
 function renderBarChart(sim) {{
   const svg = document.getElementById('barChart');
   const metrics = [
-    {{ name: 'FAVÖK', base: BASE_SIM.ebitda, sim: sim.ebitda }},
-    {{ name: 'Finansman Mal.', base: -BASE_SIM.finCost, sim: -sim.finCost }},
-    {{ name: 'Nakit Akışı', base: BASE_SIM.ocf, sim: sim.ocf }},
-    {{ name: 'Kur Farkı (FX)', base: BASE_SIM.fxBalanceImpact, sim: sim.fxBalanceImpact }},
+    {{ name: 'FAVÖK (Akış)', base: BASE_SIM.ebitda, sim: sim.ebitda }},
+    {{ name: 'Aylık EBT (Akış)', base: BASE_SIM.ebt, sim: sim.ebt }},
+    {{ name: 'Nakit Akışı (OCF)', base: BASE_SIM.ocf, sim: sim.ocf }},
+    {{ name: 'Kur Farkı (Stok)', base: BASE_SIM.fxBalanceImpact, sim: sim.fxBalanceImpact }},
   ];
   const allVals = metrics.flatMap(m => [m.base, m.sim, 0]);
   const minV = Math.min(...allVals, -20);
@@ -1763,6 +1823,190 @@ function parseCsvText(text) {{
   return parsed;
 }}
 
+// --- Tarayıcı İçi Saf JS OLS + Newey-West (HAC) + Kesin Student-t ---
+function _logGammaJs(z) {{
+  const g = 7;
+  const p = [
+    0.99999999999980993, 676.5203681218851, -1259.1392167224028,
+    771.32342877765313, -176.61502916214059, 12.507343278686905,
+    -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7
+  ];
+  if (z < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * z)) - _logGammaJs(1 - z);
+  z -= 1;
+  let x = p[0];
+  for (let i = 1; i < g + 2; i++) x += p[i] / (z + i);
+  const t = z + g + 0.5;
+  return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
+}}
+
+function _betacfJs(a, b, x) {{
+  const maxIter = 200, eps = 3e-12, fpmin = 1e-30;
+  let qab = a + b, qap = a + 1, qam = a - 1;
+  let c = 1, d = 1 - qab * x / qap;
+  if (Math.abs(d) < fpmin) d = fpmin;
+  d = 1 / d;
+  let h = d;
+  for (let m = 1; m <= maxIter; m++) {{
+    const m2 = 2 * m;
+    let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+    d = 1 + aa * d; if (Math.abs(d) < fpmin) d = fpmin;
+    c = 1 + aa / c; if (Math.abs(c) < fpmin) c = fpmin;
+    d = 1 / d;
+    h *= d * c;
+    aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+    d = 1 + aa * d; if (Math.abs(d) < fpmin) d = fpmin;
+    c = 1 + aa / c; if (Math.abs(c) < fpmin) c = fpmin;
+    d = 1 / d;
+    const del = d * c;
+    h *= del;
+    if (Math.abs(del - 1) < eps) break;
+  }}
+  return h;
+}}
+
+function _regIncBetaJs(x, a, b) {{
+  if (x <= 0) return 0;
+  if (x >= 1) return 1;
+  const bt = Math.exp(_logGammaJs(a + b) - _logGammaJs(a) - _logGammaJs(b) + a * Math.log(x) + b * Math.log(1 - x));
+  if (x < (a + 1) / (a + b + 2)) return bt * _betacfJs(a, b, x) / a;
+  return 1 - bt * _betacfJs(b, a, 1 - x) / b;
+}}
+
+function _twoSidedTPJs(tStat, df) {{
+  if (!isFinite(tStat) || df <= 0) return 1.0;
+  const x = df / (df + tStat * tStat);
+  return Math.min(1.0, Math.max(0.0, _regIncBetaJs(x, df / 2, 0.5)));
+}}
+
+function _invertMatrixJs(M) {{
+  const n = M.length;
+  const A = M.map((row, i) => [...row, ...Array.from({{ length: n }}, (_, j) => (i === j ? 1 : 0))]);
+  for (let col = 0; col < n; col++) {{
+    let pivot = col;
+    for (let r = col + 1; r < n; r++) {{
+      if (Math.abs(A[r][col]) > Math.abs(A[pivot][col])) pivot = r;
+    }}
+    if (Math.abs(A[pivot][col]) < 1e-12) return null;
+    [A[col], A[pivot]] = [A[pivot], A[col]];
+    const div = A[col][col];
+    for (let j = 0; j < 2 * n; j++) A[col][j] /= div;
+    for (let r = 0; r < n; r++) {{
+      if (r === col) continue;
+      const f = A[r][col];
+      for (let j = 0; j < 2 * n; j++) A[r][j] -= f * A[col][j];
+    }}
+  }}
+  return A.map(row => row.slice(n));
+}}
+
+function fitBrowserOlsHac(yArr, XRows, featureNames, alpha = 0.10, maxlags = 3) {{
+  const n = yArr.length;
+  const k = featureNames.length + 1;
+  if (n <= k + 2) return null;
+  const X = XRows.map(r => [1, ...r]);
+
+  // XtX ve Xty
+  const XtX = Array.from({{ length: k }}, () => Array(k).fill(0));
+  const Xty = Array(k).fill(0);
+  for (let i = 0; i < n; i++) {{
+    for (let a = 0; a < k; a++) {{
+      Xty[a] += X[i][a] * yArr[i];
+      for (let b = 0; b < k; b++) XtX[a][b] += X[i][a] * X[i][b];
+    }}
+  }}
+  const XtXInv = _invertMatrixJs(XtX);
+  if (!XtXInv) return null;
+
+  const beta = Array(k).fill(0);
+  for (let a = 0; a < k; a++) {{
+    for (let b = 0; b < k; b++) beta[a] += XtXInv[a][b] * Xty[b];
+  }}
+
+  const yMean = yArr.reduce((s, v) => s + v, 0) / n;
+  let ssRes = 0, ssTot = 0, dwNum = 0;
+  const resid = Array(n).fill(0);
+  for (let i = 0; i < n; i++) {{
+    let yHat = 0;
+    for (let a = 0; a < k; a++) yHat += X[i][a] * beta[a];
+    resid[i] = yArr[i] - yHat;
+    ssRes += resid[i] * resid[i];
+    ssTot += (yArr[i] - yMean) ** 2;
+    if (i > 0) dwNum += (resid[i] - resid[i - 1]) ** 2;
+  }}
+  const r2 = ssTot > 0 ? 1 - ssRes / ssTot : 0;
+  const dw = ssRes > 0 ? dwNum / ssRes : 2.0;
+
+  // Newey-West (HAC) Bartlett çekirdekli kovaryans matrisi
+  const L = Math.min(maxlags, Math.max(1, Math.floor(n / 4)));
+  const S = Array.from({{ length: k }}, () => Array(k).fill(0));
+  for (let i = 0; i < n; i++) {{
+    const e2 = resid[i] * resid[i];
+    for (let a = 0; a < k; a++) {{
+      for (let b = 0; b < k; b++) S[a][b] += e2 * X[i][a] * X[i][b];
+    }}
+  }}
+  for (let lag = 1; lag <= L; lag++) {{
+    const w = 1 - lag / (L + 1);
+    for (let i = lag; i < n; i++) {{
+      const ee = resid[i] * resid[i - lag];
+      for (let a = 0; a < k; a++) {{
+        for (let b = 0; b < k; b++) {{
+          S[a][b] += w * ee * (X[i][a] * X[i - lag][b] + X[i - lag][a] * X[i][b]);
+        }}
+      }}
+    }}
+  }}
+  const dofScale = n / Math.max(n - k, 1);
+  // cov = dofScale * XtXInv * S * XtXInv
+  const tmp = Array.from({{ length: k }}, () => Array(k).fill(0));
+  for (let a = 0; a < k; a++) {{
+    for (let b = 0; b < k; b++) {{
+      for (let c = 0; c < k; c++) tmp[a][b] += XtXInv[a][c] * S[c][b];
+    }}
+  }}
+  const cov = Array.from({{ length: k }}, () => Array(k).fill(0));
+  for (let a = 0; a < k; a++) {{
+    for (let b = 0; b < k; b++) {{
+      for (let c = 0; c < k; c++) cov[a][b] += tmp[a][c] * XtXInv[c][b];
+      cov[a][b] *= dofScale;
+    }}
+  }}
+
+  const df = n - k;
+  const coefficients = {{ intercept: Number(beta[0].toFixed(4)) }};
+  const significant_coefficients = {{ intercept: Number(beta[0].toFixed(4)) }};
+  const p_values = {{}};
+  const filtered_out_features = [];
+  const p0 = _twoSidedTPJs(beta[0] / Math.sqrt(Math.max(cov[0][0], 1e-18)), df);
+  p_values.intercept = Number(p0.toFixed(4));
+
+  featureNames.forEach((name, idx) => {{
+    const cVal = beta[idx + 1];
+    const se = Math.sqrt(Math.max(cov[idx + 1][idx + 1], 1e-18));
+    const pVal = _twoSidedTPJs(cVal / se, df);
+    coefficients[name] = Number(cVal.toFixed(4));
+    p_values[name] = Number(pVal.toFixed(4));
+    if (pVal <= alpha) {{
+      significant_coefficients[name] = Number(cVal.toFixed(4));
+    }} else {{
+      significant_coefficients[name] = 0.0;
+      filtered_out_features.push(name);
+    }}
+  }});
+
+  return {{
+    n_obs: n,
+    r_squared: Number(r2.toFixed(4)),
+    r2: Number(r2.toFixed(4)),
+    durbin_watson: Number(dw.toFixed(3)),
+    hac_maxlags: L,
+    coefficients,
+    significant_coefficients,
+    p_values,
+    filtered_out_features,
+  }};
+}}
+
 function applyUploadedCsv(file) {{
   const statusEl = document.getElementById('csvUploadStatus');
   const reader = new FileReader();
@@ -1781,6 +2025,7 @@ function applyUploadedCsv(file) {{
       DATA.base_params.base_vol = avg(recent, r => r.vol);
 
       const byYm = new Map(rows.map(r => [r.date.slice(0, 7), r]));
+      const matchedPairs = [];
       DATA.timeseries.forEach(tsRow => {{
         const match = byYm.get(tsRow.date.slice(0, 7));
         if (match) {{
@@ -1788,6 +2033,7 @@ function applyUploadedCsv(file) {{
           tsRow.ebitda_margin_pct = Number(match.ebitdaPct.toFixed(2));
           tsRow.dso_days = Number(match.dso.toFixed(1));
           tsRow.revenue_mn_try = Number((match.rev / 1e6).toFixed(2));
+          matchedPairs.push({{ ts: tsRow, erp: match }});
         }}
       }});
 
@@ -1795,21 +2041,93 @@ function applyUploadedCsv(file) {{
       IS_CUSTOM_COMPANY = true;
       CUSTOM_ROW_COUNT = rows.length;
 
-      // Şirket ciro ölçeğine göre bilanço, kredi limiti ve teklif sürgülerini uyarla
+      // Şirket ciro ölçeğine göre bilanço, D&A, kredi limiti ve teklif sürgülerini uyarla
       const revScale = Math.max(DATA.base_params.base_rev / DEFAULT_BASE_REV, 0.15);
       const scaledOpenFx = Math.min(Math.max(Math.round((5.0 * revScale) * 2) / 2, 0.5), 25);
+      const scaledDa = Math.min(Math.max(Math.round((DATA.base_params.base_rev * 0.02) * 2) / 2, 0.5), 20);
       const scaledCreditLim = Math.min(Math.max(Math.round((450 * revScale) / 25) * 25, 100), 1200);
       const scaledInitCash = Math.min(Math.max(Math.round((50 * revScale) / 5) * 5, 5), 300);
       const scaledDebtRepay = Math.min(Math.max(Math.round(8 * revScale), 1), 50);
       const scaledDealAmt = Math.min(Math.max(Math.round((10 * revScale) * 2) / 2, 1), 50);
       ACTIVE_DEFAULT_OPEN_FX = scaledOpenFx;
+      ACTIVE_DEFAULT_DA = scaledDa;
+      DATA.base_params.base_da = scaledDa;
       document.getElementById('slOpenFx').value = scaledOpenFx;
+      document.getElementById('slDa').value = scaledDa;
       document.getElementById('slCreditLimit').value = scaledCreditLim;
       document.getElementById('slInitCash').value = scaledInitCash;
       document.getElementById('slDebtRepay').value = scaledDebtRepay;
       document.getElementById('slDealAmt').value = scaledDealAmt;
 
-      statusEl.innerHTML = `<span class="pos"><strong>Yüklendi:</strong> ${{file.name}} (${{rows.length}} ay · Son 3 ay ort. Ciro ${{fmt(DATA.base_params.base_rev, 1)}} M₺ · Brüt Marj %${{fmt(DATA.base_params.base_gm_pct, 1)}} · DSO ${{fmt(DATA.base_params.base_dso, 1)}} gün · Kredi limiti ${{scaledCreditLim}} M₺, açık FX ${{fmt(scaledOpenFx, 1)}} M$ olarak ölçeklendi)</span>`;
+      // Tarayıcı içi canlı Newey-West HAC OLS yeniden tahmini (>= 12 eşleşen ay)
+      let olsNote = '';
+      if (matchedPairs.length >= 12) {{
+        const validDso = matchedPairs.filter(p =>
+          isFinite(p.erp.dso) && isFinite(p.ts.commercial_loan_rate_lag1) &&
+          isFinite(p.ts.tufe_mom_pct) && isFinite(p.ts.fx_basket_mom_pct)
+        );
+        const dsoRes = validDso.length >= 12 ? fitBrowserOlsHac(
+          validDso.map(p => p.erp.dso),
+          validDso.map(p => [p.ts.commercial_loan_rate_lag1, p.ts.tufe_mom_pct, p.ts.fx_basket_mom_pct]),
+          ['commercial_loan_rate_lag1', 'tufe_mom_pct', 'fx_basket_mom_pct']
+        ) : null;
+
+        // 1. Fark sağlaması (ΔDSO ~ ΔFaiz(t-1) + ΔKur)
+        const diffY = [], diffX = [];
+        for (let i = 1; i < validDso.length; i++) {{
+          diffY.push(validDso[i].erp.dso - validDso[i - 1].erp.dso);
+          diffX.push([
+            validDso[i].ts.commercial_loan_rate_lag1 - validDso[i - 1].ts.commercial_loan_rate_lag1,
+            validDso[i].ts.fx_basket_mom_pct - validDso[i - 1].ts.fx_basket_mom_pct,
+          ]);
+        }}
+        const diffRes = diffY.length >= 10 ? fitBrowserOlsHac(diffY, diffX, ['loan_rate_lag1_diff', 'fx_basket_diff']) : null;
+
+        const validVol = matchedPairs.filter(p =>
+          isFinite(p.erp.vol) && isFinite(p.ts.commercial_loan_rate_lag1) &&
+          isFinite(p.ts.sue_chem_index) && isFinite(p.ts.kko_rate) && isFinite(p.ts.rkge_index)
+        );
+        const volRes = validVol.length >= 12 ? fitBrowserOlsHac(
+          validVol.map(p => p.erp.vol),
+          validVol.map(p => [p.ts.commercial_loan_rate_lag1, p.ts.sue_chem_index, p.ts.kko_rate, p.ts.rkge_index]),
+          ['commercial_loan_rate_lag1', 'sue_chem_index', 'kko_rate', 'rkge_index']
+        ) : null;
+
+        const validGm = matchedPairs.filter(p =>
+          isFinite(p.erp.gmPct) && isFinite(p.ts.yi_ufe_chem_mom_pct) &&
+          isFinite(p.ts.fx_basket_mom_pct) && isFinite(p.ts.tufe_mom_pct)
+        );
+        const gmRes = validGm.length >= 12 ? fitBrowserOlsHac(
+          validGm.map(p => p.erp.gmPct),
+          validGm.map(p => [p.ts.yi_ufe_chem_mom_pct, p.ts.fx_basket_mom_pct, p.ts.tufe_mom_pct]),
+          ['yi_ufe_chem_mom_pct', 'fx_basket_mom_pct', 'tufe_mom_pct']
+        ) : null;
+
+        if (dsoRes) {{
+          DATA.base_params.dso_rate_coef = dsoRes.significant_coefficients.commercial_loan_rate_lag1 ?? 0;
+          DATA.base_params.dso_tufe_coef = dsoRes.significant_coefficients.tufe_mom_pct ?? 0;
+          DATA.base_params.dso_fx_coef = dsoRes.significant_coefficients.fx_basket_mom_pct ?? 0;
+          if (!DATA.stress.econometric_models) DATA.stress.econometric_models = {{}};
+          DATA.stress.econometric_models.dso_model = dsoRes;
+        }}
+        if (diffRes && DATA.stress.econometric_models) {{
+          DATA.stress.econometric_models.dso_first_diff_check = diffRes;
+        }}
+        if (volRes) {{
+          DATA.base_params.vol_rate_coef = volRes.significant_coefficients.commercial_loan_rate_lag1 ?? 0;
+          if (DATA.stress.econometric_models) DATA.stress.econometric_models.sales_volume_model = volRes;
+        }}
+        if (gmRes && DATA.stress.econometric_models) {{
+          DATA.stress.econometric_models.gross_margin_model = gmRes;
+        }}
+        CUSTOM_OLS_STATUS = {{ mode: 'reestimated', n: matchedPairs.length }};
+        olsNote = ` · Canlı Newey-West OLS (${{matchedPairs.length}} eşleşen ay) yenilendi`;
+      }} else {{
+        CUSTOM_OLS_STATUS = {{ mode: 'sector_default', n: matchedPairs.length }};
+        olsNote = ` · Eşleşen ay (${{matchedPairs.length}} &lt; 12) az olduğu için sektör OLS katsayıları korundu`;
+      }}
+
+      statusEl.innerHTML = `<span class="pos"><strong>Yüklendi:</strong> ${{file.name}} (${{rows.length}} ay · Son 3 ay ort. Ciro ${{fmt(DATA.base_params.base_rev, 1)}} M₺ · Brüt Marj %${{fmt(DATA.base_params.base_gm_pct, 1)}} · DSO ${{fmt(DATA.base_params.base_dso, 1)}} gün · D&amp;A ${{fmt(scaledDa, 1)}} M₺, kredi limiti ${{scaledCreditLim}} M₺, açık FX ${{fmt(scaledOpenFx, 1)}} M$${{olsNote}})</span>`;
 
       initHeaderAndAgent();
       initDealDefaults();
@@ -2124,11 +2442,15 @@ function buildScenarioSnapshot(name, params, cfoOverride=null) {{
   const prevCredit = document.getElementById('slCreditShare').value;
   const prevNwc = document.getElementById('slNwcMonths').value;
   const prevOpenFx = document.getElementById('slOpenFx').value;
+  const prevDa = document.getElementById('slDa').value;
+  const prevFixedInt = document.getElementById('slFixedDebtInt').value;
   if (cfoOverride) {{
     document.getElementById('slImportShare').value = Math.round(cfo.importShare * 100);
     document.getElementById('slCreditShare').value = Math.round(cfo.creditShare * 100);
     document.getElementById('slNwcMonths').value = cfo.nwcMonths;
     document.getElementById('slOpenFx').value = cfo.openFxUsd;
+    document.getElementById('slDa').value = cfo.daMonthly ?? ACTIVE_DEFAULT_DA;
+    document.getElementById('slFixedDebtInt').value = cfo.fixedDebtInt ?? 0;
   }}
   const sim = computeScenario(params.fx, params.rate, params.ppi, params.pass, params.dsoCut, params.churn);
   if (cfoOverride) {{
@@ -2136,6 +2458,8 @@ function buildScenarioSnapshot(name, params, cfoOverride=null) {{
     document.getElementById('slCreditShare').value = prevCredit;
     document.getElementById('slNwcMonths').value = prevNwc;
     document.getElementById('slOpenFx').value = prevOpenFx;
+    document.getElementById('slDa').value = prevDa;
+    document.getElementById('slFixedDebtInt').value = prevFixedInt;
   }}
   return {{
     id: Date.now() + Math.floor(Math.random() * 10000),
@@ -2150,12 +2474,15 @@ function buildScenarioSnapshot(name, params, cfoOverride=null) {{
       rev: sim.rev,
       gmPct: sim.gmPct,
       ebitda: sim.ebitda,
+      ebit: sim.ebit,
+      ebt: sim.ebt,
       dso: sim.dso,
       nwc: sim.nwc,
       finCost: sim.finCost,
       ocf: sim.ocf,
       fxBalanceImpact: sim.fxBalanceImpact,
-      netAfterFx: sim.netAfterFx,
+      quarterlyEbtAfterFx: sim.quarterlyEbtAfterFx,
+      netAfterFx: sim.quarterlyEbtAfterFx,
     }}
   }};
 }}
@@ -2198,6 +2525,8 @@ function loadSavedScenario(id) {{
   document.getElementById('slCreditShare').value = Math.round(item.cfo.creditShare * 100);
   document.getElementById('slNwcMonths').value = item.cfo.nwcMonths;
   document.getElementById('slOpenFx').value = item.cfo.openFxUsd;
+  document.getElementById('slDa').value = item.cfo.daMonthly ?? ACTIVE_DEFAULT_DA;
+  document.getElementById('slFixedDebtInt').value = item.cfo.fixedDebtInt ?? 0;
   document.getElementById('slFx').value = item.params.fx;
   document.getElementById('slRate').value = item.params.rate;
   document.getElementById('slPpi').value = item.params.ppi;
@@ -2235,9 +2564,11 @@ function renderSavedScenarios() {{
   const rowsHtml = SAVED_SCENARIOS.map(s => {{
     const m = s.metrics;
     const p = s.params;
-    const metaTxt = `Kur ${{p.fx >= 0 ? '+' : ''}}${{p.fx}}% · Faiz ${{p.rate >= 0 ? '+' : ''}}${{p.rate}}p · Geçiş %${{p.pass}} · DSO ${{p.dsoCut}}g · Churn -%${{p.churn}} · İthal %${{Math.round(s.cfo.importShare * 100)}}`;
+    const qEbt = m.quarterlyEbtAfterFx ?? m.netAfterFx ?? 0;
+    const daTxt = s.cfo.daMonthly !== undefined ? ` · D&A ${{fmt(s.cfo.daMonthly, 1)}}` : '';
+    const metaTxt = `Kur ${{p.fx >= 0 ? '+' : ''}}${{p.fx}}% · Faiz ${{p.rate >= 0 ? '+' : ''}}${{p.rate}}p · Geçiş %${{p.pass}} · DSO ${{p.dsoCut}}g · Churn -%${{p.churn}} · İthal %${{Math.round(s.cfo.importShare * 100)}}${{daTxt}}`;
     const ocfCls = m.ocf >= 0 ? 'pos' : 'neg';
-    const ebtCls = m.netAfterFx >= 0 ? 'pos' : 'neg';
+    const ebtCls = qEbt >= 0 ? 'pos' : 'neg';
     return `
       <tr>
         <td>
@@ -2252,7 +2583,7 @@ function renderSavedScenarios() {{
         <td class="num">${{fmt(m.nwc, 0)}}</td>
         <td class="num">${{fmt(m.finCost, 1)}}</td>
         <td class="num ${{ocfCls}}" style="font-weight:700;">${{fmt(m.ocf, 1)}}</td>
-        <td class="num ${{ebtCls}}" style="font-weight:600;">${{fmt(m.netAfterFx, 1)}}</td>
+        <td class="num ${{ebtCls}}" style="font-weight:600;">${{fmt(qEbt, 1)}}</td>
         <td class="no-print" style="white-space:nowrap;text-align:right;">
           <button class="mini-btn" onclick="loadSavedScenario(${{s.id}})">Yükle</button>
           <button class="mini-btn mini-btn-del" onclick="deleteSavedScenario(${{s.id}})">Sil</button>
@@ -2274,7 +2605,7 @@ function renderSavedScenarios() {{
             <th class="num">NWC (M₺)</th>
             <th class="num">Fin. Mal.</th>
             <th class="num">Nakit Akışı</th>
-            <th class="num">Net EBT (FX)</th>
+            <th class="num">Çeyrek EBT (FX)</th>
             <th class="num no-print">İşlem</th>
           </tr>
         </thead>
@@ -2333,18 +2664,21 @@ function exportCurrentSimCsv() {{
     ['Kur Şoku (%)', numTr(fx, 1), 'Faiz Şoku (puan)', numTr(rate, 1), 'Yİ-ÜFE Şoku (%)', numTr(ppi, 1)],
     ['Kur Geçişkenliği (%)', numTr(pass, 0), 'DSO Hedefi (gün)', numTr(dsoCut, 0), 'Hacim Kaybı Churn (%)', numTr(churn, 0)],
     ['İthal Hammadde Payı (%)', numTr(cfo.importShare * 100, 0), 'NWC Kredi Fonlama (%)', numTr(cfo.creditShare * 100, 0), 'Açık Döviz Poz. (M$)', numTr(cfo.openFxUsd, 1)],
+    ['Aylık Amortisman D&A (M TL)', numTr(cfo.daMonthly, 2), 'Mevcut Borç Faizi (M TL/ay)', numTr(cfo.fixedDebtInt, 2), 'Brüt Marj Bazı', 'Yenileme Maliyeti (Replacement Cost)'],
     [],
     ['Metrik', 'Baz Senaryo', 'Simülasyon', 'Baz Göre Fark'],
     ['Satış Hacmi (Ton)', numTr(BASE_SIM.vol, 1), numTr(sim.vol, 1), numTr(sim.vol - BASE_SIM.vol, 1)],
     ['Aylık Ciro (M TL)', numTr(BASE_SIM.rev, 2), numTr(sim.rev, 2), numTr(sim.rev - BASE_SIM.rev, 2)],
-    ['Brüt Kâr Marjı (%)', numTr(BASE_SIM.gmPct, 2), numTr(sim.gmPct, 2), numTr(sim.gmPct - BASE_SIM.gmPct, 2)],
+    ['Brüt Kâr Marjı — Yenileme Maliyeti (%)', numTr(BASE_SIM.gmPct, 2), numTr(sim.gmPct, 2), numTr(sim.gmPct - BASE_SIM.gmPct, 2)],
     ['Aylık FAVÖK (M TL)', numTr(BASE_SIM.ebitda, 2), numTr(sim.ebitda, 2), numTr(sim.ebitda - BASE_SIM.ebitda, 2)],
+    ['Aylık Esas Faaliyet Kârı EBIT (M TL)', numTr(BASE_SIM.ebit, 2), numTr(sim.ebit, 2), numTr(sim.ebit - BASE_SIM.ebit, 2)],
     ['Tahsilat Vadesi DSO (Gün)', numTr(BASE_SIM.dso, 1), numTr(sim.dso, 1), numTr(sim.dso - BASE_SIM.dso, 1)],
     ['Net İşletme Sermayesi NWC (M TL)', numTr(BASE_SIM.nwc, 2), numTr(sim.nwc, 2), numTr(sim.nwc - BASE_SIM.nwc, 2)],
-    ['Aylık Finansman Maliyeti (M TL)', numTr(BASE_SIM.finCost, 2), numTr(sim.finCost, 2), numTr(sim.finCost - BASE_SIM.finCost, 2)],
+    ['Toplam Aylık Finansman Maliyeti (M TL)', numTr(BASE_SIM.finCost, 2), numTr(sim.finCost, 2), numTr(sim.finCost - BASE_SIM.finCost, 2)],
+    ['Aylık Vergi Öncesi Kâr EBT — Saf Akış (M TL)', numTr(BASE_SIM.ebt, 2), numTr(sim.ebt, 2), numTr(sim.ebt - BASE_SIM.ebt, 2)],
     ['İşletme Nakit Akışı OCF (M TL)', numTr(BASE_SIM.ocf, 2), numTr(sim.ocf, 2), numTr(sim.ocf - BASE_SIM.ocf, 2)],
-    ['Bilanço Kur Farkı (M TL)', numTr(BASE_SIM.fxBalanceImpact, 2), numTr(sim.fxBalanceImpact, 2), numTr(sim.fxBalanceImpact - BASE_SIM.fxBalanceImpact, 2)],
-    ['Kur Farkı Sonrası Net EBT (M TL)', numTr(BASE_SIM.netAfterFx, 2), numTr(sim.netAfterFx, 2), numTr(sim.netAfterFx - BASE_SIM.netAfterFx, 2)],
+    ['Bilanço Kur Farkı — Tek Seferlik Stok (M TL)', numTr(BASE_SIM.fxBalanceImpact, 2), numTr(sim.fxBalanceImpact, 2), numTr(sim.fxBalanceImpact - BASE_SIM.fxBalanceImpact, 2)],
+    ['Çeyreklik Net EBT — 3 Ay Akış + Kur Farkı (M TL)', numTr(BASE_SIM.quarterlyEbtAfterFx, 2), numTr(sim.quarterlyEbtAfterFx, 2), numTr(sim.quarterlyEbtAfterFx - BASE_SIM.quarterlyEbtAfterFx, 2)],
   ];
   triggerCsvDownload('canli_stres_testi_simulasyon.csv', rows);
 }}
@@ -2356,20 +2690,27 @@ function exportComparisonCsv() {{
   const header = [
     'Senaryo_Adi', 'Risk_Seviyesi', 'Kur_Soku_Pct', 'Faiz_Soku_Puan', 'UFE_Soku_Pct',
     'Kur_Geciskenligi_Pct', 'DSO_Hedefi_Gun', 'Churn_Pct', 'Ithal_Pay_Pct', 'NWC_Kredi_Pct',
-    'Acik_Doviz_MUSD', 'Hacim_Ton', 'Ciro_MTL', 'Brut_Marj_Pct', 'FAVOK_MTL',
-    'DSO_Gun', 'NWC_MTL', 'Finansman_Maliyeti_MTL', 'Isletme_Nakit_Akisi_MTL',
-    'Bilanco_Kur_Farki_MTL', 'Net_EBT_Kur_Farkli_MTL'
+    'Acik_Doviz_MUSD', 'DA_Aylik_MTL', 'Sabit_Borc_Faizi_MTL', 'Hacim_Ton', 'Ciro_MTL',
+    'Brut_Marj_Pct', 'FAVOK_MTL', 'EBIT_MTL', 'DSO_Gun', 'NWC_MTL',
+    'Finansman_Maliyeti_MTL', 'Aylik_EBT_Saf_Akis_MTL', 'Isletme_Nakit_Akisi_MTL',
+    'Bilanco_Kur_Farki_Stok_MTL', 'Ceyreklik_Net_EBT_3Ay_FX_MTL'
   ];
   const rows = [header];
   SAVED_SCENARIOS.forEach(s => {{
     const p = s.params, c = s.cfo, m = s.metrics;
+    const daVal = c.daMonthly ?? ACTIVE_DEFAULT_DA;
+    const fixedIntVal = c.fixedDebtInt ?? 0;
+    const ebitVal = m.ebit ?? (m.ebitda - daVal);
+    const ebtVal = m.ebt ?? (ebitVal - m.finCost);
+    const qEbtVal = m.quarterlyEbtAfterFx ?? m.netAfterFx ?? (3 * ebtVal + m.fxBalanceImpact);
     rows.push([
       s.name, s.severity, numTr(p.fx, 1), numTr(p.rate, 1), numTr(p.ppi, 1),
       numTr(p.pass, 0), numTr(p.dsoCut, 0), numTr(p.churn, 0),
       numTr(c.importShare * 100, 0), numTr(c.creditShare * 100, 0), numTr(c.openFxUsd, 1),
-      numTr(m.vol, 1), numTr(m.rev, 2), numTr(m.gmPct, 2), numTr(m.ebitda, 2),
-      numTr(m.dso, 1), numTr(m.nwc, 2), numTr(m.finCost, 2), numTr(m.ocf, 2),
-      numTr(m.fxBalanceImpact, 2), numTr(m.netAfterFx, 2)
+      numTr(daVal, 2), numTr(fixedIntVal, 2), numTr(m.vol, 1), numTr(m.rev, 2),
+      numTr(m.gmPct, 2), numTr(m.ebitda, 2), numTr(ebitVal, 2), numTr(m.dso, 1), numTr(m.nwc, 2),
+      numTr(m.finCost, 2), numTr(ebtVal, 2), numTr(m.ocf, 2),
+      numTr(m.fxBalanceImpact, 2), numTr(qEbtVal, 2)
     ]);
   }});
   triggerCsvDownload('senaryo_karsilastirma_raporu.csv', rows);
@@ -2398,11 +2739,11 @@ const GUIDE_STEPS = [
     title: 'Şirket Bilanço Parametrelerini Ayarlayın veya ERP CSV Yükleyin',
     tag: 'Bilanço & ERP · #secCfo',
     targetId: 'secCfo',
-    summary: 'Terminal açılışta örnek bir B2B Kimya şirketi profiliyle çalışır. Kendi şirketinizi modellemek için 4 bilanço sürgüsünü uyarlayın veya kendi aylık ERP CSV dosyanızı doğrudan tarayıcıya sürükleyip bırakın.',
+    summary: 'Terminal açılışta örnek bir B2B Kimya şirketi profiliyle çalışır. Kendi şirketinizi modellemek için 6 bilanço sürgüsünü uyarlayın veya kendi aylık ERP CSV dosyanızı doğrudan tarayıcıya sürükleyip bırakın.',
     bullets: [
-      '<strong>4 Temel Bilanço Kaldıracı:</strong> İthal Hammadde Payı (% COGS), NWC Kredi Fonlama Oranı, NWC Şoku Yayılım Süresi (1–6 ay) ve Net Açık Döviz Pozisyonu (M$).',
-      '<strong>ERP CSV Yükleme:</strong> Önce <code>Şablon CSV İndir</code> ile örnek yapıyı görün; kendi dosyanızda en az 3 aylık <code>Tarih</code>, <code>Ciro_TL</code>, <code>SMM_COGS_TL</code> ve <code>Faaliyet_Giderleri_OPEX_TL</code> kolonları yeterlidir.',
-      '<strong>Otomatik Ölçekleme:</strong> CSV yüklendiğinde banka kredi limiti, açık döviz pozisyonu ve örnek teklif tutarı şirketinizin ciro ölçeğine göre otomatik ayarlanır.'
+      '<strong>6 Temel Bilanço Kaldıracı:</strong> İthal Hammadde Payı (% COGS), NWC Kredi Fonlama Oranı, NWC Şoku Yayılım Süresi (1–6 ay), Net Açık Döviz Pozisyonu (M$), Aylık Amortisman (D&amp;A) ve Mevcut Uzun Vadeli Borç Faizi.',
+      '<strong>ERP CSV Yükleme &amp; Canlı OLS:</strong> Önce <code>Şablon CSV İndir</code> ile örnek yapıyı görün. Yüklediğiniz dosyada TCMB serileriyle eşleşen <strong>en az 12 ay</strong> varsa tarayıcı içi <strong>Newey-West (HAC) OLS</strong> otomatik çalışarak şirketinize özgü DSO/hacim katsayılarını yeniden tahmin eder.',
+      '<strong>Otomatik Ölçekleme:</strong> CSV yüklendiğinde D&amp;A, banka kredi limiti, açık döviz pozisyonu ve örnek teklif tutarı şirketinizin ciro ölçeğine göre otomatik ayarlanır.'
     ],
     tip: 'Gizlilik: Yüklediğiniz CSV dosyası hiçbir sunucuya gönderilmez; tüm hesaplamalar yalnızca kendi tarayıcınızda çalışır.'
   }},
@@ -2640,8 +2981,8 @@ function renderUserGuide() {{
         <p><code>;</code> veya <code>,</code> ayraçlı dosyanızda en az 3 aylık <code>Tarih</code>, <code>Ciro_TL</code>, <code>SMM_COGS_TL</code> ve <code>Faaliyet_Giderleri_OPEX_TL</code> kolonları yeterlidir. Alacak/Stok/Borç kolonları eklenirse DSO, DIO ve DPO otomatik hesaplanır.</p>
       </div>
       <div class="guide-faq-card">
-        <h3>Model Şeffaflığı</h3>
-        <p>DSO faiz duyarlılığı 48 aylık canlı TCMB EVDS 3 + ERP OLS regresyonundan (R² ≈ 0,93), brüt marj ve nakit akışı ise kara kutu tahmin yerine doğrudan yapısal muhasebe kimliklerinden hesaplanır.</p>
+        <h3>Ekonometri &amp; Muhasebe Şeffaflığı</h3>
+        <p>Katsayılar Newey-West (HAC) dirençli standart hatalar ve kesin Student-t testiyle tahmin edilir; p &gt; 0,10 değişkenler simülasyona sıfır ağırlıkla alınır. D&amp;A yalnızca EBIT ve %22 vergi kalkanını etkiler (OCF’den düşülmez); bilanço kur farkı ise aylık EBT akışından ayrı olarak çeyreklik net EBT’de izlenir.</p>
       </div>
     </div>
   `;
