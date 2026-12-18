@@ -537,6 +537,16 @@
         <input id="slFixedDebtInt" type="range" min="0" max="25" step="0.5" value="0" oninput="onCfoParamChange()" />
         <div class="slider-hint">NWC rotatif kredisi dışındaki mevcut yatırım/taksitli kredilerin aylık faiz gideri.</div>
       </div>
+      <div class="slider-group" style="margin-bottom:0;">
+        <div class="slider-header"><span>İhracat / Dövizli Satış Payı</span><span id="valExportShare">%15</span></div>
+        <input id="slExportShare" type="range" min="0" max="90" step="5" value="15" oninput="onCfoParamChange()" />
+        <div class="slider-hint">Cironun döviz bazlı (doğal hedge) kısmı; kur şokuna %100 otomatik fiyat uyumu sağlar.</div>
+      </div>
+      <div class="slider-group" style="margin-bottom:0;">
+        <div class="slider-header"><span>Kur Hedge Oranı (Forward/Opsiyon)</span><span id="valFxHedge">%0</span></div>
+        <input id="slFxHedge" type="range" min="0" max="100" step="5" value="0" oninput="onCfoParamChange()" />
+        <div class="slider-hint">Açık FX pozisyonunun korunan oranı (yıllık ~%3,5 net opsiyon/spread taşıma maliyeti dahil).</div>
+      </div>
     </div>
     <div class="upload-strip" id="csvDropZone">
       <div class="upload-status" id="csvUploadStatus"><strong>Tarayıcıdan ERP Excel / CSV Yükle:</strong> Kendi aylık P&amp;L/bilanço <code>.xlsx</code>, <code>.xls</code> veya <code>.csv</code> dosyanızı buraya sürükleyip bırakın. Kolon adları farklıysa otomatik eşleştirici açılır; veriler tarayıcınızdan hiç çıkmaz.</div>
@@ -857,7 +867,9 @@ function isDefaultCfoParams() {
     && cfo.nwcMonths === 3
     && Math.abs(cfo.openFxUsd - ACTIVE_DEFAULT_OPEN_FX) < 0.01
     && Math.abs(cfo.daMonthly - ACTIVE_DEFAULT_DA) < 0.05
-    && Math.abs(cfo.fixedDebtInt) < 0.01;
+    && Math.abs(cfo.fixedDebtInt) < 0.01
+    && Math.round(cfo.exportShare * 100) === 15
+    && Math.round(cfo.fxHedgeRatio * 100) === 0;
 }
 
 function renderMethodologyNote() {
@@ -1070,7 +1082,9 @@ function getCfoParams() {
   const openFxUsd = Number(document.getElementById('slOpenFx')?.value ?? 5.0);
   const daMonthly = Number(document.getElementById('slDa')?.value ?? ACTIVE_DEFAULT_DA);
   const fixedDebtInt = Number(document.getElementById('slFixedDebtInt')?.value ?? 0.0);
-  return { importShare, creditShare, nwcMonths, openFxUsd, daMonthly, fixedDebtInt };
+  const exportShare = Number(document.getElementById('slExportShare')?.value ?? 15) / 100.0;
+  const fxHedgeRatio = Number(document.getElementById('slFxHedge')?.value ?? 0) / 100.0;
+  return { importShare, creditShare, nwcMonths, openFxUsd, daMonthly, fixedDebtInt, exportShare, fxHedgeRatio };
 }
 
 function computeScenario(fxPct, ratePp, ppiPct, passPct, dsoCutDays, churnPct=0) {
@@ -1083,8 +1097,10 @@ function computeScenario(fxPct, ratePp, ppiPct, passPct, dsoCutDays, churnPct=0)
   const volRatio = simVol / b.base_vol;
 
   const localShare = 1.0 - cfo.importShare;
+  const domesticRevShare = 1.0 - cfo.exportShare;
+  const effectiveFxPass = cfo.exportShare * 1.0 + domesticRevShare * (passPct / 100.0);
   const unitCogsMult = 1.0 + cfo.importShare * (fxPct / 100.0) + localShare * (ppiPct / 100.0);
-  const unitPriceMult = 1.0 + (passPct / 100.0) * (fxPct / 100.0) + 0.15 * (ppiPct / 100.0);
+  const unitPriceMult = 1.0 + effectiveFxPass * (fxPct / 100.0) + domesticRevShare * 0.15 * (ppiPct / 100.0);
 
   const rev = b.base_rev * volRatio * unitPriceMult;
   const cogs = b.base_cogs * volRatio * unitCogsMult;
@@ -1103,21 +1119,25 @@ function computeScenario(fxPct, ratePp, ppiPct, passPct, dsoCutDays, churnPct=0)
   const nwc = (rev / 30.0) * dso + (cogs / 30.0) * dio - (cogs / 30.0) * dpo;
   const baseNwc = (b.base_rev / 30.0) * b.base_dso + (b.base_cogs / 30.0) * b.base_dio - (b.base_cogs / 30.0) * b.base_dpo;
 
+  const latestUsd = DATA.summary.latest_month_snapshot.usd_try || 50.0;
   const loanRate = Math.max(b.base_loan_rate + ratePp, 10.0);
   const nwcFinCost = nwc * cfo.creditShare * ((loanRate / 100.0) / 12.0);
-  const finCost = nwcFinCost + cfo.fixedDebtInt;
+  const hedgedFxUsd = cfo.openFxUsd * cfo.fxHedgeRatio;
+  const netOpenFxUsd = cfo.openFxUsd * (1.0 - cfo.fxHedgeRatio);
+  const hedgeCarryCost = hedgedFxUsd * latestUsd * (0.035 / 12.0);
+  const finCost = nwcFinCost + cfo.fixedDebtInt + hedgeCarryCost;
   const ebt = ebit - finCost;
   const nwcShock = (nwc - baseNwc) / cfo.nwcMonths;
   const ocf = ebitda - finCost - nwcShock;
 
-  const latestUsd = DATA.summary.latest_month_snapshot.usd_try || 50.0;
-  const fxBalanceImpact = -(cfo.openFxUsd * latestUsd * (fxPct / 100.0));
+  const fxBalanceImpact = -(netOpenFxUsd * latestUsd * (fxPct / 100.0));
   const quarterlyEbtAfterFx = 3.0 * ebt + fxBalanceImpact;
 
   return {
     vol: simVol, rev, cogs, gp, gmPct, ebitda, da: cfo.daMonthly, ebit,
-    dso, ccc, nwc, nwcFinCost, finCost, ebt, ocf, fxBalanceImpact,
-    quarterlyEbtAfterFx, netAfterFx: quarterlyEbtAfterFx
+    dso, ccc, nwc, nwcFinCost, hedgeCarryCost, finCost, ebt, ocf,
+    netOpenFxUsd, effectiveFxPassPct: effectiveFxPass * 100.0,
+    fxBalanceImpact, quarterlyEbtAfterFx, netAfterFx: quarterlyEbtAfterFx
   };
 }
 
@@ -1134,6 +1154,10 @@ function onCfoParamChange() {
   if (valDaEl) valDaEl.textContent = `${fmt(cfo.daMonthly, 1)} M₺/ay`;
   const valFixedEl = document.getElementById('valFixedDebtInt');
   if (valFixedEl) valFixedEl.textContent = `${fmt(cfo.fixedDebtInt, 1)} M₺/ay`;
+  const valExpEl = document.getElementById('valExportShare');
+  if (valExpEl) valExpEl.textContent = `%${Math.round(cfo.exportShare * 100)}`;
+  const valHedgeEl = document.getElementById('valFxHedge');
+  if (valHedgeEl) valHedgeEl.textContent = `%${Math.round(cfo.fxHedgeRatio * 100)}`;
   const hintImp = document.getElementById('hintImportSharePct');
   if (hintImp) hintImp.textContent = `%${impPct}`;
   BASE_SIM = computeScenario(0, 0, 0, 55, 0, 0);
@@ -1150,6 +1174,10 @@ function resetCfoParams() {
   if (slDa) slDa.value = ACTIVE_DEFAULT_DA;
   const slFixed = document.getElementById('slFixedDebtInt');
   if (slFixed) slFixed.value = 0;
+  const slExp = document.getElementById('slExportShare');
+  if (slExp) slExp.value = 15;
+  const slHedge = document.getElementById('slFxHedge');
+  if (slHedge) slHedge.value = 0;
   onCfoParamChange();
 }
 
@@ -2629,6 +2657,8 @@ function buildScenarioSnapshot(name, params, cfoOverride=null) {
   const prevOpenFx = document.getElementById('slOpenFx').value;
   const prevDa = document.getElementById('slDa').value;
   const prevFixedInt = document.getElementById('slFixedDebtInt').value;
+  const prevExport = document.getElementById('slExportShare').value;
+  const prevHedge = document.getElementById('slFxHedge').value;
   if (cfoOverride) {
     document.getElementById('slImportShare').value = Math.round(cfo.importShare * 100);
     document.getElementById('slCreditShare').value = Math.round(cfo.creditShare * 100);
@@ -2636,6 +2666,8 @@ function buildScenarioSnapshot(name, params, cfoOverride=null) {
     document.getElementById('slOpenFx').value = cfo.openFxUsd;
     document.getElementById('slDa').value = cfo.daMonthly ?? ACTIVE_DEFAULT_DA;
     document.getElementById('slFixedDebtInt').value = cfo.fixedDebtInt ?? 0;
+    document.getElementById('slExportShare').value = Math.round((cfo.exportShare ?? 0.15) * 100);
+    document.getElementById('slFxHedge').value = Math.round((cfo.fxHedgeRatio ?? 0) * 100);
   }
   const sim = computeScenario(params.fx, params.rate, params.ppi, params.pass, params.dsoCut, params.churn);
   if (cfoOverride) {
@@ -2645,6 +2677,8 @@ function buildScenarioSnapshot(name, params, cfoOverride=null) {
     document.getElementById('slOpenFx').value = prevOpenFx;
     document.getElementById('slDa').value = prevDa;
     document.getElementById('slFixedDebtInt').value = prevFixedInt;
+    document.getElementById('slExportShare').value = prevExport;
+    document.getElementById('slFxHedge').value = prevHedge;
   }
   return {
     id: Date.now() + Math.floor(Math.random() * 10000),
@@ -2712,6 +2746,8 @@ function loadSavedScenario(id) {
   document.getElementById('slOpenFx').value = item.cfo.openFxUsd;
   document.getElementById('slDa').value = item.cfo.daMonthly ?? ACTIVE_DEFAULT_DA;
   document.getElementById('slFixedDebtInt').value = item.cfo.fixedDebtInt ?? 0;
+  document.getElementById('slExportShare').value = Math.round((item.cfo.exportShare ?? 0.15) * 100);
+  document.getElementById('slFxHedge').value = Math.round((item.cfo.fxHedgeRatio ?? 0) * 100);
   document.getElementById('slFx').value = item.params.fx;
   document.getElementById('slRate').value = item.params.rate;
   document.getElementById('slPpi').value = item.params.ppi;
@@ -2849,7 +2885,7 @@ function exportCurrentSimCsv() {
     ['Kur Şoku (%)', numTr(fx, 1), 'Faiz Şoku (puan)', numTr(rate, 1), 'Yİ-ÜFE Şoku (%)', numTr(ppi, 1)],
     ['Kur Geçişkenliği (%)', numTr(pass, 0), 'DSO Hedefi (gün)', numTr(dsoCut, 0), 'Hacim Kaybı Churn (%)', numTr(churn, 0)],
     ['İthal Hammadde Payı (%)', numTr(cfo.importShare * 100, 0), 'NWC Kredi Fonlama (%)', numTr(cfo.creditShare * 100, 0), 'Açık Döviz Poz. (M$)', numTr(cfo.openFxUsd, 1)],
-    ['Aylık Amortisman D&A (M TL)', numTr(cfo.daMonthly, 2), 'Mevcut Borç Faizi (M TL/ay)', numTr(cfo.fixedDebtInt, 2), 'Brüt Marj Bazı', 'Yenileme Maliyeti (Replacement Cost)'],
+    ['Aylık Amortisman D&A (M TL)', numTr(cfo.daMonthly, 2), 'Mevcut Borç Faizi (M TL/ay)', numTr(cfo.fixedDebtInt, 2), 'İhracat Payı (%) / FX Hedge (%)', `${numTr(cfo.exportShare * 100, 0)} / ${numTr(cfo.fxHedgeRatio * 100, 0)}`],
     [],
     ['Metrik', 'Baz Senaryo', 'Simülasyon', 'Baz Göre Fark'],
     ['Satış Hacmi (Ton)', numTr(BASE_SIM.vol, 1), numTr(sim.vol, 1), numTr(sim.vol - BASE_SIM.vol, 1)],
@@ -2924,10 +2960,10 @@ const GUIDE_STEPS = [
     title: 'Şirket Bilanço Parametrelerini Ayarlayın veya ERP CSV Yükleyin',
     tag: 'Bilanço & ERP · #secCfo',
     targetId: 'secCfo',
-    summary: 'Terminal açılışta örnek bir B2B Kimya şirketi profiliyle çalışır. Kendi şirketinizi modellemek için 6 bilanço sürgüsünü uyarlayın veya kendi aylık ERP CSV dosyanızı doğrudan tarayıcıya sürükleyip bırakın.',
+    summary: 'Terminal açılışta örnek bir B2B Kimya şirketi profiliyle çalışır. Kendi şirketinizi modellemek için 8 bilanço sürgüsünü uyarlayın veya kendi aylık ERP Excel (.xlsx) / CSV dosyanızı doğrudan tarayıcıya sürükleyip bırakın.',
     bullets: [
-      '<strong>6 Temel Bilanço Kaldıracı:</strong> İthal Hammadde Payı (% COGS), NWC Kredi Fonlama Oranı, NWC Şoku Yayılım Süresi (1–6 ay), Net Açık Döviz Pozisyonu (M$), Aylık Amortisman (D&amp;A) ve Mevcut Uzun Vadeli Borç Faizi.',
-      '<strong>ERP CSV Yükleme &amp; Canlı OLS:</strong> Önce <code>Şablon CSV İndir</code> ile örnek yapıyı görün. Yüklediğiniz dosyada TCMB serileriyle eşleşen <strong>en az 12 ay</strong> varsa tarayıcı içi <strong>Newey-West (HAC) OLS</strong> otomatik çalışarak şirketinize özgü DSO/hacim katsayılarını yeniden tahmin eder.',
+      '<strong>8 Temel Bilanço &amp; Hazine Kaldıracı:</strong> İthal Hammadde Payı, NWC Kredi Fonlama, NWC Yayılım Süresi, Net Açık FX, Aylık D&amp;A, Mevcut Borç Faizi, <strong>İhracat/Dövizli Satış Payı (Doğal Hedge)</strong> ve <strong>Kur Hedge Oranı (Forward/Opsiyon)</strong>.',
+      '<strong>Doğrudan Excel (.xlsx) &amp; Kolon Eşleştirme + Canlı OLS:</strong> Logo, Mikro veya SAP Excel çıktılarınızı doğrudan sürükleyin; kolon adları farklıysa eşleştirici otomatik açılır. TCMB serileriyle <strong>en az 12 ay</strong> eşleşirse tarayıcı içi <strong>Newey-West (HAC) OLS</strong> şirketinize özgü katsayıları yeniden tahmin eder.',
       '<strong>Otomatik Ölçekleme:</strong> CSV yüklendiğinde D&amp;A, banka kredi limiti, açık döviz pozisyonu ve örnek teklif tutarı şirketinizin ciro ölçeğine göre otomatik ayarlanır.'
     ],
     tip: 'Gizlilik: Yüklediğiniz CSV dosyası hiçbir sunucuya gönderilmez; tüm hesaplamalar yalnızca kendi tarayıcınızda çalışır.'
