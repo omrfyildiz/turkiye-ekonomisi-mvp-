@@ -49,10 +49,14 @@ def build_dashboard() -> Path:
         "vol_rate_coef": float(stress_data["econometric_models"]["sales_volume_model"]["coefficients"].get("commercial_loan_rate_lag1", 0.0)),
     }
 
-    series_records = df[[
+    wanted_cols = [
         "date", "usd_try", "eur_try", "policy_rate", "commercial_loan_rate",
+        "tufe_yoy_pct", "yi_ufe_yoy_pct", "yi_ufe_chem_yoy_pct",
+        "kko_rate", "rkge_index", "sue_total_index", "sue_chem_index",
         "gross_margin_pct", "ebitda_margin_pct", "dso_days", "revenue_try"
-    ]].copy()
+    ]
+    avail_cols = [c for c in wanted_cols if c in df.columns]
+    series_records = df[avail_cols].copy()
     series_records["revenue_mn_try"] = (series_records["revenue_try"] / 1e6).round(2)
     series_records = series_records.drop(columns=["revenue_try"])
 
@@ -711,6 +715,11 @@ const SERIES_META = [
   {{ key: 'commercial_loan_rate', label: 'Ticari Kredi Faizi', color: '#ff9800', suffix: '%', min: 10, visible: true }},
   {{ key: 'gross_margin_pct', label: 'Brüt Kâr Marjı', color: '#089981', suffix: '%', min: 15, visible: true }},
   {{ key: 'dso_days', label: 'Tahsilat Vadesi (DSO)', color: '#ab47bc', suffix: ' gün', min: 55, visible: true }},
+  {{ key: 'yi_ufe_yoy_pct', label: 'Yİ-ÜFE (Yıllık %)', color: '#f23645', suffix: '%', visible: false }},
+  {{ key: 'yi_ufe_chem_yoy_pct', label: 'Kimya Yİ-ÜFE (Yıllık %)', color: '#ec407a', suffix: '%', visible: false }},
+  {{ key: 'kko_rate', label: 'Kapasite Kullanımı (KKO)', color: '#26c6da', suffix: '%', visible: false }},
+  {{ key: 'rkge_index', label: 'Reel Kesim Güven (RKGE)', color: '#66bb6a', suffix: '', visible: false }},
+  {{ key: 'sue_chem_index', label: 'Kimya Sanayi Üretimi (C20)', color: '#ffa726', suffix: '', visible: false }},
 ];
 
 let IS_CUSTOM_COMPANY = false;
@@ -861,8 +870,18 @@ function renderTickerBar() {{
   const eur = last.eur_try ?? 0;
   const pol = last.policy_rate ?? 0;
   const loan = last.commercial_loan_rate ?? DATA.base_params.base_loan_rate ?? 0;
+  const ufe = last.yi_ufe_yoy_pct ?? DATA.summary.latest_month_snapshot?.yi_ufe_yoy_pct ?? null;
+  const kko = last.kko_rate ?? DATA.summary.latest_month_snapshot?.kko_rate ?? null;
+  const rkge = last.rkge_index ?? DATA.summary.latest_month_snapshot?.rkge_index ?? null;
+  const sueChem = last.sue_chem_index ?? DATA.summary.latest_month_snapshot?.sue_chem_index ?? null;
   const rawSrc = (DATA.summary.company_data_source || '').replace(/^tarayici_csv:/, '');
   const srcShort = IS_CUSTOM_COMPANY ? escapeHtml(rawSrc) : 'B2B Kimya (Varsayılan)';
+  const extraTicks = [
+    ufe !== null ? `<span class="tv-tick-sep">|</span><span class="tv-tick"><span class="tv-tick-sym">Yİ-ÜFE (YoY)</span><span class="tv-tick-val">%${{fmt(ufe, 1)}}</span>${{chgBadge(ppDiff(ufe, prev.yi_ufe_yoy_pct ?? ufe), 'p', true)}}</span>` : '',
+    kko !== null ? `<span class="tv-tick-sep">|</span><span class="tv-tick"><span class="tv-tick-sym">KKO</span><span class="tv-tick-val">%${{fmt(kko, 1)}}</span>${{chgBadge(ppDiff(kko, prev.kko_rate ?? kko), 'p', false)}}</span>` : '',
+    rkge !== null ? `<span class="tv-tick-sep">|</span><span class="tv-tick"><span class="tv-tick-sym">RKGE</span><span class="tv-tick-val">${{fmt(rkge, 1)}}</span>${{chgBadge(ppDiff(rkge, prev.rkge_index ?? rkge), '', false)}}</span>` : '',
+    sueChem !== null ? `<span class="tv-tick-sep">|</span><span class="tv-tick"><span class="tv-tick-sym">KİMYA SÜE</span><span class="tv-tick-val">${{fmt(sueChem, 1)}}</span>${{chgBadge(pctDiff(sueChem, prev.sue_chem_index ?? sueChem), '%', false)}}</span>` : '',
+  ].join('');
   bar.innerHTML = `
     <span class="tv-live-pill"><span class="tv-live-dot"></span>EVDS 3 CANLI</span>
     <span class="tv-tick"><span class="tv-tick-sym">USD/TRY</span><span class="tv-tick-val">${{fmt(usd, 2)}} ₺</span>${{chgBadge(pctDiff(usd, prev.usd_try), '%', true)}}</span>
@@ -872,6 +891,7 @@ function renderTickerBar() {{
     <span class="tv-tick"><span class="tv-tick-sym">TCMB POLİTİKA</span><span class="tv-tick-val">%${{fmt(pol, 2)}}</span>${{chgBadge(ppDiff(pol, prev.policy_rate), 'p', true)}}</span>
     <span class="tv-tick-sep">|</span>
     <span class="tv-tick"><span class="tv-tick-sym">TİCARİ KREDİ</span><span class="tv-tick-val">%${{fmt(loan, 2)}}</span>${{chgBadge(ppDiff(loan, prev.commercial_loan_rate), 'p', true)}}</span>
+    ${{extraTicks}}
     <span class="tv-tick-src">Aktif Firma: <strong>${{srcShort}}</strong></span>
   `;
 }}
@@ -1283,20 +1303,24 @@ function renderTrendChart() {{
   const plotW = W - padL - padR, plotH = H - padT - padB;
   const xOf = i => padL + (i / Math.max(ts.length - 1, 1)) * plotW;
 
-  const ranges = {{
-    usd_try: [15, Math.max(...ts.map(r => r.usd_try)) * 1.08],
-    commercial_loan_rate: [10, Math.max(...ts.map(r => r.commercial_loan_rate)) * 1.1],
-    gross_margin_pct: [15, 32],
-    dso_days: [55, Math.max(...ts.map(r => r.dso_days)) * 1.08],
-  }};
+  const ranges = {{}};
+  SERIES_META.forEach(m => {{
+    const vals = ts.map(r => Number(r[m.key])).filter(v => !isNaN(v));
+    if (!vals.length) {{ ranges[m.key] = [0, 100]; return; }}
+    const lo = m.min !== undefined ? Math.min(m.min, ...vals) : Math.min(...vals) * 0.94;
+    const hi = m.key === 'gross_margin_pct' ? Math.max(32, ...vals) : Math.max(...vals) * 1.06;
+    ranges[m.key] = [lo, Math.max(hi, lo + 1)];
+  }});
 
   const makePath = (key, color) => {{
-    const [minV, maxV] = ranges[key];
+    const [minV, maxV] = ranges[key] || [0, 100];
     const pts = ts.map((r, i) => {{
-      const y = padT + ((maxV - r[key]) / (maxV - minV)) * plotH;
+      const v = Number(r[key]);
+      if (isNaN(v)) return null;
+      const y = padT + ((maxV - v) / Math.max(maxV - minV, 1e-6)) * plotH;
       return `${{xOf(i).toFixed(1)}},${{y.toFixed(1)}}`;
-    }}).join(' ');
-    return `<polyline fill="none" stroke="${{color}}" stroke-width="2.5" points="${{pts}}" />`;
+    }}).filter(Boolean).join(' ');
+    return pts ? `<polyline fill="none" stroke="${{color}}" stroke-width="2.5" points="${{pts}}" />` : '';
   }};
 
   let html = '';

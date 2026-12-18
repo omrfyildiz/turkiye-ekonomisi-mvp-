@@ -1,9 +1,9 @@
 {
   "data_mode": "evds3_live",
   "company_data_source": "erp_file:sample_b2b_kimya_erp.xlsx",
-  "note": "TCMB EVDS 3 canlı serileri çekildi: usd_try, eur_try, policy_rate, commercial_loan_rate, tufe_index",
+  "note": "TCMB EVDS 3 canlı serileri çekildi: usd_try, eur_try, policy_rate, commercial_loan_rate, tufe_index, yi_ufe_index, yi_ufe_chem_index, kko_rate, rkge_index, sue_total_index, sue_chem_index",
   "rows": 48,
-  "columns": 38,
+  "columns": 45,
   "date_range": {
     "start": "2023-01-01",
     "end": "2026-12-01"
@@ -15,11 +15,30 @@
     "avg_dso_days": 100.3,
     "avg_ccc_days": 100.5
   },
+  "live_series": [
+    "usd_try",
+    "eur_try",
+    "policy_rate",
+    "commercial_loan_rate",
+    "tufe_index",
+    "yi_ufe_index",
+    "yi_ufe_chem_index",
+    "kko_rate",
+    "rkge_index",
+    "sue_total_index",
+    "sue_chem_index"
+  ],
   "latest_month_snapshot": {
     "date": "2026-12-01",
     "usd_try": 51.06878667,
     "eur_try": 55.2245,
     "policy_rate_pct": 38.985,
+    "yi_ufe_yoy_pct": 27.05,
+    "yi_ufe_chem_yoy_pct": 35.74,
+    "kko_rate": 74.1,
+    "rkge_index": 101.3,
+    "sue_total_index": 110.2189093,
+    "sue_chem_index": 103.50554503,
     "revenue_mn_try": 194.75,
     "gross_margin_pct": 24.84,
     "ebitda_margin_pct": 9.19,

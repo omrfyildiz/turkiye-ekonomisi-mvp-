@@ -37,8 +37,13 @@ EVDS_SERIES_DAILY_OR_WEEKLY = {
 }
 
 EVDS_SERIES_MONTHLY = {
-    "tufe_index": "TP.FG.J0",              # TÜFE Genel Endeks (2003=100)
-    "yi_ufe_index": "TP.TUFE1YI.T1",       # Yİ-ÜFE Genel Endeks (2003=100)
+    "tufe_index": "TP.FG.J0",                  # TÜFE Genel Endeks (2003=100)
+    "yi_ufe_index": "TP.YURTICIUFE.BE36",      # Yİ-ÜFE Genel Endeks (Canlı)
+    "yi_ufe_chem_index": "TP.YURTICIUFE.C20",  # Yİ-ÜFE Kimyasallar ve Kimyasal Ürünler
+    "kko_rate": "TP.KKO.MA",                   # İmalat Sanayi Kapasite Kullanım Oranı (MA, %)
+    "rkge_index": "TP.GY1.N2.MA",              # Reel Kesim Güven Endeksi (MA)
+    "sue_total_index": "TP.TSANAYMT2021.BCD",  # Sanayi Üretim Endeksi - Toplam (2021=100, MA)
+    "sue_chem_index": "TP.TSANAYMT2021.C20",   # Sanayi Üretim Endeksi - Kimya C20 (2021=100, MA)
 }
 
 
@@ -174,8 +179,22 @@ def fetch_evds3_macro(
         merged["commercial_loan_rate"] = merged["policy_rate"] + 8.5
     if "yi_ufe_index" not in merged.columns and "tufe_index" in merged.columns:
         merged["yi_ufe_index"] = (merged["tufe_index"] * 1.75).round(2)
+    if "yi_ufe_chem_index" not in merged.columns and "yi_ufe_index" in merged.columns:
+        merged["yi_ufe_chem_index"] = (merged["yi_ufe_index"] * 0.98).round(2)
+    if "kko_rate" not in merged.columns:
+        merged["kko_rate"] = 75.5
+    if "rkge_index" not in merged.columns:
+        merged["rkge_index"] = 101.0
+    if "sue_total_index" not in merged.columns:
+        merged["sue_total_index"] = 108.0
+    if "sue_chem_index" not in merged.columns:
+        merged["sue_chem_index"] = 103.0
 
-    num_cols = ["usd_try", "eur_try", "tufe_index", "yi_ufe_index", "policy_rate", "commercial_loan_rate"]
+    num_cols = [
+        "usd_try", "eur_try", "tufe_index", "yi_ufe_index", "yi_ufe_chem_index",
+        "policy_rate", "commercial_loan_rate", "kko_rate", "rkge_index",
+        "sue_total_index", "sue_chem_index",
+    ]
     for col in num_cols:
         if col in merged.columns:
             merged[col] = merged[col].interpolate(method="linear").ffill().bfill()
@@ -243,14 +262,24 @@ def generate_synthetic_macro_48m(
         tufe_index[t] = tufe_index[t - 1] * (1.0 + tufe_mom[t])
         yi_ufe_index[t] = yi_ufe_index[t - 1] * (1.0 + yi_ufe_mom[t])
 
+    kko_rate = np.round(np.clip(76.2 - 0.05 * np.maximum(policy_rate - 30.0, 0) + rng.normal(0, 0.7, periods), 72.0, 79.5), 2)
+    rkge_index = np.round(np.clip(102.5 - 0.08 * np.maximum(policy_rate - 30.0, 0) + rng.normal(0, 1.4, periods), 95.0, 108.0), 2)
+    sue_total_index = np.round(104.0 + 0.14 * np.arange(periods) + rng.normal(0, 1.5, periods), 2)
+    sue_chem_index = np.round(100.5 + 0.08 * np.arange(periods) + rng.normal(0, 1.8, periods), 2)
+
     df = pd.DataFrame({
         "date": dates,
         "usd_try": np.round(usd_try, 4),
         "eur_try": np.round(eur_try, 4),
         "tufe_index": np.round(tufe_index, 2),
         "yi_ufe_index": np.round(yi_ufe_index, 2),
+        "yi_ufe_chem_index": np.round(yi_ufe_index * 0.98, 2),
         "policy_rate": policy_rate,
         "commercial_loan_rate": commercial_loan_rate,
+        "kko_rate": kko_rate,
+        "rkge_index": rkge_index,
+        "sue_total_index": sue_total_index,
+        "sue_chem_index": sue_chem_index,
     })
     return _add_macro_derived_features(df)
 
@@ -267,12 +296,21 @@ def _add_macro_derived_features(df: pd.DataFrame) -> pd.DataFrame:
 
     df["tufe_mom_pct"] = (df["tufe_index"].pct_change() * 100).fillna(2.5).round(3)
     df["yi_ufe_mom_pct"] = (df["yi_ufe_index"].pct_change() * 100).fillna(2.2).round(3)
+    if "yi_ufe_chem_index" in df.columns:
+        df["yi_ufe_chem_mom_pct"] = (df["yi_ufe_chem_index"].pct_change() * 100).fillna(2.2).round(3)
+    else:
+        df["yi_ufe_chem_mom_pct"] = df["yi_ufe_mom_pct"]
 
     # Yıllık enflasyon (ilk 12 ay için yıllıklandırılmış yaklaşım)
     tufe_yoy_exact = df["tufe_index"].pct_change(12) * 100
     yi_ufe_yoy_exact = df["yi_ufe_index"].pct_change(12) * 100
     df["tufe_yoy_pct"] = tufe_yoy_exact.fillna(((1 + df["tufe_mom_pct"] / 100) ** 12 - 1) * 100).round(2)
     df["yi_ufe_yoy_pct"] = yi_ufe_yoy_exact.fillna(((1 + df["yi_ufe_mom_pct"] / 100) ** 12 - 1) * 100).round(2)
+    if "yi_ufe_chem_index" in df.columns:
+        chem_yoy_exact = df["yi_ufe_chem_index"].pct_change(12) * 100
+        df["yi_ufe_chem_yoy_pct"] = chem_yoy_exact.fillna(((1 + df["yi_ufe_chem_mom_pct"] / 100) ** 12 - 1) * 100).round(2)
+    else:
+        df["yi_ufe_chem_yoy_pct"] = df["yi_ufe_yoy_pct"]
 
     # Gecikmeli (lagged) makro özellikler
     df["fx_basket_mom_lag1"] = df["fx_basket_mom_pct"].shift(1).fillna(0.0).round(3)
@@ -561,11 +599,18 @@ def run_pipeline(input_file: Optional[str] = None) -> Tuple[pd.DataFrame, Dict]:
             "avg_dso_days": round(float(master_df["dso_days"].mean()), 1),
             "avg_ccc_days": round(float(master_df["ccc_days"].mean()), 1),
         },
+        "live_series": live_series,
         "latest_month_snapshot": {
             "date": master_df["date"].iloc[-1].strftime("%Y-%m-%d"),
             "usd_try": float(master_df["usd_try"].iloc[-1]),
             "eur_try": float(master_df["eur_try"].iloc[-1]),
             "policy_rate_pct": float(master_df["policy_rate"].iloc[-1]),
+            "yi_ufe_yoy_pct": float(master_df["yi_ufe_yoy_pct"].iloc[-1]),
+            "yi_ufe_chem_yoy_pct": float(master_df["yi_ufe_chem_yoy_pct"].iloc[-1]),
+            "kko_rate": float(master_df["kko_rate"].iloc[-1]),
+            "rkge_index": float(master_df["rkge_index"].iloc[-1]),
+            "sue_total_index": float(master_df["sue_total_index"].iloc[-1]),
+            "sue_chem_index": float(master_df["sue_chem_index"].iloc[-1]),
             "revenue_mn_try": round(float(master_df["revenue_try"].iloc[-1] / 1e6), 2),
             "gross_margin_pct": float(master_df["gross_margin_pct"].iloc[-1]),
             "ebitda_margin_pct": float(master_df["ebitda_margin_pct"].iloc[-1]),

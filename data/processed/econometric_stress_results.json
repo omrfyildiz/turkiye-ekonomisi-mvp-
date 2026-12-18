@@ -16,34 +16,34 @@
       ],
       "n_obs": 48,
       "engine": "numpy_ols",
-      "r_squared": 0.3626,
-      "adj_r_squared": 0.3033,
+      "r_squared": 0.3515,
+      "adj_r_squared": 0.2912,
       "coefficients": {
-        "const": 29.6767,
-        "fx_basket_mom_pct": -0.1746,
-        "fx_basket_mom_lag1": 0.0058,
-        "yi_ufe_mom_pct": 0.1596,
-        "commercial_loan_rate": -0.104
+        "const": 29.8301,
+        "fx_basket_mom_pct": -0.1911,
+        "fx_basket_mom_lag1": 0.0389,
+        "yi_ufe_mom_pct": 0.1323,
+        "commercial_loan_rate": -0.1057
       },
       "std_errors": {
-        "const": 1.447,
-        "fx_basket_mom_pct": 0.0983,
-        "fx_basket_mom_lag1": 0.1159,
-        "yi_ufe_mom_pct": 0.166,
-        "commercial_loan_rate": 0.022
+        "const": 1.4561,
+        "fx_basket_mom_pct": 0.1237,
+        "fx_basket_mom_lag1": 0.1202,
+        "yi_ufe_mom_pct": 0.3162,
+        "commercial_loan_rate": 0.0223
       },
       "t_stats": {
-        "const": 20.509,
-        "fx_basket_mom_pct": -1.775,
-        "fx_basket_mom_lag1": 0.05,
-        "yi_ufe_mom_pct": 0.961,
-        "commercial_loan_rate": -4.729
+        "const": 20.486,
+        "fx_basket_mom_pct": -1.544,
+        "fx_basket_mom_lag1": 0.324,
+        "yi_ufe_mom_pct": 0.418,
+        "commercial_loan_rate": -4.738
       },
       "p_values": {
         "const": 0.0,
-        "fx_basket_mom_pct": 0.0758,
-        "fx_basket_mom_lag1": 0.9604,
-        "yi_ufe_mom_pct": 0.3364,
+        "fx_basket_mom_pct": 0.1226,
+        "fx_basket_mom_lag1": 0.7463,
+        "yi_ufe_mom_pct": 0.6756,
         "commercial_loan_rate": 0.0
       }
     },
@@ -143,7 +143,7 @@
       "monthly_revenue_mn_try": 212.61,
       "monthly_cogs_mn_try": 165.96,
       "gross_margin_pct": 21.94,
-      "econ_predicted_gm_pct": 22.1,
+      "econ_predicted_gm_pct": 21.62,
       "monthly_ebitda_mn_try": 15.29,
       "ebitda_margin_pct": 7.19,
       "ebitda_delta_vs_base_mn_try": -1.69,
@@ -163,7 +163,7 @@
       "monthly_revenue_mn_try": 188.28,
       "monthly_cogs_mn_try": 141.75,
       "gross_margin_pct": 24.72,
-      "econ_predicted_gm_pct": 23.67,
+      "econ_predicted_gm_pct": 23.65,
       "monthly_ebitda_mn_try": 16.53,
       "ebitda_margin_pct": 8.78,
       "ebitda_delta_vs_base_mn_try": -0.46,
@@ -183,7 +183,7 @@
       "monthly_revenue_mn_try": 210.83,
       "monthly_cogs_mn_try": 164.74,
       "gross_margin_pct": 21.86,
-      "econ_predicted_gm_pct": 21.22,
+      "econ_predicted_gm_pct": 20.69,
       "monthly_ebitda_mn_try": 14.43,
       "ebitda_margin_pct": 6.84,
       "ebitda_delta_vs_base_mn_try": -2.56,
