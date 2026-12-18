@@ -227,6 +227,7 @@
         <button class="print-btn" onclick="downloadSampleCsv()">Şablon CSV İndir</button>
       </div>
     </div>
+    <div class="seg-insight" id="cfoLiveImpactStrip" style="margin-top:12px;"></div>
   </div>
 
   <div class="grid-2">
@@ -246,7 +247,7 @@
       <div class="slider-group">
         <div class="slider-header"><span>Sepet Kur Şoku (USD/EUR)</span><span id="valFx">+20%</span></div>
         <input id="slFx" type="range" min="-10" max="40" step="1" value="20" oninput="onManualSlider()" />
-        <div class="slider-hint">İthal hammadde (%72 COGS) kura anlık duyarlıdır; satış fiyatı sözleşme geçişkenliği oranında yansır.</div>
+        <div class="slider-hint">İthal hammadde (<span id="hintImportSharePct">%72</span> COGS) kura anlık duyarlıdır; satış fiyatı sözleşme geçişkenliği oranında yansır.</div>
       </div>
       <div class="slider-group">
         <div class="slider-header"><span>Ticari Kredi Faiz Şoku</span><span id="valRate">+10 puan</span></div>
@@ -494,13 +495,16 @@ const SERIES_META = [
 ];
 
 let IS_CUSTOM_COMPANY = false;
+let CUSTOM_ROW_COUNT = 0;
+const DEFAULT_BASE_REV = DATA.base_params.base_rev || 190.13;
+let ACTIVE_DEFAULT_OPEN_FX = 5.0;
 
 function isDefaultCfoParams() {
   const cfo = getCfoParams();
   return Math.round(cfo.importShare * 100) === 72
     && Math.round(cfo.creditShare * 100) === 55
     && cfo.nwcMonths === 3
-    && Math.abs(cfo.openFxUsd - 5.0) < 0.01;
+    && Math.abs(cfo.openFxUsd - ACTIVE_DEFAULT_OPEN_FX) < 0.01;
 }
 
 function renderMethodologyNote() {
@@ -622,8 +626,13 @@ function renderAgentSection() {
 function initHeaderAndAgent() {
   const s = DATA.summary;
   const srcLabel = s.company_data_source ? ` · Şirket Verisi: ${s.company_data_source}` : '';
-  document.getElementById('dataModeBadge').textContent =
-    s.data_mode === 'evds3_live' ? '● TCMB EVDS 3 Canlı Veri' : '● Offline Sentetik Mod';
+  const badgeEl = document.getElementById('dataModeBadge');
+  if (IS_CUSTOM_COMPANY) {
+    badgeEl.textContent = `● Özel ERP Yüklendi (${CUSTOM_ROW_COUNT || s.rows} ay)`;
+  } else {
+    badgeEl.textContent =
+      s.data_mode === 'evds3_live' ? '● TCMB EVDS 3 Canlı Veri' : '● Offline Sentetik Mod';
+  }
   document.getElementById('subtitle').textContent =
     `${s.date_range.start} – ${s.date_range.end} (${s.rows} ay)${srcLabel} · ${s.note}`;
   renderAgentSection();
@@ -683,10 +692,13 @@ let BASE_SIM = computeScenario(0, 0, 0, 55, 0, 0);
 
 function onCfoParamChange() {
   const cfo = getCfoParams();
-  document.getElementById('valImportShare').textContent = `%${Math.round(cfo.importShare * 100)}`;
+  const impPct = Math.round(cfo.importShare * 100);
+  document.getElementById('valImportShare').textContent = `%${impPct}`;
   document.getElementById('valCreditShare').textContent = `%${Math.round(cfo.creditShare * 100)}`;
   document.getElementById('valNwcMonths').textContent = `${cfo.nwcMonths} ay`;
   document.getElementById('valOpenFx').textContent = `${fmt(cfo.openFxUsd, 1)} M$`;
+  const hintImp = document.getElementById('hintImportSharePct');
+  if (hintImp) hintImp.textContent = `%${impPct}`;
   BASE_SIM = computeScenario(0, 0, 0, 55, 0, 0);
   renderAgentSection();
   recalculate();
@@ -696,7 +708,7 @@ function resetCfoParams() {
   document.getElementById('slImportShare').value = 72;
   document.getElementById('slCreditShare').value = 55;
   document.getElementById('slNwcMonths').value = 3;
-  document.getElementById('slOpenFx').value = 5;
+  document.getElementById('slOpenFx').value = ACTIVE_DEFAULT_OPEN_FX;
   onCfoParamChange();
 }
 
@@ -760,14 +772,20 @@ function recalculate() {
   }
 
   const latest = DATA.summary.latest_month_snapshot;
-
-  let sev = 'DÜŞÜK';
-  if (sim.ocf <= -45) sev = 'KRİTİK';
-  else if (sim.ocf <= -20) sev = 'YÜKSEK';
-  else if (sim.ocf < 0 || sim.finCost > sim.ebitda) sev = 'ORTA';
+  const cfo = getCfoParams();
+  const sev = getSeverityOf(sim);
   const badge = document.getElementById('liveSeverityBadge');
   badge.className = `pill pill-${sev}`;
   badge.textContent = sev;
+
+  const cfoStrip = document.getElementById('cfoLiveImpactStrip');
+  if (cfoStrip) {
+    const nwcMonthly = (sim.nwc - BASE_SIM.nwc) / cfo.nwcMonths;
+    const zeroShockNote = (fx === 0 && rate === 0 && ppi === 0)
+      ? ' · <em>Baz Senaryo (0 şok) seçili — kur ve NWC şok etkisini görmek için A, B veya C stres senaryosunu seçin.</em>'
+      : '';
+    cfoStrip.innerHTML = `<strong>Aktif Bilanço Etkisi:</strong> İthal Girdi <strong>%${Math.round(cfo.importShare * 100)}</strong> · NWC Kredi Finansmanı <strong>${fmt(sim.finCost, 2)} M₺/ay</strong> · NWC Şok Yayılımı <strong>${fmtSigned(-nwcMonthly, 2, ' M₺/ay')}</strong> (${cfo.nwcMonths} ay) · Bilanço Açık FX Kur Farkı <strong class="${sim.fxBalanceImpact < 0 ? 'neg' : 'pos'}">${fmtSigned(sim.fxBalanceImpact, 1, ' M₺')}</strong>${zeroShockNote}`;
+  }
 
   const kpis = [
     { label: 'Güncel USD / TRY', value: fmt(latest.usd_try, 2) + ' ₺', delta: 'EUR/TRY: ' + fmt(latest.eur_try, 2) + ' ₺', cls: '' },
@@ -961,6 +979,7 @@ function renderBarChart(sim) {
     { name: 'FAVÖK', base: BASE_SIM.ebitda, sim: sim.ebitda },
     { name: 'Finansman Mal.', base: -BASE_SIM.finCost, sim: -sim.finCost },
     { name: 'Nakit Akışı', base: BASE_SIM.ocf, sim: sim.ocf },
+    { name: 'Kur Farkı (FX)', base: BASE_SIM.fxBalanceImpact, sim: sim.fxBalanceImpact },
   ];
   const allVals = metrics.flatMap(m => [m.base, m.sim, 0]);
   const minV = Math.min(...allVals, -20);
@@ -969,18 +988,18 @@ function renderBarChart(sim) {
   const yScale = v => padT + ((maxV - v) / (maxV - minV)) * h;
   const y0 = yScale(0);
 
-  let html = `<line x1="30" y1="${y0}" x2="620" y2="${y0}" stroke="#475569" stroke-dasharray="4,4" />`;
+  let html = `<line x1="24" y1="${y0}" x2="620" y2="${y0}" stroke="#475569" stroke-dasharray="4,4" />`;
   metrics.forEach((m, i) => {
-    const gx = 95 + i * 190;
+    const gx = 52 + i * 148;
     const bY = Math.min(yScale(m.base), y0), bH = Math.abs(yScale(m.base) - y0);
     const sY = Math.min(yScale(m.sim), y0), sH = Math.abs(yScale(m.sim) - y0);
     const sColor = m.sim >= 0 ? '#34d399' : '#f87171';
     html += `
-      <rect x="${gx}" y="${bY}" width="36" height="${Math.max(bH, 2)}" rx="4" fill="#475569" />
-      <rect x="${gx + 44}" y="${sY}" width="36" height="${Math.max(sH, 2)}" rx="4" fill="${sColor}" />
-      <text x="${gx + 18}" y="${m.base >= 0 ? bY - 5 : bY + bH + 12}" text-anchor="middle" fill="#94a3b8" font-size="10">${fmt(m.base, 1)}</text>
-      <text x="${gx + 62}" y="${m.sim >= 0 ? sY - 5 : sY + sH + 12}" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700">${fmt(m.sim, 1)}</text>
-      <text x="${gx + 40}" y="180" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="600">${m.name}</text>
+      <rect x="${gx}" y="${bY}" width="32" height="${Math.max(bH, 2)}" rx="4" fill="#475569" />
+      <rect x="${gx + 38}" y="${sY}" width="32" height="${Math.max(sH, 2)}" rx="4" fill="${sColor}" />
+      <text x="${gx + 16}" y="${m.base >= 0 ? bY - 5 : bY + bH + 12}" text-anchor="middle" fill="#94a3b8" font-size="10">${fmt(m.base, 1)}</text>
+      <text x="${gx + 54}" y="${m.sim >= 0 ? sY - 5 : sY + sH + 12}" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700">${fmt(m.sim, 1)}</text>
+      <text x="${gx + 35}" y="180" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="600">${m.name}</text>
     `;
   });
   svg.innerHTML = html;
@@ -1344,14 +1363,28 @@ function applyUploadedCsv(file) {
 
       DATA.summary.company_data_source = `tarayici_csv:${file.name}`;
       IS_CUSTOM_COMPANY = true;
-      document.getElementById('dataModeBadge').textContent = `● Özel ERP Yüklendi (${rows.length} ay)`;
-      statusEl.innerHTML = `<span class="pos"><strong>Yüklendi:</strong> ${file.name} (${rows.length} ay · Son 3 ay ort. Ciro ${fmt(DATA.base_params.base_rev, 1)} M₺ · Brüt Marj %${fmt(DATA.base_params.base_gm_pct, 1)} · DSO ${fmt(DATA.base_params.base_dso, 1)} gün)</span>`;
+      CUSTOM_ROW_COUNT = rows.length;
 
-      BASE_SIM = computeScenario(0, 0, 0, 55, 0, 0);
+      // Şirket ciro ölçeğine göre bilanço, kredi limiti ve teklif sürgülerini uyarla
+      const revScale = Math.max(DATA.base_params.base_rev / DEFAULT_BASE_REV, 0.15);
+      const scaledOpenFx = Math.min(Math.max(Math.round((5.0 * revScale) * 2) / 2, 0.5), 25);
+      const scaledCreditLim = Math.min(Math.max(Math.round((450 * revScale) / 25) * 25, 100), 1200);
+      const scaledInitCash = Math.min(Math.max(Math.round((50 * revScale) / 5) * 5, 5), 300);
+      const scaledDebtRepay = Math.min(Math.max(Math.round(8 * revScale), 1), 50);
+      const scaledDealAmt = Math.min(Math.max(Math.round((10 * revScale) * 2) / 2, 1), 50);
+      ACTIVE_DEFAULT_OPEN_FX = scaledOpenFx;
+      document.getElementById('slOpenFx').value = scaledOpenFx;
+      document.getElementById('slCreditLimit').value = scaledCreditLim;
+      document.getElementById('slInitCash').value = scaledInitCash;
+      document.getElementById('slDebtRepay').value = scaledDebtRepay;
+      document.getElementById('slDealAmt').value = scaledDealAmt;
+
+      statusEl.innerHTML = `<span class="pos"><strong>Yüklendi:</strong> ${file.name} (${rows.length} ay · Son 3 ay ort. Ciro ${fmt(DATA.base_params.base_rev, 1)} M₺ · Brüt Marj %${fmt(DATA.base_params.base_gm_pct, 1)} · DSO ${fmt(DATA.base_params.base_dso, 1)} gün · Kredi limiti ${scaledCreditLim} M₺, açık FX ${fmt(scaledOpenFx, 1)} M$ olarak ölçeklendi)</span>`;
+
       initHeaderAndAgent();
       initDealDefaults();
       renderTrendChart();
-      recalculate();
+      onCfoParamChange();
       recalcDeal();
     } catch (err) {
       statusEl.innerHTML = `<span class="neg"><strong>Hata:</strong> ${err.message}</span>`;
@@ -1647,8 +1680,10 @@ function escapeHtml(str) {
 }
 
 function getSeverityOf(sim) {
-  if (sim.ocf <= -45) return 'KRİTİK';
-  if (sim.ocf <= -20) return 'YÜKSEK';
+  const baseRev = Math.max(DATA.base_params.base_rev || 190.0, 1.0);
+  const ocfRatio = sim.ocf / baseRev;
+  if (ocfRatio <= -0.22) return 'KRİTİK';
+  if (ocfRatio <= -0.10) return 'YÜKSEK';
   if (sim.ocf < 0 || sim.finCost > sim.ebitda) return 'ORTA';
   return 'DÜŞÜK';
 }
