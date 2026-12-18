@@ -384,7 +384,83 @@ def build_dashboard() -> Path:
       .mobile-scroll-hint {{ display: block; }}
       .summary-box {{ padding: 11px; font-size: 0.83rem; }}
       .verdict-box, .seg-insight {{ padding: 10px 11px; font-size: 0.8rem; }}
+      .guide-roles-grid, .guide-faq-grid {{ grid-template-columns: 1fr; }}
+      .guide-step-head {{ flex-direction: column; align-items: flex-start; }}
+      .guide-step-actions {{ width: 100%; display: grid; grid-template-columns: 1fr 1fr; }}
+      .guide-step-actions button {{ width: 100%; min-height: 36px; text-align: center; }}
+      .tv-main-tab {{ min-height: 34px; padding: 5px 10px; font-size: 0.76rem; }}
     }}
+    .tv-main-tabs {{ display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }}
+    .tv-main-tab {{
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong);
+      padding: 5px 11px; border-radius: 5px; font-size: 0.78rem; font-weight: 700;
+      cursor: pointer; white-space: nowrap; transition: all 0.12s ease;
+    }}
+    .tv-main-tab:hover {{ background: var(--surface-hover); color: var(--text-strong); border-color: var(--accent-soft); }}
+    .tv-main-tab.active {{ background: var(--accent); border-color: var(--accent); color: #ffffff; }}
+    .tv-main-tab-guide {{ border-color: rgba(41, 98, 255, 0.45); color: var(--accent-soft); }}
+    .tv-main-tab-guide.active {{ background: var(--accent); border-color: var(--accent); color: #ffffff; }}
+    .tv-tab-badge {{
+      font-size: 0.67rem; font-weight: 700; padding: 1px 6px; border-radius: 999px;
+      background: rgba(41, 98, 255, 0.18); color: var(--accent-soft);
+    }}
+    .tv-main-tab.active .tv-tab-badge {{ background: rgba(255, 255, 255, 0.22); color: #ffffff; }}
+    .tv-nav-sep {{ color: var(--border-strong); flex-shrink: 0; user-select: none; padding: 0 2px; }}
+    .guide-hero {{
+      background: linear-gradient(135deg, rgba(41, 98, 255, 0.12) 0%, var(--surface) 60%);
+      border: 1px solid var(--border); border-left: 3px solid var(--accent);
+      border-radius: 6px; padding: 18px 20px; margin-bottom: 14px;
+    }}
+    .guide-hero-top {{ display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; }}
+    .guide-hero h2 {{ font-size: 1.12rem; color: var(--text-strong); margin-bottom: 5px; border: none; padding: 0; }}
+    .guide-hero p {{ font-size: 0.85rem; color: var(--text); max-width: 760px; }}
+    .guide-progress-row {{ display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 14px; }}
+    .guide-progress-bar {{ flex: 1; min-width: 180px; height: 8px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); overflow: hidden; }}
+    .guide-progress-fill {{ height: 100%; background: linear-gradient(90deg, var(--accent) 0%, var(--green) 100%); transition: width 0.2s ease; }}
+    .guide-progress-text {{ font-size: 0.8rem; font-weight: 700; color: var(--text-strong); font-variant-numeric: tabular-nums; white-space: nowrap; }}
+    .guide-roles-grid {{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 14px; }}
+    .guide-role-card {{
+      background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 14px 16px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    }}
+    .guide-role-title {{ font-size: 0.88rem; font-weight: 700; color: var(--text-strong); display: flex; align-items: center; justify-content: space-between; gap: 8px; }}
+    .guide-role-desc {{ font-size: 0.81rem; color: var(--muted); }}
+    .guide-role-path {{ font-size: 0.78rem; color: var(--accent-soft); font-weight: 600; }}
+    .guide-steps-list {{ display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }}
+    .guide-step-card {{
+      background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--border-strong);
+      border-radius: 6px; padding: 15px 18px; transition: border-color 0.15s ease, background 0.15s ease;
+    }}
+    .guide-step-card:hover {{ border-color: var(--border-strong); border-left-color: var(--accent); }}
+    .guide-step-card.done {{ border-left-color: var(--green); background: rgba(8, 153, 129, 0.05); }}
+    .guide-step-head {{ display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }}
+    .guide-step-title-wrap {{ display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }}
+    .guide-step-num {{
+      font-size: 0.71rem; font-weight: 800; letter-spacing: 0.05em; padding: 3px 8px; border-radius: 4px;
+      background: rgba(41, 98, 255, 0.16); color: var(--accent-soft); border: 1px solid rgba(41, 98, 255, 0.35);
+    }}
+    .guide-step-card.done .guide-step-num {{ background: rgba(8, 153, 129, 0.18); color: var(--green-text); border-color: rgba(8, 153, 129, 0.42); }}
+    .guide-step-title {{ font-size: 0.94rem; font-weight: 700; color: var(--text-strong); }}
+    .guide-step-tag {{ font-size: 0.72rem; color: var(--muted); background: var(--surface-2); border: 1px solid var(--border); padding: 2px 7px; border-radius: 4px; }}
+    .guide-step-actions {{ display: flex; align-items: center; gap: 8px; flex-shrink: 0; }}
+    .guide-check-btn {{
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong);
+      padding: 5px 10px; border-radius: 5px; font-size: 0.77rem; font-weight: 600; cursor: pointer; transition: all 0.12s ease;
+    }}
+    .guide-check-btn:hover {{ border-color: var(--green); color: var(--text-strong); }}
+    .guide-check-btn.done {{ background: rgba(8, 153, 129, 0.18); border-color: rgba(8, 153, 129, 0.48); color: var(--green-text); }}
+    .guide-step-summary {{ font-size: 0.84rem; color: var(--text); margin-bottom: 8px; }}
+    .guide-step-bullets {{ margin: 0 0 10px 18px; font-size: 0.81rem; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }}
+    .guide-step-bullets strong {{ color: var(--text); }}
+    .guide-step-tip {{
+      font-size: 0.79rem; color: var(--text); background: var(--surface-2); border: 1px solid var(--border);
+      border-left: 2px solid var(--accent-soft); padding: 7px 10px; border-radius: 4px;
+    }}
+    .guide-faq-grid {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }}
+    .guide-faq-card {{ background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 14px 16px; }}
+    .guide-faq-card h3 {{ font-size: 0.85rem; color: var(--text-strong); margin-bottom: 6px; }}
+    .guide-faq-card p {{ font-size: 0.79rem; color: var(--muted); line-height: 1.5; }}
     @media print {{
       body {{ background: #ffffff; color: #0f172a; padding: 0; }}
       .tv-ticker-bar, .tv-nav, .guide-banner, .print-btn, .preset-row, .upload-strip, .save-bar, .no-print, input[type="range"] {{ display: none !important; }}
@@ -416,19 +492,28 @@ def build_dashboard() -> Path:
   </header>
 
   <nav class="tv-nav" aria-label="Modül Gezinme">
-    <a href="#secCfo">Bilanço &amp; ERP</a>
-    <a href="#secSim">Stres Simülatörü</a>
-    <a href="#secScenarios">Senaryo Karşılaştırma</a>
-    <a href="#secCash">12 Ay Nakit &amp; Limit</a>
-    <a href="#secDeal">Satış Masası</a>
-    <a href="#secSeg">Segment &amp; Prim</a>
-    <a href="#secTrend">48 Ay Makro Trend</a>
-    <a href="#secAgent">CFO Ajanı &amp; Aksiyon</a>
+    <div class="tv-main-tabs" role="tablist" aria-label="Ana Sekmeler">
+      <button id="btnTabTerminal" class="tv-main-tab active" role="tab" aria-selected="true" onclick="switchMainTab('terminal')">Terminal</button>
+      <button id="btnTabGuide" class="tv-main-tab tv-main-tab-guide" role="tab" aria-selected="false" onclick="switchMainTab('guide')">Kullanım Rehberi <span class="tv-tab-badge">8 Adım</span></button>
+    </div>
+    <span class="tv-nav-sep" aria-hidden="true">|</span>
+    <a href="#secCfo" onclick="openTerminalSection('secCfo'); return false;">Bilanço &amp; ERP</a>
+    <a href="#secSim" onclick="openTerminalSection('secSim'); return false;">Stres Simülatörü</a>
+    <a href="#secScenarios" onclick="openTerminalSection('secScenarios'); return false;">Senaryo Karşılaştırma</a>
+    <a href="#secCash" onclick="openTerminalSection('secCash'); return false;">12 Ay Nakit &amp; Limit</a>
+    <a href="#secDeal" onclick="openTerminalSection('secDeal'); return false;">Satış Masası</a>
+    <a href="#secSeg" onclick="openTerminalSection('secSeg'); return false;">Segment &amp; Prim</a>
+    <a href="#secTrend" onclick="openTerminalSection('secTrend'); return false;">48 Ay Makro Trend</a>
+    <a href="#secAgent" onclick="openTerminalSection('secAgent'); return false;">CFO Ajanı &amp; Aksiyon</a>
   </nav>
 
+  <div id="tabViewTerminal">
   <div class="guide-banner">
     <span><strong>Terminal Kullanımı:</strong> Hazır stres senaryolarından birini seçin, bilanço parametrelerini uyarlayın veya kendi ERP CSV dosyanızı sürükleyip bırakın; tüm P&amp;L, nakit ve teklif hesapları anlık güncellenir.</span>
-    <span id="activeScenarioLabel" style="color:var(--accent-soft);font-weight:700;">Aktif: C: Kombine Stres</span>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <span id="activeScenarioLabel" style="color:var(--accent-soft);font-weight:700;">Aktif: C: Kombine Stres</span>
+      <button class="print-btn" onclick="switchMainTab('guide')">Kullanım Rehberi →</button>
+    </div>
   </div>
 
   <div class="kpi-grid" id="kpiGrid"></div>
@@ -728,6 +813,8 @@ def build_dashboard() -> Path:
     <div class="mobile-scroll-hint">← Aksiyon tablosunu yatay kaydırabilirsiniz →</div>
     <div class="seg-insight" id="methodologyNote" style="margin-top:14px;"></div>
   </div>
+  </div>
+  <div id="tabViewGuide" style="display:none;"></div>
 </div>
 
 <script>
@@ -2267,7 +2354,280 @@ function exportComparisonCsv() {{
   triggerCsvDownload('senaryo_karsilastirma_raporu.csv', rows);
 }}
 
+let ACTIVE_MAIN_TAB = 'terminal';
+const GUIDE_STORAGE_KEY = 'tr_ekonomi_guide_steps_v1';
+let GUIDE_COMPLETED = [];
+
+const GUIDE_STEPS = [
+  {{
+    num: 'ADIM 01',
+    title: 'Canlı TCMB EVDS 3 Makro Bandını Okuyun',
+    tag: 'Üst Bant · 8 Canlı Seri',
+    targetId: 'tvTickerBar',
+    summary: 'Sayfanın en üstünde sola doğru akan canlı bant; USD/TRY, EUR/TRY, TCMB Politika Faizi, Ticari Kredi Faizi, Yİ-ÜFE (YoY), KKO, RKGE ve Kimya Sanayi Üretim Endeksi (C20) verilerini önceki aya göre değişimiyle birlikte gösterir.',
+    bullets: [
+      '<strong>Durdurmak için:</strong> Farenizi bandın üzerine getirin; akış anında durur ve rakamları rahatça inceleyebilirsiniz.',
+      '<strong>Yeşil / Kırmızı yönler:</strong> Kur, faiz ve enflasyonda yükseliş maliyet baskısı olduğu için kırmızı; KKO, RKGE ve üretim artışları yeşil gösterilir.',
+      '<strong>Aktif Firma etiketi:</strong> Sağ köşede varsayılan B2B Kimya profilinin mi yoksa yüklediğiniz kendi ERP dosyanızın mı aktif olduğunu görebilirsiniz.'
+    ],
+    tip: 'İpucu: Simülasyonlara başlamadan önce üst banttaki güncel ticari kredi faizini ve kur seviyesini baz referans olarak aklınızda tutun.'
+  }},
+  {{
+    num: 'ADIM 02',
+    title: 'Şirket Bilanço Parametrelerini Ayarlayın veya ERP CSV Yükleyin',
+    tag: 'Bilanço & ERP · #secCfo',
+    targetId: 'secCfo',
+    summary: 'Terminal açılışta örnek bir B2B Kimya şirketi profiliyle çalışır. Kendi şirketinizi modellemek için 4 bilanço sürgüsünü uyarlayın veya kendi aylık ERP CSV dosyanızı doğrudan tarayıcıya sürükleyip bırakın.',
+    bullets: [
+      '<strong>4 Temel Bilanço Kaldıracı:</strong> İthal Hammadde Payı (% COGS), NWC Kredi Fonlama Oranı, NWC Şoku Yayılım Süresi (1–6 ay) ve Net Açık Döviz Pozisyonu (M$).',
+      '<strong>ERP CSV Yükleme:</strong> Önce <code>Şablon CSV İndir</code> ile örnek yapıyı görün; kendi dosyanızda en az 3 aylık <code>Tarih</code>, <code>Ciro_TL</code>, <code>SMM_COGS_TL</code> ve <code>Faaliyet_Giderleri_OPEX_TL</code> kolonları yeterlidir.',
+      '<strong>Otomatik Ölçekleme:</strong> CSV yüklendiğinde banka kredi limiti, açık döviz pozisyonu ve örnek teklif tutarı şirketinizin ciro ölçeğine göre otomatik ayarlanır.'
+    ],
+    tip: 'Gizlilik: Yüklediğiniz CSV dosyası hiçbir sunucuya gönderilmez; tüm hesaplamalar yalnızca kendi tarayıcınızda çalışır.'
+  }},
+  {{
+    num: 'ADIM 03',
+    title: 'Stres Testi ve Karşı Aksiyon Simülasyonu Çalıştırın',
+    tag: 'Stres Simülatörü · #secSim',
+    targetId: 'secSim',
+    summary: 'Makro şokların (kur, faiz, Yİ-ÜFE) aylık P&amp;L ve nakit akışınıza etkisini test edin; ardından yönetici karşı aksiyonlarıyla bu etkiyi nasıl telafi edebileceğinizi görün.',
+    bullets: [
+      '<strong>5 Hazır Senaryo:</strong> <code>Baz Senaryo</code>, <code>A: Kur (+%20)</code>, <code>B: Faiz (+10 puan)</code>, <code>C: Kombine Stres</code> ve <code>C + Aksiyon Paketi</code> arasında tek tıkla geçiş yapın.',
+      '<strong>Karşı Aksiyon Kaldıraçları:</strong> Sözleşme kur geçişkenliğini (%55–%85) artırın, DBS/iskonto ile DSO vadesini kısaltın ve olası hacim kaybı (Churn) hassasiyetini test edin.',
+      '<strong>FAVÖK Başabaş Toleransı:</strong> Aksiyon kutusu, fiyat/vade sıkılaştırmasında FAVÖK’ünüz bozulmadan en fazla yüzde kaç tonaj kaybına dayanabileceğinizi hesaplar.'
+    ],
+    tip: 'Çıktı: Sağdaki P&amp;L tablosunun üstündeki Simülasyonu CSV İndir butonuyla aktif tabloyu Excel’e aktarabilirsiniz.'
+  }},
+  {{
+    num: 'ADIM 04',
+    title: 'Senaryoları Kaydedin ve Yan Yana Karşılaştırın',
+    tag: 'Senaryo Karşılaştırma · #secScenarios',
+    targetId: 'secScenarios',
+    summary: 'Yönetim kurulu veya bütçe toplantısı için farklı varsayım setlerini tarayıcıya kaydedip tek tabloda yan yana kıyaslayın.',
+    bullets: [
+      '<strong>Senaryo Kaydetme:</strong> Simülatörün altındaki kutuya bir isim yazıp <code>Senaryoyu Kaydet</code> butonuna basın (tarayıcıda saklanır).',
+      '<strong>Tek Tıkla Başlangıç:</strong> Boş listede <code>Hazır 3 Senaryoyu Ekle</code> diyerek Baz, Kombine Stres ve Aksiyon Paketi farkını anında oluşturun.',
+      '<strong>Yükle &amp; Excel Dışa Aktarım:</strong> Her satırdaki <code>Yükle</code> butonu o senaryoyu tüm ekrana geri çağırır; <code>Karşılaştırmayı Excel (CSV) İndir</code> tüm senaryoları tek dosyada dışa aktarır.'
+    ],
+    tip: 'İpucu: En az 2 senaryo kaydettiğinizde en iyi ve en kötü senaryo arasındaki aylık ve yıllıklandırılmış nakit farkı otomatik özetlenir.'
+  }},
+  {{
+    num: 'ADIM 05',
+    title: '12 Aylık Kümülatif Nakit ve Banka Kredi Limitini Kontrol Edin',
+    tag: '12 Ay Nakit & Limit · #secCash',
+    targetId: 'secCash',
+    summary: 'Seçtiğiniz stres senaryosunun 12 ay boyunca mevsimsellik, çeyreklik vergi çıkışları ve aylık kredi anapara itfasıyla birlikte banka limitlerinizi aşıp aşmadığını görün.',
+    bullets: [
+      '<strong>3 Likidite Sürgüsü:</strong> Mevcut Banka Kredi Limiti (M₺), Başlangıç Nakit Rezervi (M₺) ve Aylık Kredi Anapara İtfası (M₺/ay) değerlerini kendi bankalarınızla eşleştirin.',
+      '<strong>Görsel Kırmızı Alarm:</strong> Grafikteki kesikli kırmızı çizgi banka limitinizdir; kredi ihtiyacının limiti aştığı aylar kırmızı sütunla işaretlenir.',
+      '<strong>Erken Uyarı:</strong> İlk limit aşımı ayı ve gereken ek DBS/rotatif kredi tutarı alt kutuda doğrudan raporlanır.'
+    ],
+    tip: 'İpucu: Limit aşımı görüyorsanız Adım 3’e dönüp DSO vade iyileştirme sürgüsünü -10 / -15 güne çekerek aşımın nasıl ortadan kalktığını test edin.'
+  }},
+  {{
+    num: 'ADIM 06',
+    title: 'Satış Masasında Teklif, Parçalı Ödeme ve Peşin İskontoyu Hesaplayın',
+    tag: 'Satış Masası · #secDeal',
+    targetId: 'secDeal',
+    summary: 'Müşteriye teklif vermeden önce istenen vadenin gerçek brüt marjınızı ne kadar erittiğini ve tam peşin ödemede en fazla yüzde kaç iskonto verebileceğinizi saniyeler içinde görün.',
+    bullets: [
+      '<strong>Para Birimi Seçimi:</strong> <code>TL Fatura</code>, <code>USD Endeksli</code> veya <code>EUR Endeksli</code> modunu seçin; fonlama faizi ve kur koruma avantajı otomatik güncellenir.',
+      '<strong>Parçalı Ödeme:</strong> Örneğin %30 peşin + %70 120 gün çek girdiğinizde sistem efektif ortalama vadeyi (84 gün) otomatik hesaplar.',
+      '<strong>4 Karar Rozeti:</strong> <code>ONAY</code>, <code>KOŞULLU ONAY</code>, <code>MARJ KRİTİK</code> veya <code>İSKONTO FAZLA</code> kararıyla satış ekibine net fiyat/vade sınırı verir.'
+    ],
+    tip: 'İpucu: Başabaş Maks. Peşin İskonto oranı, şirketin nakit kazanımını sıfıra indiren tavandır; bu oranın altında kalındıkça peşin tahsilat şirkete net nakit kazandırır.'
+  }},
+  {{
+    num: 'ADIM 07',
+    title: 'Müşteri Segmenti, Ürün Grubu ve Satış Primini Hizalayın',
+    tag: 'Segment & Prim · #secSeg',
+    targetId: 'secSeg',
+    summary: 'Stresin hangi müşteri grubunda alacak yükü biriktirdiğini, hangi ürün grubunda marjı erittiğini ve satış prim modelinin nakit akışını nasıl yönlendirdiğini inceleyin.',
+    bullets: [
+      '<strong>3 Görünüm Sekmesi:</strong> <code>A/B/C Müşteri Segmentleri</code>, <code>Ürün Grupları</code> ve <code>Satış Primi &amp; Teşvik</code> arasında geçiş yapın.',
+      '<strong>Satış Primi Simülasyonu:</strong> Eski ciro bazlı prim ile yeni vade düzeltmeli net katkı primini karşılaştırarak satış ekibini kısa vade ve yüksek marja nasıl hizalayacağınızı görün.',
+      '<strong>Canlı Düzenleme:</strong> <code>Segmentleri Düzenle</code> butonuyla ciro paylarını, marj/DSO farklarını ve ürün ithal girdi oranlarını kendi portföyünüze göre değiştirin.'
+    ],
+    tip: 'İpucu: Paylar toplamı %100’den farklı girilse bile sistem hesaplamada otomatik normalize eder.'
+  }},
+  {{
+    num: 'ADIM 08',
+    title: '48 Aylık Makro Trendi İnceleyin, 30-60-90 Gün Planını ve PDF Çıktıyı Alın',
+    tag: 'Trend, CFO Ajanı & PDF · #secTrend / #secAgent',
+    targetId: 'secAgent',
+    summary: '48 aylık tarihsel EVDS 3 trendini şirket verilerinizle kıyaslayın, dinamik 30-60-90 günlük CFO aksiyon planını gözden geçirin ve toplantı çıktısını PDF olarak alın.',
+    bullets: [
+      '<strong>48 Ay Makro Trend:</strong> Grafiğin altındaki 9 seri butonunu (USD/TRY, Ticari Faiz, Brüt Marj, DSO, Yİ-ÜFE, Kimya Yİ-ÜFE, KKO, RKGE, Kimya SÜE) tıklayarak açıp kapatın; ayların üzerine gelin veya dokunun.',
+      '<strong>Dinamik CFO Ajanı:</strong> Kendi ERP verinizi veya özel bilanço parametrelerinizi girdiğinizde 30-60-90 günlük aksiyon planının M₺/ay nakit etkileri anlık yeniden hesaplanır.',
+      '<strong>PDF / Yazdır:</strong> Sağ üstteki <code>PDF / Yazdır</code> butonu, gereksiz kontrolleri gizleyerek temiz bir yönetim kurulu raporu çıktısı üretir.'
+    ],
+    tip: 'Tamamlandı: Bu 8 adımı tamamladığınızda hem şirketin makro stres haritası hem de satış-finans aksiyon planınız toplantıya hazır hale gelir.'
+  }}
+];
+
+function loadGuideProgress() {{
+  try {{
+    if (typeof localStorage === 'undefined') return [];
+    const raw = localStorage.getItem(GUIDE_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  }} catch (e) {{
+    return [];
+  }}
+}}
+
+function persistGuideProgress() {{
+  try {{
+    if (typeof localStorage !== 'undefined') {{
+      localStorage.setItem(GUIDE_STORAGE_KEY, JSON.stringify(GUIDE_COMPLETED));
+    }}
+  }} catch (e) {{}}
+}}
+
+function toggleGuideStep(idx) {{
+  const pos = GUIDE_COMPLETED.indexOf(idx);
+  if (pos >= 0) GUIDE_COMPLETED.splice(pos, 1);
+  else GUIDE_COMPLETED.push(idx);
+  persistGuideProgress();
+  renderUserGuide();
+}}
+
+function resetGuideProgress() {{
+  GUIDE_COMPLETED = [];
+  persistGuideProgress();
+  renderUserGuide();
+}}
+
+function switchMainTab(tab) {{
+  ACTIVE_MAIN_TAB = tab === 'guide' ? 'guide' : 'terminal';
+  const termEl = document.getElementById('tabViewTerminal');
+  const guideEl = document.getElementById('tabViewGuide');
+  const btnTerm = document.getElementById('btnTabTerminal');
+  const btnGuide = document.getElementById('btnTabGuide');
+  const isGuide = ACTIVE_MAIN_TAB === 'guide';
+  if (termEl) termEl.style.display = isGuide ? 'none' : 'block';
+  if (guideEl) guideEl.style.display = isGuide ? 'block' : 'none';
+  if (btnTerm) {{
+    btnTerm.classList.toggle('active', !isGuide);
+    btnTerm.setAttribute('aria-selected', String(!isGuide));
+  }}
+  if (btnGuide) {{
+    btnGuide.classList.toggle('active', isGuide);
+    btnGuide.setAttribute('aria-selected', String(isGuide));
+  }}
+  if (isGuide) renderUserGuide();
+  if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {{
+    window.scrollTo({{ top: 0, behavior: 'smooth' }});
+  }}
+}}
+
+function openTerminalSection(secId) {{
+  if (ACTIVE_MAIN_TAB !== 'terminal') {{
+    switchMainTab('terminal');
+  }}
+  const target = document.getElementById(secId);
+  if (target && typeof target.scrollIntoView === 'function') {{
+    target.scrollIntoView({{ behavior: 'smooth', block: 'start' }});
+  }}
+}}
+
+function renderUserGuide() {{
+  const container = document.getElementById('tabViewGuide');
+  if (!container) return;
+  const doneCount = GUIDE_COMPLETED.length;
+  const totalCount = GUIDE_STEPS.length;
+  const pct = Math.round((doneCount / Math.max(totalCount, 1)) * 100);
+
+  const stepsHtml = GUIDE_STEPS.map((step, idx) => {{
+    const isDone = GUIDE_COMPLETED.includes(idx);
+    return `
+      <div class="guide-step-card ${{isDone ? 'done' : ''}}">
+        <div class="guide-step-head">
+          <div class="guide-step-title-wrap">
+            <span class="guide-step-num">${{isDone ? '✓ ' : ''}}${{step.num}}</span>
+            <span class="guide-step-title">${{step.title}}</span>
+            <span class="guide-step-tag">${{step.tag}}</span>
+          </div>
+          <div class="guide-step-actions">
+            <button class="guide-check-btn ${{isDone ? 'done' : ''}}" onclick="toggleGuideStep(${{idx}})">${{isDone ? '✓ Tamamlandı' : 'Adımı Tamamla'}}</button>
+            <button class="preset-btn active" onclick="openTerminalSection('${{step.targetId}}')">Modüle Git →</button>
+          </div>
+        </div>
+        <p class="guide-step-summary">${{step.summary}}</p>
+        <ul class="guide-step-bullets">
+          ${{step.bullets.map(b => `<li>${{b}}</li>`).join('')}}
+        </ul>
+        <div class="guide-step-tip">${{step.tip}}</div>
+      </div>`;
+  }}).join('');
+
+  container.innerHTML = `
+    <div class="guide-hero">
+      <div class="guide-hero-top">
+        <div>
+          <h2>Adım Adım Terminal Kullanım Rehberi</h2>
+          <p>İlk defa açan kullanıcılar için baştan sona 8 adımlık yol haritası. Her adımı tamamladıkça işaretleyebilir veya tek tıkla doğrudan ilgili terminal modülüne geçebilirsiniz.</p>
+        </div>
+        <button class="preset-btn active" onclick="switchMainTab('terminal')">← Terminale Dön</button>
+      </div>
+      <div class="guide-progress-row">
+        <span class="guide-progress-text" id="guideProgressText">${{doneCount}} / ${{totalCount}} adım tamamlandı (%${{pct}})</span>
+        <div class="guide-progress-bar"><div class="guide-progress-fill" style="width:${{pct}}%;"></div></div>
+        <button class="print-btn" onclick="resetGuideProgress()">İlerlemeyi Sıfırla</button>
+      </div>
+    </div>
+
+    <div class="guide-roles-grid">
+      <div class="guide-role-card">
+        <div>
+          <div class="guide-role-title">
+            <span>CFO / Finans Direktörü Hızlı Akışı</span>
+            <span class="pill pill-ORTA">~10 Dakika</span>
+          </div>
+          <div class="guide-role-desc" style="margin-top:6px;">Bilanço parametrelerini veya ERP CSV’yi yükleyin, Kombine Stres senaryosunda 12 aylık banka limit aşımını kontrol edin, senaryoları kaydedip 30-60-90 gün planını PDF alın.</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="guide-role-path">Önerilen Sıra: Adım 1 → 2 → 3 → 4 → 5 → 8</span>
+          <button class="print-btn" onclick="openTerminalSection('secCfo')">Bilanço ile Başla →</button>
+        </div>
+      </div>
+      <div class="guide-role-card">
+        <div>
+          <div class="guide-role-title">
+            <span>Satış Direktörü / Ticari Ekip Hızlı Akışı</span>
+            <span class="pill pill-DÜŞÜK">~5 Dakika</span>
+          </div>
+          <div class="guide-role-desc" style="margin-top:6px;">Güncel ticari kredi faizini kontrol edin, müşteri teklifinin vade sonrası gerçek marjını ve peşin iskonto tavanını hesaplayın, segment ve prim etkisini görün.</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="guide-role-path">Önerilen Sıra: Adım 1 → 6 → 7 → 8</span>
+          <button class="print-btn" onclick="openTerminalSection('secDeal')">Satış Masasına Git →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="guide-steps-list">${{stepsHtml}}</div>
+
+    <div class="guide-faq-grid">
+      <div class="guide-faq-card">
+        <h3>Tarayıcı İçi Veri Gizliliği</h3>
+        <p>Yüklediğiniz ERP CSV dosyaları, kaydettiğiniz senaryolar ve rehber ilerlemeniz yalnızca kendi tarayıcınızda işlenir; dış sunucuya veri gönderilmez.</p>
+      </div>
+      <div class="guide-faq-card">
+        <h3>ERP CSV Hazırlama İpucu</h3>
+        <p><code>;</code> veya <code>,</code> ayraçlı dosyanızda en az 3 aylık <code>Tarih</code>, <code>Ciro_TL</code>, <code>SMM_COGS_TL</code> ve <code>Faaliyet_Giderleri_OPEX_TL</code> kolonları yeterlidir. Alacak/Stok/Borç kolonları eklenirse DSO, DIO ve DPO otomatik hesaplanır.</p>
+      </div>
+      <div class="guide-faq-card">
+        <h3>Model Şeffaflığı</h3>
+        <p>DSO faiz duyarlılığı 48 aylık canlı TCMB EVDS 3 + ERP OLS regresyonundan (R² ≈ 0,93), brüt marj ve nakit akışı ise kara kutu tahmin yerine doğrudan yapısal muhasebe kimliklerinden hesaplanır.</p>
+      </div>
+    </div>
+  `;
+}}
+
 SAVED_SCENARIOS = loadStoredScenarios();
+GUIDE_COMPLETED = loadGuideProgress();
 initHeaderAndAgent();
 initDealDefaults();
 initCsvDropZone();
@@ -2276,6 +2636,7 @@ renderTrendChart();
 onCfoParamChange();
 recalcDeal();
 renderSavedScenarios();
+renderUserGuide();
 </script>
 </body>
 </html>
