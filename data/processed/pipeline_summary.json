@@ -44,5 +44,5 @@
     "ebitda_margin_pct": 9.19,
     "dso_days": 103.9
   },
-  "output_csv": "/Users/omeryildiz/Desktop/turkiye-ekonomisi-mvp/data/processed/b2b_kimya_master_48m.csv"
+  "output_csv": "/home/runner/work/turkiye-ekonomisi-mvp-/turkiye-ekonomisi-mvp-/data/processed/b2b_kimya_master_48m.csv"
 }

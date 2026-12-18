@@ -1,5 +1,5 @@
 {
-  "engine_used": "numpy_ols_hac",
+  "engine_used": "statsmodels_ols_hac",
   "dataset_rows": 48,
   "date_range": {
     "start": "2023-01-01",
@@ -15,12 +15,12 @@
         "commercial_loan_rate"
       ],
       "n_obs": 48,
-      "engine": "numpy_ols_hac",
+      "engine": "statsmodels_ols_hac",
       "hac_maxlags": 3,
       "durbin_watson": 1.876,
       "significance_alpha": 0.1,
       "r_squared": 0.4256,
-      "adj_r_squared": 0.3722,
+      "adj_r_squared": 0.3721,
       "coefficients": {
         "const": 30.5775,
         "fx_basket_mom_pct": -0.0348,
@@ -68,7 +68,7 @@
         "fx_basket_mom_pct"
       ],
       "n_obs": 48,
-      "engine": "numpy_ols_hac",
+      "engine": "statsmodels_ols_hac",
       "hac_maxlags": 3,
       "durbin_watson": 1.693,
       "significance_alpha": 0.1,
@@ -116,7 +116,7 @@
         "fx_mom_diff"
       ],
       "n_obs": 47,
-      "engine": "numpy_ols_hac",
+      "engine": "statsmodels_ols_hac",
       "hac_maxlags": 3,
       "durbin_watson": 2.977,
       "significance_alpha": 0.1,
@@ -160,7 +160,7 @@
         "rkge_index"
       ],
       "n_obs": 48,
-      "engine": "numpy_ols_hac",
+      "engine": "statsmodels_ols_hac",
       "hac_maxlags": 3,
       "durbin_watson": 0.651,
       "significance_alpha": 0.1,
@@ -307,7 +307,7 @@
     }
   ],
   "outputs": {
-    "comparison_csv": "/Users/omeryildiz/Desktop/turkiye-ekonomisi-mvp/data/processed/stress_test_comparison.csv",
-    "results_json": "/Users/omeryildiz/Desktop/turkiye-ekonomisi-mvp/data/processed/econometric_stress_results.json"
+    "comparison_csv": "/home/runner/work/turkiye-ekonomisi-mvp-/turkiye-ekonomisi-mvp-/data/processed/stress_test_comparison.csv",
+    "results_json": "/home/runner/work/turkiye-ekonomisi-mvp-/turkiye-ekonomisi-mvp-/data/processed/econometric_stress_results.json"
   }
 }
