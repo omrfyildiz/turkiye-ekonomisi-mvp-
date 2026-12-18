@@ -74,7 +74,8 @@ def build_dashboard() -> Path:
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Türkiye Ekonomisi Asistanı — B2B Kimya Stres Testi & Karar Destek MVP</title>
+  <title>MakroView — B2B Kimya Finans &amp; Satış Karar Terminali</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='6' y1='34' x2='34' y2='6' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%232962ff'/%3E%3Cstop offset='100%25' stop-color='%23089981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='40' height='40' rx='10' fill='%23131722'/%3E%3Cpath d='M20 5.5L32.5 12.75V27.25L20 34.5L7.5 27.25V12.75L20 5.5Z' stroke='url(%23g)' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M11.5 24.5L17.2 18.8L21.3 22.3L28.5 14.5' stroke='url(%23g)' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M24 14.5H28.5V19' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <style>
     :root {{
       --bg: #0f131a;
@@ -163,12 +164,14 @@ def build_dashboard() -> Path:
     }}
     .brand-row {{ display: flex; align-items: center; gap: 11px; }}
     .brand-mark {{
-      width: 34px; height: 34px; border-radius: 6px;
-      background: linear-gradient(135deg, #2962ff 0%, #1e53e5 100%);
-      color: #ffffff; font-weight: 800; font-size: 0.78rem; letter-spacing: 0.02em;
+      width: 40px; height: 40px; border-radius: 10px;
+      background: #131722;
+      border: 1px solid rgba(41, 98, 255, 0.35);
       display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-      box-shadow: 0 2px 8px rgba(41, 98, 255, 0.35);
+      box-shadow: 0 2px 10px rgba(41, 98, 255, 0.22);
+      overflow: hidden;
     }}
+    .brand-mark svg {{ width: 100%; height: 100%; display: block; }}
     header h1 {{ font-size: 1.32rem; font-weight: 700; letter-spacing: -0.02em; color: var(--text-strong); }}
     header p {{ color: var(--muted); font-size: 0.81rem; margin-top: 2px; }}
     .header-actions {{ display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }}
@@ -476,10 +479,28 @@ def build_dashboard() -> Path:
 <div class="container">
   <header>
     <div class="brand-row">
-      <div class="brand-mark">TR</div>
+      <div class="brand-mark">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MakroView">
+          <defs>
+            <linearGradient id="mvGrad" x1="6" y1="34" x2="34" y2="6" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#2962ff"/>
+              <stop offset="100%" stop-color="#089981"/>
+            </linearGradient>
+            <linearGradient id="mvBg" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#1b2234"/>
+              <stop offset="100%" stop-color="#0f141e"/>
+            </linearGradient>
+          </defs>
+          <rect width="40" height="40" rx="10" fill="url(#mvBg)"/>
+          <path d="M20 5.5L32.5 12.75V27.25L20 34.5L7.5 27.25V12.75L20 5.5Z" stroke="url(#mvGrad)" stroke-width="2.2" stroke-linejoin="round" fill="rgba(41,98,255,0.08)"/>
+          <path d="M11.5 24.5L17.2 18.8L21.3 22.3L28.5 14.5" stroke="url(#mvGrad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M24 14.5H28.5V19" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="17.2" cy="18.8" r="1.7" fill="#ffffff"/>
+        </svg>
+      </div>
       <div>
-        <h1>Türkiye Ekonomisi Terminali — B2B Kimya CFO &amp; Satış</h1>
-        <p id="subtitle">Canlı TCMB EVDS 3 Makro Verileri · Ekonometrik Duyarlılık Motoru · Canlı Gemini CFO Ajanı</p>
+        <h1>MakroView</h1>
+        <p id="subtitle">B2B Kimya · Makro Stres Testi, Nakit &amp; Teklif Karar Terminali</p>
       </div>
     </div>
     <div class="header-actions">
@@ -1020,7 +1041,6 @@ function renderTickerBar() {{
 
 function initHeaderAndAgent() {{
   const s = DATA.summary;
-  const srcLabel = s.company_data_source ? ` · Şirket Verisi: ${{s.company_data_source}}` : '';
   const badgeEl = document.getElementById('dataModeBadge');
   if (IS_CUSTOM_COMPANY) {{
     badgeEl.textContent = `● Özel ERP Yüklendi (${{CUSTOM_ROW_COUNT || s.rows}} ay)`;
@@ -1028,8 +1048,9 @@ function initHeaderAndAgent() {{
     badgeEl.textContent =
       s.data_mode === 'evds3_live' ? '● TCMB EVDS 3 Canlı Veri' : '● Offline Sentetik Mod';
   }}
-  document.getElementById('subtitle').textContent =
-    `${{s.date_range.start}} – ${{s.date_range.end}} (${{s.rows}} ay)${{srcLabel}} · ${{s.note}}`;
+  document.getElementById('subtitle').textContent = IS_CUSTOM_COMPANY
+    ? 'B2B Kimya · Makro Stres Testi, Nakit & Teklif Karar Terminali · Özel ERP Aktif'
+    : 'B2B Kimya · Makro Stres Testi, Nakit & Teklif Karar Terminali';
   renderTickerBar();
   renderAgentSection();
 }}
@@ -2307,7 +2328,7 @@ function exportCurrentSimCsv() {{
   const label = document.getElementById('activeScenarioLabel')?.textContent || 'Aktif Simülasyon';
 
   const rows = [
-    ['Türkiye Ekonomisi Asistanı — Canlı Stres Testi P&L Çıktısı', label],
+    ['MakroView — Canlı Stres Testi P&L Çıktısı', label],
     ['Veri Kaynağı', DATA.summary.company_data_source || 'varsayilan'],
     ['Kur Şoku (%)', numTr(fx, 1), 'Faiz Şoku (puan)', numTr(rate, 1), 'Yİ-ÜFE Şoku (%)', numTr(ppi, 1)],
     ['Kur Geçişkenliği (%)', numTr(pass, 0), 'DSO Hedefi (gün)', numTr(dsoCut, 0), 'Hacim Kaybı Churn (%)', numTr(churn, 0)],
