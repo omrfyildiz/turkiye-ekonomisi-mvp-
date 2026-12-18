@@ -416,12 +416,27 @@
 
   <div class="card">
     <h2>
-      <span>Müşteri &amp; Ürün Grubu Kırılımı — Canlı Marj ve DSO Isı Haritası</span>
+      <span>Müşteri &amp; Ürün Grubu Kırılımı — Canlı Marj, DSO &amp; Satış Primi Simülasyonu</span>
       <div class="seg-tabs">
         <button class="seg-tab active" id="tabCustomer" onclick="switchSegmentView('customer')">A/B/C Müşteri Segmentleri</button>
         <button class="seg-tab" id="tabProduct" onclick="switchSegmentView('product')">Ürün Grupları</button>
+        <button class="seg-tab" id="tabCommission" onclick="switchSegmentView('commission')">Satış Primi &amp; Teşvik</button>
+        <button class="print-btn" id="btnSegEdit" onclick="toggleSegmentEditor()">Segmentleri Düzenle</button>
+        <button class="print-btn" onclick="resetSegments()">Varsayılana Dön</button>
       </div>
     </h2>
+    <div id="commissionControls" class="cfo-grid" style="display:none; grid-template-columns: repeat(2, 1fr); margin-bottom: 14px;">
+      <div class="slider-group" style="margin-bottom:0;">
+        <div class="slider-header"><span>Eski Model — Ciro Bazlı Prim Oranı</span><span id="valRevComm">%1,0 ciro</span></div>
+        <input id="slRevComm" type="range" min="0.2" max="3.0" step="0.1" value="1.0" oninput="recalculate()" />
+        <div class="slider-hint">Vade ve kârlılıktan bağımsız fatura tutarı üzerinden ödenen prim.</div>
+      </div>
+      <div class="slider-group" style="margin-bottom:0;">
+        <div class="slider-header"><span>Yeni Model — Vade Düzeltmeli Net Katkı Primi</span><span id="valNetComm">%5,5 net katkı</span></div>
+        <input id="slNetComm" type="range" min="1.0" max="12.0" step="0.5" value="5.5" oninput="recalculate()" />
+        <div class="slider-hint">Brüt kârdan vade finansman maliyeti düşüldükten sonra kalan net katkı üzerinden prim.</div>
+      </div>
+    </div>
     <div style="overflow-x:auto;">
       <table class="sim-table">
         <thead id="segmentTableHead"></thead>
@@ -1365,25 +1380,60 @@ function initCsvDropZone() {
 }
 
 let ACTIVE_SEG_VIEW = 'customer';
+let SEG_EDIT_MODE = false;
 
-const CUSTOMER_SEGMENTS = [
+const DEFAULT_CUSTOMER_SEGMENTS = [
   { name: 'A — Büyük Sanayi / OEM Hesaplar', share: 0.44, dsoOff: 16, gmOff: -2.2, passFactor: 0.85, action: 'DBS geçişi + 7–14 gün kur eskalasyonu' },
   { name: 'B — Orta Ölçekli Üreticiler', share: 0.31, dsoOff: -4, gmOff: 0.8, passFactor: 1.00, action: '%2–3 peşin iskonto & kademeli vade kısaltma' },
   { name: 'C — Bölgesel Dağıtıcı & KOBİ', share: 0.15, dsoOff: -24, gmOff: 3.4, passFactor: 1.10, action: 'Kredi limiti kontrolü + hızlı tahsilat koruma' },
   { name: 'İhracat / Döviz Endeksli Müşteriler', share: 0.10, dsoOff: -26, gmOff: 2.6, passFactor: 1.35, action: 'Öncelikli büyüme & doğal FX hedge payını artır' },
 ];
 
-const PRODUCT_SEGMENTS = [
+const DEFAULT_PRODUCT_SEGMENTS = [
   { name: 'Temel Solventler & Emtia Kimyasallar', share: 0.36, importShare: 0.85, gmOff: -4.5, dsoOff: 8, action: 'Fiyat revizyonunu haftalığa çek; düşük marjlı vadeyi kısalt' },
   { name: 'Polimerler & Reçineler', share: 0.30, importShare: 0.75, gmOff: -0.5, dsoOff: 4, action: 'USD/EUR (%60/%40) eskalasyon + %50 forward hedge' },
   { name: 'Özel Katkılar & Formülasyonlar', share: 0.22, importShare: 0.58, gmOff: 5.5, dsoOff: -10, action: 'Satış ekibi prim ağırlığını bu yüksek marjlı gruba kaydır' },
   { name: 'Yüzey İşlem & Teknik Kimyasallar', share: 0.12, importShare: 0.48, gmOff: 4.8, dsoOff: -14, action: 'Çapraz satış ve uzun dönemli teknik hizmet sözleşmesi' },
 ];
 
+let CUSTOMER_SEGMENTS = DEFAULT_CUSTOMER_SEGMENTS.map(s => ({ ...s }));
+let PRODUCT_SEGMENTS = DEFAULT_PRODUCT_SEGMENTS.map(s => ({ ...s }));
+
+function toggleSegmentEditor() {
+  SEG_EDIT_MODE = !SEG_EDIT_MODE;
+  const btn = document.getElementById('btnSegEdit');
+  if (btn) btn.textContent = SEG_EDIT_MODE ? 'Düzenlemeyi Bitir' : 'Segmentleri Düzenle';
+  recalculate();
+}
+
+function resetSegments() {
+  CUSTOMER_SEGMENTS = DEFAULT_CUSTOMER_SEGMENTS.map(s => ({ ...s }));
+  PRODUCT_SEGMENTS = DEFAULT_PRODUCT_SEGMENTS.map(s => ({ ...s }));
+  SEG_EDIT_MODE = false;
+  const btn = document.getElementById('btnSegEdit');
+  if (btn) btn.textContent = 'Segmentleri Düzenle';
+  recalculate();
+}
+
+function updateSegField(kind, idx, field, rawVal) {
+  const val = Number(rawVal);
+  if (isNaN(val)) return;
+  const list = kind === 'customer' ? CUSTOMER_SEGMENTS : PRODUCT_SEGMENTS;
+  if (!list[idx]) return;
+  if (field === 'share') list[idx].share = Math.max(val, 0) / 100.0;
+  else if (field === 'importShare') list[idx].importShare = Math.min(Math.max(val, 0), 100) / 100.0;
+  else list[idx][field] = val;
+  recalculate();
+}
+
 function switchSegmentView(mode) {
   ACTIVE_SEG_VIEW = mode;
   document.getElementById('tabCustomer').classList.toggle('active', mode === 'customer');
   document.getElementById('tabProduct').classList.toggle('active', mode === 'product');
+  const tabComm = document.getElementById('tabCommission');
+  if (tabComm) tabComm.classList.toggle('active', mode === 'commission');
+  const commBar = document.getElementById('commissionControls');
+  if (commBar) commBar.style.display = mode === 'commission' ? 'grid' : 'none';
   recalculate();
 }
 
@@ -1398,10 +1448,11 @@ function renderSegments(sim, fx, rate, ppi, pass, dsoCut) {
   const monthlyRate = (loanRate / 100.0) / 12.0;
 
   if (ACTIVE_SEG_VIEW === 'customer') {
+    const totalShare = CUSTOMER_SEGMENTS.reduce((s, x) => s + x.share, 0) || 1.0;
     thead.innerHTML = `
       <tr>
         <th>Müşteri Segmenti</th>
-        <th class="num">Ciro Payı</th>
+        <th class="num">Ciro Payı (%)</th>
         <th class="num">Aylık Ciro (M₺)</th>
         <th class="num">Simüle Brüt Marj</th>
         <th class="num">Simüle DSO</th>
@@ -1412,8 +1463,9 @@ function renderSegments(sim, fx, rate, ppi, pass, dsoCut) {
 
     let maxRecSeg = null;
     let bestNetSeg = null;
-    const rowsHtml = CUSTOMER_SEGMENTS.map(seg => {
-      const segRev = sim.rev * seg.share;
+    const rowsHtml = CUSTOMER_SEGMENTS.map((seg, idx) => {
+      const normShare = seg.share / totalShare;
+      const segRev = sim.rev * normShare;
       const fxDrag = (fx / 100.0) * (1 - seg.passFactor) * 14.0;
       const segGm = Math.max(Math.min(sim.gmPct + seg.gmOff - fxDrag, 48), 5);
       const segDso = Math.max(Math.min(sim.dso + seg.dsoOff, 155), 35);
@@ -1428,25 +1480,36 @@ function renderSegments(sim, fx, rate, ppi, pass, dsoCut) {
       const gmCls = segGm >= 24 ? 'heat-good' : (segGm >= 19 ? 'heat-warn' : 'heat-bad');
       const dsoCls = segDso <= 85 ? 'heat-good' : (segDso <= 105 ? 'heat-warn' : 'heat-bad');
       const netCls = netContribPct >= 18 ? 'pos' : (netContribPct >= 13 ? 'warn' : 'neg');
+      const shareCell = SEG_EDIT_MODE
+        ? `<input type="number" min="0" max="100" step="1" value="${Math.round(seg.share * 100)}" onchange="updateSegField('customer', ${idx}, 'share', this.value)" style="width:58px;background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:3px 6px;text-align:right;" />`
+        : `%${Math.round(normShare * 100)}`;
+      const gmCell = SEG_EDIT_MODE
+        ? `<input type="number" min="-15" max="15" step="0.5" value="${seg.gmOff}" onchange="updateSegField('customer', ${idx}, 'gmOff', this.value)" style="width:62px;background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:3px 6px;text-align:right;" title="Baz marja göre puan farkı" /> <span style="font-size:0.74rem;color:var(--muted);">(%${fmt(segGm,1)})</span>`
+        : `<span class="heat-cell ${gmCls}">%${fmt(segGm, 1)}</span>`;
+      const dsoCell = SEG_EDIT_MODE
+        ? `<input type="number" min="-50" max="50" step="1" value="${seg.dsoOff}" onchange="updateSegField('customer', ${idx}, 'dsoOff', this.value)" style="width:58px;background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:3px 6px;text-align:right;" title="Baz DSO'ya göre gün farkı" /> <span style="font-size:0.74rem;color:var(--muted);">(${fmt(segDso,0)}g)</span>`
+        : `<span class="heat-cell ${dsoCls}">${fmt(segDso, 1)} gün</span>`;
       return `
         <tr>
           <td style="font-weight:600;">${seg.name}</td>
-          <td class="num">%${Math.round(seg.share * 100)}</td>
+          <td class="num">${shareCell}</td>
           <td class="num">${fmt(segRev, 1)}</td>
-          <td class="num"><span class="heat-cell ${gmCls}">%${fmt(segGm, 1)}</span></td>
-          <td class="num"><span class="heat-cell ${dsoCls}">${fmt(segDso, 1)} gün</span></td>
+          <td class="num">${gmCell}</td>
+          <td class="num">${dsoCell}</td>
           <td class="num">${fmt(segRec, 1)}</td>
           <td class="num ${netCls}" style="font-weight:700;">%${fmt(netContribPct, 1)}</td>
           <td style="font-size:0.82rem;color:#cbd5e1;">${seg.action}</td>
         </tr>`;
     }).join('');
     tbody.innerHTML = rowsHtml;
-    insight.innerHTML = `<strong>Saha Önceliği (Müşteri Kırılımı):</strong> En yüksek alacak yükü <strong>${maxRecSeg.name}</strong> segmentinde (<strong>${fmt(maxRecSeg.rec, 1)} M₺</strong> bağlı alacak · <strong>${fmt(maxRecSeg.dso, 1)} gün</strong> DSO). Finansman sonrası en yüksek net katkı <strong>${bestNetSeg.name}</strong> (<strong>%${fmt(bestNetSeg.net, 1)}</strong>) grubundan geliyor.`;
-  } else {
+    const normNote = Math.abs(totalShare - 1.0) > 0.005 ? ` <em>(Girilen paylar toplamı %${Math.round(totalShare * 100)}; hesaplamada %100’e normalize edildi.)</em>` : '';
+    insight.innerHTML = `<strong>Saha Önceliği (Müşteri Kırılımı):</strong> En yüksek alacak yükü <strong>${maxRecSeg.name}</strong> segmentinde (<strong>${fmt(maxRecSeg.rec, 1)} M₺</strong> bağlı alacak · <strong>${fmt(maxRecSeg.dso, 1)} gün</strong> DSO). Finansman sonrası en yüksek net katkı <strong>${bestNetSeg.name}</strong> (<strong>%${fmt(bestNetSeg.net, 1)}</strong>) grubundan geliyor.${normNote}`;
+  } else if (ACTIVE_SEG_VIEW === 'product') {
+    const totalShare = PRODUCT_SEGMENTS.reduce((s, x) => s + x.share, 0) || 1.0;
     thead.innerHTML = `
       <tr>
         <th>Ürün Grubu</th>
-        <th class="num">Ciro Payı</th>
+        <th class="num">Ciro Payı (%)</th>
         <th class="num">Aylık Ciro (M₺)</th>
         <th class="num">İthal Girdi Payı</th>
         <th class="num">Simüle Brüt Marj</th>
@@ -1457,8 +1520,9 @@ function renderSegments(sim, fx, rate, ppi, pass, dsoCut) {
 
     let weakestProd = null;
     let bestProd = null;
-    const rowsHtml = PRODUCT_SEGMENTS.map(seg => {
-      const segRev = sim.rev * seg.share;
+    const rowsHtml = PRODUCT_SEGMENTS.map((seg, idx) => {
+      const normShare = seg.share / totalShare;
+      const segRev = sim.rev * normShare;
       const fxExtraHit = (seg.importShare - cfo.importShare) * (fx / 100.0) * 65.0;
       const segGm = Math.max(Math.min(sim.gmPct + seg.gmOff - fxExtraHit, 50), 4);
       const segGp = segRev * (segGm / 100.0);
@@ -1472,12 +1536,18 @@ function renderSegments(sim, fx, rate, ppi, pass, dsoCut) {
 
       const gmCls = segGm >= 25 ? 'heat-good' : (segGm >= 19 ? 'heat-warn' : 'heat-bad');
       const netCls = netContribPct >= 18 ? 'pos' : (netContribPct >= 13 ? 'warn' : 'neg');
+      const shareCell = SEG_EDIT_MODE
+        ? `<input type="number" min="0" max="100" step="1" value="${Math.round(seg.share * 100)}" onchange="updateSegField('product', ${idx}, 'share', this.value)" style="width:58px;background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:3px 6px;text-align:right;" />`
+        : `%${Math.round(normShare * 100)}`;
+      const impCell = SEG_EDIT_MODE
+        ? `<input type="number" min="0" max="100" step="1" value="${Math.round(seg.importShare * 100)}" onchange="updateSegField('product', ${idx}, 'importShare', this.value)" style="width:58px;background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:3px 6px;text-align:right;" />`
+        : `%${Math.round(seg.importShare * 100)}`;
       return `
         <tr>
           <td style="font-weight:600;">${seg.name}</td>
-          <td class="num">%${Math.round(seg.share * 100)}</td>
+          <td class="num">${shareCell}</td>
           <td class="num">${fmt(segRev, 1)}</td>
-          <td class="num">%${Math.round(seg.importShare * 100)}</td>
+          <td class="num">${impCell}</td>
           <td class="num"><span class="heat-cell ${gmCls}">%${fmt(segGm, 1)}</span></td>
           <td class="num">${fmt(segGp, 1)}</td>
           <td class="num ${netCls}" style="font-weight:700;">%${fmt(netContribPct, 1)}</td>
@@ -1486,6 +1556,62 @@ function renderSegments(sim, fx, rate, ppi, pass, dsoCut) {
     }).join('');
     tbody.innerHTML = rowsHtml;
     insight.innerHTML = `<strong>Portföy Önceliği (Ürün Grubu):</strong> Stres altında en kırılgan grup <strong>${weakestProd.name}</strong> (brüt marj <strong>%${fmt(weakestProd.gm, 1)}</strong>, finansman sonrası net katkı <strong>%${fmt(weakestProd.net, 1)}</strong>). En güçlü kârlılık kalkanı <strong>${bestProd.name}</strong> (<strong>%${fmt(bestProd.net, 1)}</strong>) grubunda.`;
+  } else {
+    // Satış Primi & Vade Düzeltmeli Teşvik Simülasyonu
+    const revCommPct = Number(document.getElementById('slRevComm')?.value ?? 1.0);
+    const netCommPct = Number(document.getElementById('slNetComm')?.value ?? 5.5);
+    const lblRevC = document.getElementById('valRevComm');
+    const lblNetC = document.getElementById('valNetComm');
+    if (lblRevC) lblRevC.textContent = `%${fmt(revCommPct, 1)} ciro`;
+    if (lblNetC) lblNetC.textContent = `%${fmt(netCommPct, 1)} net katkı`;
+
+    const totalShare = CUSTOMER_SEGMENTS.reduce((s, x) => s + x.share, 0) || 1.0;
+    thead.innerHTML = `
+      <tr>
+        <th>Müşteri Segmenti</th>
+        <th class="num">Aylık Ciro (M₺)</th>
+        <th class="num">Vade Düzeltmeli Katkı (M₺)</th>
+        <th class="num">Eski Model: Ciro Primi (Bin ₺)</th>
+        <th class="num">Yeni Model: Net Katkı Primi (Bin ₺)</th>
+        <th class="num">Satışçı Primi Farkı</th>
+        <th>Saha Davranış Etkisi</th>
+      </tr>`;
+
+    let totalOldK = 0, totalNewK = 0;
+    const rowsHtml = CUSTOMER_SEGMENTS.map(seg => {
+      const normShare = seg.share / totalShare;
+      const segRev = sim.rev * normShare;
+      const fxDrag = (fx / 100.0) * (1 - seg.passFactor) * 14.0;
+      const segGm = Math.max(Math.min(sim.gmPct + seg.gmOff - fxDrag, 48), 5);
+      const segDso = Math.max(Math.min(sim.dso + seg.dsoOff, 155), 35);
+      const segRec = (segRev / 30.0) * segDso;
+      const segFinCost = segRec * cfo.creditShare * monthlyRate;
+      const netContribAmt = Math.max(segRev * (segGm / 100.0) - segFinCost, 0);
+
+      const oldCommK = segRev * (revCommPct / 100.0) * 1000.0;
+      const newCommK = netContribAmt * (netCommPct / 100.0) * 1000.0;
+      const diffK = newCommK - oldCommK;
+      totalOldK += oldCommK;
+      totalNewK += newCommK;
+
+      const diffCls = diffK >= 0 ? 'pos' : 'neg';
+      const behavior = diffK >= 0
+        ? 'Kısa vade & yüksek marj primi artırıyor'
+        : 'Uzun vade primi törpülüyor — DBS/peşine teşvik';
+      return `
+        <tr>
+          <td style="font-weight:600;">${seg.name}</td>
+          <td class="num">${fmt(segRev, 1)}</td>
+          <td class="num">${fmt(netContribAmt, 2)}</td>
+          <td class="num">${fmt(oldCommK, 0)}</td>
+          <td class="num" style="font-weight:700;">${fmt(newCommK, 0)}</td>
+          <td class="num ${diffCls}" style="font-weight:700;">${fmtSigned(diffK, 0, ' bin ₺')}</td>
+          <td style="font-size:0.82rem;color:#cbd5e1;">${behavior}</td>
+        </tr>`;
+    }).join('');
+    tbody.innerHTML = rowsHtml;
+    const totalDiffK = totalNewK - totalOldK;
+    insight.innerHTML = `<strong>Satış-Finans Prim Hizalaması:</strong> Toplam aylık prim havuzu <strong>${fmt(totalOldK, 0)} bin ₺</strong>’den <strong>${fmt(totalNewK, 0)} bin ₺</strong>’ye (<strong>${fmtSigned(totalDiffK, 0, ' bin ₺')}</strong>) güncellenirken, prim ağırlığı uzun vadeli düşük katkılı hesaplardan hızlı tahsilatlı ve yüksek marjlı segmentlere kayıyor.`;
   }
 }
 
