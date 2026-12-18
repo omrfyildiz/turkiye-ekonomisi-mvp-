@@ -140,10 +140,16 @@
     .verdict-ok { background: rgba(52, 211, 153, 0.12); border-color: rgba(52, 211, 153, 0.4); color: #d1fae5; }
     .verdict-warn { background: rgba(251, 191, 36, 0.12); border-color: rgba(251, 191, 36, 0.4); color: #fef3c7; }
     .verdict-bad { background: rgba(248, 113, 113, 0.12); border-color: rgba(248, 113, 113, 0.4); color: #fee2e2; }
+    .cfo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; align-items: start; }
+    @media (max-width: 980px) { .cfo-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .cfo-grid { grid-template-columns: 1fr; } }
+    .upload-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding: 12px 14px; border: 1px dashed var(--border); border-radius: 10px; background: rgba(30, 41, 59, 0.55); transition: border-color 0.15s ease, background 0.15s ease; }
+    .upload-strip.dragover { border-color: var(--accent); background: rgba(56, 189, 248, 0.12); }
+    .upload-status { font-size: 0.82rem; color: var(--muted); }
     @media print {
       body { background: #ffffff; color: #0f172a; padding: 0; }
       .card, .kpi-card { background: #ffffff; border-color: #cbd5e1; break-inside: avoid; }
-      .guide-banner, .print-btn, .preset-row, input[type="range"] { display: none !important; }
+      .guide-banner, .print-btn, .preset-row, .upload-strip, input[type="range"] { display: none !important; }
       .summary-box { background: #f8fafc; color: #0f172a; }
     }
   </style>
@@ -157,16 +163,55 @@
     </div>
     <div class="header-actions">
       <div class="badge" id="dataModeBadge">● EVDS 3 Canlı Veri</div>
+      <button class="print-btn" onclick="document.getElementById('csvFileInput').click()">ERP CSV Yükle</button>
+      <button class="print-btn" onclick="downloadSampleCsv()">Örnek CSV İndir</button>
       <button class="print-btn" onclick="window.print()">Raporu Yazdır / PDF</button>
+      <input id="csvFileInput" type="file" accept=".csv,text/csv" style="display:none" onchange="handleCsvUpload(event)" />
     </div>
   </header>
 
   <div class="guide-banner">
-    <span><strong>Nasıl kullanılır?</strong> Aşağıdaki hazır stres senaryolarından birini seçin veya kur/faiz/aksiyon sürgülerini kaydırın; sağdaki P&amp;L, nakit akışı ve üstteki KPI kartları <strong>Baz Senaryo’ya göre farkıyla</strong> anlık güncellenir.</span>
+    <span><strong>Nasıl kullanılır?</strong> Aşağıdaki hazır stres senaryolarından birini seçin, bilanço parametrelerini uyarlayın veya kendi ERP CSV dosyanızı sürükleyip bırakın; tüm P&amp;L, nakit akışı ve teklif hesapları anlık güncellenir.</span>
     <span id="activeScenarioLabel" style="color:var(--accent);font-weight:600;">Aktif: C: Kombine Stres</span>
   </div>
 
   <div class="kpi-grid" id="kpiGrid"></div>
+
+  <div class="card">
+    <h2>
+      <span>CFO Bilanço Parametreleri &amp; Kendi ERP Verini Yükle</span>
+      <button class="print-btn" onclick="resetCfoParams()">Varsayılanlara Sıfırla</button>
+    </h2>
+    <div class="cfo-grid">
+      <div class="slider-group" style="margin-bottom:0;">
+        <div class="slider-header"><span>İthal Hammadde Payı (% COGS)</span><span id="valImportShare">%72</span></div>
+        <input id="slImportShare" type="range" min="30" max="95" step="1" value="72" oninput="onCfoParamChange()" />
+        <div class="slider-hint">COGS içinde döviz bazlı ithal girdi ağırlığı.</div>
+      </div>
+      <div class="slider-group" style="margin-bottom:0;">
+        <div class="slider-header"><span>NWC Kredi Fonlama Oranı</span><span id="valCreditShare">%55</span></div>
+        <input id="slCreditShare" type="range" min="10" max="90" step="5" value="55" oninput="onCfoParamChange()" />
+        <div class="slider-hint">İşletme sermayesinin ticari krediyle fonlanan kısmı.</div>
+      </div>
+      <div class="slider-group" style="margin-bottom:0;">
+        <div class="slider-header"><span>NWC Şoku Yayılım Süresi</span><span id="valNwcMonths">3 ay</span></div>
+        <input id="slNwcMonths" type="range" min="1" max="6" step="1" value="3" oninput="onCfoParamChange()" />
+        <div class="slider-hint">Artan NWC yükünün nakit akışına bölündüğü ay sayısı.</div>
+      </div>
+      <div class="slider-group" style="margin-bottom:0;">
+        <div class="slider-header"><span>Net Açık Döviz Pozisyonu</span><span id="valOpenFx">5,0 M$</span></div>
+        <input id="slOpenFx" type="range" min="0" max="25" step="0.5" value="5" oninput="onCfoParamChange()" />
+        <div class="slider-hint">Hedge edilmemiş döviz borç/alacak açığının kur farkı etkisi.</div>
+      </div>
+    </div>
+    <div class="upload-strip" id="csvDropZone">
+      <div class="upload-status" id="csvUploadStatus"><strong>Tarayıcıdan ERP CSV Yükle:</strong> Kendi aylık P&amp;L/bilanço CSV dosyanızı buraya sürükleyip bırakın (<code>;</code> veya <code>,</code> ayraçlı). Veriler yalnızca tarayıcınızda işlenir, sunucuya gönderilmez.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="print-btn" onclick="document.getElementById('csvFileInput').click()">Dosya Seç (.csv)</button>
+        <button class="print-btn" onclick="downloadSampleCsv()">Şablon CSV İndir</button>
+      </div>
+    </div>
+  </div>
 
   <div class="grid-2">
     <div class="card">
@@ -358,15 +403,25 @@ function initHeaderAndAgent() {
   `).join('');
 }
 
+function getCfoParams() {
+  const importShare = Number(document.getElementById('slImportShare')?.value ?? 72) / 100.0;
+  const creditShare = Number(document.getElementById('slCreditShare')?.value ?? 55) / 100.0;
+  const nwcMonths = Number(document.getElementById('slNwcMonths')?.value ?? 3);
+  const openFxUsd = Number(document.getElementById('slOpenFx')?.value ?? 5.0);
+  return { importShare, creditShare, nwcMonths, openFxUsd };
+}
+
 function computeScenario(fxPct, ratePp, ppiPct, passPct, dsoCutDays, churnPct=0) {
   const b = DATA.base_params;
+  const cfo = getCfoParams();
   const cpiPct = ppiPct * 0.75;
   const deltaVol = b.vol_rate_coef * ratePp;
   const baseAdjustedVol = Math.max(b.base_vol + deltaVol, b.base_vol * 0.70);
   const simVol = Math.max(baseAdjustedVol * (1.0 - (churnPct / 100.0)), b.base_vol * 0.45);
   const volRatio = simVol / b.base_vol;
 
-  const unitCogsMult = 1.0 + 0.72 * (fxPct / 100.0) + 0.28 * (ppiPct / 100.0);
+  const localShare = 1.0 - cfo.importShare;
+  const unitCogsMult = 1.0 + cfo.importShare * (fxPct / 100.0) + localShare * (ppiPct / 100.0);
   const unitPriceMult = 1.0 + (passPct / 100.0) * (fxPct / 100.0) + 0.15 * (ppiPct / 100.0);
 
   const rev = b.base_rev * volRatio * unitPriceMult;
@@ -386,15 +441,37 @@ function computeScenario(fxPct, ratePp, ppiPct, passPct, dsoCutDays, churnPct=0)
   const baseNwc = (b.base_rev / 30.0) * b.base_dso + (b.base_cogs / 30.0) * b.base_dio - (b.base_cogs / 30.0) * b.base_dpo;
 
   const loanRate = Math.max(b.base_loan_rate + ratePp, 10.0);
-  const finCost = nwc * 0.55 * ((loanRate / 100.0) / 12.0);
+  const finCost = nwc * cfo.creditShare * ((loanRate / 100.0) / 12.0);
   const ebt = ebitda - finCost;
-  const nwcShock = (nwc - baseNwc) / 3.0;
+  const nwcShock = (nwc - baseNwc) / cfo.nwcMonths;
   const ocf = ebitda - finCost - nwcShock;
 
-  return { vol: simVol, rev, cogs, gp, gmPct, ebitda, dso, ccc, nwc, finCost, ebt, ocf };
+  const latestUsd = DATA.summary.latest_month_snapshot.usd_try || 50.0;
+  const fxBalanceImpact = -(cfo.openFxUsd * latestUsd * (fxPct / 100.0));
+  const netAfterFx = ebt + fxBalanceImpact;
+
+  return { vol: simVol, rev, cogs, gp, gmPct, ebitda, dso, ccc, nwc, finCost, ebt, ocf, fxBalanceImpact, netAfterFx };
 }
 
-const BASE_SIM = computeScenario(0, 0, 0, 55, 0, 0);
+let BASE_SIM = computeScenario(0, 0, 0, 55, 0, 0);
+
+function onCfoParamChange() {
+  const cfo = getCfoParams();
+  document.getElementById('valImportShare').textContent = `%${Math.round(cfo.importShare * 100)}`;
+  document.getElementById('valCreditShare').textContent = `%${Math.round(cfo.creditShare * 100)}`;
+  document.getElementById('valNwcMonths').textContent = `${cfo.nwcMonths} ay`;
+  document.getElementById('valOpenFx').textContent = `${fmt(cfo.openFxUsd, 1)} M$`;
+  BASE_SIM = computeScenario(0, 0, 0, 55, 0, 0);
+  recalculate();
+}
+
+function resetCfoParams() {
+  document.getElementById('slImportShare').value = 72;
+  document.getElementById('slCreditShare').value = 55;
+  document.getElementById('slNwcMonths').value = 3;
+  document.getElementById('slOpenFx').value = 5;
+  onCfoParamChange();
+}
 
 function applyPreset(fx, rate, ppi, pass, dsoCut, btn) {
   document.getElementById('slFx').value = fx;
@@ -490,6 +567,8 @@ function recalculate() {
     ['Net İşletme Sermayesi (M TL)', BASE_SIM.nwc, sim.nwc, false],
     ['Aylık Finansman Maliyeti (M TL)', BASE_SIM.finCost, sim.finCost, false],
     ['İşletme Nakit Akışı (M TL)', BASE_SIM.ocf, sim.ocf, true],
+    ['Bilanço Kur Farkı — Açık Pozisyon (M TL)', BASE_SIM.fxBalanceImpact, sim.fxBalanceImpact, true],
+    ['Kur Farkı Sonrası Net EBT (M TL)', BASE_SIM.netAfterFx, sim.netAfterFx, true],
   ];
   document.getElementById('simTableBody').innerHTML = rows.map(([label, bVal, sVal, higherBetter]) => {
     const diff = sVal - bVal;
@@ -731,11 +810,153 @@ function recalcDeal() {
   }
 }
 
+function downloadSampleCsv() {
+  const headers = ['Tarih', 'Satis_Hacmi_Ton', 'Ciro_TL', 'SMM_COGS_TL', 'Faaliyet_Giderleri_OPEX_TL', 'Ticari_Alacaklar_TL', 'Stoklar_TL', 'Ticari_Borclar_TL'];
+  const lines = [headers.join(';')];
+  DATA.timeseries.forEach(r => {
+    const rev = Math.round((r.revenue_mn_try || 150) * 1e6);
+    const cogs = Math.round(rev * (1 - (r.gross_margin_pct || 23) / 100));
+    const opex = Math.round(rev * Math.max(((r.gross_margin_pct || 23) - (r.ebitda_margin_pct || 8)) / 100, 0.08));
+    const rec = Math.round((rev / 30) * (r.dso_days || 95));
+    const inv = Math.round((cogs / 30) * 48);
+    const pay = Math.round((cogs / 30) * 48);
+    const vol = Math.round(rev / 110000);
+    lines.push([r.date.slice(0, 10), vol, rev, cogs, opex, rec, inv, pay].join(';'));
+  });
+  const blob = new Blob(['﻿' + lines.join('
+')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'ornek_b2b_kimya_erp.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function parseCsvText(text) {
+  const clean = text.replace(/^﻿/, '').trim();
+  const rawLines = clean.split(/?
+/).filter(l => l.trim().length > 0);
+  if (rawLines.length < 4) throw new Error('CSV dosyasında en az 3 aylık veri satırı olmalıdır.');
+  const sep = (rawLines[0].split(';').length > rawLines[0].split(',').length) ? ';' : ',';
+  const headers = rawLines[0].split(sep).map(h => h.trim().replace(/^"|"$/g, ''));
+  const aliases = {
+    date: ['Tarih', 'tarih', 'date', 'Date', 'Donem', 'Ay'],
+    vol: ['Satis_Hacmi_Ton', 'sales_volume_ton', 'Hacim_Ton', 'Tonaj'],
+    rev: ['Ciro_TL', 'revenue_try', 'Net_Satislar_TL', 'Revenue'],
+    cogs: ['SMM_COGS_TL', 'cogs_try', 'SMM_TL', 'COGS'],
+    opex: ['Faaliyet_Giderleri_OPEX_TL', 'opex_try', 'OPEX_TL', 'Faaliyet_Giderleri'],
+    rec: ['Ticari_Alacaklar_TL', 'receivables_try', 'Alacaklar_TL'],
+    inv: ['Stoklar_TL', 'inventory_try', 'Stok_TL'],
+    pay: ['Ticari_Borclar_TL', 'payables_try', 'Borclar_TL'],
+  };
+  const colIdx = {};
+  Object.entries(aliases).forEach(([k, list]) => {
+    colIdx[k] = headers.findIndex(h => list.includes(h));
+  });
+  if (colIdx.date < 0 || colIdx.rev < 0 || colIdx.cogs < 0 || colIdx.opex < 0) {
+    throw new Error('Zorunlu kolonlar bulunamadı: Tarih, Ciro_TL, SMM_COGS_TL, Faaliyet_Giderleri_OPEX_TL');
+  }
+  const toNum = (v) => {
+    if (v === undefined || v === null) return NaN;
+    const s = String(v).trim().replace(/^"|"$/g, '');
+    if (!s) return NaN;
+    if (s.includes(',') && !s.includes('.')) return Number(s.replace(',', '.'));
+    return Number(s.replace(/,/g, ''));
+  };
+  const parsed = [];
+  for (let i = 1; i < rawLines.length; i++) {
+    const parts = rawLines[i].split(sep);
+    const dStr = (parts[colIdx.date] || '').trim().replace(/^"|"$/g, '');
+    const rev = toNum(parts[colIdx.rev]);
+    const cogs = toNum(parts[colIdx.cogs]);
+    const opex = toNum(parts[colIdx.opex]);
+    if (!dStr || isNaN(rev) || rev <= 0 || isNaN(cogs) || isNaN(opex)) continue;
+    const vol = colIdx.vol >= 0 && !isNaN(toNum(parts[colIdx.vol])) ? toNum(parts[colIdx.vol]) : rev / 50000;
+    const rec = colIdx.rec >= 0 && !isNaN(toNum(parts[colIdx.rec])) ? toNum(parts[colIdx.rec]) : (rev / 30) * 90;
+    const inv = colIdx.inv >= 0 && !isNaN(toNum(parts[colIdx.inv])) ? toNum(parts[colIdx.inv]) : (cogs / 30) * 48;
+    const pay = colIdx.pay >= 0 && !isNaN(toNum(parts[colIdx.pay])) ? toNum(parts[colIdx.pay]) : (cogs / 30) * 48;
+    const gmPct = ((rev - cogs) / rev) * 100;
+    const ebitdaPct = ((rev - cogs - opex) / rev) * 100;
+    const dso = Math.min(Math.max(rec / (rev / 30), 15), 180);
+    const dio = Math.min(Math.max(inv / (cogs / 30), 10), 150);
+    const dpo = Math.min(Math.max(pay / (cogs / 30), 10), 150);
+    parsed.push({ date: dStr.slice(0, 7), vol, rev, cogs, opex, gmPct, ebitdaPct, dso, dio, dpo });
+  }
+  if (parsed.length < 3) throw new Error('Geçerli en az 3 aylık sayısal satır okunamadı.');
+  return parsed;
+}
+
+function applyUploadedCsv(file) {
+  const statusEl = document.getElementById('csvUploadStatus');
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const rows = parseCsvText(e.target.result);
+      const recent = rows.slice(-3);
+      const avg = (arr, fn) => arr.reduce((s, r) => s + fn(r), 0) / arr.length;
+      DATA.base_params.base_rev = avg(recent, r => r.rev) / 1e6;
+      DATA.base_params.base_cogs = avg(recent, r => r.cogs) / 1e6;
+      DATA.base_params.base_opex = avg(recent, r => r.opex) / 1e6;
+      DATA.base_params.base_gm_pct = avg(recent, r => r.gmPct);
+      DATA.base_params.base_dso = avg(recent, r => r.dso);
+      DATA.base_params.base_dio = avg(recent, r => r.dio);
+      DATA.base_params.base_dpo = avg(recent, r => r.dpo);
+      DATA.base_params.base_vol = avg(recent, r => r.vol);
+
+      const byYm = new Map(rows.map(r => [r.date.slice(0, 7), r]));
+      DATA.timeseries.forEach(tsRow => {
+        const match = byYm.get(tsRow.date.slice(0, 7));
+        if (match) {
+          tsRow.gross_margin_pct = Number(match.gmPct.toFixed(2));
+          tsRow.ebitda_margin_pct = Number(match.ebitdaPct.toFixed(2));
+          tsRow.dso_days = Number(match.dso.toFixed(1));
+          tsRow.revenue_mn_try = Number((match.rev / 1e6).toFixed(2));
+        }
+      });
+
+      DATA.summary.company_data_source = `tarayici_csv:${file.name}`;
+      document.getElementById('dataModeBadge').textContent = `● Özel ERP Yüklendi (${rows.length} ay)`;
+      statusEl.innerHTML = `<span class="pos"><strong>Yüklendi:</strong> ${file.name} (${rows.length} ay · Son 3 ay ort. Ciro ${fmt(DATA.base_params.base_rev, 1)} M₺ · Brüt Marj %${fmt(DATA.base_params.base_gm_pct, 1)} · DSO ${fmt(DATA.base_params.base_dso, 1)} gün)</span>`;
+
+      BASE_SIM = computeScenario(0, 0, 0, 55, 0, 0);
+      initHeaderAndAgent();
+      initDealDefaults();
+      renderTrendChart();
+      recalculate();
+      recalcDeal();
+    } catch (err) {
+      statusEl.innerHTML = `<span class="neg"><strong>Hata:</strong> ${err.message}</span>`;
+    }
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+function handleCsvUpload(evt) {
+  const file = evt.target.files?.[0];
+  if (file) applyUploadedCsv(file);
+  evt.target.value = '';
+}
+
+function initCsvDropZone() {
+  const dz = document.getElementById('csvDropZone');
+  if (!dz) return;
+  dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('dragover'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+  dz.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dz.classList.remove('dragover');
+    const file = e.dataTransfer?.files?.[0];
+    if (file) applyUploadedCsv(file);
+  });
+}
+
 initHeaderAndAgent();
 initDealDefaults();
+initCsvDropZone();
 renderLegend();
 renderTrendChart();
-recalculate();
+onCfoParamChange();
 recalcDeal();
 </script>
 </body>
