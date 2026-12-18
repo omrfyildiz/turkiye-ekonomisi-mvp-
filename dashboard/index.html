@@ -146,6 +146,14 @@
     .upload-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding: 12px 14px; border: 1px dashed var(--border); border-radius: 10px; background: rgba(30, 41, 59, 0.55); transition: border-color 0.15s ease, background 0.15s ease; }
     .upload-strip.dragover { border-color: var(--accent); background: rgba(56, 189, 248, 0.12); }
     .upload-status { font-size: 0.82rem; color: var(--muted); }
+    .seg-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .seg-tab { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); padding: 6px 13px; border-radius: 8px; font-size: 0.81rem; font-weight: 600; cursor: pointer; transition: all 0.15s ease; }
+    .seg-tab.active, .seg-tab:hover { background: rgba(56, 189, 248, 0.18); border-color: var(--accent); color: var(--accent); }
+    .heat-cell { display: inline-block; padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.82rem; }
+    .heat-good { background: rgba(52, 211, 153, 0.16); color: var(--green); }
+    .heat-warn { background: rgba(251, 191, 36, 0.16); color: var(--amber); }
+    .heat-bad { background: rgba(248, 113, 113, 0.18); color: var(--red); }
+    .seg-insight { margin-top: 12px; padding: 11px 14px; border-radius: 8px; background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); font-size: 0.84rem; color: #cbd5e1; }
     @media print {
       body { background: #ffffff; color: #0f172a; padding: 0; }
       .card, .kpi-card { background: #ffffff; border-color: #cbd5e1; break-inside: avoid; }
@@ -330,6 +338,23 @@
         <div class="verdict-box verdict-ok" id="dealVerdictBox"></div>
       </div>
     </div>
+  </div>
+
+  <div class="card">
+    <h2>
+      <span>Müşteri &amp; Ürün Grubu Kırılımı — Canlı Marj ve DSO Isı Haritası</span>
+      <div class="seg-tabs">
+        <button class="seg-tab active" id="tabCustomer" onclick="switchSegmentView('customer')">A/B/C Müşteri Segmentleri</button>
+        <button class="seg-tab" id="tabProduct" onclick="switchSegmentView('product')">Ürün Grupları</button>
+      </div>
+    </h2>
+    <div style="overflow-x:auto;">
+      <table class="sim-table">
+        <thead id="segmentTableHead"></thead>
+        <tbody id="segmentTableBody"></tbody>
+      </table>
+    </div>
+    <div class="seg-insight" id="segmentInsightBox"></div>
   </div>
 
   <div class="card">
@@ -587,6 +612,7 @@ function recalculate() {
   }).join('');
 
   renderBarChart(sim);
+  renderSegments(sim, fx, rate, ppi, pass, dsoCut);
 }
 
 function renderBarChart(sim) {
@@ -949,6 +975,131 @@ function initCsvDropZone() {
     const file = e.dataTransfer?.files?.[0];
     if (file) applyUploadedCsv(file);
   });
+}
+
+let ACTIVE_SEG_VIEW = 'customer';
+
+const CUSTOMER_SEGMENTS = [
+  { name: 'A — Büyük Sanayi / OEM Hesaplar', share: 0.44, dsoOff: 16, gmOff: -2.2, passFactor: 0.85, action: 'DBS geçişi + 7–14 gün kur eskalasyonu' },
+  { name: 'B — Orta Ölçekli Üreticiler', share: 0.31, dsoOff: -4, gmOff: 0.8, passFactor: 1.00, action: '%2–3 peşin iskonto & kademeli vade kısaltma' },
+  { name: 'C — Bölgesel Dağıtıcı & KOBİ', share: 0.15, dsoOff: -24, gmOff: 3.4, passFactor: 1.10, action: 'Kredi limiti kontrolü + hızlı tahsilat koruma' },
+  { name: 'İhracat / Döviz Endeksli Müşteriler', share: 0.10, dsoOff: -26, gmOff: 2.6, passFactor: 1.35, action: 'Öncelikli büyüme & doğal FX hedge payını artır' },
+];
+
+const PRODUCT_SEGMENTS = [
+  { name: 'Temel Solventler & Emtia Kimyasallar', share: 0.36, importShare: 0.85, gmOff: -4.5, dsoOff: 8, action: 'Fiyat revizyonunu haftalığa çek; düşük marjlı vadeyi kısalt' },
+  { name: 'Polimerler & Reçineler', share: 0.30, importShare: 0.75, gmOff: -0.5, dsoOff: 4, action: 'USD/EUR (%60/%40) eskalasyon + %50 forward hedge' },
+  { name: 'Özel Katkılar & Formülasyonlar', share: 0.22, importShare: 0.58, gmOff: 5.5, dsoOff: -10, action: 'Satış ekibi prim ağırlığını bu yüksek marjlı gruba kaydır' },
+  { name: 'Yüzey İşlem & Teknik Kimyasallar', share: 0.12, importShare: 0.48, gmOff: 4.8, dsoOff: -14, action: 'Çapraz satış ve uzun dönemli teknik hizmet sözleşmesi' },
+];
+
+function switchSegmentView(mode) {
+  ACTIVE_SEG_VIEW = mode;
+  document.getElementById('tabCustomer').classList.toggle('active', mode === 'customer');
+  document.getElementById('tabProduct').classList.toggle('active', mode === 'product');
+  recalculate();
+}
+
+function renderSegments(sim, fx, rate, ppi, pass, dsoCut) {
+  const thead = document.getElementById('segmentTableHead');
+  const tbody = document.getElementById('segmentTableBody');
+  const insight = document.getElementById('segmentInsightBox');
+  if (!thead || !tbody) return;
+
+  const cfo = getCfoParams();
+  const loanRate = Math.max(DATA.base_params.base_loan_rate + rate, 10.0);
+  const monthlyRate = (loanRate / 100.0) / 12.0;
+
+  if (ACTIVE_SEG_VIEW === 'customer') {
+    thead.innerHTML = `
+      <tr>
+        <th>Müşteri Segmenti</th>
+        <th class="num">Ciro Payı</th>
+        <th class="num">Aylık Ciro (M₺)</th>
+        <th class="num">Simüle Brüt Marj</th>
+        <th class="num">Simüle DSO</th>
+        <th class="num">Bağlı Alacak (M₺)</th>
+        <th class="num">Finansman Sonrası Katkı</th>
+        <th>Önerilen Saha Aksiyonu</th>
+      </tr>`;
+
+    let maxRecSeg = null;
+    let bestNetSeg = null;
+    const rowsHtml = CUSTOMER_SEGMENTS.map(seg => {
+      const segRev = sim.rev * seg.share;
+      const fxDrag = (fx / 100.0) * (1 - seg.passFactor) * 14.0;
+      const segGm = Math.max(Math.min(sim.gmPct + seg.gmOff - fxDrag, 48), 5);
+      const segDso = Math.max(Math.min(sim.dso + seg.dsoOff, 155), 35);
+      const segRec = (segRev / 30.0) * segDso;
+      const segFinCost = segRec * cfo.creditShare * monthlyRate;
+      const segFinPct = (segFinCost / Math.max(segRev, 0.01)) * 100.0;
+      const netContribPct = segGm - segFinPct;
+
+      if (!maxRecSeg || segRec > maxRecSeg.rec) maxRecSeg = { name: seg.name, rec: segRec, dso: segDso };
+      if (!bestNetSeg || netContribPct > bestNetSeg.net) bestNetSeg = { name: seg.name, net: netContribPct };
+
+      const gmCls = segGm >= 24 ? 'heat-good' : (segGm >= 19 ? 'heat-warn' : 'heat-bad');
+      const dsoCls = segDso <= 85 ? 'heat-good' : (segDso <= 105 ? 'heat-warn' : 'heat-bad');
+      const netCls = netContribPct >= 18 ? 'pos' : (netContribPct >= 13 ? 'warn' : 'neg');
+      return `
+        <tr>
+          <td style="font-weight:600;">${seg.name}</td>
+          <td class="num">%${Math.round(seg.share * 100)}</td>
+          <td class="num">${fmt(segRev, 1)}</td>
+          <td class="num"><span class="heat-cell ${gmCls}">%${fmt(segGm, 1)}</span></td>
+          <td class="num"><span class="heat-cell ${dsoCls}">${fmt(segDso, 1)} gün</span></td>
+          <td class="num">${fmt(segRec, 1)}</td>
+          <td class="num ${netCls}" style="font-weight:700;">%${fmt(netContribPct, 1)}</td>
+          <td style="font-size:0.82rem;color:#cbd5e1;">${seg.action}</td>
+        </tr>`;
+    }).join('');
+    tbody.innerHTML = rowsHtml;
+    insight.innerHTML = `<strong>Saha Önceliği (Müşteri Kırılımı):</strong> En yüksek alacak yükü <strong>${maxRecSeg.name}</strong> segmentinde (<strong>${fmt(maxRecSeg.rec, 1)} M₺</strong> bağlı alacak · <strong>${fmt(maxRecSeg.dso, 1)} gün</strong> DSO). Finansman sonrası en yüksek net katkı <strong>${bestNetSeg.name}</strong> (<strong>%${fmt(bestNetSeg.net, 1)}</strong>) grubundan geliyor.`;
+  } else {
+    thead.innerHTML = `
+      <tr>
+        <th>Ürün Grubu</th>
+        <th class="num">Ciro Payı</th>
+        <th class="num">Aylık Ciro (M₺)</th>
+        <th class="num">İthal Girdi Payı</th>
+        <th class="num">Simüle Brüt Marj</th>
+        <th class="num">Aylık Brüt Kâr (M₺)</th>
+        <th class="num">Finansman Sonrası Katkı</th>
+        <th>Önerilen Ticari Strateji</th>
+      </tr>`;
+
+    let weakestProd = null;
+    let bestProd = null;
+    const rowsHtml = PRODUCT_SEGMENTS.map(seg => {
+      const segRev = sim.rev * seg.share;
+      const fxExtraHit = (seg.importShare - cfo.importShare) * (fx / 100.0) * 65.0;
+      const segGm = Math.max(Math.min(sim.gmPct + seg.gmOff - fxExtraHit, 50), 4);
+      const segGp = segRev * (segGm / 100.0);
+      const segDso = Math.max(sim.dso + seg.dsoOff, 40);
+      const segRec = (segRev / 30.0) * segDso;
+      const segFinPct = ((segRec * cfo.creditShare * monthlyRate) / Math.max(segRev, 0.01)) * 100.0;
+      const netContribPct = segGm - segFinPct;
+
+      if (!weakestProd || netContribPct < weakestProd.net) weakestProd = { name: seg.name, net: netContribPct, gm: segGm };
+      if (!bestProd || netContribPct > bestProd.net) bestProd = { name: seg.name, net: netContribPct };
+
+      const gmCls = segGm >= 25 ? 'heat-good' : (segGm >= 19 ? 'heat-warn' : 'heat-bad');
+      const netCls = netContribPct >= 18 ? 'pos' : (netContribPct >= 13 ? 'warn' : 'neg');
+      return `
+        <tr>
+          <td style="font-weight:600;">${seg.name}</td>
+          <td class="num">%${Math.round(seg.share * 100)}</td>
+          <td class="num">${fmt(segRev, 1)}</td>
+          <td class="num">%${Math.round(seg.importShare * 100)}</td>
+          <td class="num"><span class="heat-cell ${gmCls}">%${fmt(segGm, 1)}</span></td>
+          <td class="num">${fmt(segGp, 1)}</td>
+          <td class="num ${netCls}" style="font-weight:700;">%${fmt(netContribPct, 1)}</td>
+          <td style="font-size:0.82rem;color:#cbd5e1;">${seg.action}</td>
+        </tr>`;
+    }).join('');
+    tbody.innerHTML = rowsHtml;
+    insight.innerHTML = `<strong>Portföy Önceliği (Ürün Grubu):</strong> Stres altında en kırılgan grup <strong>${weakestProd.name}</strong> (brüt marj <strong>%${fmt(weakestProd.gm, 1)}</strong>, finansman sonrası net katkı <strong>%${fmt(weakestProd.net, 1)}</strong>). En güçlü kârlılık kalkanı <strong>${bestProd.name}</strong> (<strong>%${fmt(bestProd.net, 1)}</strong>) grubunda.`;
+  }
 }
 
 initHeaderAndAgent();
