@@ -12,6 +12,7 @@ Türkiye Ekonomisi Asistanı — MVP Adım 1: Veri Hattı (Data Pipeline)
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import urllib.error
@@ -400,7 +401,108 @@ def generate_b2b_chemistry_financials(
     return fin_df
 
 
-def run_pipeline() -> Tuple[pd.DataFrame, Dict]:
+ERP_COLUMN_ALIASES = {
+    "date": ["Tarih", "tarih", "date", "Date", "Donem", "Ay"],
+    "sales_volume_ton": ["Satis_Hacmi_Ton", "sales_volume_ton", "Hacim_Ton", "Tonaj"],
+    "revenue_try": ["Ciro_TL", "revenue_try", "Net_Satislar_TL", "Revenue"],
+    "cogs_try": ["SMM_COGS_TL", "cogs_try", "SMM_TL", "COGS"],
+    "opex_try": ["Faaliyet_Giderleri_OPEX_TL", "opex_try", "OPEX_TL", "Faaliyet_Giderleri"],
+    "receivables_try": ["Ticari_Alacaklar_TL", "receivables_try", "Alacaklar_TL"],
+    "inventory_try": ["Stoklar_TL", "inventory_try", "Stok_TL"],
+    "payables_try": ["Ticari_Borclar_TL", "payables_try", "Borclar_TL"],
+    "financing_cost_try": ["Finansman_Gideri_TL", "financing_cost_try", "Finansman_Maliyeti_TL"],
+}
+
+
+def load_external_erp_financials(input_path: Path, macro_df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Dışarıdan sağlanan ERP/P&L Excel (.xlsx/.xls) veya CSV (.csv) dosyasını okur,
+    Türkçe/İngilizce kolon eşleştirmesi yapar ve P&L, DSO, DIO, DPO, CCC ile
+    işletme nakit akışı metriklerini otomatik türetir.
+    """
+    if not input_path.exists():
+        raise FileNotFoundError(f"ERP dosyası bulunamadı: {input_path}")
+
+    suffix = input_path.suffix.lower()
+    if suffix in (".xlsx", ".xls"):
+        raw = pd.read_excel(input_path, sheet_name=0)
+    elif suffix == ".csv":
+        raw = pd.read_csv(input_path)
+    else:
+        raise ValueError(f"Desteklenmeyen dosya uzantısı: {suffix} (yalnızca .xlsx, .xls, .csv)")
+
+    rename_map = {}
+    for canonical, aliases in ERP_COLUMN_ALIASES.items():
+        for col in raw.columns:
+            if str(col).strip() in aliases:
+                rename_map[col] = canonical
+                break
+
+    df = raw.rename(columns=rename_map).copy()
+    required = ["date", "revenue_try", "cogs_try", "opex_try"]
+    missing = [c for c in required if c not in df.columns]
+    if missing:
+        raise ValueError(f"ERP dosyasında zorunlu kolonlar eksik: {missing}")
+
+    df["date"] = pd.to_datetime(df["date"], errors="coerce").dt.to_period("M").dt.to_timestamp()
+    df = df.dropna(subset=["date"]).sort_values("date").reset_index(drop=True)
+
+    for col in ["sales_volume_ton", "revenue_try", "cogs_try", "opex_try", "receivables_try", "inventory_try", "payables_try", "financing_cost_try"]:
+        if col in df.columns:
+            df[col] = pd.to_numeric(df[col], errors="coerce").interpolate(method="linear").ffill().bfill()
+
+    if "sales_volume_ton" not in df.columns:
+        df["sales_volume_ton"] = (df["revenue_try"] / 50_000.0).round(1)
+
+    df["unit_price_try"] = (df["revenue_try"] / df["sales_volume_ton"].replace(0, np.nan)).ffill().round(2)
+    df["unit_cogs_try"] = (df["cogs_try"] / df["sales_volume_ton"].replace(0, np.nan)).ffill().round(2)
+
+    df["gross_profit_try"] = (df["revenue_try"] - df["cogs_try"]).round(2)
+    df["gross_margin_pct"] = ((df["gross_profit_try"] / df["revenue_try"]) * 100.0).round(2)
+    df["ebitda_try"] = (df["gross_profit_try"] - df["opex_try"]).round(2)
+    df["ebitda_margin_pct"] = ((df["ebitda_try"] / df["revenue_try"]) * 100.0).round(2)
+
+    if "receivables_try" in df.columns:
+        df["dso_days"] = (df["receivables_try"] / (df["revenue_try"] / 30.0)).clip(15, 180).round(1)
+    else:
+        df["dso_days"] = 85.0
+        df["receivables_try"] = (df["revenue_try"] / 30.0) * df["dso_days"]
+
+    if "inventory_try" in df.columns:
+        df["dio_days"] = (df["inventory_try"] / (df["cogs_try"] / 30.0)).clip(10, 150).round(1)
+    else:
+        df["dio_days"] = 48.0
+        df["inventory_try"] = (df["cogs_try"] / 30.0) * df["dio_days"]
+
+    if "payables_try" in df.columns:
+        df["dpo_days"] = (df["payables_try"] / (df["cogs_try"] / 30.0)).clip(10, 150).round(1)
+    else:
+        df["dpo_days"] = 48.0
+        df["payables_try"] = (df["cogs_try"] / 30.0) * df["dpo_days"]
+
+    df["ccc_days"] = (df["dso_days"] + df["dio_days"] - df["dpo_days"]).round(1)
+    df["net_working_capital_try"] = (df["receivables_try"] + df["inventory_try"] - df["payables_try"]).round(2)
+
+    if "financing_cost_try" not in df.columns:
+        merged_rates = pd.merge(df[["date"]], macro_df[["date", "commercial_loan_rate"]], on="date", how="left")
+        rate_series = merged_rates["commercial_loan_rate"].ffill().bfill().fillna(45.0)
+        df["financing_cost_try"] = (df["net_working_capital_try"] * 0.55 * ((rate_series / 100.0) / 12.0)).round(2)
+
+    nwc_change = df["net_working_capital_try"].diff().fillna(0.0)
+    df["ebt_try"] = (df["ebitda_try"] - df["financing_cost_try"]).round(2)
+    df["operating_cashflow_try"] = (df["ebitda_try"] - nwc_change - df["financing_cost_try"]).round(2)
+
+    keep_cols = [
+        "date", "sales_volume_ton", "unit_price_try", "unit_cogs_try",
+        "revenue_try", "cogs_try", "gross_profit_try", "gross_margin_pct",
+        "opex_try", "ebitda_try", "ebitda_margin_pct",
+        "dso_days", "dio_days", "dpo_days", "ccc_days",
+        "net_working_capital_try", "financing_cost_try", "ebt_try", "operating_cashflow_try",
+    ]
+    return df[keep_cols]
+
+
+def run_pipeline(input_file: Optional[str] = None) -> Tuple[pd.DataFrame, Dict]:
     """Veri hattını uçtan uca çalıştırır, çıktıları kaydeder ve özet döndürür."""
     load_dotenv(BASE_DIR / ".env")
     DATA_PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
@@ -424,7 +526,17 @@ def run_pipeline() -> Tuple[pd.DataFrame, Dict]:
         fallback_reason = "EVDS_API_KEY tanımlı değil; offline sentetik makro mod kullanıldı."
         macro_df = generate_synthetic_macro_48m()
 
-    fin_df = generate_b2b_chemistry_financials(macro_df)
+    erp_arg = input_file or os.environ.get("ERP_INPUT_PATH", "").strip() or None
+    if erp_arg:
+        erp_path = Path(erp_arg)
+        if not erp_path.is_absolute():
+            erp_path = (BASE_DIR / erp_path).resolve()
+        fin_df = load_external_erp_financials(erp_path, macro_df)
+        company_source = f"erp_file:{erp_path.name}"
+    else:
+        fin_df = generate_b2b_chemistry_financials(macro_df)
+        company_source = "synthetic_b2b_chemistry"
+
     master_df = pd.merge(macro_df, fin_df, on="date", how="inner")
 
     csv_path = DATA_PROCESSED_DIR / "b2b_kimya_master_48m.csv"
@@ -434,6 +546,7 @@ def run_pipeline() -> Tuple[pd.DataFrame, Dict]:
 
     summary = {
         "data_mode": data_mode,
+        "company_data_source": company_source,
         "note": fallback_reason or "TCMB EVDS 3 canlı verisi başarıyla çekildi.",
         "rows": int(len(master_df)),
         "columns": int(master_df.shape[1]),
@@ -466,9 +579,18 @@ def run_pipeline() -> Tuple[pd.DataFrame, Dict]:
 
 
 if __name__ == "__main__":
-    _, result_summary = run_pipeline()
+    parser = argparse.ArgumentParser(description="Türkiye Ekonomisi Asistanı — Adım 1 Veri Hattı")
+    parser.add_argument(
+        "--input",
+        dest="input_file",
+        default=None,
+        help="Dışarıdan okunacak şirket ERP/P&L Excel (.xlsx) veya CSV (.csv) dosya yolu.",
+    )
+    args = parser.parse_args()
+    _, result_summary = run_pipeline(input_file=args.input_file)
     print("=== Türkiye Ekonomisi Asistanı | Adım 1 Veri Hattı Tamamlandı ===")
-    print(f"Mod           : {result_summary['data_mode']}")
+    print(f"Makro Mod     : {result_summary['data_mode']}")
+    print(f"Şirket Verisi : {result_summary['company_data_source']}")
     print(f"Not           : {result_summary['note']}")
     print(f"Dönem         : {result_summary['date_range']['start']} -> {result_summary['date_range']['end']} ({result_summary['rows']} ay, {result_summary['columns']} sütun)")
     kpis = result_summary["kpi_averages_48m"]

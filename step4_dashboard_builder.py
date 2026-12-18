@@ -276,12 +276,16 @@ const fmtSigned = (n, d=2, suffix='') => `${{n >= 0 ? '+' : ''}}${{fmt(n, d)}}${
 
 function initHeaderAndAgent() {{
   const s = DATA.summary;
+  const srcLabel = s.company_data_source ? ` · Şirket Verisi: ${{s.company_data_source}}` : '';
   document.getElementById('dataModeBadge').textContent =
     s.data_mode === 'evds3_live' ? '● TCMB EVDS 3 Canlı Veri' : '● Offline Sentetik Mod';
   document.getElementById('subtitle').textContent =
-    `${{s.date_range.start}} – ${{s.date_range.end}} (${{s.rows}} ay) · ${{s.note}}`;
+    `${{s.date_range.start}} – ${{s.date_range.end}} (${{s.rows}} ay)${{srcLabel}} · ${{s.note}}`;
 
-  document.getElementById('agentSummaryBox').textContent = DATA.agent.executive_summary;
+  const commentary = DATA.agent.cfo_commentary || DATA.agent.executive_summary;
+  const modeTag = DATA.agent.cfo_commentary_mode ? ` [${{DATA.agent.cfo_commentary_mode}}]` : '';
+  document.getElementById('agentSummaryBox').innerHTML =
+    `<div style="font-size:0.76rem;color:var(--accent);font-weight:700;margin-bottom:6px;text-transform:uppercase;">CFO Doğal Dil Değerlendirmesi${{modeTag}}</div><div>${{commentary}}</div>`;
 
   const tbody = document.getElementById('actionPlanBody');
   tbody.innerHTML = DATA.agent.action_plan_30_60_90.map(a => `

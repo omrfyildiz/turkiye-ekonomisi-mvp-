@@ -16,35 +16,35 @@
       ],
       "n_obs": 48,
       "engine": "numpy_ols",
-      "r_squared": 0.3102,
-      "adj_r_squared": 0.246,
+      "r_squared": 0.3626,
+      "adj_r_squared": 0.3033,
       "coefficients": {
-        "const": 26.181,
-        "fx_basket_mom_pct": -0.1565,
-        "fx_basket_mom_lag1": 0.095,
-        "yi_ufe_mom_pct": 0.143,
-        "commercial_loan_rate": -0.0499
+        "const": 29.6767,
+        "fx_basket_mom_pct": -0.1746,
+        "fx_basket_mom_lag1": 0.0058,
+        "yi_ufe_mom_pct": 0.1596,
+        "commercial_loan_rate": -0.104
       },
       "std_errors": {
-        "const": 0.975,
-        "fx_basket_mom_pct": 0.0663,
-        "fx_basket_mom_lag1": 0.0781,
-        "yi_ufe_mom_pct": 0.1118,
-        "commercial_loan_rate": 0.0148
+        "const": 1.447,
+        "fx_basket_mom_pct": 0.0983,
+        "fx_basket_mom_lag1": 0.1159,
+        "yi_ufe_mom_pct": 0.166,
+        "commercial_loan_rate": 0.022
       },
       "t_stats": {
-        "const": 26.854,
-        "fx_basket_mom_pct": -2.362,
-        "fx_basket_mom_lag1": 1.217,
-        "yi_ufe_mom_pct": 1.279,
-        "commercial_loan_rate": -3.368
+        "const": 20.509,
+        "fx_basket_mom_pct": -1.775,
+        "fx_basket_mom_lag1": 0.05,
+        "yi_ufe_mom_pct": 0.961,
+        "commercial_loan_rate": -4.729
       },
       "p_values": {
         "const": 0.0,
-        "fx_basket_mom_pct": 0.0182,
-        "fx_basket_mom_lag1": 0.2237,
-        "yi_ufe_mom_pct": 0.201,
-        "commercial_loan_rate": 0.0008
+        "fx_basket_mom_pct": 0.0758,
+        "fx_basket_mom_lag1": 0.9604,
+        "yi_ufe_mom_pct": 0.3364,
+        "commercial_loan_rate": 0.0
       }
     },
     "dso_model": {
@@ -56,31 +56,31 @@
       ],
       "n_obs": 48,
       "engine": "numpy_ols",
-      "r_squared": 0.9436,
-      "adj_r_squared": 0.9398,
+      "r_squared": 0.9293,
+      "adj_r_squared": 0.9245,
       "coefficients": {
-        "const": 52.7209,
-        "commercial_loan_rate_lag1": 0.7589,
-        "tufe_mom_pct": -0.2184,
-        "fx_basket_mom_pct": 0.1366
+        "const": 54.9575,
+        "commercial_loan_rate_lag1": 0.7591,
+        "tufe_mom_pct": -0.2934,
+        "fx_basket_mom_pct": 0.1263
       },
       "std_errors": {
-        "const": 1.9408,
-        "commercial_loan_rate_lag1": 0.0291,
-        "tufe_mom_pct": 0.1883,
-        "fx_basket_mom_pct": 0.1313
+        "const": 2.2,
+        "commercial_loan_rate_lag1": 0.033,
+        "tufe_mom_pct": 0.2135,
+        "fx_basket_mom_pct": 0.1488
       },
       "t_stats": {
-        "const": 27.165,
-        "commercial_loan_rate_lag1": 26.058,
-        "tufe_mom_pct": -1.16,
-        "fx_basket_mom_pct": 1.041
+        "const": 24.981,
+        "commercial_loan_rate_lag1": 22.993,
+        "tufe_mom_pct": -1.374,
+        "fx_basket_mom_pct": 0.848
       },
       "p_values": {
         "const": 0.0,
         "commercial_loan_rate_lag1": 0.0,
-        "tufe_mom_pct": 0.2462,
-        "fx_basket_mom_pct": 0.2981
+        "tufe_mom_pct": 0.1693,
+        "fx_basket_mom_pct": 0.3963
       }
     },
     "sales_volume_model": {
@@ -91,27 +91,27 @@
       ],
       "n_obs": 48,
       "engine": "numpy_ols",
-      "r_squared": 0.0272,
-      "adj_r_squared": -0.016,
+      "r_squared": 0.0239,
+      "adj_r_squared": -0.0195,
       "coefficients": {
-        "const": 1509.215,
-        "commercial_loan_rate_lag1": -1.352,
-        "tufe_yoy_pct": 0.108
+        "const": 1633.9974,
+        "commercial_loan_rate_lag1": -1.4294,
+        "tufe_yoy_pct": 0.0389
       },
       "std_errors": {
-        "const": 82.5318,
-        "commercial_loan_rate_lag1": 1.263,
-        "tufe_yoy_pct": 0.4654
+        "const": 90.1405,
+        "commercial_loan_rate_lag1": 1.3794,
+        "tufe_yoy_pct": 0.5083
       },
       "t_stats": {
-        "const": 18.286,
-        "commercial_loan_rate_lag1": -1.07,
-        "tufe_yoy_pct": 0.232
+        "const": 18.127,
+        "commercial_loan_rate_lag1": -1.036,
+        "tufe_yoy_pct": 0.077
       },
       "p_values": {
         "const": 0.0,
-        "commercial_loan_rate_lag1": 0.2844,
-        "tufe_yoy_pct": 0.8166
+        "commercial_loan_rate_lag1": 0.3001,
+        "tufe_yoy_pct": 0.9389
       }
     }
   },
@@ -120,81 +120,81 @@
       "scenario_id": "baseline",
       "scenario_name": "Baz Senaryo (Son 3 Ay Ort.)",
       "description": "Mevcut makro koşulların devam ettiği referans durum.",
-      "monthly_revenue_mn_try": 175.43,
-      "monthly_cogs_mn_try": 133.12,
-      "gross_margin_pct": 24.12,
-      "econ_predicted_gm_pct": 24.12,
-      "monthly_ebitda_mn_try": 14.56,
-      "ebitda_margin_pct": 8.3,
+      "monthly_revenue_mn_try": 190.13,
+      "monthly_cogs_mn_try": 143.14,
+      "gross_margin_pct": 24.72,
+      "econ_predicted_gm_pct": 24.71,
+      "monthly_ebitda_mn_try": 16.99,
+      "ebitda_margin_pct": 8.93,
       "ebitda_delta_vs_base_mn_try": 0.0,
-      "dso_days": 99.4,
-      "ccc_days": 99.3,
-      "nwc_mn_try": 580.8,
+      "dso_days": 103.1,
+      "ccc_days": 104.6,
+      "nwc_mn_try": 660.36,
       "nwc_delta_vs_base_mn_try": 0.0,
-      "monthly_financing_cost_mn_try": 16.08,
-      "monthly_ebt_mn_try": -1.52,
-      "monthly_ocf_mn_try": -1.52,
+      "monthly_financing_cost_mn_try": 18.28,
+      "monthly_ebt_mn_try": -1.3,
+      "monthly_ocf_mn_try": -1.3,
       "ocf_delta_vs_base_mn_try": 0.0
     },
     {
       "scenario_id": "scenario_a_fx_shock",
       "scenario_name": "Senaryo A: Kur Şoku (+%20)",
       "description": "USD/TRY ve EUR/TRY sepet kurunda ani %20 yükseliş ve ithal hammadde maliyet sıçraması.",
-      "monthly_revenue_mn_try": 196.17,
-      "monthly_cogs_mn_try": 154.34,
-      "gross_margin_pct": 21.32,
-      "econ_predicted_gm_pct": 21.77,
-      "monthly_ebitda_mn_try": 12.83,
-      "ebitda_margin_pct": 6.54,
-      "ebitda_delta_vs_base_mn_try": -1.73,
-      "dso_days": 101.3,
-      "ccc_days": 103.6,
-      "nwc_mn_try": 673.96,
-      "nwc_delta_vs_base_mn_try": 93.16,
-      "monthly_financing_cost_mn_try": 18.66,
-      "monthly_ebt_mn_try": -5.83,
-      "monthly_ocf_mn_try": -36.88,
-      "ocf_delta_vs_base_mn_try": -35.36
+      "monthly_revenue_mn_try": 212.61,
+      "monthly_cogs_mn_try": 165.96,
+      "gross_margin_pct": 21.94,
+      "econ_predicted_gm_pct": 22.1,
+      "monthly_ebitda_mn_try": 15.29,
+      "ebitda_margin_pct": 7.19,
+      "ebitda_delta_vs_base_mn_try": -1.69,
+      "dso_days": 104.4,
+      "ccc_days": 108.3,
+      "nwc_mn_try": 761.61,
+      "nwc_delta_vs_base_mn_try": 101.24,
+      "monthly_financing_cost_mn_try": 21.09,
+      "monthly_ebt_mn_try": -5.79,
+      "monthly_ocf_mn_try": -39.54,
+      "ocf_delta_vs_base_mn_try": -38.24
     },
     {
       "scenario_id": "scenario_b_rate_tightening",
       "scenario_name": "Senaryo B: Faiz & Likidite Sıkılaşması (+10 puan)",
       "description": "Ticari kredi faizlerinde +1000 bps artış, DSO uzaması ve finansman maliyeti baskısı.",
-      "monthly_revenue_mn_try": 173.67,
-      "monthly_cogs_mn_try": 131.78,
-      "gross_margin_pct": 24.12,
-      "econ_predicted_gm_pct": 23.62,
-      "monthly_ebitda_mn_try": 14.14,
-      "ebitda_margin_pct": 8.14,
-      "ebitda_delta_vs_base_mn_try": -0.42,
-      "dso_days": 107.0,
-      "ccc_days": 107.9,
-      "nwc_mn_try": 623.3,
-      "nwc_delta_vs_base_mn_try": 42.5,
-      "monthly_financing_cost_mn_try": 20.11,
-      "monthly_ebt_mn_try": -5.97,
-      "monthly_ocf_mn_try": -20.14,
-      "ocf_delta_vs_base_mn_try": -18.62
+      "monthly_revenue_mn_try": 188.28,
+      "monthly_cogs_mn_try": 141.75,
+      "gross_margin_pct": 24.72,
+      "econ_predicted_gm_pct": 23.67,
+      "monthly_ebitda_mn_try": 16.53,
+      "ebitda_margin_pct": 8.78,
+      "ebitda_delta_vs_base_mn_try": -0.46,
+      "dso_days": 110.7,
+      "ccc_days": 113.2,
+      "nwc_mn_try": 706.31,
+      "nwc_delta_vs_base_mn_try": 45.95,
+      "monthly_financing_cost_mn_try": 22.79,
+      "monthly_ebt_mn_try": -6.26,
+      "monthly_ocf_mn_try": -21.58,
+      "ocf_delta_vs_base_mn_try": -20.28
     },
     {
       "scenario_id": "scenario_c_combined_stress",
       "scenario_name": "Senaryo C: Kombine Stres (Kur +%20 & Faiz +10 puan)",
       "description": "Yüksek kur sıçraması, enflasyonist maliyet artışı ve sıkı finansal koşulların bileşik etkisi.",
-      "monthly_revenue_mn_try": 194.46,
-      "monthly_cogs_mn_try": 153.16,
-      "gross_margin_pct": 21.24,
-      "econ_predicted_gm_pct": 21.42,
-      "monthly_ebitda_mn_try": 12.03,
-      "ebitda_margin_pct": 6.18,
-      "ebitda_delta_vs_base_mn_try": -2.54,
-      "dso_days": 108.6,
-      "ccc_days": 111.9,
-      "nwc_mn_try": 720.99,
-      "nwc_delta_vs_base_mn_try": 140.19,
-      "monthly_financing_cost_mn_try": 23.27,
-      "monthly_ebt_mn_try": -11.24,
-      "monthly_ocf_mn_try": -57.97,
-      "ocf_delta_vs_base_mn_try": -56.45
+      "monthly_revenue_mn_try": 210.83,
+      "monthly_cogs_mn_try": 164.74,
+      "gross_margin_pct": 21.86,
+      "econ_predicted_gm_pct": 21.22,
+      "monthly_ebitda_mn_try": 14.43,
+      "ebitda_margin_pct": 6.84,
+      "ebitda_delta_vs_base_mn_try": -2.56,
+      "dso_days": 111.7,
+      "ccc_days": 116.6,
+      "nwc_mn_try": 812.02,
+      "nwc_delta_vs_base_mn_try": 151.66,
+      "monthly_financing_cost_mn_try": 26.2,
+      "monthly_ebt_mn_try": -11.78,
+      "monthly_ocf_mn_try": -62.33,
+      "ocf_delta_vs_base_mn_try": -61.03
     }
   ],
   "outputs": {
