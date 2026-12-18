@@ -465,7 +465,10 @@ def build_dashboard() -> Path:
   </div>
 
   <div class="card">
-    <h2><span>Adım 3 Karar Ajanı — Canlı CFO Değerlendirmesi &amp; 30-60-90 Gün Aksiyon Planı</span></h2>
+    <h2>
+      <span>Adım 3 Karar Ajanı — Canlı CFO Değerlendirmesi &amp; 30-60-90 Gün Aksiyon Planı</span>
+      <span id="agentModePill" class="pill pill-ORTA">Canlı AI · Varsayılan Şirket</span>
+    </h2>
     <div class="summary-box" id="agentSummaryBox"></div>
     <table class="sim-table">
       <thead>
@@ -479,6 +482,7 @@ def build_dashboard() -> Path:
       </thead>
       <tbody id="actionPlanBody"></tbody>
     </table>
+    <div class="seg-insight" id="methodologyNote" style="margin-top:14px;"></div>
   </div>
 </div>
 
@@ -495,6 +499,132 @@ const SERIES_META = [
   {{ key: 'dso_days', label: 'Tahsilat Vadesi (DSO)', color: '#a78bfa', suffix: ' gün', min: 55, visible: true }},
 ];
 
+let IS_CUSTOM_COMPANY = false;
+
+function isDefaultCfoParams() {{
+  const cfo = getCfoParams();
+  return Math.round(cfo.importShare * 100) === 72
+    && Math.round(cfo.creditShare * 100) === 55
+    && cfo.nwcMonths === 3
+    && Math.abs(cfo.openFxUsd - 5.0) < 0.01;
+}}
+
+function renderMethodologyNote() {{
+  const el = document.getElementById('methodologyNote');
+  if (!el) return;
+  const models = DATA.stress?.econometric_models || {{}};
+  const r2Dso = models.dso_model?.r2 ?? 0.93;
+  const r2Gm = models.gross_margin_model?.r2 ?? 0.36;
+  const r2Vol = models.sales_volume_model?.r2 ?? 0.02;
+  el.innerHTML = `<strong>Model Metodolojisi &amp; Güvenilirlik Şeffaflığı:</strong> Tahsilat vadesi (DSO) faiz duyarlılığı 48 aylık ekonometrik OLS regresyonundan gelir (<strong>R² = ${{fmt(r2Dso, 2)}}</strong>, yüksek uyum). Brüt marj (<strong>R² = ${{fmt(r2Gm, 2)}}</strong>) ve satış hacmi (<strong>R² = ${{fmt(r2Vol, 2)}}</strong>) için regresyon açıklayıcılığı düşük olduğundan, simülatör bu kalemlerde kara kutu tahmin yerine <strong>yapısal muhasebe kimliklerini</strong> (ithal COGS payı, sözleşme kur geçişkenliği, NWC devir hızı ve açık döviz pozisyonu) kullanır.`;
+}}
+
+function renderAgentSection() {{
+  const summaryBox = document.getElementById('agentSummaryBox');
+  const tbody = document.getElementById('actionPlanBody');
+  const pill = document.getElementById('agentModePill');
+  if (!summaryBox || !tbody) return;
+
+  const useDynamic = IS_CUSTOM_COMPANY || !isDefaultCfoParams();
+  if (!useDynamic) {{
+    const commentary = DATA.agent.cfo_commentary || DATA.agent.executive_summary;
+    const modeRaw = DATA.agent.cfo_commentary_mode || '';
+    const modeLabel = modeRaw.startsWith('gemini_live:')
+      ? `Canlı AI Yorumu (${{modeRaw.replace('gemini_live:', '')}})`
+      : 'Yapılandırılmış CFO Özeti';
+    if (pill) {{
+      pill.className = 'pill pill-ORTA';
+      pill.textContent = 'Canlı AI · Varsayılan Şirket';
+    }}
+    summaryBox.innerHTML =
+      `<div style="font-size:0.76rem;color:var(--accent);font-weight:700;margin-bottom:8px;text-transform:uppercase;">${{modeLabel}}</div><div>${{commentary}}</div>`;
+
+    tbody.innerHTML = DATA.agent.action_plan_30_60_90.map(a => `
+      <tr>
+        <td style="white-space:nowrap;font-weight:600;">${{a.horizon}}</td>
+        <td><span class="pill ${{a.priority === 'P1' ? 'pill-KRİTİK' : 'pill-ORTA'}}">${{a.priority}}</span></td>
+        <td style="white-space:nowrap;">${{a.owner}}</td>
+        <td>${{a.action}}</td>
+        <td class="pos" style="font-weight:600;">${{a.expected_impact}}</td>
+      </tr>
+    `).join('');
+    renderMethodologyNote();
+    return;
+  }}
+
+  const cfo = getCfoParams();
+  const baseC = computeScenario(20, 10, 6.5, 55, 0, 0);
+  const passSim = computeScenario(20, 10, 6.5, 75, 0, 0);
+  const dsoSim = computeScenario(20, 10, 6.5, 55, -15, 0);
+
+  const passCashGain = Math.max(passSim.ocf - baseC.ocf, 0);
+  const passGmGain = passSim.gmPct - baseC.gmPct;
+  const dsoCashGain = Math.max(dsoSim.ocf - baseC.ocf, 0);
+  const dsoNwcRelease = Math.max(baseC.nwc - dsoSim.nwc, 0);
+
+  const loanRateC = Math.max(DATA.base_params.base_loan_rate + 10.0, 10.0);
+  const scNwcRelease = (baseC.cogs / 30.0) * 12.0; // +7g DPO / -5g DIO = 12 gün COGS NWC rahatlaması
+  const scCashGain = (scNwcRelease / cfo.nwcMonths) + scNwcRelease * cfo.creditShare * ((loanRateC / 100.0) / 12.0);
+  const hedgeCashGain = (DATA.base_params.base_cogs * cfo.importShare * 0.20 * 0.50) * 0.345; // %50 forward hedge net aylık koruma
+
+  const totalGain = passCashGain + dsoCashGain + scCashGain + hedgeCashGain;
+  const postActionOcf = baseC.ocf + totalGain;
+  const sevC = getSeverityOf(baseC);
+
+  if (pill) {{
+    pill.className = 'pill pill-DÜŞÜK';
+    pill.textContent = IS_CUSTOM_COMPANY ? 'Dinamik CFO · Yüklenen ERP' : 'Dinamik CFO · Özel Bilanço';
+  }}
+
+  const srcName = (DATA.summary.company_data_source || '').replace(/^tarayici_csv:/, '');
+  const dynSummary = `Aktif şirket profili (${{escapeHtml(srcName)}}) ve güncel bilanço varsayımları (%${{Math.round(cfo.importShare * 100)}} ithal girdi, %${{Math.round(cfo.creditShare * 100)}} NWC kredi fonlaması, ${{fmt(cfo.openFxUsd, 1)}} M$ açık FX) altında Kombine Stres (Kur +%20 &amp; Faiz +10 puan) senaryosu <strong>${{sevC}}</strong> risk üretiyor: aylık işletme nakit akışı <strong>${{fmt(baseC.ocf, 2)}} M₺</strong> seviyesine gerilerken DSO <strong>${{fmt(baseC.dso, 1)}} güne</strong>, NWC ise <strong>${{fmt(baseC.nwc, 1)}} M₺</strong>’ye çıkıyor. Aşağıdaki 4 kaldıraçlı 90 günlük paket eşzamanlı uygulandığında aylık <strong>+${{fmt(totalGain, 2)}} M₺</strong> nakit kazanımı sağlanarak stres altındaki nakit akışı <strong>${{fmtSigned(postActionOcf, 2, ' M₺/ay')}}</strong> düzeyine taşınıyor.`;
+
+  summaryBox.innerHTML =
+    `<div style="font-size:0.76rem;color:var(--green);font-weight:700;margin-bottom:8px;text-transform:uppercase;">Dinamik CFO Motoru — Yüklenen Şirket &amp; Bilanço Parametrelerine Göre Anlık Hesaplandı</div><div>${{dynSummary}}</div>`;
+
+  const dynPlan = [
+    {{
+      horizon: '0–30 Gün',
+      priority: 'P1',
+      owner: 'Satış Direktörü & CFO',
+      action: 'B2B sözleşmelerde kur geçişkenliğini %55’ten %75’e çıkarın; haftalık/döviz endeksli fiyat revizyonuna geçin.',
+      impact: `+${{fmt(passCashGain, 2)}} M₺/ay nakit · Brüt marj +${{fmt(passGmGain, 1)}} puan`
+    }},
+    {{
+      horizon: '0–30 Gün',
+      priority: 'P1',
+      owner: 'CFO & Finans',
+      action: 'A-OEM hesaplarda DBS geçişi ve %2–3 peşin iskontoyla ortalama DSO vadesini 15 gün kısaltın.',
+      impact: `${{fmt(dsoNwcRelease, 1)}} M₺ NWC serbest · +${{fmt(dsoCashGain, 2)}} M₺/ay nakit`
+    }},
+    {{
+      horizon: '31–60 Gün',
+      priority: 'P2',
+      owner: 'Hazine & CFO',
+      action: `İthal hammadde (%${{Math.round(cfo.importShare * 100)}} COGS) ve ${{fmt(cfo.openFxUsd, 1)}} M$ açık döviz pozisyonu için %50 kademeli FX forward hedge kurun.`,
+      impact: `+${{fmt(hedgeCashGain, 2)}} M₺/ay maliyet koruması`
+    }},
+    {{
+      horizon: '61–90 Gün',
+      priority: 'P2',
+      owner: 'Tedarik & Operasyon',
+      action: 'Tedarikçi vadesinde +7 gün (DPO) uzama ve yavaş dönen kimyasal stoklarda -5 gün (DIO) optimizasyon sağlayın.',
+      impact: `${{fmt(scNwcRelease, 1)}} M₺ NWC serbest · +${{fmt(scCashGain, 2)}} M₺/ay nakit`
+    }}
+  ];
+
+  tbody.innerHTML = dynPlan.map(a => `
+    <tr>
+      <td style="white-space:nowrap;font-weight:600;">${{a.horizon}}</td>
+      <td><span class="pill ${{a.priority === 'P1' ? 'pill-KRİTİK' : 'pill-ORTA'}}">${{a.priority}}</span></td>
+      <td style="white-space:nowrap;">${{a.owner}}</td>
+      <td>${{a.action}}</td>
+      <td class="pos" style="font-weight:600;">${{a.impact}}</td>
+    </tr>
+  `).join('');
+  renderMethodologyNote();
+}}
+
 function initHeaderAndAgent() {{
   const s = DATA.summary;
   const srcLabel = s.company_data_source ? ` · Şirket Verisi: ${{s.company_data_source}}` : '';
@@ -502,25 +632,7 @@ function initHeaderAndAgent() {{
     s.data_mode === 'evds3_live' ? '● TCMB EVDS 3 Canlı Veri' : '● Offline Sentetik Mod';
   document.getElementById('subtitle').textContent =
     `${{s.date_range.start}} – ${{s.date_range.end}} (${{s.rows}} ay)${{srcLabel}} · ${{s.note}}`;
-
-  const commentary = DATA.agent.cfo_commentary || DATA.agent.executive_summary;
-  const modeRaw = DATA.agent.cfo_commentary_mode || '';
-  const modeLabel = modeRaw.startsWith('gemini_live:')
-    ? `Canlı AI Yorumu (${{modeRaw.replace('gemini_live:', '')}})`
-    : 'Yapılandırılmış CFO Özeti';
-  document.getElementById('agentSummaryBox').innerHTML =
-    `<div style="font-size:0.76rem;color:var(--accent);font-weight:700;margin-bottom:8px;text-transform:uppercase;">${{modeLabel}}</div><div>${{commentary}}</div>`;
-
-  const tbody = document.getElementById('actionPlanBody');
-  tbody.innerHTML = DATA.agent.action_plan_30_60_90.map(a => `
-    <tr>
-      <td style="white-space:nowrap;font-weight:600;">${{a.horizon}}</td>
-      <td><span class="pill ${{a.priority === 'P1' ? 'pill-KRİTİK' : 'pill-ORTA'}}">${{a.priority}}</span></td>
-      <td style="white-space:nowrap;">${{a.owner}}</td>
-      <td>${{a.action}}</td>
-      <td class="pos" style="font-weight:600;">${{a.expected_impact}}</td>
-    </tr>
-  `).join('');
+  renderAgentSection();
 }}
 
 function getCfoParams() {{
@@ -582,6 +694,7 @@ function onCfoParamChange() {{
   document.getElementById('valNwcMonths').textContent = `${{cfo.nwcMonths}} ay`;
   document.getElementById('valOpenFx').textContent = `${{fmt(cfo.openFxUsd, 1)}} M$`;
   BASE_SIM = computeScenario(0, 0, 0, 55, 0, 0);
+  renderAgentSection();
   recalculate();
 }}
 
@@ -1035,6 +1148,7 @@ function applyUploadedCsv(file) {{
       }});
 
       DATA.summary.company_data_source = `tarayici_csv:${{file.name}}`;
+      IS_CUSTOM_COMPANY = true;
       document.getElementById('dataModeBadge').textContent = `● Özel ERP Yüklendi (${{rows.length}} ay)`;
       statusEl.innerHTML = `<span class="pos"><strong>Yüklendi:</strong> ${{file.name}} (${{rows.length}} ay · Son 3 ay ort. Ciro ${{fmt(DATA.base_params.base_rev, 1)}} M₺ · Brüt Marj %${{fmt(DATA.base_params.base_gm_pct, 1)}} · DSO ${{fmt(DATA.base_params.base_dso, 1)}} gün)</span>`;
 
