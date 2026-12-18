@@ -507,11 +507,37 @@ def build_dashboard() -> Path:
       padding: 5px 8px; border-bottom: 1px solid rgba(42,46,57,0.7); text-align: left; white-space: nowrap;
     }}
     .col-mapper-preview th {{ color: var(--muted); background: rgba(255,255,255,0.03); }}
+    #boardPrintReport {{ display: none; }}
     @media print {{
-      body {{ background: #ffffff; color: #0f172a; padding: 0; }}
-      .tv-ticker-bar, .tv-nav, .guide-banner, .print-btn, .preset-row, .upload-strip, .save-bar, .no-print, input[type="range"] {{ display: none !important; }}
-      .card, .kpi-card {{ background: #ffffff; border-color: #cbd5e1; break-inside: avoid; }}
-      .summary-box {{ background: #f8fafc; color: #0f172a; }}
+      @page {{ size: A4 portrait; margin: 12mm 14mm; }}
+      html, body {{ background: #ffffff !important; color: #0f172a !important; padding: 0 !important; margin: 0 !important; font-size: 11px !important; }}
+      .tv-ticker-bar, .container {{ display: none !important; }}
+      #boardPrintReport {{ display: block !important; color: #0f172a; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }}
+      .bp-header {{ display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #2962ff; padding-bottom: 10px; margin-bottom: 14px; }}
+      .bp-title {{ font-size: 18px; font-weight: 800; color: #0f172a; margin: 0 0 3px 0; }}
+      .bp-sub {{ font-size: 10.5px; color: #475569; margin: 0; }}
+      .bp-meta {{ text-align: right; font-size: 10px; color: #475569; line-height: 1.5; }}
+      .bp-pill {{ display: inline-block; padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 10px; border: 1px solid #cbd5e1; }}
+      .bp-pill-KRİTİK {{ background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }}
+      .bp-pill-YÜKSEK {{ background: #ffedd5; color: #c2410c; border-color: #fdba74; }}
+      .bp-pill-ORTA {{ background: #fef9c3; color: #a16207; border-color: #fde047; }}
+      .bp-pill-DÜŞÜK {{ background: #dcfce7; color: #15803d; border-color: #86efac; }}
+      .bp-kpi-grid {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }}
+      .bp-kpi {{ border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 10px; background: #f8fafc; break-inside: avoid; }}
+      .bp-kpi-lbl {{ font-size: 9px; text-transform: uppercase; letter-spacing: 0.04em; color: #64748b; font-weight: 700; }}
+      .bp-kpi-val {{ font-size: 15px; font-weight: 800; color: #0f172a; margin-top: 2px; }}
+      .bp-kpi-sub {{ font-size: 9.5px; color: #475569; margin-top: 2px; }}
+      .bp-section-title {{ font-size: 12px; font-weight: 800; color: #1e293b; text-transform: uppercase; letter-spacing: 0.04em; margin: 12px 0 6px 0; border-left: 3px solid #2962ff; padding-left: 7px; }}
+      .bp-assump-grid {{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }}
+      .bp-box {{ border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 10px; background: #f8fafc; font-size: 10px; line-height: 1.5; break-inside: avoid; }}
+      .bp-table {{ width: 100%; border-collapse: collapse; font-size: 10px; margin-bottom: 10px; }}
+      .bp-table th, .bp-table td {{ border-bottom: 1px solid #e2e8f0; padding: 5px 6px; text-align: left; }}
+      .bp-table th {{ background: #f1f5f9; color: #334155; font-weight: 700; }}
+      .bp-table td.num, .bp-table th.num {{ text-align: right; font-variant-numeric: tabular-nums; }}
+      .bp-pos {{ color: #15803d; font-weight: 700; }}
+      .bp-neg {{ color: #b91c1c; font-weight: 700; }}
+      .bp-page-break {{ page-break-before: always; break-before: page; }}
+      .bp-footer {{ margin-top: 12px; padding-top: 8px; border-top: 1px solid #cbd5e1; font-size: 9px; color: #64748b; line-height: 1.45; }}
     }}
   </style>
 </head>
@@ -550,7 +576,7 @@ def build_dashboard() -> Path:
       <div class="badge" id="dataModeBadge">● EVDS 3 Canlı Veri</div>
       <button class="print-btn" onclick="document.getElementById('csvFileInput').click()">ERP Excel / CSV Yükle</button>
       <button class="print-btn" onclick="downloadSampleCsv()">Örnek CSV</button>
-      <button class="print-btn" onclick="window.print()">PDF / Yazdır</button>
+      <button class="print-btn" onclick="printBoardReport()">Kurul Raporu (PDF)</button>
       <input id="csvFileInput" type="file" accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" style="display:none" onchange="handleCsvUpload(event)" />
     </div>
   </header>
@@ -915,6 +941,7 @@ def build_dashboard() -> Path:
   </div>
   <div id="tabViewGuide" style="display:none;"></div>
 </div>
+<div id="boardPrintReport" aria-hidden="true"></div>
 
 <script>
 const DATA = {data_json_str};
@@ -3288,6 +3315,157 @@ function renderUserGuide() {{
       </div>
     </div>
   `;
+}}
+
+function buildBoardReportHtml() {{
+  const fx = Number(document.getElementById('slFx')?.value ?? 0);
+  const rate = Number(document.getElementById('slRate')?.value ?? 0);
+  const ppi = Number(document.getElementById('slPpi')?.value ?? 0);
+  const pass = Number(document.getElementById('slPass')?.value ?? 55);
+  const dsoCut = Number(document.getElementById('slDsoCut')?.value ?? 0);
+  const churn = Number(document.getElementById('slChurn')?.value ?? 0);
+  const cfo = getCfoParams();
+  const sim = computeScenario(fx, rate, ppi, pass, dsoCut, churn);
+  const sev = getSeverityOf(sim);
+  const activeLabel = document.getElementById('activeScenarioLabel')?.textContent || 'Aktif Simülasyon';
+  const snap = DATA.summary?.latest_month_snapshot || {{}};
+  const nowStr = new Date().toLocaleDateString('tr-TR', {{ year: 'numeric', month: 'long', day: 'numeric' }});
+  const srcName = DATA.summary?.company_data_source || 'Varsayılan B2B Kimya';
+
+  const diffCell = (v, suffix = '', invert = false) => {{
+    const good = invert ? v <= 0 : v >= 0;
+    const cls = Math.abs(v) < 0.05 ? '' : (good ? 'bp-pos' : 'bp-neg');
+    return `<td class="num ${{cls}}">${{v > 0 ? '+' : ''}}${{fmt(v, 1)}}${{suffix}}</td>`;
+  }};
+
+  const pnlRows = [
+    ['Aylık Ciro (M₺)', fmt(BASE_SIM.rev, 1), fmt(sim.rev, 1), diffCell(sim.rev - BASE_SIM.rev)],
+    ['Brüt Kâr Marjı — Yenileme Maliyeti (%)', '%' + fmt(BASE_SIM.gmPct, 1), '%' + fmt(sim.gmPct, 1), diffCell(sim.gmPct - BASE_SIM.gmPct, 'p')],
+    ['Aylık FAVÖK (M₺)', fmt(BASE_SIM.ebitda, 1), fmt(sim.ebitda, 1), diffCell(sim.ebitda - BASE_SIM.ebitda)],
+    ['Esas Faaliyet Kârı — EBIT (M₺)', fmt(BASE_SIM.ebit, 1), fmt(sim.ebit, 1), diffCell(sim.ebit - BASE_SIM.ebit)],
+    ['Tahsilat Vadesi — DSO (Gün)', fmt(BASE_SIM.dso, 1), fmt(sim.dso, 1), diffCell(sim.dso - BASE_SIM.dso, 'g', true)],
+    ['Net İşletme Sermayesi — NWC (M₺)', fmt(BASE_SIM.nwc, 0), fmt(sim.nwc, 0), diffCell(sim.nwc - BASE_SIM.nwc, '', true)],
+    ['Toplam Aylık Finansman Maliyeti (M₺)', fmt(BASE_SIM.finCost, 1), fmt(sim.finCost, 1), diffCell(sim.finCost - BASE_SIM.finCost, '', true)],
+    ['Aylık Vergi Öncesi Kâr — EBT (Saf Akış, M₺)', fmt(BASE_SIM.ebt, 1), fmt(sim.ebt, 1), diffCell(sim.ebt - BASE_SIM.ebt)],
+    ['İşletme Nakit Akışı — OCF (M₺)', fmt(BASE_SIM.ocf, 1), fmt(sim.ocf, 1), diffCell(sim.ocf - BASE_SIM.ocf)],
+    ['Bilanço Kur Farkı — Tek Seferlik Stok (M₺)', fmt(BASE_SIM.fxBalanceImpact, 1), fmt(sim.fxBalanceImpact, 1), diffCell(sim.fxBalanceImpact - BASE_SIM.fxBalanceImpact)],
+    ['Çeyreklik Net EBT (3 Ay Akış + Kur Farkı, M₺)', fmt(BASE_SIM.quarterlyEbtAfterFx, 1), fmt(sim.quarterlyEbtAfterFx, 1), diffCell(sim.quarterlyEbtAfterFx - BASE_SIM.quarterlyEbtAfterFx)],
+  ].map(r => `<tr><td>${{r[0]}}</td><td class="num">${{r[1]}}</td><td class="num" style="font-weight:700;">${{r[2]}}</td>${{r[3]}}</tr>`).join('');
+
+  const agentSummaryHtml = document.getElementById('agentSummaryBox')?.innerHTML || '';
+  const actionRowsHtml = document.getElementById('actionPlanBody')?.innerHTML || '';
+  const methHtml = document.getElementById('methodologyNote')?.innerHTML || '';
+
+  let savedBlock = '';
+  if (SAVED_SCENARIOS.length > 0) {{
+    const sRows = SAVED_SCENARIOS.slice(0, 6).map(s => {{
+      const m = s.metrics;
+      const qEbt = m.quarterlyEbtAfterFx ?? m.netAfterFx ?? 0;
+      return `<tr>
+        <td><strong>${{escapeHtml(s.name)}}</strong></td>
+        <td><span class="bp-pill bp-pill-${{s.severity}}">${{s.severity}}</span></td>
+        <td class="num">${{fmt(m.rev, 1)}}</td>
+        <td class="num">%${{fmt(m.gmPct, 1)}}</td>
+        <td class="num">${{fmt(m.ebitda, 1)}}</td>
+        <td class="num">${{fmt(m.dso, 1)}}</td>
+        <td class="num ${{m.ocf >= 0 ? 'bp-pos' : 'bp-neg'}}">${{fmt(m.ocf, 1)}}</td>
+        <td class="num ${{qEbt >= 0 ? 'bp-pos' : 'bp-neg'}}">${{fmt(qEbt, 1)}}</td>
+      </tr>`;
+    }}).join('');
+    savedBlock = `
+      <div class="bp-section-title">Kayıtlı Senaryo Karşılaştırması</div>
+      <table class="bp-table">
+        <thead><tr><th>Senaryo</th><th>Risk</th><th class="num">Ciro</th><th class="num">Brüt Marj</th><th class="num">FAVÖK</th><th class="num">DSO</th><th class="num">OCF (M₺)</th><th class="num">Çeyrek EBT</th></tr></thead>
+        <tbody>${{sRows}}</tbody>
+      </table>`;
+  }}
+
+  return `
+    <div class="bp-header">
+      <div>
+        <h1 class="bp-title">MakroView — Yönetim Kurulu Stres Testi &amp; Nakit Raporu</h1>
+        <p class="bp-sub">Senaryo: <strong>${{escapeHtml(activeLabel)}}</strong> · Veri Kaynağı: ${{escapeHtml(srcName)}}</p>
+      </div>
+      <div class="bp-meta">
+        <div>Rapor Tarihi: <strong>${{nowStr}}</strong></div>
+        <div>TCMB EVDS 3 Baz: USD ${{fmt(snap.usd_try ?? 0, 2)}} · Ticari Faiz %${{fmt(snap.commercial_loan_rate_pct ?? 0, 1)}}</div>
+        <div style="margin-top:3px;">Risk Seviyesi: <span class="bp-pill bp-pill-${{sev}}">${{sev}}</span></div>
+      </div>
+    </div>
+
+    <div class="bp-kpi-grid">
+      <div class="bp-kpi">
+        <div class="bp-kpi-lbl">Aylık Ciro</div>
+        <div class="bp-kpi-val">${{fmt(sim.rev, 1)}} M₺</div>
+        <div class="bp-kpi-sub">Baz: ${{fmt(BASE_SIM.rev, 1)}} M₺ · Hacim ${{fmt(sim.vol, 0)}} ton</div>
+      </div>
+      <div class="bp-kpi">
+        <div class="bp-kpi-lbl">Brüt Marj / FAVÖK</div>
+        <div class="bp-kpi-val">%${{fmt(sim.gmPct, 1)}}</div>
+        <div class="bp-kpi-sub">FAVÖK: ${{fmt(sim.ebitda, 1)}} M₺ · EBIT: ${{fmt(sim.ebit, 1)}} M₺</div>
+      </div>
+      <div class="bp-kpi">
+        <div class="bp-kpi-lbl">Aylık Nakit Akışı (OCF)</div>
+        <div class="bp-kpi-val ${{sim.ocf >= 0 ? 'bp-pos' : 'bp-neg'}}">${{fmt(sim.ocf, 1)}} M₺</div>
+        <div class="bp-kpi-sub">DSO: ${{fmt(sim.dso, 1)}} gün · NWC: ${{fmt(sim.nwc, 0)}} M₺</div>
+      </div>
+      <div class="bp-kpi">
+        <div class="bp-kpi-lbl">Çeyreklik Net EBT (FX Dahil)</div>
+        <div class="bp-kpi-val ${{sim.quarterlyEbtAfterFx >= 0 ? 'bp-pos' : 'bp-neg'}}">${{fmt(sim.quarterlyEbtAfterFx, 1)}} M₺</div>
+        <div class="bp-kpi-sub">Aylık EBT: ${{fmt(sim.ebt, 1)}} M₺ · Kur Farkı: ${{fmt(sim.fxBalanceImpact, 1)}} M₺</div>
+      </div>
+    </div>
+
+    <div class="bp-section-title">Aktif Makro Şok ve Bilanço / Hazine Varsayımları</div>
+    <div class="bp-assump-grid">
+      <div class="bp-box">
+        <strong>Makro &amp; Ticari Şoklar:</strong><br/>
+        Sepet Kur Şoku: <strong>${{fx >= 0 ? '+' : ''}}${{fx}}%</strong> · Ticari Kredi Faizi: <strong>${{rate >= 0 ? '+' : ''}}${{rate}} puan</strong><br/>
+        Yİ-ÜFE Şoku: <strong>+${{ppi}}%</strong> · İç Piyasa Kur Geçişkenliği: <strong>%${{pass}}</strong> (Karma Efektif: <strong>%${{fmt(sim.effectiveFxPassPct, 0)}}</strong>)<br/>
+        DSO Hedef Aksiyonu: <strong>${{dsoCut}} gün</strong> · Hacim Kaybı (Churn): <strong>-%${{churn}}</strong>
+      </div>
+      <div class="bp-box">
+        <strong>Bilanço &amp; Hazine Profili:</strong><br/>
+        İthal Hammadde: <strong>%${{Math.round(cfo.importShare * 100)}}</strong> · İhracat (Doğal Hedge): <strong>%${{Math.round(cfo.exportShare * 100)}}</strong><br/>
+        NWC Kredi Fonlama: <strong>%${{Math.round(cfo.creditShare * 100)}}</strong> (${{cfo.nwcMonths}} ay yayılım) · Aylık D&amp;A: <strong>${{fmt(cfo.daMonthly, 1)}} M₺</strong><br/>
+        Açık FX: <strong>${{fmt(cfo.openFxUsd, 1)}} M$</strong> · Kur Hedge: <strong>%${{Math.round(cfo.fxHedgeRatio * 100)}}</strong> (Net Açık: <strong>${{fmt(sim.netOpenFxUsd, 1)}} M$</strong>) · Sabit Borç Faizi: <strong>${{fmt(cfo.fixedDebtInt, 1)}} M₺/ay</strong>
+      </div>
+    </div>
+
+    <div class="bp-section-title">Aylık P&amp;L, Nakit Akışı ve Bilanço Kur Etkisi Tablosu</div>
+    <table class="bp-table">
+      <thead><tr><th>Finansal Metrik</th><th class="num">Baz Senaryo</th><th class="num">Stres Simülasyonu</th><th class="num">Baz Göre Fark</th></tr></thead>
+      <tbody>${{pnlRows}}</tbody>
+    </table>
+
+    <div class="bp-page-break"></div>
+    <div class="bp-header">
+      <div>
+        <h1 class="bp-title">CFO Karar Özeti &amp; Öncelikli Aksiyon Planı</h1>
+        <p class="bp-sub">MakroView · ${{escapeHtml(activeLabel)}} · ${{nowStr}}</p>
+      </div>
+      <div class="bp-meta">Sayfa 2 / 2</div>
+    </div>
+
+    <div class="bp-section-title">Yönetici Değerlendirmesi</div>
+    <div class="bp-box" style="margin-bottom:12px;">${{agentSummaryHtml}}</div>
+
+    <div class="bp-section-title">Öncelikli Yönetim Aksiyon Planı</div>
+    <table class="bp-table">
+      <thead><tr><th>Öncelik</th><th>Sorumlu</th><th>Önerilen Aksiyon</th><th>Hedef Etki</th></tr></thead>
+      <tbody>${{actionRowsHtml}}</tbody>
+    </table>
+
+    ${{savedBlock}}
+
+    <div class="bp-footer">${{methHtml}}</div>
+  `;
+}}
+
+function printBoardReport() {{
+  const el = document.getElementById('boardPrintReport');
+  if (el) el.innerHTML = buildBoardReportHtml();
+  window.print();
 }}
 
 SAVED_SCENARIOS = loadStoredScenarios();
