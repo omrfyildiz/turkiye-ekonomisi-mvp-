@@ -36,15 +36,14 @@
     .tv-ticker-bar {
       position: sticky; top: 0; z-index: 40;
       background: var(--surface); border-bottom: 1px solid var(--border);
-      width: 100%; overflow-x: auto; scrollbar-width: none;
+      width: 100%; overflow: hidden;
     }
-    .tv-ticker-bar::-webkit-scrollbar { display: none; }
     .tv-ticker-inner {
       max-width: 1380px; margin: 0 auto; padding: 7px 20px;
-      display: flex; align-items: center; gap: 18px; white-space: nowrap; font-size: 0.77rem;
+      display: flex; align-items: center; gap: 14px; white-space: nowrap; font-size: 0.77rem;
     }
     .tv-live-pill {
-      display: inline-flex; align-items: center; gap: 6px;
+      display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
       color: var(--green-text); font-weight: 700; letter-spacing: 0.05em;
       font-size: 0.7rem; text-transform: uppercase;
       padding: 2px 7px; border-radius: 4px;
@@ -54,12 +53,37 @@
       width: 6px; height: 6px; border-radius: 50%; background: var(--green);
       box-shadow: 0 0 6px var(--green);
     }
+    .tv-ticker-viewport {
+      flex: 1; min-width: 0; overflow: hidden; position: relative;
+      mask-image: linear-gradient(to right, transparent 0%, #000 22px, #000 calc(100% - 22px), transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 22px, #000 calc(100% - 22px), transparent 100%);
+    }
+    .tv-ticker-track {
+      display: inline-flex; align-items: center; width: max-content;
+      will-change: transform;
+      animation: tvTickerScroll 34s linear infinite;
+    }
+    .tv-ticker-viewport:hover .tv-ticker-track {
+      animation-play-state: paused;
+    }
+    .tv-ticker-group {
+      display: inline-flex; align-items: center; gap: 18px; padding-right: 18px; flex-shrink: 0;
+    }
+    @keyframes tvTickerScroll {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .tv-ticker-track { animation: none; }
+      .tv-ticker-viewport { overflow-x: auto; scrollbar-width: none; mask-image: none; -webkit-mask-image: none; }
+      .tv-ticker-viewport::-webkit-scrollbar { display: none; }
+    }
     .tv-tick { display: inline-flex; align-items: baseline; gap: 6px; font-variant-numeric: tabular-nums; }
     .tv-tick-sym { color: var(--muted); font-weight: 700; font-size: 0.71rem; letter-spacing: 0.04em; }
     .tv-tick-val { color: var(--text-strong); font-weight: 700; font-size: 0.8rem; }
     .tv-tick-chg { font-size: 0.72rem; font-weight: 600; }
     .tv-tick-sep { color: var(--border-strong); }
-    .tv-tick-src { margin-left: auto; color: var(--muted); font-size: 0.74rem; }
+    .tv-tick-src { flex-shrink: 0; color: var(--muted); font-size: 0.74rem; }
     .tv-tick-src strong { color: var(--accent-soft); }
     .container { max-width: 1380px; margin: 0 auto; padding: 16px 20px 32px; }
     header {
@@ -246,7 +270,9 @@
     }
     @media (max-width: 768px) {
       body { overflow-x: hidden; }
-      .tv-ticker-inner { padding: 6px 12px; gap: 12px; font-size: 0.73rem; }
+      .tv-ticker-inner { padding: 6px 12px; gap: 10px; font-size: 0.73rem; }
+      .tv-tick-src { display: none; }
+      .tv-ticker-track { animation-duration: 28s; }
       .container { padding: 12px 12px 24px; }
       header { gap: 10px; margin-bottom: 10px; padding-bottom: 10px; }
       header h1 { font-size: 1.12rem; line-height: 1.25; }
@@ -811,8 +837,7 @@ function renderTickerBar() {
     rkge !== null ? `<span class="tv-tick-sep">|</span><span class="tv-tick"><span class="tv-tick-sym">RKGE</span><span class="tv-tick-val">${fmt(rkge, 1)}</span>${chgBadge(ppDiff(rkge, prev.rkge_index ?? rkge), '', false)}</span>` : '',
     sueChem !== null ? `<span class="tv-tick-sep">|</span><span class="tv-tick"><span class="tv-tick-sym">KİMYA SÜE</span><span class="tv-tick-val">${fmt(sueChem, 1)}</span>${chgBadge(pctDiff(sueChem, prev.sue_chem_index ?? sueChem), '%', false)}</span>` : '',
   ].join('');
-  bar.innerHTML = `
-    <span class="tv-live-pill"><span class="tv-live-dot"></span>EVDS 3 CANLI</span>
+  const ticksHtml = `
     <span class="tv-tick"><span class="tv-tick-sym">USD/TRY</span><span class="tv-tick-val">${fmt(usd, 2)} ₺</span>${chgBadge(pctDiff(usd, prev.usd_try), '%', true)}</span>
     <span class="tv-tick-sep">|</span>
     <span class="tv-tick"><span class="tv-tick-sym">EUR/TRY</span><span class="tv-tick-val">${fmt(eur, 2)} ₺</span>${chgBadge(pctDiff(eur, prev.eur_try), '%', true)}</span>
@@ -821,6 +846,16 @@ function renderTickerBar() {
     <span class="tv-tick-sep">|</span>
     <span class="tv-tick"><span class="tv-tick-sym">TİCARİ KREDİ</span><span class="tv-tick-val">%${fmt(loan, 2)}</span>${chgBadge(ppDiff(loan, prev.commercial_loan_rate), 'p', true)}</span>
     ${extraTicks}
+    <span class="tv-tick-sep">|</span>
+  `;
+  bar.innerHTML = `
+    <span class="tv-live-pill"><span class="tv-live-dot"></span>EVDS 3 CANLI</span>
+    <div class="tv-ticker-viewport" title="Durdurmak için üzerine gelin">
+      <div class="tv-ticker-track">
+        <div class="tv-ticker-group">${ticksHtml}</div>
+        <div class="tv-ticker-group" aria-hidden="true">${ticksHtml}</div>
+      </div>
+    </div>
     <span class="tv-tick-src">Aktif Firma: <strong>${srcShort}</strong></span>
   `;
 }
