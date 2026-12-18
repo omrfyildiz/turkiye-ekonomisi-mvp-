@@ -38,7 +38,7 @@ def build_dashboard() -> Path:
     vol_model_meta = stress_data["econometric_models"]["sales_volume_model"]
     vol_sig = vol_model_meta.get("significant_coefficients", vol_model_meta["coefficients"])
     base_rev_mn = round(float(recent["revenue_try"].mean() / 1e6), 4)
-    base_da_mn = round(base_rev_mn * 0.02, 2)
+    base_da_mn = round((base_rev_mn * 0.02) * 2) / 2
     base_da_tr = f"{base_da_mn:.1f}".replace(".", ",")
 
     base_params = {
