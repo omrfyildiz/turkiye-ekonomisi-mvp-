@@ -397,13 +397,20 @@ def build_dashboard() -> Path:
 
   <div class="card">
     <h2>
-      <span>Satış Masası — Münferit Teklif &amp; Vade-İskonto Hesaplayıcısı</span>
-      <span id="dealVerdictBadge" class="pill pill-DÜŞÜK">ONAY</span>
+      <span>Satış Masası — Münferit Teklif, Parçalı Ödeme &amp; Dövizli Vade Hesaplayıcısı</span>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div class="seg-tabs">
+          <button class="seg-tab active" id="btnCurTRY" onclick="setDealCurrency('TRY')">TL Fatura</button>
+          <button class="seg-tab" id="btnCurUSD" onclick="setDealCurrency('USD')">USD Endeksli</button>
+          <button class="seg-tab" id="btnCurEUR" onclick="setDealCurrency('EUR')">EUR Endeksli</button>
+        </div>
+        <span id="dealVerdictBadge" class="pill pill-DÜŞÜK">ONAY</span>
+      </div>
     </h2>
     <div class="deal-grid">
       <div>
         <div class="slider-group">
-          <div class="slider-header"><span>Teklif Tutarı (Milyon TL)</span><span id="valDealAmt">10,0 M₺</span></div>
+          <div class="slider-header"><span>Teklif Tutarı (Milyon TL Karşılığı)</span><span id="valDealAmt">10,0 M₺</span></div>
           <input id="slDealAmt" type="range" min="1" max="50" step="0.5" value="10" oninput="recalcDeal()" />
         </div>
         <div class="slider-group">
@@ -415,17 +422,22 @@ def build_dashboard() -> Path:
           <input id="slDealStd" type="range" min="0" max="120" step="5" value="60" oninput="recalcDeal()" />
         </div>
         <div class="slider-group">
-          <div class="slider-header"><span>Müşterinin İstediği Vade (Gün)</span><span id="valDealReq">120 gün</span></div>
+          <div class="slider-header"><span>Kalan Tutarın Vadesi (Gün)</span><span id="valDealReq">120 gün</span></div>
           <input id="slDealReq" type="range" min="0" max="180" step="5" value="120" oninput="recalcDeal()" />
         </div>
         <div class="slider-group">
-          <div class="slider-header"><span>Yıllık Ticari Kredi Faizi (Canlı EVDS 3 Bazlı)</span><span id="valDealRate">%48,0</span></div>
+          <div class="slider-header"><span>Parçalı Ödeme — Peşinat Oranı (%)</span><span id="valDealUpfront">%0 (Efektif: 120 gün)</span></div>
+          <input id="slDealUpfront" type="range" min="0" max="80" step="5" value="0" oninput="recalcDeal()" />
+          <div class="slider-hint">Örn. %30 peşin + %70 120 gün çek = 84 gün efektif vade.</div>
+        </div>
+        <div class="slider-group">
+          <div class="slider-header"><span id="lblDealRate">Yıllık TL Ticari Kredi Faizi (Canlı EVDS 3 Bazlı)</span><span id="valDealRate">%48,0</span></div>
           <input id="slDealRate" type="range" min="20" max="75" step="0.5" value="48" oninput="recalcDeal()" />
         </div>
         <div class="slider-group">
-          <div class="slider-header"><span>Önerilen Peşin / Erken Ödeme İskontosu</span><span id="valDealDisc">%3,0</span></div>
+          <div class="slider-header"><span>Önerilen Tam Peşin Ödeme İskontosu</span><span id="valDealDisc">%3,0</span></div>
           <input id="slDealDisc" type="range" min="0" max="15" step="0.5" value="3" oninput="recalcDeal()" />
-          <div class="slider-hint">Müşteri vadeli yerine peşin öderse teklif edilecek iskonto oranı.</div>
+          <div class="slider-hint">Müşteri mevcut vadeli/parçalı teklif yerine %100 peşin öderse uygulanacak iskonto.</div>
         </div>
       </div>
       <div>
@@ -951,6 +963,30 @@ function renderTrendChart() {{
   }});
 }}
 
+let DEAL_CURRENCY = 'TRY';
+
+function setDealCurrency(cur) {{
+  DEAL_CURRENCY = cur;
+  ['TRY', 'USD', 'EUR'].forEach(c => {{
+    const btn = document.getElementById('btnCur' + c);
+    if (btn) btn.classList.toggle('active', c === cur);
+  }});
+  const rateSlider = document.getElementById('slDealRate');
+  if (rateSlider) {{
+    if (cur === 'TRY') {{
+      rateSlider.min = 20; rateSlider.max = 75;
+      rateSlider.value = Math.min(Math.max(Math.round(DATA.base_params.base_loan_rate * 2) / 2, 20), 75);
+    }} else if (cur === 'USD') {{
+      rateSlider.min = 4; rateSlider.max = 20;
+      rateSlider.value = 9.5;
+    }} else {{
+      rateSlider.min = 4; rateSlider.max = 20;
+      rateSlider.value = 8.5;
+    }}
+  }}
+  recalcDeal();
+}}
+
 function initDealDefaults() {{
   const b = DATA.base_params;
   document.getElementById('slDealGm').value = Math.min(Math.max(Math.round(b.base_gm_pct * 2) / 2, 10), 45);
@@ -962,51 +998,83 @@ function recalcDeal() {{
   const gmPct = Number(document.getElementById('slDealGm').value);
   const stdDays = Number(document.getElementById('slDealStd').value);
   const reqDays = Number(document.getElementById('slDealReq').value);
+  const upfrontPct = Number(document.getElementById('slDealUpfront')?.value ?? 0);
   const ratePct = Number(document.getElementById('slDealRate').value);
   const discPct = Number(document.getElementById('slDealDisc').value);
 
-  document.getElementById('valDealAmt').textContent = `${{fmt(amt, 1)}} M₺`;
+  const latest = DATA.summary.latest_month_snapshot || {{ usd_try: 51.0, eur_try: 55.0 }};
+  let curInfo = `${{fmt(amt, 1)}} M₺`;
+  if (DEAL_CURRENCY === 'USD') {{
+    const fxAmt = (amt * 1000) / (latest.usd_try || 51.0);
+    curInfo = `${{fmt(amt, 1)}} M₺ (≈ ${{fmt(fxAmt, 1)}} bin $)`;
+  }} else if (DEAL_CURRENCY === 'EUR') {{
+    const fxAmt = (amt * 1000) / (latest.eur_try || 55.0);
+    curInfo = `${{fmt(amt, 1)}} M₺ (≈ ${{fmt(fxAmt, 1)}} bin €)`;
+  }}
+
+  document.getElementById('valDealAmt').textContent = curInfo;
   document.getElementById('valDealGm').textContent = `%${{fmt(gmPct, 1)}}`;
   document.getElementById('valDealStd').textContent = `${{stdDays}} gün`;
   document.getElementById('valDealReq').textContent = `${{reqDays}} gün`;
+  const upEl = document.getElementById('valDealUpfront');
+  if (upEl) {{
+    const effPreview = reqDays * (1.0 - upfrontPct / 100.0);
+    upEl.textContent = upfrontPct === 0 ? `%0 (Efektif: ${{reqDays}} gün)` : `%${{upfrontPct}} peşin (Efektif: ${{fmt(effPreview, 0)}} gün)`;
+  }}
+  const rateLabelEl = document.getElementById('lblDealRate');
+  if (rateLabelEl) {{
+    rateLabelEl.textContent = DEAL_CURRENCY === 'TRY'
+      ? 'Yıllık TL Ticari Kredi Faizi (Canlı EVDS 3 Bazlı)'
+      : `Yıllık ${{DEAL_CURRENCY}} Döviz Kredi / Fonlama Maliyeti`;
+  }}
   document.getElementById('valDealRate').textContent = `%${{fmt(ratePct, 1)}}`;
   document.getElementById('valDealDisc').textContent = `%${{fmt(discPct, 1)}}`;
 
-  const extraDays = reqDays - stdDays;
+  // Parçalı ödeme sonrası efektif ortalama vade
+  const effectiveDays = reqDays * (1.0 - upfrontPct / 100.0);
+  const extraDays = effectiveDays - stdDays;
   const extraFinPct = (ratePct / 100.0) * (extraDays / 365.0) * 100.0;
   const extraFinAmt = amt * (extraFinPct / 100.0);
   const realNetGmPct = gmPct - extraFinPct;
 
-  // 0 gün peşin ödeme vs. müşterinin istediği vade karşılaştırması
-  const fullTermRate = (ratePct / 100.0) * (reqDays / 365.0);
+  // 0 gün tam peşin vs. mevcut parçalı/vadeli teklif karşılaştırması
+  const fullTermRate = (ratePct / 100.0) * (effectiveDays / 365.0);
   const breakEvenDiscPct = (fullTermRate / (1.0 + fullTermRate)) * 100.0;
   const cashFinSavingAmt = amt * fullTermRate;
   const cashDiscCostAmt = amt * (discPct / 100.0);
   const cashNetBenefitAmt = cashFinSavingAmt - cashDiscCostAmt;
 
+  // Döviz endeksli fatura ise TL vadeliye kıyasla kur/faiz koruma avantajı
+  const tlRefRate = DATA.base_params.base_loan_rate || 48.0;
+  const fxIndexingAdvantageAmt = DEAL_CURRENCY === 'TRY'
+    ? 0
+    : amt * Math.max((tlRefRate - ratePct) / 100.0, 0) * (effectiveDays / 365.0);
+
   const dealKpis = [
     {{
       label: 'Ek Vade Finansman Maliyeti',
       value: `${{extraDays >= 0 ? '' : '-'}}${{fmt(Math.abs(extraFinAmt), 2)}} M₺`,
-      delta: `${{extraDays >= 0 ? '+' : ''}}${{extraDays}} gün = ${{fmtSigned(-extraFinPct, 1, ' marj puanı')}}`,
+      delta: `Efektif ${{fmt(effectiveDays, 0)}}g (${{extraDays >= 0 ? '+' : ''}}${{fmt(extraDays, 0)}}g) = ${{fmtSigned(-extraFinPct, 1, ' puan')}}`,
       cls: extraDays > 0 ? 'neg' : 'pos'
     }},
     {{
       label: 'Vade Sonrası Gerçek Marj',
       value: `%${{fmt(realNetGmPct, 1)}}`,
-      delta: `Liste marjı: %${{fmt(gmPct, 1)}}`,
+      delta: DEAL_CURRENCY === 'TRY'
+        ? `Liste marjı: %${{fmt(gmPct, 1)}}`
+        : `${{DEAL_CURRENCY}} endeksli koruma: +${{fmt(fxIndexingAdvantageAmt, 2)}} M₺`,
       cls: realNetGmPct >= 20 ? 'pos' : (realNetGmPct >= 15 ? 'warn' : 'neg')
     }},
     {{
       label: 'Başabaş Maks. Peşin İskonto',
       value: `%${{fmt(breakEvenDiscPct, 1)}}`,
-      delta: `${{reqDays}} gün yerine peşin ödeme tavanı`,
+      delta: `${{fmt(effectiveDays, 0)}} gün efektif vade için tavan`,
       cls: 'pos'
     }},
     {{
-      label: 'Peşin Ödeme Net Kazanımı',
+      label: 'Tam Peşin Ödeme Net Kazanımı',
       value: `${{fmtSigned(cashNetBenefitAmt, 2, ' M₺')}}`,
-      delta: `%${{fmt(discPct, 1)}} iskonto ile vadeliye kıyasla`,
+      delta: `%${{fmt(discPct, 1)}} iskonto ile mevcut vadeye kıyasla`,
       cls: cashNetBenefitAmt >= 0 ? 'pos' : 'neg'
     }}
   ];
@@ -1019,28 +1087,35 @@ function recalcDeal() {{
     </div>
   `).join('');
 
+  const splitNote = upfrontPct > 0
+    ? ` (%${{upfrontPct}} peşinat efektif vadeyi ${{reqDays}} günden <strong>${{fmt(effectiveDays, 0)}} güne</strong> düşürüyor)`
+    : '';
+  const fxNote = DEAL_CURRENCY !== 'TRY'
+    ? ` <strong>${{DEAL_CURRENCY}} endeksli fatura</strong> sayesinde TL vadeliye kıyasla <strong>+${{fmt(fxIndexingAdvantageAmt, 2)}} M₺</strong> finansman/kur koruması sağlanıyor.`
+    : '';
+
   const badge = document.getElementById('dealVerdictBadge');
   const box = document.getElementById('dealVerdictBox');
-  if (discPct > breakEvenDiscPct && reqDays > 0) {{
+  if (discPct > breakEvenDiscPct && effectiveDays > 0) {{
     badge.className = 'pill pill-KRİTİK';
     badge.textContent = 'İSKONTO FAZLA';
     box.className = 'verdict-box verdict-bad';
-    box.innerHTML = `<strong>Satış Masası Kararı — İskontoyu Düşürün:</strong> Önerilen <strong>%${{fmt(discPct, 1)}}</strong> peşin iskonto, ${{reqDays}} günlük vadenin <strong>%${{fmt(breakEvenDiscPct, 1)}}</strong> başabaş tavanını aşıyor. Bu oran şirkete <strong>${{fmt(cashNetBenefitAmt, 2)}} M₺</strong> net kayıp yazar.`;
+    box.innerHTML = `<strong>Satış Masası Kararı — İskontoyu Düşürün:</strong> Önerilen <strong>%${{fmt(discPct, 1)}}</strong> peşin iskonto, ${{fmt(effectiveDays, 0)}} günlük efektif vadenin <strong>%${{fmt(breakEvenDiscPct, 1)}}</strong> başabaş tavanını aşıyor. Bu oran şirkete <strong>${{fmt(cashNetBenefitAmt, 2)}} M₺</strong> net kayıp yazar.${{fxNote}}`;
   }} else if (realNetGmPct < 15.0) {{
     badge.className = 'pill pill-KRİTİK';
     badge.textContent = 'MARJ KRİTİK';
     box.className = 'verdict-box verdict-bad';
-    box.innerHTML = `<strong>Satış Masası Kararı — Fiyat Artışı veya Peşin Ödeme Şart:</strong> Ek ${{extraDays}} gün vade gerçek brüt marjı <strong>%${{fmt(realNetGmPct, 1)}}</strong> seviyesine eritiyor. Vadeli onay için fiyatı en az <strong>+%${{fmt(Math.max(extraFinPct, 0), 1)}}</strong> artırın veya <strong>%${{fmt(discPct, 1)}}</strong> peşin iskonto teklif ederek <strong>+${{fmt(cashNetBenefitAmt, 2)}} M₺</strong> kazanın.`;
+    box.innerHTML = `<strong>Satış Masası Kararı — Fiyat Artışı, Peşinat veya Dövizli Fatura Şart:</strong> Ek ${{fmt(extraDays, 0)}} gün vade${{splitNote}} gerçek brüt marjı <strong>%${{fmt(realNetGmPct, 1)}}</strong> seviyesine eritiyor. Onay için fiyatı en az <strong>+%${{fmt(Math.max(extraFinPct, 0), 1)}}</strong> artırın, peşinatı yükseltin veya <strong>%${{fmt(discPct, 1)}}</strong> peşin iskonto teklif ederek <strong>+${{fmt(cashNetBenefitAmt, 2)}} M₺</strong> kazanın.${{fxNote}}`;
   }} else if (extraDays > 30) {{
     badge.className = 'pill pill-YÜKSEK';
     badge.textContent = 'KOŞULLU ONAY';
     box.className = 'verdict-box verdict-warn';
-    box.innerHTML = `<strong>Satış Masası Kararı — Peşin / DBS Önerin:</strong> ${{reqDays}} gün vade marjdan <strong>${{fmt(extraFinPct, 1)}} puan</strong> yiyor. Müşteriyi <strong>%${{fmt(discPct, 1)}}</strong> peşin iskontoya (tavan %${{fmt(breakEvenDiscPct, 1)}}) ikna etmek şirkete <strong>+${{fmt(cashNetBenefitAmt, 2)}} M₺</strong> net avantaj sağlar.`;
+    box.innerHTML = `<strong>Satış Masası Kararı — Peşinat / DBS / Döviz Endeksi Önerin:</strong> ${{fmt(effectiveDays, 0)}} gün efektif vade${{splitNote}} marjdan <strong>${{fmt(extraFinPct, 1)}} puan</strong> yiyor. Müşteriyi <strong>%${{fmt(discPct, 1)}}</strong> peşin iskontoya (tavan %${{fmt(breakEvenDiscPct, 1)}}) veya %30 peşinatlı parçalı ödemeye ikna edin.${{fxNote}}`;
   }} else {{
     badge.className = 'pill pill-DÜŞÜK';
     badge.textContent = 'ONAY';
     box.className = 'verdict-box verdict-ok';
-    box.innerHTML = `<strong>Satış Masası Kararı — Sağlıklı Teklif:</strong> Vade sonrası gerçek brüt marj <strong>%${{fmt(realNetGmPct, 1)}}</strong> ile güvenli bölgede. Peşin ödeme seçeneğinde <strong>%${{fmt(discPct, 1)}}</strong> iskonto ile ek <strong>+${{fmt(cashNetBenefitAmt, 2)}} M₺</strong> nakit avantajı elde edilir.`;
+    box.innerHTML = `<strong>Satış Masası Kararı — Sağlıklı Teklif:</strong> Vade sonrası gerçek brüt marj <strong>%${{fmt(realNetGmPct, 1)}}</strong> ile güvenli bölgede${{splitNote}}.${{fxNote}} Tam peşin seçenekte <strong>%${{fmt(discPct, 1)}}</strong> iskonto ile ek <strong>+${{fmt(cashNetBenefitAmt, 2)}} M₺</strong> nakit avantajı elde edilir.`;
   }}
 }}
 
