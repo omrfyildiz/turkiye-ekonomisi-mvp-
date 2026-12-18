@@ -162,6 +162,56 @@
     .mini-btn-del:hover { border-color: var(--red); color: var(--red); }
     .scenario-meta { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
     .empty-state { padding: 18px 14px; text-align: center; color: var(--muted); font-size: 0.86rem; border: 1px dashed var(--border); border-radius: 10px; background: rgba(30, 41, 59, 0.35); }
+    .table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .chart-wrap { -webkit-overflow-scrolling: touch; }
+    .cfo-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: start; }
+    .cfo-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; align-items: start; }
+    .kpi-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; align-items: stretch; }
+    .mobile-scroll-hint { display: none; font-size: 0.72rem; color: var(--muted); text-align: right; margin-top: 4px; }
+    @media (max-width: 980px) {
+      .cfo-grid-3 { grid-template-columns: repeat(2, 1fr); }
+      .kpi-grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+      body { padding: 12px; overflow-x: hidden; }
+      header { gap: 12px; margin-bottom: 14px; padding-bottom: 12px; }
+      header h1 { font-size: 1.24rem; line-height: 1.25; }
+      header p { font-size: 0.8rem; }
+      .header-actions { width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .header-actions .badge { grid-column: 1 / -1; justify-content: center; }
+      .header-actions .print-btn { width: 100%; min-height: 38px; text-align: center; }
+      .guide-banner { font-size: 0.81rem; padding: 10px 12px; margin-bottom: 14px; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+      .kpi-card { padding: 12px; }
+      .kpi-label { font-size: 0.68rem; }
+      .kpi-value { font-size: 1.18rem; margin-top: 4px; }
+      .kpi-delta { font-size: 0.72rem; }
+      .card { padding: 14px; border-radius: 12px; margin-bottom: 14px; }
+      .card h2 { font-size: 0.96rem; margin-bottom: 12px; gap: 8px; }
+      .grid-2, .deal-grid { gap: 14px; margin-bottom: 14px; }
+      .cfo-grid-3, .cfo-grid-2 { grid-template-columns: 1fr; gap: 12px; }
+      .kpi-grid-4 { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .deal-kpi-grid { gap: 10px; }
+      .deal-kpi { padding: 10px 11px; }
+      .deal-kpi .kpi-value { font-size: 1.1rem; }
+      .preset-row { gap: 6px; }
+      .preset-btn, .seg-tab { padding: 8px 10px; font-size: 0.78rem; min-height: 36px; }
+      .print-btn { min-height: 36px; padding: 7px 11px; font-size: 0.79rem; }
+      input[type="range"] { height: 28px; }
+      .slider-header { font-size: 0.82rem; gap: 8px; flex-wrap: wrap; }
+      .upload-strip { flex-direction: column; align-items: stretch; padding: 12px; }
+      .upload-strip > div:last-child { display: grid !important; grid-template-columns: 1fr 1fr; width: 100%; }
+      .save-bar { flex-direction: column; align-items: stretch; }
+      .save-input { min-width: 0; width: 100%; min-height: 38px; }
+      .save-bar button { width: 100%; min-height: 38px; }
+      .sim-table { font-size: 0.8rem; min-width: 520px; }
+      .sim-table th, .sim-table td { padding: 8px 7px; }
+      .chart-svg-wide { min-width: 680px; }
+      .chart-svg-bar { min-width: 460px; }
+      .mobile-scroll-hint { display: block; }
+      .summary-box { padding: 12px; font-size: 0.85rem; }
+      .verdict-box, .seg-insight { padding: 11px 12px; font-size: 0.82rem; }
+    }
     @media print {
       body { background: #ffffff; color: #0f172a; padding: 0; }
       .card, .kpi-card { background: #ffffff; border-color: #cbd5e1; break-inside: avoid; }
@@ -294,20 +344,23 @@
           <button class="print-btn" onclick="exportCurrentSimCsv()">Simülasyonu CSV İndir</button>
         </div>
       </h2>
-      <table class="sim-table">
-        <thead>
-          <tr>
-            <th>Metrik</th>
-            <th class="num">Baz Senaryo</th>
-            <th class="num">Simülasyon</th>
-            <th class="num">Baz’a Göre Fark</th>
-          </tr>
-        </thead>
-        <tbody id="simTableBody"></tbody>
-      </table>
-      <div class="chart-wrap" style="margin-top:16px;">
-        <svg id="barChart" width="100%" height="190" viewBox="0 0 640 190"></svg>
+      <div class="table-scroll">
+        <table class="sim-table">
+          <thead>
+            <tr>
+              <th>Metrik</th>
+              <th class="num">Baz Senaryo</th>
+              <th class="num">Simülasyon</th>
+              <th class="num">Baz’a Göre Fark</th>
+            </tr>
+          </thead>
+          <tbody id="simTableBody"></tbody>
+        </table>
       </div>
+      <div class="chart-wrap" style="margin-top:16px;">
+        <svg id="barChart" class="chart-svg-bar" width="100%" height="190" viewBox="0 0 640 190"></svg>
+      </div>
+      <div class="mobile-scroll-hint">← Tablo ve grafiği yatay kaydırabilirsiniz →</div>
       <div style="display:flex;gap:16px;font-size:0.78rem;color:var(--muted);margin-top:6px;">
         <span><span class="legend-dot" style="background:#475569"></span> Baz Senaryo</span>
         <span><span class="legend-dot" style="background:#34d399"></span> Simülasyon (Pozitif)</span>
@@ -334,7 +387,7 @@
       <span>12 Aylık Kümülatif Nakit Akışı Projeksiyonu &amp; Banka Kredi Limiti Kontrolü</span>
       <span id="creditLimitPill" class="pill pill-DÜŞÜK">LİMİT GÜVENLİ</span>
     </h2>
-    <div class="cfo-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 14px;">
+    <div class="cfo-grid-3" style="margin-bottom: 14px;">
       <div class="slider-group" style="margin-bottom:0;">
         <div class="slider-header"><span>Mevcut Banka Kredi Limiti</span><span id="valCreditLimit">450 M₺</span></div>
         <input id="slCreditLimit" type="range" min="100" max="1200" step="25" value="450" oninput="recalculate()" />
@@ -351,10 +404,11 @@
         <div class="slider-hint">Mevcut taksitli kredilerin aylık anapara ödemesi.</div>
       </div>
     </div>
-    <div class="cfo-grid" id="cashProjKpis" style="margin-bottom: 14px;"></div>
+    <div class="kpi-grid-4" id="cashProjKpis" style="margin-bottom: 14px;"></div>
     <div class="chart-wrap">
-      <svg id="cashProjChart" width="100%" height="240" viewBox="0 0 1160 240"></svg>
+      <svg id="cashProjChart" class="chart-svg-wide" width="100%" height="240" viewBox="0 0 1160 240"></svg>
     </div>
+    <div class="mobile-scroll-hint">← 12 aylık grafiği yatay kaydırabilirsiniz →</div>
     <div style="display:flex;gap:16px;font-size:0.78rem;color:var(--muted);margin:6px 0 12px 0;flex-wrap:wrap;">
       <span><span class="legend-dot" style="background:#3b82f6"></span> Toplam Kredi İhtiyacı (Limit İçi)</span>
       <span><span class="legend-dot" style="background:#f87171"></span> Kredi Limiti Aşımı</span>
@@ -426,7 +480,7 @@
         <button class="print-btn" onclick="resetSegments()">Varsayılana Dön</button>
       </div>
     </h2>
-    <div id="commissionControls" class="cfo-grid" style="display:none; grid-template-columns: repeat(2, 1fr); margin-bottom: 14px;">
+    <div id="commissionControls" class="cfo-grid-2" style="display:none; margin-bottom: 14px;">
       <div class="slider-group" style="margin-bottom:0;">
         <div class="slider-header"><span>Eski Model — Ciro Bazlı Prim Oranı</span><span id="valRevComm">%1,0 ciro</span></div>
         <input id="slRevComm" type="range" min="0.2" max="3.0" step="0.1" value="1.0" oninput="recalculate()" />
@@ -438,24 +492,26 @@
         <div class="slider-hint">Brüt kârdan vade finansman maliyeti düşüldükten sonra kalan net katkı üzerinden prim.</div>
       </div>
     </div>
-    <div style="overflow-x:auto;">
+    <div class="table-scroll">
       <table class="sim-table">
         <thead id="segmentTableHead"></thead>
         <tbody id="segmentTableBody"></tbody>
       </table>
     </div>
+    <div class="mobile-scroll-hint">← Segment tablosunu yatay kaydırabilirsiniz →</div>
     <div class="seg-insight" id="segmentInsightBox"></div>
   </div>
 
   <div class="card">
     <h2>
       <span>48 Aylık Canlı EVDS 3 Makro &amp; B2B Kimya Trendi (2023–2026)</span>
-      <span style="font-size:0.78rem;color:var(--muted);font-weight:500;">Aylık detaylar için grafiğin üzerinde gezinin · serileri tıklayarak açıp kapatın</span>
+      <span style="font-size:0.78rem;color:var(--muted);font-weight:500;">Aylık detaylar için dokunun veya gezinin · serileri tıklayarak açıp kapatın</span>
     </h2>
     <div class="chart-wrap" id="trendWrap">
       <div class="tooltip" id="trendTooltip"></div>
-      <svg id="trendChart" width="100%" height="270" viewBox="0 0 1200 270"></svg>
+      <svg id="trendChart" class="chart-svg-wide" width="100%" height="270" viewBox="0 0 1200 270"></svg>
     </div>
+    <div class="mobile-scroll-hint">← 48 aylık grafiği yatay kaydırabilir veya aylara dokunabilirsiniz →</div>
     <div class="legend" id="trendLegend"></div>
   </div>
 
@@ -465,18 +521,21 @@
       <span id="agentModePill" class="pill pill-ORTA">Canlı AI · Varsayılan Şirket</span>
     </h2>
     <div class="summary-box" id="agentSummaryBox"></div>
-    <table class="sim-table">
-      <thead>
-        <tr>
-          <th>Dönem</th>
-          <th>Öncelik</th>
-          <th>Sorumlu</th>
-          <th>Aksiyon</th>
-          <th>Beklenen Nicel Etki</th>
-        </tr>
-      </thead>
-      <tbody id="actionPlanBody"></tbody>
-    </table>
+    <div class="table-scroll">
+      <table class="sim-table">
+        <thead>
+          <tr>
+            <th>Dönem</th>
+            <th>Öncelik</th>
+            <th>Sorumlu</th>
+            <th>Aksiyon</th>
+            <th>Beklenen Nicel Etki</th>
+          </tr>
+        </thead>
+        <tbody id="actionPlanBody"></tbody>
+      </table>
+    </div>
+    <div class="mobile-scroll-hint">← Aksiyon tablosunu yatay kaydırabilirsiniz →</div>
     <div class="seg-insight" id="methodologyNote" style="margin-top:14px;"></div>
   </div>
 </div>
@@ -1067,9 +1126,9 @@ function renderTrendChart() {
   const tooltip = document.getElementById('trendTooltip');
   const wrap = document.getElementById('trendWrap');
 
-  overlay.addEventListener('mousemove', (evt) => {
+  const showTrendAt = (clientX) => {
     const rect = svg.getBoundingClientRect();
-    const relX = ((evt.clientX - rect.left) / rect.width) * W;
+    const relX = ((clientX - rect.left) / rect.width) * W;
     const ratio = Math.min(Math.max((relX - padL) / plotW, 0), 1);
     const idx = Math.round(ratio * (ts.length - 1));
     const row = ts[idx];
@@ -1090,16 +1149,23 @@ function renderTrendChart() {
     `;
     tooltip.style.display = 'block';
     const wrapRect = wrap.getBoundingClientRect();
-    let leftPx = evt.clientX - wrapRect.left + 14;
-    if (leftPx + 220 > wrapRect.width) leftPx = evt.clientX - wrapRect.left - 220;
+    let leftPx = clientX - wrapRect.left + 14;
+    if (leftPx + 220 > wrapRect.width) leftPx = clientX - wrapRect.left - 220;
     tooltip.style.left = `${Math.max(leftPx, 8)}px`;
     tooltip.style.top = '12px';
-  });
-
-  overlay.addEventListener('mouseleave', () => {
+  };
+  const hideTrend = () => {
     hoverLine.setAttribute('visibility', 'hidden');
     tooltip.style.display = 'none';
-  });
+  };
+  overlay.addEventListener('mousemove', (evt) => showTrendAt(evt.clientX));
+  overlay.addEventListener('mouseleave', hideTrend);
+  overlay.addEventListener('touchstart', (evt) => {
+    if (evt.touches && evt.touches[0]) showTrendAt(evt.touches[0].clientX);
+  }, { passive: true });
+  overlay.addEventListener('touchmove', (evt) => {
+    if (evt.touches && evt.touches[0]) showTrendAt(evt.touches[0].clientX);
+  }, { passive: true });
 }
 
 let DEAL_CURRENCY = 'TRY';
