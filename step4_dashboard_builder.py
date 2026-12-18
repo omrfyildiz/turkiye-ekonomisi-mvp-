@@ -916,7 +916,7 @@ function downloadSampleCsv() {{
     const vol = Math.round(rev / 110000);
     lines.push([r.date.slice(0, 10), vol, rev, cogs, opex, rec, inv, pay].join(';'));
   }});
-  const blob = new Blob(['\uFEFF' + lines.join('\n')], {{ type: 'text/csv;charset=utf-8;' }});
+  const blob = new Blob(['\\uFEFF' + lines.join('\\n')], {{ type: 'text/csv;charset=utf-8;' }});
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -926,8 +926,8 @@ function downloadSampleCsv() {{
 }}
 
 function parseCsvText(text) {{
-  const clean = text.replace(/^\uFEFF/, '').trim();
-  const rawLines = clean.split(/\r?\n/).filter(l => l.trim().length > 0);
+  const clean = text.replace(/^\\uFEFF/, '').trim();
+  const rawLines = clean.split(/\\r?\\n/).filter(l => l.trim().length > 0);
   if (rawLines.length < 4) throw new Error('CSV dosyasında en az 3 aylık veri satırı olmalıdır.');
   const sep = (rawLines[0].split(';').length > rawLines[0].split(',').length) ? ';' : ',';
   const headers = rawLines[0].split(sep).map(h => h.trim().replace(/^"|"$/g, ''));
