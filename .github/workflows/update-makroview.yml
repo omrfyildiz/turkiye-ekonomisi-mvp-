@@ -1,0 +1,128 @@
+name: MakroView — TCMB EVDS 3 Otomatik Güncelleme
+
+on:
+  schedule:
+    # Her Pazartesi ve Perşembe 06:30 UTC (09:30 TSİ)
+    - cron: "30 6 * * 1,4"
+  workflow_dispatch:
+    inputs:
+      allow_synthetic_fallback:
+        description: "EVDS 3 erişilemezse sentetik fallback veriye izin ver (varsayılan: hayır)"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: makroview-data-update
+  cancel-in-progress: false
+
+jobs:
+  update-data-and-dashboard:
+    name: TCMB Verisi Çek ve Dashboard Derle
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Python 3.11 kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Bağımlılıkları yükle
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: EVDS_API_KEY kontrolü
+        env:
+          EVDS_API_KEY: ${{ secrets.EVDS_API_KEY }}
+          ALLOW_FALLBACK: ${{ inputs.allow_synthetic_fallback }}
+        run: |
+          if [ -z "$EVDS_API_KEY" ] && [ "$ALLOW_FALLBACK" != "true" ]; then
+            echo "::error::EVDS_API_KEY secret tanımlı değil. GitHub Repo > Settings > Secrets and variables > Actions bölümünden EVDS_API_KEY ekleyin."
+            exit 1
+          fi
+
+      - name: Adım 1 — TCMB EVDS 3 veri hattını çalıştır
+        env:
+          EVDS_API_KEY: ${{ secrets.EVDS_API_KEY }}
+          EVDS_BASE_URL: ${{ vars.EVDS_BASE_URL }}
+        run: |
+          python step1_data_pipeline.py --input data/input/sample_b2b_kimya_erp.xlsx
+
+      - name: Canlı EVDS 3 veri doğrulaması
+        env:
+          ALLOW_FALLBACK: ${{ inputs.allow_synthetic_fallback }}
+        run: |
+          python - << 'EOF'
+          import json, os, sys
+          from pathlib import Path
+
+          summary = json.loads(Path("data/processed/pipeline_summary.json").read_text(encoding="utf-8"))
+          mode = summary.get("data_mode")
+          note = summary.get("note", "")
+          date_range = summary.get("date_range", {})
+          print(f"data_mode={mode} | range={date_range} | note={note}")
+
+          if mode != "evds3_live" and os.environ.get("ALLOW_FALLBACK") != "true":
+              print("::error::EVDS 3 canlı verisi alınamadı; mevcut canlı dashboard'un sentetik veriyle ezilmemesi için akış durduruldu.")
+              sys.exit(1)
+          EOF
+
+      - name: Adım 2 — Ekonometri ve stres motorunu çalıştır
+        run: python step2_econometric_engine.py
+
+      - name: Adım 3 — CFO karar ajanını çalıştır
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+        run: python step3_decision_agent.py
+
+      - name: Adım 4 — MakroView dashboard'unu derle ve doğrula
+        run: |
+          python step4_dashboard_builder.py
+          python - << 'EOF'
+          import re, sys
+          from pathlib import Path
+
+          html = Path("dashboard/index.html").read_text(encoding="utf-8")
+          non_script = re.sub(r"<script\b[^>]*>.*?</script>", "", html, flags=re.S)
+          stray = len(re.findall(r"\{\{|\}\}", non_script))
+          ids = re.findall(r'\bid="([^"]+)"', non_script)
+          dups = [i for i in set(ids) if ids.count(i) > 1]
+          print(f"Dashboard HTML doğrulandı: {len(html)} bayt, stray_braces={stray}, dup_ids={len(dups)}")
+          if len(html) < 50000 or stray != 0 or dups:
+              print(f"::error::Dashboard doğrulama hatası (stray={stray}, dups={dups})")
+              sys.exit(1)
+          EOF
+
+      - name: Değişiklik varsa commit ve push et
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add \
+            dashboard/index.html \
+            data/processed/b2b_kimya_master_48m.csv \
+            data/processed/pipeline_summary.json \
+            data/processed/econometric_stress_results.json \
+            data/processed/stress_test_comparison.csv \
+            data/processed/decision_agent_report.json \
+            data/processed/yonetici_karar_raporu.md
+
+          if git diff --staged --quiet; then
+            echo "Yeni TCMB verisi veya dashboard değişikliği yok; commit atlandı."
+            exit 0
+          fi
+
+          RUN_DATE=$(TZ="Europe/Istanbul" date "+%Y-%m-%d %H:%M TSİ")
+          git commit -m "chore(data): TCMB EVDS 3 otomatik guncelleme (${RUN_DATE})"
+          git push origin HEAD:main
