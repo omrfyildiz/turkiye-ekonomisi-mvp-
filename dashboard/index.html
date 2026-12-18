@@ -330,6 +330,40 @@
 
   <div class="card">
     <h2>
+      <span>12 Aylık Kümülatif Nakit Akışı Projeksiyonu &amp; Banka Kredi Limiti Kontrolü</span>
+      <span id="creditLimitPill" class="pill pill-DÜŞÜK">LİMİT GÜVENLİ</span>
+    </h2>
+    <div class="cfo-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 14px;">
+      <div class="slider-group" style="margin-bottom:0;">
+        <div class="slider-header"><span>Mevcut Banka Kredi Limiti</span><span id="valCreditLimit">450 M₺</span></div>
+        <input id="slCreditLimit" type="range" min="100" max="1200" step="25" value="450" oninput="recalculate()" />
+        <div class="slider-hint">Toplam rotatif + DBS + spot ticari kredi tavanı.</div>
+      </div>
+      <div class="slider-group" style="margin-bottom:0;">
+        <div class="slider-header"><span>Başlangıç Nakit Rezervi</span><span id="valInitCash">50 M₺</span></div>
+        <input id="slInitCash" type="range" min="0" max="300" step="5" value="50" oninput="recalculate()" />
+        <div class="slider-hint">Dönem başı serbest nakit ve likit mevduat.</div>
+      </div>
+      <div class="slider-group" style="margin-bottom:0;">
+        <div class="slider-header"><span>Aylık Kredi Anapara İtfası</span><span id="valDebtRepay">8 M₺/ay</span></div>
+        <input id="slDebtRepay" type="range" min="0" max="50" step="1" value="8" oninput="recalculate()" />
+        <div class="slider-hint">Mevcut taksitli kredilerin aylık anapara ödemesi.</div>
+      </div>
+    </div>
+    <div class="cfo-grid" id="cashProjKpis" style="margin-bottom: 14px;"></div>
+    <div class="chart-wrap">
+      <svg id="cashProjChart" width="100%" height="240" viewBox="0 0 1160 240"></svg>
+    </div>
+    <div style="display:flex;gap:16px;font-size:0.78rem;color:var(--muted);margin:6px 0 12px 0;flex-wrap:wrap;">
+      <span><span class="legend-dot" style="background:#3b82f6"></span> Toplam Kredi İhtiyacı (Limit İçi)</span>
+      <span><span class="legend-dot" style="background:#f87171"></span> Kredi Limiti Aşımı</span>
+      <span><span class="legend-dot" style="background:#34d399"></span> Kümülatif Nakit Bakiyesi (M₺)</span>
+    </div>
+    <div class="verdict-box verdict-ok" id="cashProjAlert"></div>
+  </div>
+
+  <div class="card">
+    <h2>
       <span>Satış Masası — Münferit Teklif, Parçalı Ödeme &amp; Dövizli Vade Hesaplayıcısı</span>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <div class="seg-tabs">
@@ -766,6 +800,144 @@ function recalculate() {
 
   renderBarChart(sim);
   renderSegments(sim, fx, rate, ppi, pass, dsoCut);
+  renderCashProjection(sim);
+}
+
+const SEASONALITY_12M = [0.92, 0.95, 1.00, 1.04, 1.08, 1.10, 1.06, 1.03, 1.05, 1.01, 0.96, 0.90];
+
+function renderCashProjection(sim) {
+  const svg = document.getElementById('cashProjChart');
+  const kpiWrap = document.getElementById('cashProjKpis');
+  const alertBox = document.getElementById('cashProjAlert');
+  const pill = document.getElementById('creditLimitPill');
+  if (!svg || !kpiWrap || !alertBox) return;
+
+  const creditLimit = Number(document.getElementById('slCreditLimit')?.value ?? 450);
+  const initCash = Number(document.getElementById('slInitCash')?.value ?? 50);
+  const debtRepay = Number(document.getElementById('slDebtRepay')?.value ?? 8);
+  const cfo = getCfoParams();
+
+  const lblLim = document.getElementById('valCreditLimit');
+  const lblCash = document.getElementById('valInitCash');
+  const lblDebt = document.getElementById('valDebtRepay');
+  if (lblLim) lblLim.textContent = `${fmt(creditLimit, 0)} M₺`;
+  if (lblCash) lblCash.textContent = `${fmt(initCash, 0)} M₺`;
+  if (lblDebt) lblDebt.textContent = `${fmt(debtRepay, 0)} M₺/ay`;
+
+  const nwcDeltaTotal = sim.nwc - BASE_SIM.nwc;
+  const nwcMonthlyShock = nwcDeltaTotal / cfo.nwcMonths;
+  let cumCash = initCash;
+  let qtrEbtAcc = 0;
+  const points = [];
+  let maxCreditNeed = 0;
+  let firstBreachMonth = null;
+  let minCumCash = initCash;
+
+  for (let m = 1; m <= 12; m++) {
+    const seas = SEASONALITY_12M[m - 1];
+    const mEbitda = sim.ebitda * seas;
+    const mFinCost = sim.finCost * (0.85 + 0.15 * seas);
+    const mEbt = mEbitda - mFinCost;
+    qtrEbtAcc += mEbt;
+    // Çeyreklik geçici kurumlar vergisi / KDV zamanlama çıkışı (Ay 3, 6, 9, 12)
+    let taxOutflow = 0;
+    if (m % 3 === 0) {
+      taxOutflow = qtrEbtAcc > 0 ? qtrEbtAcc * 0.22 : 0;
+      qtrEbtAcc = 0;
+    }
+    const shockThisMonth = m <= cfo.nwcMonths ? nwcMonthlyShock : 0;
+    const mOcf = mEbitda - mFinCost - shockThisMonth;
+    const netCf = mOcf - debtRepay - taxOutflow;
+    cumCash += netCf;
+    const activeNwc = BASE_SIM.nwc + (Math.min(m, cfo.nwcMonths) / cfo.nwcMonths) * nwcDeltaTotal;
+    const creditNeed = activeNwc * cfo.creditShare + Math.max(-cumCash, 0);
+    if (creditNeed > maxCreditNeed) maxCreditNeed = creditNeed;
+    if (cumCash < minCumCash) minCumCash = cumCash;
+    if (firstBreachMonth === null && creditNeed > creditLimit) firstBreachMonth = m;
+    points.push({ m, netCf, cumCash, creditNeed, taxOutflow });
+  }
+
+  const utilPct = (maxCreditNeed / Math.max(creditLimit, 1)) * 100.0;
+  const finalCash = points[11].cumCash;
+  const breachAmt = Math.max(maxCreditNeed - creditLimit, 0);
+
+  if (pill) {
+    if (firstBreachMonth !== null) {
+      pill.className = 'pill pill-KRİTİK';
+      pill.textContent = `LİMİT AŞIMI (AY ${firstBreachMonth})`;
+    } else if (utilPct >= 85) {
+      pill.className = 'pill pill-YÜKSEK';
+      pill.textContent = `LİMİT SINIRDA (%${fmt(utilPct, 0)})`;
+    } else {
+      pill.className = 'pill pill-DÜŞÜK';
+      pill.textContent = `LİMİT GÜVENLİ (%${fmt(utilPct, 0)})`;
+    }
+  }
+
+  kpiWrap.innerHTML = [
+    { label: '12. Ay Kümülatif Nakit', value: `${fmt(finalCash, 1)} M₺`, delta: `En düşük bakiye: ${fmt(minCumCash, 1)} M₺`, cls: finalCash >= 0 ? 'pos' : 'neg' },
+    { label: 'Pik Kredi İhtiyacı', value: `${fmt(maxCreditNeed, 1)} M₺`, delta: `Banka limiti: ${fmt(creditLimit, 0)} M₺`, cls: breachAmt > 0 ? 'neg' : 'pos' },
+    { label: 'Maks. Limit Doluluğu', value: `%${fmt(utilPct, 0)}`, delta: breachAmt > 0 ? `+${fmt(breachAmt, 1)} M₺ ek limit gerekli` : `${fmt(creditLimit - maxCreditNeed, 1)} M₺ boş kapasite`, cls: utilPct > 100 ? 'neg' : (utilPct >= 85 ? 'warn' : 'pos') },
+    { label: 'İlk Limit Aşımı', value: firstBreachMonth ? `${firstBreachMonth}. Ay` : 'Aşım Yok', delta: 'Mevsimsellik + vergi + itfa dahil', cls: firstBreachMonth ? 'neg' : 'pos' },
+  ].map(k => `
+    <div class="deal-kpi">
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value ${k.cls}">${k.value}</div>
+      <div class="kpi-delta">${k.delta}</div>
+    </div>
+  `).join('');
+
+  // Render 12-month SVG: Credit Need bars vs Credit Limit dashed line + Cumulative Cash line
+  const W = 1160, H = 240, padL = 52, padR = 24, padT = 22, padB = 34;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const allVals = [...points.map(p => p.creditNeed), ...points.map(p => p.cumCash), creditLimit, 0];
+  const minV = Math.min(...allVals, -50);
+  const maxV = Math.max(...allVals, creditLimit * 1.12);
+  const yOf = v => padT + ((maxV - v) / Math.max(maxV - minV, 1)) * plotH;
+  const y0 = yOf(0);
+  const yLim = yOf(creditLimit);
+  const colW = plotW / 12;
+
+  let html = '';
+  for (let g = 0; g <= 4; g++) {
+    const v = minV + (g / 4) * (maxV - minV);
+    const y = yOf(v);
+    html += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#1e293b" />`;
+    html += `<text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#64748b" font-size="10">${fmt(v, 0)}</text>`;
+  }
+  html += `<line x1="${padL}" y1="${y0.toFixed(1)}" x2="${W - padR}" y2="${y0.toFixed(1)}" stroke="#475569" stroke-width="1.2" />`;
+
+  const cashPts = [];
+  points.forEach((p, i) => {
+    const cx = padL + i * colW + colW / 2;
+    const barW = Math.min(colW * 0.42, 34);
+    const by = Math.min(yOf(p.creditNeed), y0);
+    const bh = Math.max(Math.abs(yOf(p.creditNeed) - y0), 2);
+    const barColor = p.creditNeed > creditLimit ? '#f87171' : '#3b82f6';
+    html += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="4" fill="${barColor}" opacity="0.72" />`;
+    html += `<text x="${cx.toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="#94a3b8" font-size="11">Ay ${p.m}</text>`;
+    cashPts.push(`${cx.toFixed(1)},${yOf(p.cumCash).toFixed(1)}`);
+  });
+
+  html += `<line x1="${padL}" y1="${yLim.toFixed(1)}" x2="${W - padR}" y2="${yLim.toFixed(1)}" stroke="#f87171" stroke-width="2" stroke-dasharray="6,4" />`;
+  html += `<text x="${W - padR - 4}" y="${(yLim - 6).toFixed(1)}" text-anchor="end" fill="#f87171" font-size="11" font-weight="700">Banka Kredi Limiti: ${fmt(creditLimit, 0)} M₺</text>`;
+  html += `<polyline fill="none" stroke="#34d399" stroke-width="2.8" points="${cashPts.join(' ')}" />`;
+  points.forEach((p, i) => {
+    const cx = padL + i * colW + colW / 2;
+    html += `<circle cx="${cx.toFixed(1)}" cy="${yOf(p.cumCash).toFixed(1)}" r="3.5" fill="#34d399" />`;
+  });
+  svg.innerHTML = html;
+
+  if (firstBreachMonth !== null) {
+    alertBox.className = 'verdict-box verdict-bad';
+    alertBox.innerHTML = `<strong>Banka Kredi Limiti Uyarısı:</strong> Mevcut stres ve mevsimsellik altında <strong>${firstBreachMonth}. ayda</strong> toplam kredi ihtiyacı <strong>${fmt(creditLimit, 0)} M₺</strong> banka limitini aşıyor (12 aylık pik: <strong>${fmt(maxCreditNeed, 1)} M₺</strong>, açık: <strong>+${fmt(breachAmt, 1)} M₺</strong>). Limit aşımını önlemek için <strong>DSO vadesini kısaltın</strong> veya en geç ${Math.max(firstBreachMonth - 1, 1)}. ay sonunda ek kredi/DBS limiti tanımlayın.`;
+  } else if (utilPct >= 85) {
+    alertBox.className = 'verdict-box verdict-warn';
+    alertBox.innerHTML = `<strong>Likidite Tamponu Daralıyor:</strong> 12 ay boyunca limit aşımı yok ancak pik kredi kullanımı <strong>%${fmt(utilPct, 0)}</strong> (${fmt(maxCreditNeed, 1)} M₺) seviyesine ulaşıyor. Beklenmeyen bir kur/tahsilat gecikmesine karşı en az <strong>${fmt(creditLimit * 0.15, 0)} M₺</strong> yedek DBS/rotatif kredi hattı hazır tutulmalı.`;
+  } else {
+    alertBox.className = 'verdict-box verdict-ok';
+    alertBox.innerHTML = `<strong>12 Aylık Likidite Dengesi Sağlıklı:</strong> Mevsimsellik, çeyreklik vergi çıkışı ve aylık ${fmt(debtRepay, 0)} M₺ anapara itfası dahil edildiğinde pik kredi kullanımı <strong>${fmt(maxCreditNeed, 1)} M₺</strong> (%${fmt(utilPct, 0)} doluluk) ile güvenli sınırlar içinde kalıyor.`;
+  }
 }
 
 function renderBarChart(sim) {
