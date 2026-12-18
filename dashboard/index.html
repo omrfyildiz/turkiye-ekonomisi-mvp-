@@ -130,6 +130,16 @@
     }
     .tooltip-title { font-weight: 700; color: var(--accent); margin-bottom: 6px; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
     .tooltip-row { display: flex; justify-content: space-between; gap: 12px; margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .deal-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 20px; align-items: start; }
+    @media (max-width: 980px) { .deal-grid { grid-template-columns: 1fr; } }
+    .deal-kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 14px; }
+    .deal-kpi { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 13px 14px; }
+    .deal-kpi .kpi-label { font-size: 0.72rem; }
+    .deal-kpi .kpi-value { font-size: 1.3rem; margin-top: 4px; }
+    .verdict-box { padding: 13px 15px; border-radius: 10px; font-size: 0.87rem; line-height: 1.5; border: 1px solid var(--border); }
+    .verdict-ok { background: rgba(52, 211, 153, 0.12); border-color: rgba(52, 211, 153, 0.4); color: #d1fae5; }
+    .verdict-warn { background: rgba(251, 191, 36, 0.12); border-color: rgba(251, 191, 36, 0.4); color: #fef3c7; }
+    .verdict-bad { background: rgba(248, 113, 113, 0.12); border-color: rgba(248, 113, 113, 0.4); color: #fee2e2; }
     @media print {
       body { background: #ffffff; color: #0f172a; padding: 0; }
       .card, .kpi-card { background: #ffffff; border-color: #cbd5e1; break-inside: avoid; }
@@ -201,6 +211,11 @@
         <input id="slDsoCut" type="range" min="-25" max="0" step="1" value="0" oninput="onManualSlider()" />
         <div class="slider-hint">DBS ve erken ödeme iskontosuyla ortalama tahsilat süresinde hedeflenen kısalma.</div>
       </div>
+      <div class="slider-group">
+        <div class="slider-header"><span>Fiyat / Vade Sıkılaştırması Hacim Kaybı (Churn)</span><span id="valChurn">%0</span></div>
+        <input id="slChurn" type="range" min="0" max="25" step="1" value="0" oninput="onManualSlider()" />
+        <div class="slider-hint">Daha sık fiyat revizyonu veya kısa vade nedeniyle olası müşteri / tonaj kaybı hassasiyeti.</div>
+      </div>
 
       <div class="action-impact-box" id="actionImpactBox"></div>
     </div>
@@ -228,6 +243,46 @@
         <span><span class="legend-dot" style="background:#475569"></span> Baz Senaryo</span>
         <span><span class="legend-dot" style="background:#34d399"></span> Simülasyon (Pozitif)</span>
         <span><span class="legend-dot" style="background:#f87171"></span> Simülasyon (Negatif)</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>
+      <span>Satış Masası — Münferit Teklif &amp; Vade-İskonto Hesaplayıcısı</span>
+      <span id="dealVerdictBadge" class="pill pill-DÜŞÜK">ONAY</span>
+    </h2>
+    <div class="deal-grid">
+      <div>
+        <div class="slider-group">
+          <div class="slider-header"><span>Teklif Tutarı (Milyon TL)</span><span id="valDealAmt">10,0 M₺</span></div>
+          <input id="slDealAmt" type="range" min="1" max="50" step="0.5" value="10" oninput="recalcDeal()" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-header"><span>Liste Brüt Kâr Marjı (%)</span><span id="valDealGm">%24,7</span></div>
+          <input id="slDealGm" type="range" min="10" max="45" step="0.5" value="24.7" oninput="recalcDeal()" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-header"><span>Standart / Hedef Vade (Gün)</span><span id="valDealStd">60 gün</span></div>
+          <input id="slDealStd" type="range" min="0" max="120" step="5" value="60" oninput="recalcDeal()" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-header"><span>Müşterinin İstediği Vade (Gün)</span><span id="valDealReq">120 gün</span></div>
+          <input id="slDealReq" type="range" min="0" max="180" step="5" value="120" oninput="recalcDeal()" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-header"><span>Yıllık Ticari Kredi Faizi (Canlı EVDS 3 Bazlı)</span><span id="valDealRate">%48,0</span></div>
+          <input id="slDealRate" type="range" min="20" max="75" step="0.5" value="48" oninput="recalcDeal()" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-header"><span>Önerilen Peşin / Erken Ödeme İskontosu</span><span id="valDealDisc">%3,0</span></div>
+          <input id="slDealDisc" type="range" min="0" max="15" step="0.5" value="3" oninput="recalcDeal()" />
+          <div class="slider-hint">Müşteri vadeli yerine peşin öderse teklif edilecek iskonto oranı.</div>
+        </div>
+      </div>
+      <div>
+        <div class="deal-kpi-grid" id="dealKpiGrid"></div>
+        <div class="verdict-box verdict-ok" id="dealVerdictBox"></div>
       </div>
     </div>
   </div>
@@ -303,11 +358,12 @@ function initHeaderAndAgent() {
   `).join('');
 }
 
-function computeScenario(fxPct, ratePp, ppiPct, passPct, dsoCutDays) {
+function computeScenario(fxPct, ratePp, ppiPct, passPct, dsoCutDays, churnPct=0) {
   const b = DATA.base_params;
   const cpiPct = ppiPct * 0.75;
   const deltaVol = b.vol_rate_coef * ratePp;
-  const simVol = Math.max(b.base_vol + deltaVol, b.base_vol * 0.70);
+  const baseAdjustedVol = Math.max(b.base_vol + deltaVol, b.base_vol * 0.70);
+  const simVol = Math.max(baseAdjustedVol * (1.0 - (churnPct / 100.0)), b.base_vol * 0.45);
   const volRatio = simVol / b.base_vol;
 
   const unitCogsMult = 1.0 + 0.72 * (fxPct / 100.0) + 0.28 * (ppiPct / 100.0);
@@ -335,10 +391,10 @@ function computeScenario(fxPct, ratePp, ppiPct, passPct, dsoCutDays) {
   const nwcShock = (nwc - baseNwc) / 3.0;
   const ocf = ebitda - finCost - nwcShock;
 
-  return { rev, cogs, gp, gmPct, ebitda, dso, ccc, nwc, finCost, ebt, ocf };
+  return { vol: simVol, rev, cogs, gp, gmPct, ebitda, dso, ccc, nwc, finCost, ebt, ocf };
 }
 
-const BASE_SIM = computeScenario(0, 0, 0, 55, 0);
+const BASE_SIM = computeScenario(0, 0, 0, 55, 0, 0);
 
 function applyPreset(fx, rate, ppi, pass, dsoCut, btn) {
   document.getElementById('slFx').value = fx;
@@ -346,6 +402,7 @@ function applyPreset(fx, rate, ppi, pass, dsoCut, btn) {
   document.getElementById('slPpi').value = ppi;
   document.getElementById('slPass').value = pass;
   document.getElementById('slDsoCut').value = dsoCut;
+  document.getElementById('slChurn').value = 0;
   document.querySelectorAll('.preset-btn').forEach(el => el.classList.remove('active'));
   if (btn) {
     btn.classList.add('active');
@@ -371,20 +428,29 @@ function recalculate() {
   const ppi = Number(document.getElementById('slPpi').value);
   const pass = Number(document.getElementById('slPass').value);
   const dsoCut = Number(document.getElementById('slDsoCut').value);
+  const churn = Number(document.getElementById('slChurn').value);
 
   document.getElementById('valFx').textContent = fx === 0 ? 'Şok yok (0%)' : `${fx > 0 ? '+' : ''}${fx}%`;
   document.getElementById('valRate').textContent = rate === 0 ? 'Şok yok (0 puan)' : `${rate > 0 ? '+' : ''}${rate} puan`;
   document.getElementById('valPpi').textContent = ppi === 0 ? 'Şok yok (0%)' : `+${ppi.toFixed(1)}%`;
   document.getElementById('valPass').textContent = `%${pass}`;
   document.getElementById('valDsoCut').textContent = dsoCut === 0 ? 'Değişiklik yok' : `${dsoCut} gün`;
+  document.getElementById('valChurn').textContent = churn === 0 ? 'Kayıp yok (%0)' : `-%${churn} tonaj`;
 
-  const sim = computeScenario(fx, rate, ppi, pass, dsoCut);
-  const noActionSim = computeScenario(fx, rate, ppi, 55, 0);
+  const sim = computeScenario(fx, rate, ppi, pass, dsoCut, churn);
+  const noActionSim = computeScenario(fx, rate, ppi, 55, 0, 0);
   const actionCashGain = sim.ocf - noActionSim.ocf;
   const actionBox = document.getElementById('actionImpactBox');
-  if (pass > 55 || dsoCut < 0) {
+  if (pass > 55 || dsoCut < 0 || churn > 0) {
+    let breakEvenChurn = 0;
+    for (let c = 0; c <= 40; c++) {
+      const testSim = computeScenario(fx, rate, ppi, pass, dsoCut, c);
+      if (testSim.ebitda >= noActionSim.ebitda) breakEvenChurn = c;
+    }
     actionBox.style.display = 'block';
-    actionBox.innerHTML = `<strong>Karşı Aksiyon Kazanımı:</strong> Seçtiğiniz fiyatlama (%${pass}) ve DSO (${dsoCut} gün) aksiyonları, aynı stres şoku altında aylık nakit akışını <strong>${fmtSigned(actionCashGain, 2, ' M₺')}</strong> iyileştiriyor.`;
+    const churnTxt = churn > 0 ? ` (-%${churn} hacim kaybı dahil)` : '';
+    const beTxt = (pass > 55 || dsoCut < 0) ? ` <br/><span>FAVÖK başabaş hacim kaybı toleransı: <strong>%${breakEvenChurn}</strong>.</span>` : '';
+    actionBox.innerHTML = `<strong>Karşı Aksiyon Kazanımı${churnTxt}:</strong> Seçtiğiniz fiyatlama (%${pass}) ve DSO (${dsoCut} gün) aksiyonları, aynı stres şoku altında aylık nakit akışını <strong>${fmtSigned(actionCashGain, 2, ' M₺')}</strong> etkiliyor.${beTxt}`;
   } else {
     actionBox.style.display = 'none';
   }
@@ -416,6 +482,7 @@ function recalculate() {
   `).join('');
 
   const rows = [
+    ['Satış Hacmi (Ton)', BASE_SIM.vol, sim.vol, true],
     ['Aylık Ciro (M TL)', BASE_SIM.rev, sim.rev, true],
     ['Brüt Kâr Marjı (%)', BASE_SIM.gmPct, sim.gmPct, true],
     ['Aylık FAVÖK (M TL)', BASE_SIM.ebitda, sim.ebitda, true],
@@ -571,10 +638,105 @@ function renderTrendChart() {
   });
 }
 
+function initDealDefaults() {
+  const b = DATA.base_params;
+  document.getElementById('slDealGm').value = Math.min(Math.max(Math.round(b.base_gm_pct * 2) / 2, 10), 45);
+  document.getElementById('slDealRate').value = Math.min(Math.max(Math.round(b.base_loan_rate * 2) / 2, 20), 75);
+}
+
+function recalcDeal() {
+  const amt = Number(document.getElementById('slDealAmt').value);
+  const gmPct = Number(document.getElementById('slDealGm').value);
+  const stdDays = Number(document.getElementById('slDealStd').value);
+  const reqDays = Number(document.getElementById('slDealReq').value);
+  const ratePct = Number(document.getElementById('slDealRate').value);
+  const discPct = Number(document.getElementById('slDealDisc').value);
+
+  document.getElementById('valDealAmt').textContent = `${fmt(amt, 1)} M₺`;
+  document.getElementById('valDealGm').textContent = `%${fmt(gmPct, 1)}`;
+  document.getElementById('valDealStd').textContent = `${stdDays} gün`;
+  document.getElementById('valDealReq').textContent = `${reqDays} gün`;
+  document.getElementById('valDealRate').textContent = `%${fmt(ratePct, 1)}`;
+  document.getElementById('valDealDisc').textContent = `%${fmt(discPct, 1)}`;
+
+  const extraDays = reqDays - stdDays;
+  const extraFinPct = (ratePct / 100.0) * (extraDays / 365.0) * 100.0;
+  const extraFinAmt = amt * (extraFinPct / 100.0);
+  const realNetGmPct = gmPct - extraFinPct;
+
+  // 0 gün peşin ödeme vs. müşterinin istediği vade karşılaştırması
+  const fullTermRate = (ratePct / 100.0) * (reqDays / 365.0);
+  const breakEvenDiscPct = (fullTermRate / (1.0 + fullTermRate)) * 100.0;
+  const cashFinSavingAmt = amt * fullTermRate;
+  const cashDiscCostAmt = amt * (discPct / 100.0);
+  const cashNetBenefitAmt = cashFinSavingAmt - cashDiscCostAmt;
+
+  const dealKpis = [
+    {
+      label: 'Ek Vade Finansman Maliyeti',
+      value: `${extraDays >= 0 ? '' : '-'}${fmt(Math.abs(extraFinAmt), 2)} M₺`,
+      delta: `${extraDays >= 0 ? '+' : ''}${extraDays} gün = ${fmtSigned(-extraFinPct, 1, ' marj puanı')}`,
+      cls: extraDays > 0 ? 'neg' : 'pos'
+    },
+    {
+      label: 'Vade Sonrası Gerçek Marj',
+      value: `%${fmt(realNetGmPct, 1)}`,
+      delta: `Liste marjı: %${fmt(gmPct, 1)}`,
+      cls: realNetGmPct >= 20 ? 'pos' : (realNetGmPct >= 15 ? 'warn' : 'neg')
+    },
+    {
+      label: 'Başabaş Maks. Peşin İskonto',
+      value: `%${fmt(breakEvenDiscPct, 1)}`,
+      delta: `${reqDays} gün yerine peşin ödeme tavanı`,
+      cls: 'pos'
+    },
+    {
+      label: 'Peşin Ödeme Net Kazanımı',
+      value: `${fmtSigned(cashNetBenefitAmt, 2, ' M₺')}`,
+      delta: `%${fmt(discPct, 1)} iskonto ile vadeliye kıyasla`,
+      cls: cashNetBenefitAmt >= 0 ? 'pos' : 'neg'
+    }
+  ];
+
+  document.getElementById('dealKpiGrid').innerHTML = dealKpis.map(k => `
+    <div class="deal-kpi">
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value ${k.cls}">${k.value}</div>
+      <div class="kpi-delta">${k.delta}</div>
+    </div>
+  `).join('');
+
+  const badge = document.getElementById('dealVerdictBadge');
+  const box = document.getElementById('dealVerdictBox');
+  if (discPct > breakEvenDiscPct && reqDays > 0) {
+    badge.className = 'pill pill-KRİTİK';
+    badge.textContent = 'İSKONTO FAZLA';
+    box.className = 'verdict-box verdict-bad';
+    box.innerHTML = `<strong>Satış Masası Kararı — İskontoyu Düşürün:</strong> Önerilen <strong>%${fmt(discPct, 1)}</strong> peşin iskonto, ${reqDays} günlük vadenin <strong>%${fmt(breakEvenDiscPct, 1)}</strong> başabaş tavanını aşıyor. Bu oran şirkete <strong>${fmt(cashNetBenefitAmt, 2)} M₺</strong> net kayıp yazar.`;
+  } else if (realNetGmPct < 15.0) {
+    badge.className = 'pill pill-KRİTİK';
+    badge.textContent = 'MARJ KRİTİK';
+    box.className = 'verdict-box verdict-bad';
+    box.innerHTML = `<strong>Satış Masası Kararı — Fiyat Artışı veya Peşin Ödeme Şart:</strong> Ek ${extraDays} gün vade gerçek brüt marjı <strong>%${fmt(realNetGmPct, 1)}</strong> seviyesine eritiyor. Vadeli onay için fiyatı en az <strong>+%${fmt(Math.max(extraFinPct, 0), 1)}</strong> artırın veya <strong>%${fmt(discPct, 1)}</strong> peşin iskonto teklif ederek <strong>+${fmt(cashNetBenefitAmt, 2)} M₺</strong> kazanın.`;
+  } else if (extraDays > 30) {
+    badge.className = 'pill pill-YÜKSEK';
+    badge.textContent = 'KOŞULLU ONAY';
+    box.className = 'verdict-box verdict-warn';
+    box.innerHTML = `<strong>Satış Masası Kararı — Peşin / DBS Önerin:</strong> ${reqDays} gün vade marjdan <strong>${fmt(extraFinPct, 1)} puan</strong> yiyor. Müşteriyi <strong>%${fmt(discPct, 1)}</strong> peşin iskontoya (tavan %${fmt(breakEvenDiscPct, 1)}) ikna etmek şirkete <strong>+${fmt(cashNetBenefitAmt, 2)} M₺</strong> net avantaj sağlar.`;
+  } else {
+    badge.className = 'pill pill-DÜŞÜK';
+    badge.textContent = 'ONAY';
+    box.className = 'verdict-box verdict-ok';
+    box.innerHTML = `<strong>Satış Masası Kararı — Sağlıklı Teklif:</strong> Vade sonrası gerçek brüt marj <strong>%${fmt(realNetGmPct, 1)}</strong> ile güvenli bölgede. Peşin ödeme seçeneğinde <strong>%${fmt(discPct, 1)}</strong> iskonto ile ek <strong>+${fmt(cashNetBenefitAmt, 2)} M₺</strong> nakit avantajı elde edilir.`;
+  }
+}
+
 initHeaderAndAgent();
+initDealDefaults();
 renderLegend();
 renderTrendChart();
 recalculate();
+recalcDeal();
 </script>
 </body>
 </html>
