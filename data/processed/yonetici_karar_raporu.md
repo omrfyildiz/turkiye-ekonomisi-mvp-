@@ -1,12 +1,14 @@
 # Türkiye Ekonomisi Asistanı — Yönetici Karar & Aksiyon Raporu
 
-**Makro Mod:** `evds3_live` | **Şirket Verisi:** `erp_file:sample_b2b_kimya_erp.xlsx` | **Yorum Motoru:** `deterministic_cfo_fallback`
+**Makro Mod:** `evds3_live` | **Şirket Verisi:** `erp_file:sample_b2b_kimya_erp.xlsx` | **Yorum Motoru:** `gemini_live:gemini-3.5-flash-lite`
 
 ## Yönetici Özeti
 Baz senaryoda aylık 16.99 M TL FAVÖK üretilmesine karşın 18.28 M TL tutarındaki işletme sermayesi finansman maliyeti nakit akışını hafif negatifte (-1.30 M TL/ay) tutmaktadır. Kombine stres senaryosunda (Kur +%20 & Faiz +10 puan) aylık işletme nakit açığı -62.33 M TL seviyesine derinleşmektedir. Önerilen 4 aksiyon kaldıracı birlikte devreye alındığında aylık toplam +69.41 M TL nakit iyileşmesi sağlanarak kombine stres altındaki aylık nakit akışı +7.08 M TL seviyesine taşınabilmektedir.
 
 ## CFO Doğal Dil Değerlendirmesi
-Mevcut finansal yapı (erp_file:sample_b2b_kimya_erp.xlsx) incelendiğinde şirketin operasyonel kârlılığı baz senaryoda aylık 16.99 M TL FAVÖK üretebilmekte, ancak 18.28 M TL seviyesindeki işletme sermayesi finansman yükü nedeniyle serbest nakit yaratımı sınırlı kalmaktadır. Özellikle %2.8 puanlık brüt marj daralmasına yol açan ani kur şokları ile DSO'yu +7.6 gün uzatan faiz sıkılaşması birleştiğinde, bilançodaki asıl kırılganlık kârlılıktan ziyade işletme sermayesi nakit açığı (-62.33 M TL/ay) kanalından gelmektedir. Bu nedenle Yönetim Kurulu gündemindeki ilk iki öncelik, yeni kredi limiti aramak yerine çerçeve satış sözleşmelerinde 7–14 günlük döviz eskalasyonuna geçmek ve 100 gün üstü alacakları DBS ile 15 gün kısaltarak işletme sermayesini iç kaynakla fonlamak olmalıdır.
+Baz senaryoda aylık 16.99 milyon TL FAVÖK üretilmesine rağmen, 18.28 milyon TL’lik ağır işletme sermayesi finansman maliyeti nakit akışımızı aylık -1.30 milyon TL seviyesinde hafif negatif tutmaktadır. Kurda %20 artış ve faizlerde 10 puanlık ek yük getiren kombine stres senaryosunda ise finansman maliyeti 26.20 milyon TL'ye fırlamakta, DSO süresinin uzaması ve marj daralmasıyla birlikte aylık net nakit açığı -62.33 milyon TL gibi kritik bir eşiğe derinleşmektedir. Mevcut borçlanma yapımızla bu seviyedeki bir likidite darbesini absorbe etmemiz imkansızdır; dolayısıyla finansal sürdürülebilirlik için acil ve senkronize bir likidite savunması şarttır.
+
+Bu tablodan çıkış için önerdiğimiz 4 operasyonel ve finansal aksiyon kaldıracını vakit kaybetmeden devreye almalıyız; bu sayede aylık +69.41 milyon TL tutarında net nakit iyileşmesi sağlayarak, kombine stres altındaki aylık nakit akışını pozitif +7.08 milyon TL seviyesine taşıyabiliriz. İlk olarak, döviz açık pozisyonunu kapatmak üzere türev araçlarla hedge mekanizmalarını derhal aktif hale getirmeli, ikinci olarak tahsilat vadelerini kısaltıp (DSO optimizasyonu) ve stok optimizasyonu ile işletme sermayesini daraltmalıyız. Üçüncü aşamada, yüksek maliyetli kısa vadeli borçları optimize ederken, dördüncü adımda nakit yaratmayan veya marj baskısı yaratan ürün gruplarında fiyat revizyonuna giderek operasyonel karlılığı koruma altına almalıyız.
 
 ## Senaryo Risk Teşhisi
 | Senaryo | Risk Seviyesi | Baskın Risk Kanalı | Aylık Nakit Akışı (M TL) |
