@@ -223,6 +223,9 @@ function openColMapper(tableObj, detectedMap, reasonText = '') {
   const bodyHtml = sampleRows.map(r => `<tr>${tableObj.headers.slice(0, 10).map((_, idx) => `<td>${escapeHtml(String(r[idx] ?? '').slice(0, 24))}</td>`).join('')}</tr>`).join('');
   prevEl.innerHTML = `<table><thead><tr>${headHtml}</tr></thead><tbody>${bodyHtml}</tbody></table>`;
   box.classList.add('open');
+  if (reasonText && typeof openSettingsDrawer === 'function') {
+    openSettingsDrawer();
+  }
 }
 
 function closeColMapper() {

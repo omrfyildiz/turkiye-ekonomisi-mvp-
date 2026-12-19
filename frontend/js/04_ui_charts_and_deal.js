@@ -211,11 +211,17 @@ function initHeaderAndAgent() {
   const s = DATA.summary;
   const prof = getActiveProfile();
   const badgeEl = document.getElementById('dataModeBadge');
-  if (IS_CUSTOM_COMPANY) {
-    badgeEl.textContent = `● Özel ERP Yüklendi (${CUSTOM_ROW_COUNT || s.rows} ay)`;
-  } else {
-    badgeEl.textContent =
-      s.data_mode === 'evds3_live' ? '● TCMB EVDS 3 Canlı Veri' : '● Offline Sentetik Mod';
+  if (badgeEl) {
+    if (IS_CUSTOM_COMPANY) {
+      badgeEl.textContent = `● Özel ERP Yüklendi (${CUSTOM_ROW_COUNT || s.rows} ay)`;
+      badgeEl.classList.remove('badge-warn');
+    } else if (s.data_mode === 'evds3_live') {
+      badgeEl.textContent = '● TCMB EVDS 3 Canlı Veri';
+      badgeEl.classList.remove('badge-warn');
+    } else {
+      badgeEl.textContent = '⚠ Offline Sentetik Veri Modu';
+      badgeEl.classList.add('badge-warn');
+    }
   }
   const basisTag = ACCOUNTING_BASIS === 'tms29_vuk' ? ' · TMS 29 / VUK' : '';
   document.getElementById('subtitle').textContent = IS_CUSTOM_COMPANY

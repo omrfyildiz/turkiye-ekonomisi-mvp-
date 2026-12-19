@@ -494,37 +494,115 @@ function resetGuideProgress() {
   renderUserGuide();
 }
 
-function switchMainTab(tab) {
-  ACTIVE_MAIN_TAB = tab === 'guide' ? 'guide' : 'terminal';
+let ACTIVE_WORKSPACE = 'overview';
+
+const WS_BUTTON_MAP = {
+  overview: 'btnWsOverview',
+  cash: 'btnWsCash',
+  sales: 'btnWsSales',
+  trend: 'btnWsTrend',
+  guide: 'btnTabGuide',
+};
+
+const SECTION_WORKSPACE_MAP = {
+  tvTickerBar: 'overview',
+  secSim: 'overview',
+  secAgent: 'overview',
+  secCash: 'cash',
+  secScenarios: 'cash',
+  secDeal: 'sales',
+  secSeg: 'sales',
+  secTrend: 'trend',
+};
+
+function openSettingsDrawer() {
+  const drawer = document.getElementById('settingsDrawer');
+  const backdrop = document.getElementById('settingsBackdrop');
+  if (drawer) {
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+  }
+  if (backdrop) {
+    backdrop.classList.add('open');
+    backdrop.setAttribute('aria-hidden', 'false');
+  }
+}
+
+function closeSettingsDrawer() {
+  const drawer = document.getElementById('settingsDrawer');
+  const backdrop = document.getElementById('settingsBackdrop');
+  if (drawer) {
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+  }
+  if (backdrop) {
+    backdrop.classList.remove('open');
+    backdrop.setAttribute('aria-hidden', 'true');
+  }
+}
+
+function toggleSettingsDrawer() {
+  const drawer = document.getElementById('settingsDrawer');
+  if (drawer && drawer.classList.contains('open')) closeSettingsDrawer();
+  else openSettingsDrawer();
+}
+
+function switchWorkspace(ws) {
+  const valid = Object.prototype.hasOwnProperty.call(WS_BUTTON_MAP, ws) ? ws : 'overview';
+  ACTIVE_WORKSPACE = valid;
+  ACTIVE_MAIN_TAB = valid === 'guide' ? 'guide' : 'terminal';
+
   const termEl = document.getElementById('tabViewTerminal');
   const guideEl = document.getElementById('tabViewGuide');
-  const btnTerm = document.getElementById('btnTabTerminal');
-  const btnGuide = document.getElementById('btnTabGuide');
-  const isGuide = ACTIVE_MAIN_TAB === 'guide';
+  const isGuide = valid === 'guide';
   if (termEl) termEl.style.display = isGuide ? 'none' : 'block';
   if (guideEl) guideEl.style.display = isGuide ? 'block' : 'none';
-  if (btnTerm) {
-    btnTerm.classList.toggle('active', !isGuide);
-    btnTerm.setAttribute('aria-selected', String(!isGuide));
+
+  Object.entries(WS_BUTTON_MAP).forEach(([key, btnId]) => {
+    const btn = document.getElementById(btnId);
+    if (btn) {
+      const isAct = key === valid;
+      btn.classList.toggle('active', isAct);
+      btn.setAttribute('aria-selected', String(isAct));
+    }
+  });
+
+  if (!isGuide) {
+    document.querySelectorAll('.ws-panel').forEach(panel => {
+      panel.classList.toggle('active', panel.dataset.ws === valid);
+    });
+  } else {
+    renderUserGuide();
   }
-  if (btnGuide) {
-    btnGuide.classList.toggle('active', isGuide);
-    btnGuide.setAttribute('aria-selected', String(isGuide));
-  }
-  if (isGuide) renderUserGuide();
+
   if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 }
 
+function switchMainTab(tab) {
+  if (tab === 'guide') switchWorkspace('guide');
+  else switchWorkspace(ACTIVE_WORKSPACE === 'guide' ? 'overview' : ACTIVE_WORKSPACE);
+}
+
 function openTerminalSection(secId) {
-  if (ACTIVE_MAIN_TAB !== 'terminal') {
-    switchMainTab('terminal');
+  if (secId === 'secCfo') {
+    if (ACTIVE_WORKSPACE === 'guide') switchWorkspace('overview');
+    openSettingsDrawer();
+    return;
   }
+  const targetWs = SECTION_WORKSPACE_MAP[secId] || 'overview';
+  switchWorkspace(targetWs);
   const target = document.getElementById(secId);
   if (target && typeof target.scrollIntoView === 'function') {
     target.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
+}
+
+if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeSettingsDrawer();
+  });
 }
 
 function renderUserGuide() {
