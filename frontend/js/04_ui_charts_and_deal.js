@@ -1,0 +1,1073 @@
+function isDefaultCfoParams() {
+  const cfo = getCfoParams();
+  return ACTIVE_INDUSTRY_KEY === 'kimya'
+    && ACCOUNTING_BASIS === 'nominal'
+    && Math.round(cfo.importShare * 100) === 72
+    && Math.round(cfo.creditShare * 100) === 55
+    && cfo.nwcMonths === 3
+    && Math.abs(cfo.openFxUsd - ACTIVE_DEFAULT_OPEN_FX) < 0.01
+    && Math.abs(cfo.daMonthly - ACTIVE_DEFAULT_DA) < 0.05
+    && Math.abs(cfo.fixedDebtInt) < 0.01
+    && Math.round(cfo.exportShare * 100) === 15
+    && Math.round(cfo.fxHedgeRatio * 100) === 0;
+}
+
+function renderMethodologyNote() {
+  const el = document.getElementById('methodologyNote');
+  if (!el) return;
+  const prof = getActiveProfile();
+  const sec = resolveSectorSeries(prof);
+  const models = DATA.stress?.econometric_models || {};
+  const dsoM = models.dso_model || {};
+  const diffM = models.dso_first_diff_check || {};
+  const gmM = models.gross_margin_model || {};
+  const volM = models.sales_volume_model || {};
+  const r2Dso = dsoM.r_squared ?? dsoM.r2 ?? 0.93;
+  const dwDso = dsoM.durbin_watson ?? 1.69;
+  const r2Gm = gmM.r_squared ?? gmM.r2 ?? 0.43;
+  const r2Vol = volM.r_squared ?? volM.r2 ?? 0.15;
+  const diffCoef = diffM.coefficients?.loan_rate_lag1_diff;
+  const diffP = diffM.p_values?.loan_rate_lag1_diff;
+  const filteredDso = (dsoM.filtered_out_features || []).join(', ') || 'yok';
+  const diffTxt = (diffCoef !== undefined && !isNaN(diffCoef))
+    ? ` · 1. Fark sağlaması (ΔDSO/ΔFaiz<sub>t-1</sub>): <strong>+${fmt(diffCoef, 2)}</strong> (p=${fmt(diffP ?? 0, 3)})`
+    : '';
+  const tmsNote = ACCOUNTING_BASIS === 'tms29_vuk'
+    ? ` <span class="warn"><strong>TMS 29 / VUK Modu:</strong> Çifte enflasyon sayımını önlemek için yerel Yİ-ÜFE/TÜFE şoku sıfırlandı, reel kur şoku (Kur − Yİ-ÜFE) uygulandı ve OLS regresyonlarından enflasyon serileri çıkarıldı.</span>`
+    : '';
+  let customOlsTxt = '';
+  if (CUSTOM_OLS_STATUS?.mode === 'reestimated') {
+    customOlsTxt = ` <span class="pos"><strong>Tarayıcı İçi Canlı OLS Aktif:</strong> Yüklenen ERP verisinden eşleşen ${CUSTOM_OLS_STATUS.n} ay üzerinden Newey-West HAC katsayıları (<code>${sec.ufeMomKey}</code> / <code>${sec.sueKey}</code>) yeniden tahmin edildi.</span>`;
+  } else if (CUSTOM_OLS_STATUS?.mode === 'sector_default') {
+    customOlsTxt = ` <span class="warn"><strong>Uyarı:</strong> Eşleşen ay sayısı (${CUSTOM_OLS_STATUS.n} &lt; 12) yetersiz olduğundan sektör bazlı DSO/hacim katsayıları korundu.</span>`;
+  }
+  el.innerHTML = `<strong>Ekonometri &amp; Muhasebe Metodolojisi (${prof.name} · ${prof.badge}):</strong> Katsayılar <strong>Newey-West (HAC) dirençli standart hatalar</strong> ve kesin <strong>Student-t</strong> dağılımıyla tahmin edilir; <strong>p &gt; 0,10</strong> olan anlamsız değişkenler (DSO filtrelenen: <code>${filteredDso}</code>) stres simülasyonuna sıfır ağırlıkla alınır. DSO seviye uyumu <strong>R² = ${fmt(r2Dso, 2)}</strong> (DW = ${fmt(dwDso, 2)})${diffTxt}. Brüt marj (<strong>R² = ${fmt(r2Gm, 2)}</strong>) ve satış hacmi (KKO/RKGE/${sec.sueLabel}, <strong>R² = ${fmt(r2Vol, 2)}</strong>) için kara kutu tahmin yerine <strong>yapısal muhasebe kimlikleri</strong> kullanılır.${customOlsTxt}${tmsNote}<br/><strong>Muhasebe Notları:</strong> (1) Brüt kâr marjı <strong>yenileme maliyeti (replacement cost)</strong> bazlıdır; gerçek bilançoda FIFO stoklar nedeniyle kur şokunun ilk ayında kâğıt üstü stok kârı oluşabilir, ancak marj aşınması stok yenilenirken nakde yansır. (2) <strong>D&amp;A</strong> yalnızca EBIT ve çeyreklik %22 kurumlar vergisi kalkanını etkiler, nakit akışından (OCF) düşülmez. (3) Bilanço kur farkı <strong>tek seferlik stok</strong> etkisidir; aylık EBT akışına eklenmez, <strong>Çeyreklik Net EBT (3 Ay Akış + Kur Farkı)</strong> satırında ayrı izlenir.`;
+}
+
+function renderAgentSection() {
+  const summaryBox = document.getElementById('agentSummaryBox');
+  const tbody = document.getElementById('actionPlanBody');
+  const pill = document.getElementById('agentModePill');
+  if (!summaryBox || !tbody) return;
+
+  const useDynamic = IS_CUSTOM_COMPANY || !isDefaultCfoParams();
+  if (!useDynamic) {
+    const commentary = DATA.agent.cfo_commentary || DATA.agent.executive_summary;
+    const modeRaw = DATA.agent.cfo_commentary_mode || '';
+    const modeLabel = modeRaw.startsWith('gemini_live:')
+      ? `Canlı AI Yorumu (${modeRaw.replace('gemini_live:', '')})`
+      : 'Yapılandırılmış CFO Özeti';
+    if (pill) {
+      pill.className = 'pill pill-ORTA';
+      pill.textContent = 'Canlı AI · Varsayılan Şirket';
+    }
+    summaryBox.innerHTML =
+      `<div style="font-size:0.76rem;color:var(--accent);font-weight:700;margin-bottom:8px;text-transform:uppercase;">${modeLabel}</div><div>${commentary}</div>`;
+
+    tbody.innerHTML = DATA.agent.action_plan_30_60_90.map(a => `
+      <tr>
+        <td style="white-space:nowrap;font-weight:600;">${a.horizon}</td>
+        <td><span class="pill ${a.priority === 'P1' ? 'pill-KRİTİK' : 'pill-ORTA'}">${a.priority}</span></td>
+        <td style="white-space:nowrap;">${a.owner}</td>
+        <td>${a.action}</td>
+        <td class="pos" style="font-weight:600;">${a.expected_impact}</td>
+      </tr>
+    `).join('');
+    renderMethodologyNote();
+    return;
+  }
+
+  const cfo = getCfoParams();
+  const baseC = computeScenario(20, 10, 6.5, 55, 0, 0);
+  const passSim = computeScenario(20, 10, 6.5, 75, 0, 0);
+  const dsoSim = computeScenario(20, 10, 6.5, 55, -15, 0);
+
+  const passCashGain = Math.max(passSim.ocf - baseC.ocf, 0);
+  const passGmGain = passSim.gmPct - baseC.gmPct;
+  const dsoCashGain = Math.max(dsoSim.ocf - baseC.ocf, 0);
+  const dsoNwcRelease = Math.max(baseC.nwc - dsoSim.nwc, 0);
+
+  const loanRateC = Math.max(DATA.base_params.base_loan_rate + 10.0, 10.0);
+  const scNwcRelease = (baseC.cogs / 30.0) * 12.0; // +7g DPO / -5g DIO = 12 gün COGS NWC rahatlaması
+  const scCashGain = (scNwcRelease / cfo.nwcMonths) + scNwcRelease * cfo.creditShare * ((loanRateC / 100.0) / 12.0);
+  const hedgeCashGain = (DATA.base_params.base_cogs * cfo.importShare * 0.20 * 0.50) * 0.345; // %50 forward hedge net aylık koruma
+
+  const totalGain = passCashGain + dsoCashGain + scCashGain + hedgeCashGain;
+  const postActionOcf = baseC.ocf + totalGain;
+  const sevC = getSeverityOf(baseC);
+
+  if (pill) {
+    pill.className = 'pill pill-DÜŞÜK';
+    pill.textContent = IS_CUSTOM_COMPANY ? 'Dinamik CFO · Yüklenen ERP' : 'Dinamik CFO · Özel Bilanço';
+  }
+
+  const srcName = (DATA.summary.company_data_source || '').replace(/^tarayici_csv:/, '');
+  const dynSummary = `Aktif şirket profili (${escapeHtml(srcName)}) ve güncel bilanço varsayımları (%${Math.round(cfo.importShare * 100)} ithal girdi, %${Math.round(cfo.creditShare * 100)} NWC kredi fonlaması, ${fmt(cfo.openFxUsd, 1)} M$ açık FX) altında Kombine Stres (Kur +%20 &amp; Faiz +10 puan) senaryosu <strong>${sevC}</strong> risk üretiyor: aylık işletme nakit akışı <strong>${fmt(baseC.ocf, 2)} M₺</strong> seviyesine gerilerken DSO <strong>${fmt(baseC.dso, 1)} güne</strong>, NWC ise <strong>${fmt(baseC.nwc, 1)} M₺</strong>’ye çıkıyor. Aşağıdaki 4 kaldıraçlı 90 günlük paket eşzamanlı uygulandığında aylık <strong>+${fmt(totalGain, 2)} M₺</strong> nakit kazanımı sağlanarak stres altındaki nakit akışı <strong>${fmtSigned(postActionOcf, 2, ' M₺/ay')}</strong> düzeyine taşınıyor.`;
+
+  summaryBox.innerHTML =
+    `<div style="font-size:0.76rem;color:var(--green);font-weight:700;margin-bottom:8px;text-transform:uppercase;">Dinamik CFO Motoru — Yüklenen Şirket &amp; Bilanço Parametrelerine Göre Anlık Hesaplandı</div><div>${dynSummary}</div>`;
+
+  const dynPlan = [
+    {
+      horizon: '0–30 Gün',
+      priority: 'P1',
+      owner: 'Satış Direktörü & CFO',
+      action: 'B2B sözleşmelerde kur geçişkenliğini %55’ten %75’e çıkarın; haftalık/döviz endeksli fiyat revizyonuna geçin.',
+      impact: `+${fmt(passCashGain, 2)} M₺/ay nakit · Brüt marj +${fmt(passGmGain, 1)} puan`
+    },
+    {
+      horizon: '0–30 Gün',
+      priority: 'P1',
+      owner: 'CFO & Finans',
+      action: 'A-OEM hesaplarda DBS geçişi ve %2–3 peşin iskontoyla ortalama DSO vadesini 15 gün kısaltın.',
+      impact: `${fmt(dsoNwcRelease, 1)} M₺ NWC serbest · +${fmt(dsoCashGain, 2)} M₺/ay nakit`
+    },
+    {
+      horizon: '31–60 Gün',
+      priority: 'P2',
+      owner: 'Hazine & CFO',
+      action: `İthal hammadde (%${Math.round(cfo.importShare * 100)} COGS) ve ${fmt(cfo.openFxUsd, 1)} M$ açık döviz pozisyonu için %50 kademeli FX forward hedge kurun.`,
+      impact: `+${fmt(hedgeCashGain, 2)} M₺/ay maliyet koruması`
+    },
+    {
+      horizon: '61–90 Gün',
+      priority: 'P2',
+      owner: 'Tedarik & Operasyon',
+      action: 'Tedarikçi vadesinde +7 gün (DPO) uzama ve yavaş dönen kimyasal stoklarda -5 gün (DIO) optimizasyon sağlayın.',
+      impact: `${fmt(scNwcRelease, 1)} M₺ NWC serbest · +${fmt(scCashGain, 2)} M₺/ay nakit`
+    }
+  ];
+
+  tbody.innerHTML = dynPlan.map(a => `
+    <tr>
+      <td style="white-space:nowrap;font-weight:600;">${a.horizon}</td>
+      <td><span class="pill ${a.priority === 'P1' ? 'pill-KRİTİK' : 'pill-ORTA'}">${a.priority}</span></td>
+      <td style="white-space:nowrap;">${a.owner}</td>
+      <td>${a.action}</td>
+      <td class="pos" style="font-weight:600;">${a.impact}</td>
+    </tr>
+  `).join('');
+  renderMethodologyNote();
+}
+
+function renderTickerBar() {
+  const bar = document.getElementById('tvTickerBar');
+  if (!bar) return;
+  const ts = DATA.timeseries || [];
+  const last = ts[ts.length - 1] || DATA.summary.latest_month_snapshot || {};
+  const prev = ts[ts.length - 2] || last;
+  const pctDiff = (a, b) => (b && b !== 0) ? ((a - b) / b) * 100.0 : 0;
+  const ppDiff = (a, b) => (a ?? 0) - (b ?? 0);
+  const chgBadge = (val, suffix, invertGood=false) => {
+    if (Math.abs(val) < 0.01) return `<span class="tv-tick-chg" style="color:var(--muted);">0,0${suffix}</span>`;
+    const good = invertGood ? val < 0 : val > 0;
+    const cls = good ? 'pos' : 'neg';
+    const arrow = val > 0 ? '▲' : '▼';
+    return `<span class="tv-tick-chg ${cls}">${arrow} ${fmt(Math.abs(val), 1)}${suffix}</span>`;
+  };
+  const usd = last.usd_try ?? 0;
+  const eur = last.eur_try ?? 0;
+  const pol = last.policy_rate ?? 0;
+  const loan = last.commercial_loan_rate ?? DATA.base_params.base_loan_rate ?? 0;
+  const ufe = last.yi_ufe_yoy_pct ?? DATA.summary.latest_month_snapshot?.yi_ufe_yoy_pct ?? null;
+  const kko = last.kko_rate ?? DATA.summary.latest_month_snapshot?.kko_rate ?? null;
+  const rkge = last.rkge_index ?? DATA.summary.latest_month_snapshot?.rkge_index ?? null;
+  const prof = getActiveProfile();
+  const sec = resolveSectorSeries(prof);
+  const sueVal = last[sec.sueKey] ?? DATA.summary.latest_month_snapshot?.[sec.sueKey] ?? last.sue_total_index ?? null;
+  const prevSueVal = prev[sec.sueKey] ?? sueVal;
+  const rawSrc = (DATA.summary.company_data_source || '').replace(/^tarayici_(csv|erp):/, '');
+  const srcShort = IS_CUSTOM_COMPANY ? escapeHtml(rawSrc) : `${prof.name} (${prof.badge})`;
+  const extraTicks = [
+    ufe !== null ? `<span class="tv-tick-sep">|</span><span class="tv-tick"><span class="tv-tick-sym">Yİ-ÜFE (YoY)</span><span class="tv-tick-val">%${fmt(ufe, 1)}</span>${chgBadge(ppDiff(ufe, prev.yi_ufe_yoy_pct ?? ufe), 'p', true)}</span>` : '',
+    kko !== null ? `<span class="tv-tick-sep">|</span><span class="tv-tick"><span class="tv-tick-sym">KKO</span><span class="tv-tick-val">%${fmt(kko, 1)}</span>${chgBadge(ppDiff(kko, prev.kko_rate ?? kko), 'p', false)}</span>` : '',
+    rkge !== null ? `<span class="tv-tick-sep">|</span><span class="tv-tick"><span class="tv-tick-sym">RKGE</span><span class="tv-tick-val">${fmt(rkge, 1)}</span>${chgBadge(ppDiff(rkge, prev.rkge_index ?? rkge), '', false)}</span>` : '',
+    sueVal !== null ? `<span class="tv-tick-sep">|</span><span class="tv-tick"><span class="tv-tick-sym">${sec.sueLabel}</span><span class="tv-tick-val">${fmt(sueVal, 1)}</span>${chgBadge(pctDiff(sueVal, prevSueVal), '%', false)}</span>` : '',
+  ].join('');
+  const ticksHtml = `
+    <span class="tv-tick"><span class="tv-tick-sym">USD/TRY</span><span class="tv-tick-val">${fmt(usd, 2)} ₺</span>${chgBadge(pctDiff(usd, prev.usd_try), '%', true)}</span>
+    <span class="tv-tick-sep">|</span>
+    <span class="tv-tick"><span class="tv-tick-sym">EUR/TRY</span><span class="tv-tick-val">${fmt(eur, 2)} ₺</span>${chgBadge(pctDiff(eur, prev.eur_try), '%', true)}</span>
+    <span class="tv-tick-sep">|</span>
+    <span class="tv-tick"><span class="tv-tick-sym">TCMB POLİTİKA</span><span class="tv-tick-val">%${fmt(pol, 2)}</span>${chgBadge(ppDiff(pol, prev.policy_rate), 'p', true)}</span>
+    <span class="tv-tick-sep">|</span>
+    <span class="tv-tick"><span class="tv-tick-sym">TİCARİ KREDİ</span><span class="tv-tick-val">%${fmt(loan, 2)}</span>${chgBadge(ppDiff(loan, prev.commercial_loan_rate), 'p', true)}</span>
+    ${extraTicks}
+    <span class="tv-tick-sep">|</span>
+  `;
+  bar.innerHTML = `
+    <span class="tv-live-pill"><span class="tv-live-dot"></span>EVDS 3 CANLI</span>
+    <div class="tv-ticker-viewport" title="Durdurmak için üzerine gelin">
+      <div class="tv-ticker-track">
+        <div class="tv-ticker-group">${ticksHtml}</div>
+        <div class="tv-ticker-group" aria-hidden="true">${ticksHtml}</div>
+      </div>
+    </div>
+    <span class="tv-tick-src">Aktif Firma: <strong>${srcShort}</strong></span>
+  `;
+}
+
+function initHeaderAndAgent() {
+  const s = DATA.summary;
+  const prof = getActiveProfile();
+  const badgeEl = document.getElementById('dataModeBadge');
+  if (IS_CUSTOM_COMPANY) {
+    badgeEl.textContent = `● Özel ERP Yüklendi (${CUSTOM_ROW_COUNT || s.rows} ay)`;
+  } else {
+    badgeEl.textContent =
+      s.data_mode === 'evds3_live' ? '● TCMB EVDS 3 Canlı Veri' : '● Offline Sentetik Mod';
+  }
+  const basisTag = ACCOUNTING_BASIS === 'tms29_vuk' ? ' · TMS 29 / VUK' : '';
+  document.getElementById('subtitle').textContent = IS_CUSTOM_COMPANY
+    ? `${prof.name} · Makro Stres Testi, Nakit & Teklif Karar Terminali · Özel ERP Aktif${basisTag}`
+    : `${prof.name} · Makro Stres Testi, Nakit & Teklif Karar Terminali${basisTag}`;
+  renderTickerBar();
+  renderAgentSection();
+}
+
+
+function onCfoParamChange() {
+  const cfo = getCfoParams();
+  const impPct = Math.round(cfo.importShare * 100);
+  document.getElementById('valImportShare').textContent = `%${impPct}`;
+  document.getElementById('valCreditShare').textContent = `%${Math.round(cfo.creditShare * 100)}`;
+  document.getElementById('valNwcMonths').textContent = `${cfo.nwcMonths} ay`;
+  document.getElementById('valOpenFx').textContent = `${fmt(cfo.openFxUsd, 1)} M$`;
+  const valDaEl = document.getElementById('valDa');
+  if (valDaEl) valDaEl.textContent = `${fmt(cfo.daMonthly, 1)} M₺/ay`;
+  const valFixedEl = document.getElementById('valFixedDebtInt');
+  if (valFixedEl) valFixedEl.textContent = `${fmt(cfo.fixedDebtInt, 1)} M₺/ay`;
+  const valExpEl = document.getElementById('valExportShare');
+  if (valExpEl) valExpEl.textContent = `%${Math.round(cfo.exportShare * 100)}`;
+  const valHedgeEl = document.getElementById('valFxHedge');
+  if (valHedgeEl) valHedgeEl.textContent = `%${Math.round(cfo.fxHedgeRatio * 100)}`;
+  const hintImp = document.getElementById('hintImportSharePct');
+  if (hintImp) hintImp.textContent = `%${impPct}`;
+  BASE_SIM = computeScenario(0, 0, 0, 55, 0, 0);
+  renderAgentSection();
+  recalculate();
+}
+
+function resetCfoParams() {
+  const prof = getActiveProfile();
+  document.getElementById('slImportShare').value = prof.importShare;
+  document.getElementById('slCreditShare').value = prof.creditShare;
+  document.getElementById('slNwcMonths').value = 3;
+  document.getElementById('slOpenFx').value = ACTIVE_DEFAULT_OPEN_FX;
+  const slDa = document.getElementById('slDa');
+  if (slDa) slDa.value = ACTIVE_DEFAULT_DA;
+  const slFixed = document.getElementById('slFixedDebtInt');
+  if (slFixed) slFixed.value = 0;
+  const slExp = document.getElementById('slExportShare');
+  if (slExp) slExp.value = prof.exportShare;
+  const slHedge = document.getElementById('slFxHedge');
+  if (slHedge) slHedge.value = 0;
+  onCfoParamChange();
+}
+
+function applyPreset(fx, rate, ppi, pass, dsoCut, btn) {
+  document.getElementById('slFx').value = fx;
+  document.getElementById('slRate').value = rate;
+  document.getElementById('slPpi').value = ppi;
+  document.getElementById('slPass').value = pass;
+  document.getElementById('slDsoCut').value = dsoCut;
+  document.getElementById('slChurn').value = 0;
+  document.querySelectorAll('.preset-btn').forEach(el => el.classList.remove('active'));
+  if (btn) {
+    btn.classList.add('active');
+    document.getElementById('activeScenarioLabel').textContent = `Aktif: ${btn.dataset.name}`;
+  }
+  recalculate();
+}
+
+function onManualSlider() {
+  document.querySelectorAll('.preset-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('activeScenarioLabel').textContent = 'Aktif: Özel Simülasyon';
+  recalculate();
+}
+
+function formatDeltaText(diff, digits, suffix) {
+  if (Math.abs(diff) < 0.01) return 'Baz durum (şok yok)';
+  return `Baz’a göre: ${fmtSigned(diff, digits, suffix)}`;
+}
+
+function recalculate() {
+  const fx = Number(document.getElementById('slFx').value);
+  const rate = Number(document.getElementById('slRate').value);
+  const ppi = Number(document.getElementById('slPpi').value);
+  const pass = Number(document.getElementById('slPass').value);
+  const dsoCut = Number(document.getElementById('slDsoCut').value);
+  const churn = Number(document.getElementById('slChurn').value);
+
+  document.getElementById('valFx').textContent = fx === 0 ? 'Şok yok (0%)' : `${fx > 0 ? '+' : ''}${fx}%`;
+  document.getElementById('valRate').textContent = rate === 0 ? 'Şok yok (0 puan)' : `${rate > 0 ? '+' : ''}${rate} puan`;
+  document.getElementById('valPpi').textContent = ppi === 0 ? 'Şok yok (0%)' : `+${ppi.toFixed(1)}%`;
+  document.getElementById('valPass').textContent = `%${pass}`;
+  document.getElementById('valDsoCut').textContent = dsoCut === 0 ? 'Değişiklik yok' : `${dsoCut} gün`;
+  document.getElementById('valChurn').textContent = churn === 0 ? 'Kayıp yok (%0)' : `-%${churn} tonaj`;
+
+  const sim = computeScenario(fx, rate, ppi, pass, dsoCut, churn);
+  const noActionSim = computeScenario(fx, rate, ppi, 55, 0, 0);
+  const actionCashGain = sim.ocf - noActionSim.ocf;
+  const actionBox = document.getElementById('actionImpactBox');
+  if (pass > 55 || dsoCut < 0 || churn > 0) {
+    let breakEvenChurn = 0;
+    for (let c = 0; c <= 40; c++) {
+      const testSim = computeScenario(fx, rate, ppi, pass, dsoCut, c);
+      if (testSim.ebitda >= noActionSim.ebitda) breakEvenChurn = c;
+    }
+    actionBox.style.display = 'block';
+    const churnTxt = churn > 0 ? ` (-%${churn} hacim kaybı dahil)` : '';
+    const beTxt = (pass > 55 || dsoCut < 0) ? ` <br/><span>FAVÖK başabaş hacim kaybı toleransı: <strong>%${breakEvenChurn}</strong>.</span>` : '';
+    actionBox.innerHTML = `<strong>Karşı Aksiyon Kazanımı${churnTxt}:</strong> Seçtiğiniz fiyatlama (%${pass}) ve DSO (${dsoCut} gün) aksiyonları, aynı stres şoku altında aylık nakit akışını <strong>${fmtSigned(actionCashGain, 2, ' M₺')}</strong> etkiliyor.${beTxt}`;
+  } else {
+    actionBox.style.display = 'none';
+  }
+
+  const latest = DATA.summary.latest_month_snapshot;
+  const cfo = getCfoParams();
+  const sev = getSeverityOf(sim);
+  const badge = document.getElementById('liveSeverityBadge');
+  badge.className = `pill pill-${sev}`;
+  badge.textContent = sev;
+
+  const cfoStrip = document.getElementById('cfoLiveImpactStrip');
+  if (cfoStrip) {
+    const nwcMonthly = (sim.nwc - BASE_SIM.nwc) / cfo.nwcMonths;
+    const zeroShockNote = (fx === 0 && rate === 0 && ppi === 0)
+      ? ' · <em>Baz Senaryo (0 şok) seçili — kur ve NWC şok etkisini görmek için A, B veya C stres senaryosunu seçin.</em>'
+      : '';
+    const fixedNote = cfo.fixedDebtInt > 0 ? ` (+${fmt(cfo.fixedDebtInt, 1)} sabit borç)` : '';
+    const tmsTag = sim.isTms29 ? ` · <span class="warn"><strong>TMS 29:</strong> Reel Kur ${fmtSigned(sim.effFxPct, 1, '%')} (Yİ-ÜFE çifte sayımı kapalı)</span>` : '';
+    cfoStrip.innerHTML = `<strong>Aktif Bilanço Etkisi:</strong> İthal Girdi <strong>%${Math.round(cfo.importShare * 100)}</strong> · D&amp;A <strong>${fmt(cfo.daMonthly, 1)} M₺/ay</strong> · Toplam Fin. Maliyeti <strong>${fmt(sim.finCost, 2)} M₺/ay</strong>${fixedNote} · NWC Yayılımı <strong>${fmtSigned(-nwcMonthly, 2, ' M₺/ay')}</strong> (${cfo.nwcMonths} ay) · Bilanço FX Stok Etkisi <strong class="${sim.fxBalanceImpact < 0 ? 'neg' : 'pos'}">${fmtSigned(sim.fxBalanceImpact, 1, ' M₺')}</strong>${tmsTag}${zeroShockNote}`;
+  }
+
+  const kpis = [
+    { label: 'Güncel USD / TRY', value: fmt(latest.usd_try, 2) + ' ₺', delta: 'EUR/TRY: ' + fmt(latest.eur_try, 2) + ' ₺', cls: '' },
+    { label: 'Brüt Marj (Yenileme)', value: '%' + fmt(sim.gmPct, 1), delta: formatDeltaText(sim.gmPct - BASE_SIM.gmPct, 1, ' puan'), cls: Math.abs(sim.gmPct - BASE_SIM.gmPct) < 0.01 ? '' : (sim.gmPct >= BASE_SIM.gmPct ? 'pos' : 'neg') },
+    { label: 'Simüle Aylık FAVÖK', value: fmt(sim.ebitda, 2) + ' M₺', delta: 'EBIT (FAVÖK−D&A): ' + fmt(sim.ebit, 2) + ' M₺', cls: Math.abs(sim.ebitda - BASE_SIM.ebitda) < 0.01 ? '' : (sim.ebitda >= BASE_SIM.ebitda ? 'pos' : 'neg') },
+    { label: 'Simüle DSO Vadesi', value: fmt(sim.dso, 1) + ' gün', delta: formatDeltaText(sim.dso - BASE_SIM.dso, 1, ' gün'), cls: Math.abs(sim.dso - BASE_SIM.dso) < 0.01 ? '' : (sim.dso <= BASE_SIM.dso ? 'pos' : 'neg') },
+    { label: 'Aylık Fin. Maliyeti', value: fmt(sim.finCost, 2) + ' M₺', delta: formatDeltaText(sim.finCost - BASE_SIM.finCost, 2, ' M₺'), cls: Math.abs(sim.finCost - BASE_SIM.finCost) < 0.01 ? '' : (sim.finCost <= BASE_SIM.finCost ? 'pos' : 'neg') },
+    { label: 'İşletme Nakit Akışı', value: fmt(sim.ocf, 2) + ' M₺', delta: formatDeltaText(sim.ocf - BASE_SIM.ocf, 2, ' M₺'), cls: sim.ocf >= 0 ? 'pos' : 'neg' },
+  ];
+  document.getElementById('kpiGrid').innerHTML = kpis.map(k => {
+    const accentCls = k.cls === 'pos' ? 'kpi-pos' : (k.cls === 'neg' ? 'kpi-neg' : 'kpi-accent');
+    return `
+    <div class="kpi-card ${accentCls}">
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value ${k.cls}">${k.value}</div>
+      <div class="kpi-delta">${k.delta}</div>
+    </div>`;
+  }).join('');
+
+  const rows = [
+    ['Satış Hacmi (Ton)', BASE_SIM.vol, sim.vol, true],
+    ['Aylık Ciro (M TL)', BASE_SIM.rev, sim.rev, true],
+    ['Brüt Kâr Marjı — Yenileme Maliyeti (%)', BASE_SIM.gmPct, sim.gmPct, true],
+    ['Aylık FAVÖK (M TL)', BASE_SIM.ebitda, sim.ebitda, true],
+    ['Aylık Faaliyet Kârı — EBIT (FAVÖK − D&A)', BASE_SIM.ebit, sim.ebit, true],
+    ['Tahsilat Vadesi — DSO (Gün)', BASE_SIM.dso, sim.dso, false],
+    ['Net İşletme Sermayesi (M TL)', BASE_SIM.nwc, sim.nwc, false],
+    ['Toplam Aylık Finansman Maliyeti (NWC + Sabit Borç)', BASE_SIM.finCost, sim.finCost, false],
+    ['Aylık Vergi Öncesi Kâr — EBT (Saf Akış)', BASE_SIM.ebt, sim.ebt, true],
+    ['İşletme Nakit Akışı — OCF (M TL)', BASE_SIM.ocf, sim.ocf, true],
+    ['Bilanço Kur Farkı — Tek Seferlik Stok (M TL)', BASE_SIM.fxBalanceImpact, sim.fxBalanceImpact, true],
+    ['Çeyreklik Net EBT (3 Ay Akış + Kur Farkı)', BASE_SIM.quarterlyEbtAfterFx, sim.quarterlyEbtAfterFx, true],
+  ];
+  document.getElementById('simTableBody').innerHTML = rows.map(([label, bVal, sVal, higherBetter]) => {
+    const diff = sVal - bVal;
+    const isZero = Math.abs(diff) < 0.01;
+    const good = higherBetter ? diff >= -0.01 : diff <= 0.01;
+    const cls = isZero ? '' : (good ? 'pos' : 'neg');
+    const diffTxt = isZero ? '—' : fmtSigned(diff, 2);
+    return `
+      <tr>
+        <td>${label}</td>
+        <td class="num">${fmt(bVal, 2)}</td>
+        <td class="num" style="font-weight:700;">${fmt(sVal, 2)}</td>
+        <td class="num ${cls}" style="font-weight:700;">${diffTxt}</td>
+      </tr>
+    `;
+  }).join('');
+
+  renderBarChart(sim);
+  renderSegments(sim, fx, rate, ppi, pass, dsoCut);
+  renderCashProjection(sim);
+}
+
+const SEASONALITY_12M = [0.92, 0.95, 1.00, 1.04, 1.08, 1.10, 1.06, 1.03, 1.05, 1.01, 0.96, 0.90];
+
+function renderCashProjection(sim) {
+  const svg = document.getElementById('cashProjChart');
+  const kpiWrap = document.getElementById('cashProjKpis');
+  const alertBox = document.getElementById('cashProjAlert');
+  const pill = document.getElementById('creditLimitPill');
+  if (!svg || !kpiWrap || !alertBox) return;
+
+  const creditLimit = Number(document.getElementById('slCreditLimit')?.value ?? 450);
+  const initCash = Number(document.getElementById('slInitCash')?.value ?? 50);
+  const debtRepay = Number(document.getElementById('slDebtRepay')?.value ?? 8);
+  const cfo = getCfoParams();
+
+  const lblLim = document.getElementById('valCreditLimit');
+  const lblCash = document.getElementById('valInitCash');
+  const lblDebt = document.getElementById('valDebtRepay');
+  if (lblLim) lblLim.textContent = `${fmt(creditLimit, 0)} M₺`;
+  if (lblCash) lblCash.textContent = `${fmt(initCash, 0)} M₺`;
+  if (lblDebt) lblDebt.textContent = `${fmt(debtRepay, 0)} M₺/ay`;
+
+  const nwcDeltaTotal = sim.nwc - BASE_SIM.nwc;
+  const nwcMonthlyShock = nwcDeltaTotal / cfo.nwcMonths;
+  let cumCash = initCash;
+  let qtrEbtAcc = 0;
+  const points = [];
+  let maxCreditNeed = 0;
+  let firstBreachMonth = null;
+  let minCumCash = initCash;
+
+  for (let m = 1; m <= 12; m++) {
+    const seas = SEASONALITY_12M[m - 1];
+    const mEbitda = sim.ebitda * seas;
+    const mFinCost = sim.nwcFinCost * (0.85 + 0.15 * seas) + cfo.fixedDebtInt;
+    const mEbt = (mEbitda - cfo.daMonthly) - mFinCost;
+    qtrEbtAcc += mEbt;
+    // Çeyreklik geçici kurumlar vergisi (D&A vergi kalkanı sonrası gerçek EBT üzerinden %22)
+    let taxOutflow = 0;
+    if (m % 3 === 0) {
+      taxOutflow = qtrEbtAcc > 0 ? qtrEbtAcc * 0.22 : 0;
+      qtrEbtAcc = 0;
+    }
+    const shockThisMonth = m <= cfo.nwcMonths ? nwcMonthlyShock : 0;
+    const mOcf = mEbitda - mFinCost - shockThisMonth;
+    const netCf = mOcf - debtRepay - taxOutflow;
+    cumCash += netCf;
+    const activeNwc = BASE_SIM.nwc + (Math.min(m, cfo.nwcMonths) / cfo.nwcMonths) * nwcDeltaTotal;
+    const creditNeed = activeNwc * cfo.creditShare + Math.max(-cumCash, 0);
+    if (creditNeed > maxCreditNeed) maxCreditNeed = creditNeed;
+    if (cumCash < minCumCash) minCumCash = cumCash;
+    if (firstBreachMonth === null && creditNeed > creditLimit) firstBreachMonth = m;
+    points.push({ m, netCf, cumCash, creditNeed, taxOutflow });
+  }
+
+  const utilPct = (maxCreditNeed / Math.max(creditLimit, 1)) * 100.0;
+  const finalCash = points[11].cumCash;
+  const breachAmt = Math.max(maxCreditNeed - creditLimit, 0);
+
+  if (pill) {
+    if (firstBreachMonth !== null) {
+      pill.className = 'pill pill-KRİTİK';
+      pill.textContent = `LİMİT AŞIMI (AY ${firstBreachMonth})`;
+    } else if (utilPct >= 85) {
+      pill.className = 'pill pill-YÜKSEK';
+      pill.textContent = `LİMİT SINIRDA (%${fmt(utilPct, 0)})`;
+    } else {
+      pill.className = 'pill pill-DÜŞÜK';
+      pill.textContent = `LİMİT GÜVENLİ (%${fmt(utilPct, 0)})`;
+    }
+  }
+
+  kpiWrap.innerHTML = [
+    { label: '12. Ay Kümülatif Nakit', value: `${fmt(finalCash, 1)} M₺`, delta: `En düşük bakiye: ${fmt(minCumCash, 1)} M₺`, cls: finalCash >= 0 ? 'pos' : 'neg' },
+    { label: 'Pik Kredi İhtiyacı', value: `${fmt(maxCreditNeed, 1)} M₺`, delta: `Banka limiti: ${fmt(creditLimit, 0)} M₺`, cls: breachAmt > 0 ? 'neg' : 'pos' },
+    { label: 'Maks. Limit Doluluğu', value: `%${fmt(utilPct, 0)}`, delta: breachAmt > 0 ? `+${fmt(breachAmt, 1)} M₺ ek limit gerekli` : `${fmt(creditLimit - maxCreditNeed, 1)} M₺ boş kapasite`, cls: utilPct > 100 ? 'neg' : (utilPct >= 85 ? 'warn' : 'pos') },
+    { label: 'İlk Limit Aşımı', value: firstBreachMonth ? `${firstBreachMonth}. Ay` : 'Aşım Yok', delta: 'Mevsimsellik + D&A vergi kalkanı + itfa', cls: firstBreachMonth ? 'neg' : 'pos' },
+  ].map(k => `
+    <div class="deal-kpi">
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value ${k.cls}">${k.value}</div>
+      <div class="kpi-delta">${k.delta}</div>
+    </div>
+  `).join('');
+
+  // Render 12-month SVG: Credit Need bars vs Credit Limit dashed line + Cumulative Cash line
+  const W = 1160, H = 240, padL = 52, padR = 24, padT = 22, padB = 34;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const allVals = [...points.map(p => p.creditNeed), ...points.map(p => p.cumCash), creditLimit, 0];
+  const minV = Math.min(...allVals, -50);
+  const maxV = Math.max(...allVals, creditLimit * 1.12);
+  const yOf = v => padT + ((maxV - v) / Math.max(maxV - minV, 1)) * plotH;
+  const y0 = yOf(0);
+  const yLim = yOf(creditLimit);
+  const colW = plotW / 12;
+
+  let html = '';
+  for (let g = 0; g <= 4; g++) {
+    const v = minV + (g / 4) * (maxV - minV);
+    const y = yOf(v);
+    html += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#2a2e39" />`;
+    html += `<text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#787b86" font-size="10">${fmt(v, 0)}</text>`;
+  }
+  html += `<line x1="${padL}" y1="${y0.toFixed(1)}" x2="${W - padR}" y2="${y0.toFixed(1)}" stroke="#434651" stroke-width="1.2" />`;
+
+  const cashPts = [];
+  points.forEach((p, i) => {
+    const cx = padL + i * colW + colW / 2;
+    const barW = Math.min(colW * 0.42, 34);
+    const by = Math.min(yOf(p.creditNeed), y0);
+    const bh = Math.max(Math.abs(yOf(p.creditNeed) - y0), 2);
+    const barColor = p.creditNeed > creditLimit ? '#f23645' : '#2962ff';
+    html += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${barColor}" opacity="0.78" />`;
+    html += `<text x="${cx.toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="#787b86" font-size="11">Ay ${p.m}</text>`;
+    cashPts.push(`${cx.toFixed(1)},${yOf(p.cumCash).toFixed(1)}`);
+  });
+
+  html += `<line x1="${padL}" y1="${yLim.toFixed(1)}" x2="${W - padR}" y2="${yLim.toFixed(1)}" stroke="#f23645" stroke-width="1.8" stroke-dasharray="6,4" />`;
+  html += `<text x="${W - padR - 4}" y="${(yLim - 6).toFixed(1)}" text-anchor="end" fill="#f23645" font-size="11" font-weight="700">Banka Kredi Limiti: ${fmt(creditLimit, 0)} M₺</text>`;
+  html += `<polyline fill="none" stroke="#089981" stroke-width="2.6" points="${cashPts.join(' ')}" />`;
+  points.forEach((p, i) => {
+    const cx = padL + i * colW + colW / 2;
+    html += `<circle cx="${cx.toFixed(1)}" cy="${yOf(p.cumCash).toFixed(1)}" r="3.5" fill="#089981" />`;
+  });
+  svg.innerHTML = html;
+
+  if (firstBreachMonth !== null) {
+    alertBox.className = 'verdict-box verdict-bad';
+    alertBox.innerHTML = `<strong>Banka Kredi Limiti Uyarısı:</strong> Mevcut stres ve mevsimsellik altında <strong>${firstBreachMonth}. ayda</strong> toplam kredi ihtiyacı <strong>${fmt(creditLimit, 0)} M₺</strong> banka limitini aşıyor (12 aylık pik: <strong>${fmt(maxCreditNeed, 1)} M₺</strong>, açık: <strong>+${fmt(breachAmt, 1)} M₺</strong>). Limit aşımını önlemek için <strong>DSO vadesini kısaltın</strong> veya en geç ${Math.max(firstBreachMonth - 1, 1)}. ay sonunda ek kredi/DBS limiti tanımlayın.`;
+  } else if (utilPct >= 85) {
+    alertBox.className = 'verdict-box verdict-warn';
+    alertBox.innerHTML = `<strong>Likidite Tamponu Daralıyor:</strong> 12 ay boyunca limit aşımı yok ancak pik kredi kullanımı <strong>%${fmt(utilPct, 0)}</strong> (${fmt(maxCreditNeed, 1)} M₺) seviyesine ulaşıyor. Beklenmeyen bir kur/tahsilat gecikmesine karşı en az <strong>${fmt(creditLimit * 0.15, 0)} M₺</strong> yedek DBS/rotatif kredi hattı hazır tutulmalı.`;
+  } else {
+    alertBox.className = 'verdict-box verdict-ok';
+    alertBox.innerHTML = `<strong>12 Aylık Likidite Dengesi Sağlıklı:</strong> Mevsimsellik, çeyreklik vergi çıkışı ve aylık ${fmt(debtRepay, 0)} M₺ anapara itfası dahil edildiğinde pik kredi kullanımı <strong>${fmt(maxCreditNeed, 1)} M₺</strong> (%${fmt(utilPct, 0)} doluluk) ile güvenli sınırlar içinde kalıyor.`;
+  }
+}
+
+function renderBarChart(sim) {
+  const svg = document.getElementById('barChart');
+  if (!svg) return;
+  const safeN = v => Number.isFinite(v) ? v : 0;
+  const metrics = [
+    { name: 'FAVÖK (Akış)', base: safeN(BASE_SIM.ebitda), sim: safeN(sim.ebitda) },
+    { name: 'Aylık EBT (Akış)', base: safeN(BASE_SIM.ebt), sim: safeN(sim.ebt) },
+    { name: 'Nakit Akışı (OCF)', base: safeN(BASE_SIM.ocf), sim: safeN(sim.ocf) },
+    { name: 'Kur Farkı (Stok)', base: safeN(BASE_SIM.fxBalanceImpact), sim: safeN(sim.fxBalanceImpact) },
+  ];
+  const allVals = metrics.flatMap(m => [m.base, m.sim, 0]);
+  const minV = Math.min(...allVals, -20);
+  const maxV = Math.max(...allVals, 20);
+  const span = Math.max(maxV - minV, 1e-6);
+  const padT = 22, padB = 30, h = 190 - padT - padB;
+  const yScale = v => padT + ((maxV - v) / span) * h;
+  const y0 = yScale(0);
+
+  let html = `<line x1="24" y1="${y0.toFixed(1)}" x2="620" y2="${y0.toFixed(1)}" stroke="#434651" stroke-dasharray="4,4" />`;
+  metrics.forEach((m, i) => {
+    const gx = 52 + i * 148;
+    const bY = Math.min(yScale(m.base), y0), bH = Math.abs(yScale(m.base) - y0);
+    const sY = Math.min(yScale(m.sim), y0), sH = Math.abs(yScale(m.sim) - y0);
+    const sColor = m.sim >= 0 ? '#089981' : '#f23645';
+    const bLblY = Math.min(Math.max(m.base >= 0 ? bY - 5 : bY + bH + 12, 12), 166);
+    const sLblY = Math.min(Math.max(m.sim >= 0 ? sY - 5 : sY + sH + 12, 12), 166);
+    html += `
+      <rect x="${gx}" y="${bY.toFixed(1)}" width="32" height="${Math.max(bH, 2).toFixed(1)}" rx="3" fill="#434651" />
+      <rect x="${gx + 38}" y="${sY.toFixed(1)}" width="32" height="${Math.max(sH, 2).toFixed(1)}" rx="3" fill="${sColor}" />
+      <text x="${gx + 16}" y="${bLblY.toFixed(1)}" text-anchor="middle" fill="#787b86" font-size="10">${fmt(m.base, 1)}</text>
+      <text x="${gx + 54}" y="${sLblY.toFixed(1)}" text-anchor="middle" fill="#f0f3fa" font-size="11" font-weight="700">${fmt(m.sim, 1)}</text>
+      <text x="${gx + 35}" y="180" text-anchor="middle" fill="#d1d4dc" font-size="11" font-weight="600">${m.name}</text>
+    `;
+  });
+  svg.innerHTML = html;
+}
+
+function renderLegend() {
+  const el = document.getElementById('trendLegend');
+  el.innerHTML = SERIES_META.map((m, idx) => `
+    <button class="legend-btn ${m.visible ? '' : 'off'}" onclick="toggleSeries(${idx})">
+      <span class="legend-dot" style="background:${m.color}"></span>${m.label}
+    </button>
+  `).join('');
+}
+
+function toggleSeries(idx) {
+  SERIES_META[idx].visible = !SERIES_META[idx].visible;
+  renderLegend();
+  renderTrendChart();
+}
+
+function renderTrendChart() {
+  const svg = document.getElementById('trendChart');
+  const ts = DATA.timeseries;
+  const W = 1200, H = 270, padL = 45, padR = 45, padT = 20, padB = 34;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const xOf = i => padL + (i / Math.max(ts.length - 1, 1)) * plotW;
+
+  const ranges = {};
+  SERIES_META.forEach(m => {
+    const vals = ts.map(r => Number(r[m.key])).filter(v => !isNaN(v));
+    if (!vals.length) { ranges[m.key] = [0, 100]; return; }
+    const lo = m.min !== undefined ? Math.min(m.min, ...vals) : Math.min(...vals) * 0.94;
+    const hi = m.key === 'gross_margin_pct' ? Math.max(32, ...vals) : Math.max(...vals) * 1.06;
+    ranges[m.key] = [lo, Math.max(hi, lo + 1)];
+  });
+
+  const makePath = (key, color) => {
+    const [minV, maxV] = ranges[key] || [0, 100];
+    const pts = ts.map((r, i) => {
+      const v = Number(r[key]);
+      if (isNaN(v)) return null;
+      const y = padT + ((maxV - v) / Math.max(maxV - minV, 1e-6)) * plotH;
+      return `${xOf(i).toFixed(1)},${y.toFixed(1)}`;
+    }).filter(Boolean).join(' ');
+    return pts ? `<polyline fill="none" stroke="${color}" stroke-width="2.5" points="${pts}" />` : '';
+  };
+
+  let html = '';
+  for (let g = 0; g <= 4; g++) {
+    const y = padT + (g / 4) * plotH;
+    html += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#2a2e39" />`;
+  }
+  ts.forEach((r, i) => {
+    if (i % 6 === 0 || i === ts.length - 1) {
+      html += `<text x="${xOf(i)}" y="${H - 10}" text-anchor="middle" fill="#787b86" font-size="11">${r.date.slice(0, 7)}</text>`;
+    }
+  });
+
+  SERIES_META.forEach(m => {
+    if (m.visible) html += makePath(m.key, m.color);
+  });
+
+  html += `<line id="hoverLine" x1="0" y1="${padT}" x2="0" y2="${H - padB}" stroke="#787b86" stroke-dasharray="3,3" visibility="hidden" />`;
+  html += `<rect id="hoverOverlay" x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="transparent" style="cursor:crosshair;" />`;
+  svg.innerHTML = html;
+
+  const overlay = document.getElementById('hoverOverlay');
+  const hoverLine = document.getElementById('hoverLine');
+  const tooltip = document.getElementById('trendTooltip');
+  const wrap = document.getElementById('trendWrap');
+
+  const showTrendAt = (clientX) => {
+    const rect = svg.getBoundingClientRect();
+    const relX = ((clientX - rect.left) / rect.width) * W;
+    const ratio = Math.min(Math.max((relX - padL) / plotW, 0), 1);
+    const idx = Math.round(ratio * (ts.length - 1));
+    const row = ts[idx];
+    const cx = xOf(idx);
+
+    hoverLine.setAttribute('x1', cx);
+    hoverLine.setAttribute('x2', cx);
+    hoverLine.setAttribute('visibility', 'visible');
+
+    tooltip.innerHTML = `
+      <div class="tooltip-title">${row.date.slice(0, 7)}</div>
+      ${SERIES_META.map(m => `
+        <div class="tooltip-row">
+          <span style="color:${m.color};">${m.label}</span>
+          <strong>${fmt(row[m.key], m.key === 'dso_days' ? 1 : 2)}${m.suffix}</strong>
+        </div>
+      `).join('')}
+    `;
+    tooltip.style.display = 'block';
+    const wrapRect = wrap.getBoundingClientRect();
+    let leftPx = clientX - wrapRect.left + 14;
+    if (leftPx + 220 > wrapRect.width) leftPx = clientX - wrapRect.left - 220;
+    tooltip.style.left = `${Math.max(leftPx, 8)}px`;
+    tooltip.style.top = '12px';
+  };
+  const hideTrend = () => {
+    hoverLine.setAttribute('visibility', 'hidden');
+    tooltip.style.display = 'none';
+  };
+  overlay.addEventListener('mousemove', (evt) => showTrendAt(evt.clientX));
+  overlay.addEventListener('mouseleave', hideTrend);
+  overlay.addEventListener('touchstart', (evt) => {
+    if (evt.touches && evt.touches[0]) showTrendAt(evt.touches[0].clientX);
+  }, { passive: true });
+  overlay.addEventListener('touchmove', (evt) => {
+    if (evt.touches && evt.touches[0]) showTrendAt(evt.touches[0].clientX);
+  }, { passive: true });
+}
+
+let DEAL_CURRENCY = 'TRY';
+
+function setDealCurrency(cur) {
+  DEAL_CURRENCY = cur;
+  ['TRY', 'USD', 'EUR'].forEach(c => {
+    const btn = document.getElementById('btnCur' + c);
+    if (btn) btn.classList.toggle('active', c === cur);
+  });
+  const rateSlider = document.getElementById('slDealRate');
+  if (rateSlider) {
+    if (cur === 'TRY') {
+      rateSlider.min = 20; rateSlider.max = 75;
+      rateSlider.value = Math.min(Math.max(Math.round(DATA.base_params.base_loan_rate * 2) / 2, 20), 75);
+    } else if (cur === 'USD') {
+      rateSlider.min = 4; rateSlider.max = 20;
+      rateSlider.value = 9.5;
+    } else {
+      rateSlider.min = 4; rateSlider.max = 20;
+      rateSlider.value = 8.5;
+    }
+  }
+  recalcDeal();
+}
+
+function initDealDefaults() {
+  const b = DATA.base_params;
+  const gmVal = Number.isFinite(b.base_gm_pct) ? b.base_gm_pct : 24.0;
+  document.getElementById('slDealGm').value = Math.min(Math.max(Math.round(gmVal * 2) / 2, -20), 65);
+  document.getElementById('slDealRate').value = Math.min(Math.max(Math.round((b.base_loan_rate || 45) * 2) / 2, 20), 75);
+}
+
+function recalcDeal() {
+  const amt = Number(document.getElementById('slDealAmt').value);
+  const gmPct = Number(document.getElementById('slDealGm').value);
+  const stdDays = Number(document.getElementById('slDealStd').value);
+  const reqDays = Number(document.getElementById('slDealReq').value);
+  const upfrontPct = Number(document.getElementById('slDealUpfront')?.value ?? 0);
+  const ratePct = Number(document.getElementById('slDealRate').value);
+  const discPct = Number(document.getElementById('slDealDisc').value);
+
+  const latest = DATA.summary.latest_month_snapshot || { usd_try: 51.0, eur_try: 55.0 };
+  let curInfo = `${fmt(amt, 1)} M₺`;
+  if (DEAL_CURRENCY === 'USD') {
+    const fxAmt = (amt * 1000) / (latest.usd_try || 51.0);
+    curInfo = `${fmt(amt, 1)} M₺ (≈ ${fmt(fxAmt, 1)} bin $)`;
+  } else if (DEAL_CURRENCY === 'EUR') {
+    const fxAmt = (amt * 1000) / (latest.eur_try || 55.0);
+    curInfo = `${fmt(amt, 1)} M₺ (≈ ${fmt(fxAmt, 1)} bin €)`;
+  }
+
+  document.getElementById('valDealAmt').textContent = curInfo;
+  document.getElementById('valDealGm').textContent = `%${fmt(gmPct, 1)}`;
+  document.getElementById('valDealStd').textContent = `${stdDays} gün`;
+  document.getElementById('valDealReq').textContent = `${reqDays} gün`;
+  const upEl = document.getElementById('valDealUpfront');
+  if (upEl) {
+    const effPreview = reqDays * (1.0 - upfrontPct / 100.0);
+    upEl.textContent = upfrontPct === 0 ? `%0 (Efektif: ${reqDays} gün)` : `%${upfrontPct} peşin (Efektif: ${fmt(effPreview, 0)} gün)`;
+  }
+  const rateLabelEl = document.getElementById('lblDealRate');
+  if (rateLabelEl) {
+    rateLabelEl.textContent = DEAL_CURRENCY === 'TRY'
+      ? 'Yıllık TL Ticari Kredi Faizi (Canlı EVDS 3 Bazlı)'
+      : `Yıllık ${DEAL_CURRENCY} Döviz Kredi / Fonlama Maliyeti`;
+  }
+  document.getElementById('valDealRate').textContent = `%${fmt(ratePct, 1)}`;
+  document.getElementById('valDealDisc').textContent = `%${fmt(discPct, 1)}`;
+
+  // Parçalı ödeme sonrası efektif ortalama vade
+  const effectiveDays = reqDays * (1.0 - upfrontPct / 100.0);
+  const extraDays = effectiveDays - stdDays;
+  const extraFinPct = (ratePct / 100.0) * (extraDays / 365.0) * 100.0;
+  const extraFinAmt = amt * (extraFinPct / 100.0);
+  const realNetGmPct = gmPct - extraFinPct;
+
+  // 0 gün tam peşin vs. mevcut parçalı/vadeli teklif karşılaştırması
+  const fullTermRate = (ratePct / 100.0) * (effectiveDays / 365.0);
+  const breakEvenDiscPct = (fullTermRate / (1.0 + fullTermRate)) * 100.0;
+  const cashFinSavingAmt = amt * fullTermRate;
+  const cashDiscCostAmt = amt * (discPct / 100.0);
+  const cashNetBenefitAmt = cashFinSavingAmt - cashDiscCostAmt;
+
+  // Döviz endeksli fatura ise TL vadeliye kıyasla kur/faiz koruma avantajı
+  const tlRefRate = DATA.base_params.base_loan_rate || 48.0;
+  const fxIndexingAdvantageAmt = DEAL_CURRENCY === 'TRY'
+    ? 0
+    : amt * Math.max((tlRefRate - ratePct) / 100.0, 0) * (effectiveDays / 365.0);
+
+  const dealKpis = [
+    {
+      label: 'Ek Vade Finansman Maliyeti',
+      value: `${extraDays >= 0 ? '' : '-'}${fmt(Math.abs(extraFinAmt), 2)} M₺`,
+      delta: `Efektif ${fmt(effectiveDays, 0)}g (${extraDays >= 0 ? '+' : ''}${fmt(extraDays, 0)}g) = ${fmtSigned(-extraFinPct, 1, ' puan')}`,
+      cls: extraDays > 0 ? 'neg' : 'pos'
+    },
+    {
+      label: 'Vade Sonrası Gerçek Marj',
+      value: `%${fmt(realNetGmPct, 1)}`,
+      delta: DEAL_CURRENCY === 'TRY'
+        ? `Liste marjı: %${fmt(gmPct, 1)}`
+        : `${DEAL_CURRENCY} endeksli koruma: +${fmt(fxIndexingAdvantageAmt, 2)} M₺`,
+      cls: realNetGmPct >= 20 ? 'pos' : (realNetGmPct >= 15 ? 'warn' : 'neg')
+    },
+    {
+      label: 'Başabaş Maks. Peşin İskonto',
+      value: `%${fmt(breakEvenDiscPct, 1)}`,
+      delta: `${fmt(effectiveDays, 0)} gün efektif vade için tavan`,
+      cls: 'pos'
+    },
+    {
+      label: 'Tam Peşin Ödeme Net Kazanımı',
+      value: `${fmtSigned(cashNetBenefitAmt, 2, ' M₺')}`,
+      delta: `%${fmt(discPct, 1)} iskonto ile mevcut vadeye kıyasla`,
+      cls: cashNetBenefitAmt >= 0 ? 'pos' : 'neg'
+    }
+  ];
+
+  document.getElementById('dealKpiGrid').innerHTML = dealKpis.map(k => `
+    <div class="deal-kpi">
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value ${k.cls}">${k.value}</div>
+      <div class="kpi-delta">${k.delta}</div>
+    </div>
+  `).join('');
+
+  const splitNote = upfrontPct > 0
+    ? ` (%${upfrontPct} peşinat efektif vadeyi ${reqDays} günden <strong>${fmt(effectiveDays, 0)} güne</strong> düşürüyor)`
+    : '';
+  const fxNote = DEAL_CURRENCY !== 'TRY'
+    ? ` <strong>${DEAL_CURRENCY} endeksli fatura</strong> sayesinde TL vadeliye kıyasla <strong>+${fmt(fxIndexingAdvantageAmt, 2)} M₺</strong> finansman/kur koruması sağlanıyor.`
+    : '';
+
+  const badge = document.getElementById('dealVerdictBadge');
+  const box = document.getElementById('dealVerdictBox');
+  if (discPct > breakEvenDiscPct && effectiveDays > 0) {
+    badge.className = 'pill pill-KRİTİK';
+    badge.textContent = 'İSKONTO FAZLA';
+    box.className = 'verdict-box verdict-bad';
+    box.innerHTML = `<strong>Satış Masası Kararı — İskontoyu Düşürün:</strong> Önerilen <strong>%${fmt(discPct, 1)}</strong> peşin iskonto, ${fmt(effectiveDays, 0)} günlük efektif vadenin <strong>%${fmt(breakEvenDiscPct, 1)}</strong> başabaş tavanını aşıyor. Bu oran şirkete <strong>${fmt(cashNetBenefitAmt, 2)} M₺</strong> net kayıp yazar.${fxNote}`;
+  } else if (realNetGmPct < 15.0) {
+    badge.className = 'pill pill-KRİTİK';
+    badge.textContent = 'MARJ KRİTİK';
+    box.className = 'verdict-box verdict-bad';
+    box.innerHTML = `<strong>Satış Masası Kararı — Fiyat Artışı, Peşinat veya Dövizli Fatura Şart:</strong> Ek ${fmt(extraDays, 0)} gün vade${splitNote} gerçek brüt marjı <strong>%${fmt(realNetGmPct, 1)}</strong> seviyesine eritiyor. Onay için fiyatı en az <strong>+%${fmt(Math.max(extraFinPct, 0), 1)}</strong> artırın, peşinatı yükseltin veya <strong>%${fmt(discPct, 1)}</strong> peşin iskonto teklif ederek <strong>+${fmt(cashNetBenefitAmt, 2)} M₺</strong> kazanın.${fxNote}`;
+  } else if (extraDays > 30) {
+    badge.className = 'pill pill-YÜKSEK';
+    badge.textContent = 'KOŞULLU ONAY';
+    box.className = 'verdict-box verdict-warn';
+    box.innerHTML = `<strong>Satış Masası Kararı — Peşinat / DBS / Döviz Endeksi Önerin:</strong> ${fmt(effectiveDays, 0)} gün efektif vade${splitNote} marjdan <strong>${fmt(extraFinPct, 1)} puan</strong> yiyor. Müşteriyi <strong>%${fmt(discPct, 1)}</strong> peşin iskontoya (tavan %${fmt(breakEvenDiscPct, 1)}) veya %30 peşinatlı parçalı ödemeye ikna edin.${fxNote}`;
+  } else {
+    badge.className = 'pill pill-DÜŞÜK';
+    badge.textContent = 'ONAY';
+    box.className = 'verdict-box verdict-ok';
+    box.innerHTML = `<strong>Satış Masası Kararı — Sağlıklı Teklif:</strong> Vade sonrası gerçek brüt marj <strong>%${fmt(realNetGmPct, 1)}</strong> ile güvenli bölgede${splitNote}.${fxNote} Tam peşin seçenekte <strong>%${fmt(discPct, 1)}</strong> iskonto ile ek <strong>+${fmt(cashNetBenefitAmt, 2)} M₺</strong> nakit avantajı elde edilir.`;
+  }
+}
+
+
+let ACTIVE_SEG_VIEW = 'customer';
+let SEG_EDIT_MODE = false;
+
+const DEFAULT_CUSTOMER_SEGMENTS = [
+  { name: 'A — Büyük Sanayi / OEM Hesaplar', share: 0.44, dsoOff: 16, gmOff: -2.2, passFactor: 0.85, action: 'DBS geçişi + 7–14 gün kur eskalasyonu' },
+  { name: 'B — Orta Ölçekli Üreticiler', share: 0.31, dsoOff: -4, gmOff: 0.8, passFactor: 1.00, action: '%2–3 peşin iskonto & kademeli vade kısaltma' },
+  { name: 'C — Bölgesel Dağıtıcı & KOBİ', share: 0.15, dsoOff: -24, gmOff: 3.4, passFactor: 1.10, action: 'Kredi limiti kontrolü + hızlı tahsilat koruma' },
+  { name: 'İhracat / Döviz Endeksli Müşteriler', share: 0.10, dsoOff: -26, gmOff: 2.6, passFactor: 1.35, action: 'Öncelikli büyüme & doğal FX hedge payını artır' },
+];
+
+const DEFAULT_PRODUCT_SEGMENTS = [
+  { name: 'Temel Solventler & Emtia Kimyasallar', share: 0.36, importShare: 0.85, gmOff: -4.5, dsoOff: 8, action: 'Fiyat revizyonunu haftalığa çek; düşük marjlı vadeyi kısalt' },
+  { name: 'Polimerler & Reçineler', share: 0.30, importShare: 0.75, gmOff: -0.5, dsoOff: 4, action: 'USD/EUR (%60/%40) eskalasyon + %50 forward hedge' },
+  { name: 'Özel Katkılar & Formülasyonlar', share: 0.22, importShare: 0.58, gmOff: 5.5, dsoOff: -10, action: 'Satış ekibi prim ağırlığını bu yüksek marjlı gruba kaydır' },
+  { name: 'Yüzey İşlem & Teknik Kimyasallar', share: 0.12, importShare: 0.48, gmOff: 4.8, dsoOff: -14, action: 'Çapraz satış ve uzun dönemli teknik hizmet sözleşmesi' },
+];
+
+let CUSTOMER_SEGMENTS = DEFAULT_CUSTOMER_SEGMENTS.map(s => ({ ...s }));
+let PRODUCT_SEGMENTS = DEFAULT_PRODUCT_SEGMENTS.map(s => ({ ...s }));
+
+function toggleSegmentEditor() {
+  SEG_EDIT_MODE = !SEG_EDIT_MODE;
+  const btn = document.getElementById('btnSegEdit');
+  if (btn) btn.textContent = SEG_EDIT_MODE ? 'Düzenlemeyi Bitir' : 'Segmentleri Düzenle';
+  recalculate();
+}
+
+function resetSegments() {
+  const prof = getActiveProfile();
+  CUSTOMER_SEGMENTS = prof.customerSegments.map(s => ({ ...s }));
+  PRODUCT_SEGMENTS = prof.productSegments.map(s => ({ ...s }));
+  SEG_EDIT_MODE = false;
+  const btn = document.getElementById('btnSegEdit');
+  if (btn) btn.textContent = 'Segmentleri Düzenle';
+  recalculate();
+}
+
+function updateSegField(kind, idx, field, rawVal) {
+  const val = Number(rawVal);
+  if (isNaN(val)) return;
+  const list = kind === 'customer' ? CUSTOMER_SEGMENTS : PRODUCT_SEGMENTS;
+  if (!list[idx]) return;
+  if (field === 'share') list[idx].share = Math.max(val, 0) / 100.0;
+  else if (field === 'importShare') list[idx].importShare = Math.min(Math.max(val, 0), 100) / 100.0;
+  else list[idx][field] = val;
+  recalculate();
+}
+
+function switchSegmentView(mode) {
+  ACTIVE_SEG_VIEW = mode;
+  document.getElementById('tabCustomer').classList.toggle('active', mode === 'customer');
+  document.getElementById('tabProduct').classList.toggle('active', mode === 'product');
+  const tabComm = document.getElementById('tabCommission');
+  if (tabComm) tabComm.classList.toggle('active', mode === 'commission');
+  const commBar = document.getElementById('commissionControls');
+  if (commBar) commBar.style.display = mode === 'commission' ? 'grid' : 'none';
+  recalculate();
+}
+
+function renderSegments(sim, fx, rate, ppi, pass, dsoCut) {
+  const thead = document.getElementById('segmentTableHead');
+  const tbody = document.getElementById('segmentTableBody');
+  const insight = document.getElementById('segmentInsightBox');
+  if (!thead || !tbody) return;
+
+  const cfo = getCfoParams();
+  const loanRate = Math.max(DATA.base_params.base_loan_rate + rate, 10.0);
+  const monthlyRate = (loanRate / 100.0) / 12.0;
+
+  if (ACTIVE_SEG_VIEW === 'customer') {
+    const totalShare = CUSTOMER_SEGMENTS.reduce((s, x) => s + x.share, 0) || 1.0;
+    thead.innerHTML = `
+      <tr>
+        <th>Müşteri Segmenti</th>
+        <th class="num">Ciro Payı (%)</th>
+        <th class="num">Aylık Ciro (M₺)</th>
+        <th class="num">Simüle Brüt Marj</th>
+        <th class="num">Simüle DSO</th>
+        <th class="num">Bağlı Alacak (M₺)</th>
+        <th class="num">Finansman Sonrası Katkı</th>
+        <th>Önerilen Saha Aksiyonu</th>
+      </tr>`;
+
+    let maxRecSeg = null;
+    let bestNetSeg = null;
+    const rowsHtml = CUSTOMER_SEGMENTS.map((seg, idx) => {
+      const normShare = seg.share / totalShare;
+      const segRev = sim.rev * normShare;
+      const fxDrag = (fx / 100.0) * (1 - seg.passFactor) * 14.0;
+      const segGm = Math.max(Math.min(sim.gmPct + seg.gmOff - fxDrag, 85), -60);
+      const segDso = Math.max(Math.min(sim.dso + seg.dsoOff, 365), 5);
+      const segRec = (segRev / 30.0) * segDso;
+      const segFinCost = segRec * cfo.creditShare * monthlyRate;
+      const segFinPct = (segFinCost / Math.max(segRev, 0.01)) * 100.0;
+      const netContribPct = segGm - segFinPct;
+
+      if (!maxRecSeg || segRec > maxRecSeg.rec) maxRecSeg = { name: seg.name, rec: segRec, dso: segDso };
+      if (!bestNetSeg || netContribPct > bestNetSeg.net) bestNetSeg = { name: seg.name, net: netContribPct };
+
+      const gmCls = segGm >= 24 ? 'heat-good' : (segGm >= 19 ? 'heat-warn' : 'heat-bad');
+      const dsoCls = segDso <= 85 ? 'heat-good' : (segDso <= 105 ? 'heat-warn' : 'heat-bad');
+      const netCls = netContribPct >= 18 ? 'pos' : (netContribPct >= 13 ? 'warn' : 'neg');
+      const shareCell = SEG_EDIT_MODE
+        ? `<input type="number" min="0" max="100" step="1" value="${Math.round(seg.share * 100)}" onchange="updateSegField('customer', ${idx}, 'share', this.value)" style="width:58px;background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:3px 6px;text-align:right;" />`
+        : `%${Math.round(normShare * 100)}`;
+      const gmCell = SEG_EDIT_MODE
+        ? `<input type="number" min="-15" max="15" step="0.5" value="${seg.gmOff}" onchange="updateSegField('customer', ${idx}, 'gmOff', this.value)" style="width:62px;background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:3px 6px;text-align:right;" title="Baz marja göre puan farkı" /> <span style="font-size:0.74rem;color:var(--muted);">(%${fmt(segGm,1)})</span>`
+        : `<span class="heat-cell ${gmCls}">%${fmt(segGm, 1)}</span>`;
+      const dsoCell = SEG_EDIT_MODE
+        ? `<input type="number" min="-50" max="50" step="1" value="${seg.dsoOff}" onchange="updateSegField('customer', ${idx}, 'dsoOff', this.value)" style="width:58px;background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:3px 6px;text-align:right;" title="Baz DSO'ya göre gün farkı" /> <span style="font-size:0.74rem;color:var(--muted);">(${fmt(segDso,0)}g)</span>`
+        : `<span class="heat-cell ${dsoCls}">${fmt(segDso, 1)} gün</span>`;
+      return `
+        <tr>
+          <td style="font-weight:600;">${seg.name}</td>
+          <td class="num">${shareCell}</td>
+          <td class="num">${fmt(segRev, 1)}</td>
+          <td class="num">${gmCell}</td>
+          <td class="num">${dsoCell}</td>
+          <td class="num">${fmt(segRec, 1)}</td>
+          <td class="num ${netCls}" style="font-weight:700;">%${fmt(netContribPct, 1)}</td>
+          <td style="font-size:0.82rem;color:#cbd5e1;">${seg.action}</td>
+        </tr>`;
+    }).join('');
+    tbody.innerHTML = rowsHtml;
+    const normNote = Math.abs(totalShare - 1.0) > 0.005 ? ` <em>(Girilen paylar toplamı %${Math.round(totalShare * 100)}; hesaplamada %100’e normalize edildi.)</em>` : '';
+    insight.innerHTML = `<strong>Saha Önceliği (Müşteri Kırılımı):</strong> En yüksek alacak yükü <strong>${maxRecSeg.name}</strong> segmentinde (<strong>${fmt(maxRecSeg.rec, 1)} M₺</strong> bağlı alacak · <strong>${fmt(maxRecSeg.dso, 1)} gün</strong> DSO). Finansman sonrası en yüksek net katkı <strong>${bestNetSeg.name}</strong> (<strong>%${fmt(bestNetSeg.net, 1)}</strong>) grubundan geliyor.${normNote}`;
+  } else if (ACTIVE_SEG_VIEW === 'product') {
+    const totalShare = PRODUCT_SEGMENTS.reduce((s, x) => s + x.share, 0) || 1.0;
+    thead.innerHTML = `
+      <tr>
+        <th>Ürün Grubu</th>
+        <th class="num">Ciro Payı (%)</th>
+        <th class="num">Aylık Ciro (M₺)</th>
+        <th class="num">İthal Girdi Payı</th>
+        <th class="num">Simüle Brüt Marj</th>
+        <th class="num">Aylık Brüt Kâr (M₺)</th>
+        <th class="num">Finansman Sonrası Katkı</th>
+        <th>Önerilen Ticari Strateji</th>
+      </tr>`;
+
+    let weakestProd = null;
+    let bestProd = null;
+    const rowsHtml = PRODUCT_SEGMENTS.map((seg, idx) => {
+      const normShare = seg.share / totalShare;
+      const segRev = sim.rev * normShare;
+      const fxExtraHit = (seg.importShare - cfo.importShare) * (fx / 100.0) * 65.0;
+      const segGm = Math.max(Math.min(sim.gmPct + seg.gmOff - fxExtraHit, 85), -60);
+      const segGp = segRev * (segGm / 100.0);
+      const segDso = Math.min(Math.max(sim.dso + seg.dsoOff, 5), 365);
+      const segRec = (segRev / 30.0) * segDso;
+      const segFinPct = ((segRec * cfo.creditShare * monthlyRate) / Math.max(segRev, 0.01)) * 100.0;
+      const netContribPct = segGm - segFinPct;
+
+      if (!weakestProd || netContribPct < weakestProd.net) weakestProd = { name: seg.name, net: netContribPct, gm: segGm };
+      if (!bestProd || netContribPct > bestProd.net) bestProd = { name: seg.name, net: netContribPct };
+
+      const gmCls = segGm >= 25 ? 'heat-good' : (segGm >= 19 ? 'heat-warn' : 'heat-bad');
+      const netCls = netContribPct >= 18 ? 'pos' : (netContribPct >= 13 ? 'warn' : 'neg');
+      const shareCell = SEG_EDIT_MODE
+        ? `<input type="number" min="0" max="100" step="1" value="${Math.round(seg.share * 100)}" onchange="updateSegField('product', ${idx}, 'share', this.value)" style="width:58px;background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:3px 6px;text-align:right;" />`
+        : `%${Math.round(normShare * 100)}`;
+      const impCell = SEG_EDIT_MODE
+        ? `<input type="number" min="0" max="100" step="1" value="${Math.round(seg.importShare * 100)}" onchange="updateSegField('product', ${idx}, 'importShare', this.value)" style="width:58px;background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:3px 6px;text-align:right;" />`
+        : `%${Math.round(seg.importShare * 100)}`;
+      return `
+        <tr>
+          <td style="font-weight:600;">${seg.name}</td>
+          <td class="num">${shareCell}</td>
+          <td class="num">${fmt(segRev, 1)}</td>
+          <td class="num">${impCell}</td>
+          <td class="num"><span class="heat-cell ${gmCls}">%${fmt(segGm, 1)}</span></td>
+          <td class="num">${fmt(segGp, 1)}</td>
+          <td class="num ${netCls}" style="font-weight:700;">%${fmt(netContribPct, 1)}</td>
+          <td style="font-size:0.82rem;color:#cbd5e1;">${seg.action}</td>
+        </tr>`;
+    }).join('');
+    tbody.innerHTML = rowsHtml;
+    insight.innerHTML = `<strong>Portföy Önceliği (Ürün Grubu):</strong> Stres altında en kırılgan grup <strong>${weakestProd.name}</strong> (brüt marj <strong>%${fmt(weakestProd.gm, 1)}</strong>, finansman sonrası net katkı <strong>%${fmt(weakestProd.net, 1)}</strong>). En güçlü kârlılık kalkanı <strong>${bestProd.name}</strong> (<strong>%${fmt(bestProd.net, 1)}</strong>) grubunda.`;
+  } else {
+    // Satış Primi & Vade Düzeltmeli Teşvik Simülasyonu
+    const revCommPct = Number(document.getElementById('slRevComm')?.value ?? 1.0);
+    const netCommPct = Number(document.getElementById('slNetComm')?.value ?? 5.5);
+    const lblRevC = document.getElementById('valRevComm');
+    const lblNetC = document.getElementById('valNetComm');
+    if (lblRevC) lblRevC.textContent = `%${fmt(revCommPct, 1)} ciro`;
+    if (lblNetC) lblNetC.textContent = `%${fmt(netCommPct, 1)} net katkı`;
+
+    const totalShare = CUSTOMER_SEGMENTS.reduce((s, x) => s + x.share, 0) || 1.0;
+    thead.innerHTML = `
+      <tr>
+        <th>Müşteri Segmenti</th>
+        <th class="num">Aylık Ciro (M₺)</th>
+        <th class="num">Vade Düzeltmeli Katkı (M₺)</th>
+        <th class="num">Eski Model: Ciro Primi (Bin ₺)</th>
+        <th class="num">Yeni Model: Net Katkı Primi (Bin ₺)</th>
+        <th class="num">Satışçı Primi Farkı</th>
+        <th>Saha Davranış Etkisi</th>
+      </tr>`;
+
+    let totalOldK = 0, totalNewK = 0;
+    const rowsHtml = CUSTOMER_SEGMENTS.map(seg => {
+      const normShare = seg.share / totalShare;
+      const segRev = sim.rev * normShare;
+      const fxDrag = (fx / 100.0) * (1 - seg.passFactor) * 14.0;
+      const segGm = Math.max(Math.min(sim.gmPct + seg.gmOff - fxDrag, 85), -60);
+      const segDso = Math.max(Math.min(sim.dso + seg.dsoOff, 365), 5);
+      const segRec = (segRev / 30.0) * segDso;
+      const segFinCost = segRec * cfo.creditShare * monthlyRate;
+      const netContribAmt = Math.max(segRev * (segGm / 100.0) - segFinCost, 0);
+
+      const oldCommK = segRev * (revCommPct / 100.0) * 1000.0;
+      const newCommK = netContribAmt * (netCommPct / 100.0) * 1000.0;
+      const diffK = newCommK - oldCommK;
+      totalOldK += oldCommK;
+      totalNewK += newCommK;
+
+      const diffCls = diffK >= 0 ? 'pos' : 'neg';
+      const behavior = diffK >= 0
+        ? 'Kısa vade & yüksek marj primi artırıyor'
+        : 'Uzun vade primi törpülüyor — DBS/peşine teşvik';
+      return `
+        <tr>
+          <td style="font-weight:600;">${seg.name}</td>
+          <td class="num">${fmt(segRev, 1)}</td>
+          <td class="num">${fmt(netContribAmt, 2)}</td>
+          <td class="num">${fmt(oldCommK, 0)}</td>
+          <td class="num" style="font-weight:700;">${fmt(newCommK, 0)}</td>
+          <td class="num ${diffCls}" style="font-weight:700;">${fmtSigned(diffK, 0, ' bin ₺')}</td>
+          <td style="font-size:0.82rem;color:#cbd5e1;">${behavior}</td>
+        </tr>`;
+    }).join('');
+    tbody.innerHTML = rowsHtml;
+    const totalDiffK = totalNewK - totalOldK;
+    insight.innerHTML = `<strong>Satış-Finans Prim Hizalaması:</strong> Toplam aylık prim havuzu <strong>${fmt(totalOldK, 0)} bin ₺</strong>’den <strong>${fmt(totalNewK, 0)} bin ₺</strong>’ye (<strong>${fmtSigned(totalDiffK, 0, ' bin ₺')}</strong>) güncellenirken, prim ağırlığı uzun vadeli düşük katkılı hesaplardan hızlı tahsilatlı ve yüksek marjlı segmentlere kayıyor.`;
+  }
+}

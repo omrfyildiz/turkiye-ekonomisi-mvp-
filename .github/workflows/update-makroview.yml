@@ -86,23 +86,18 @@ jobs:
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
         run: python step3_decision_agent.py
 
-      - name: Adım 4 — MakroView dashboard'unu derle ve doğrula
+      - name: Adım 4 — MakroView dashboard'unu derle ve kalite kapısından geçir
         run: |
-          python step4_dashboard_builder.py
-          python - << 'EOF'
-          import re, sys
-          from pathlib import Path
+          python -W error step4_dashboard_builder.py
+          python -W error tests/test_makroview.py
 
-          html = Path("dashboard/index.html").read_text(encoding="utf-8")
-          non_script = re.sub(r"<script\b[^>]*>.*?</script>", "", html, flags=re.S)
-          stray = len(re.findall(r"\{\{|\}\}", non_script))
-          ids = re.findall(r'\bid="([^"]+)"', non_script)
-          dups = [i for i in set(ids) if ids.count(i) > 1]
-          print(f"Dashboard HTML doğrulandı: {len(html)} bayt, stray_braces={stray}, dup_ids={len(dups)}")
-          if len(html) < 50000 or stray != 0 or dups:
-              print(f"::error::Dashboard doğrulama hatası (stray={stray}, dups={dups})")
-              sys.exit(1)
-          EOF
+      - name: Node.js kur ve frontend finansal motor testlerini çalıştır
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Frontend JS kalite kapısı (7 profil, TMS 29, OLS, uç durumlar)
+        run: node tests/test_frontend_js.js
 
       - name: Değişiklik varsa commit ve push et
         run: |

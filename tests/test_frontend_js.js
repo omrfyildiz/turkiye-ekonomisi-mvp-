@@ -1,0 +1,196 @@
+/**
+ * MakroView — Otomatik Frontend Finansal Motor & UI Smoke Testi
+ * Çalıştırma:
+ *   Node.js : node tests/test_frontend_js.js
+ *   macOS   : /System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc tests/test_frontend_js.js
+ */
+
+(function runMakroViewFrontendTests() {
+  const isNode = typeof process !== 'undefined' && process.versions && process.versions.node;
+  const log = isNode ? (...a) => console.log(...a) : (...a) => print(a.join(' '));
+
+  let html = '';
+  if (isNode) {
+    const fs = require('fs');
+    const path = require('path');
+    html = fs.readFileSync(path.resolve(__dirname, '..', 'dashboard', 'index.html'), 'utf8');
+  } else if (typeof read === 'function') {
+    html = read('dashboard/index.html');
+  } else {
+    throw new Error('Desteklenmeyen JS çalışma zamanı (Node.js veya jsc gerekli).');
+  }
+
+  const scriptMatches = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+  if (!scriptMatches.length) throw new Error('dashboard/index.html içinde inline <script> bulunamadı.');
+  const mainJs = scriptMatches.reduce((a, b) => (b[1].length > a[1].length ? b : a))[1];
+
+  const elDefaults = {};
+  for (const m of html.matchAll(/<(input|select)[^>]*\bid="([^"]+)"[^>]*>/g)) {
+    const eid = m[2];
+    const vm = m[0].match(/\bvalue="([^"]*)"/);
+    elDefaults[eid] = vm ? vm[1] : (eid === 'selIndustryProfile' ? 'kimya' : '');
+  }
+
+  const _els = {};
+  function makeEl(id) {
+    return {
+      id,
+      value: elDefaults[id] !== undefined ? elDefaults[id] : '0',
+      checked: false,
+      textContent: '',
+      innerHTML: '',
+      style: { display: '' },
+      className: '',
+      classList: {
+        _set: new Set(),
+        add(c) { this._set.add(c); },
+        remove(c) { this._set.delete(c); },
+        toggle(c, f) {
+          if (f === undefined) {
+            if (this._set.has(c)) this._set.delete(c);
+            else this._set.add(c);
+          } else if (f) this._set.add(c);
+          else this._set.delete(c);
+        },
+        contains(c) { return this._set.has(c); }
+      },
+      addEventListener() {},
+      setAttribute() {},
+      getAttribute() { return ''; },
+      querySelectorAll() { return []; },
+      querySelector() { return makeEl(''); },
+      appendChild() {},
+      focus() {},
+      select() {},
+      scrollIntoView() {},
+    };
+  }
+
+  const _store = {};
+  const sandboxGlobals = {
+    document: {
+      getElementById(id) {
+        if (!_els[id]) _els[id] = makeEl(id);
+        return _els[id];
+      },
+      querySelectorAll() { return []; },
+      querySelector(sel) { return makeEl(sel); },
+      createElement(tag) { return makeEl(tag); },
+      body: makeEl('body'),
+      addEventListener() {},
+    },
+    localStorage: {
+      getItem(k) { return _store[k] ?? null; },
+      setItem(k, v) { _store[k] = String(v); },
+      removeItem(k) { delete _store[k]; },
+    },
+    window: { addEventListener() {}, print() {}, scrollTo() {}, location: { href: 'http://localhost/' } },
+    navigator: { clipboard: { writeText() { return Promise.resolve(); } } },
+    URL: { createObjectURL() { return 'blob:test'; }, revokeObjectURL() {} },
+    Blob: function () {},
+    alert: (m) => log('ALERT:', m),
+    confirm: () => true,
+    prompt: () => 'Test Senaryo',
+  };
+
+  Object.assign(globalThis, sandboxGlobals);
+
+  const testHarness = `
+    function assert(cond, msg) {
+      if (!cond) throw new Error('ASSERT FAILED: ' + msg);
+    }
+    function selectProfile(key) {
+      document.getElementById('selIndustryProfile').value = key;
+      onIndustryProfileChange();
+    }
+
+    // 1. Default state
+    assert(isDefaultCfoParams() === true, 'Açılışta isDefaultCfoParams() true olmalı');
+    assert(ACTIVE_INDUSTRY_KEY === 'kimya', 'Varsayılan sektör kimya olmalı');
+    assert(ACCOUNTING_BASIS === 'nominal', 'Varsayılan muhasebe bazı nominal olmalı');
+
+    // 2. All 7 industry profiles
+    const profiles = Object.keys(INDUSTRY_PROFILES);
+    assert(profiles.length === 7, '7 sektör profili bekleniyordu, bulunan: ' + profiles.length);
+    for (const key of profiles) {
+      selectProfile(key);
+      assert(ACTIVE_INDUSTRY_KEY === key, 'Aktif profil uyuşmazlığı: ' + key);
+      const sim = computeScenario(20, 5, 12, 55, 10, 5);
+      for (const k of ['rev', 'gmPct', 'ebitda', 'ebit', 'dso', 'nwc', 'finCost', 'ocf', 'quarterlyEbtAfterFx']) {
+        assert(isFinite(sim[k]), key + ' profilinde sonlu olmayan metrik: ' + k);
+      }
+      assert(CUSTOMER_SEGMENTS.length >= 3 && PRODUCT_SEGMENTS.length >= 3, key + ' segmentleri eksik');
+    }
+    selectProfile('kimya');
+
+    // 3. TMS 29 / VUK double-counting prevention & PDF report
+    setAccountingBasis('nominal');
+    const simNom = computeScenario(25, 5, 15, 55, 0, 0);
+    setAccountingBasis('tms29_vuk');
+    const simTms = computeScenario(25, 5, 15, 55, 0, 0);
+    assert(simTms.isTms29 === true, 'isTms29 true olmalı');
+    assert(simTms.effPpiPct === 0, 'TMS 29 effPpiPct=0 olmalı');
+    assert(Math.abs(simTms.effFxPct - 10) < 1e-6, 'TMS 29 reel kur şoku 10 olmalı');
+    assert(simTms.gmPct > simNom.gmPct, 'TMS 29 GM, nominal GM üzerinde olmalı');
+    const reportHtml = buildBoardReportHtml();
+    assert(reportHtml.includes('TMS 29 / VUK'), 'PDF raporu TMS 29 etiketi içermeli');
+    assert(reportHtml.includes(getActiveProfile().name), 'PDF raporu sektör adını içermeli');
+
+    // 4. Scenario snapshot save & restore
+    selectProfile('otomotiv');
+    setAccountingBasis('tms29_vuk');
+    const snap = buildScenarioSnapshot('Oto TMS29', { fx: 20, rate: 5, ppi: 10, pass: 60, dsoCut: 5, churn: 2 });
+    SAVED_SCENARIOS.push(snap);
+    renderSavedScenarios();
+    selectProfile('kimya');
+    setAccountingBasis('nominal');
+    loadSavedScenario(snap.id);
+    assert(ACTIVE_INDUSTRY_KEY === 'otomotiv' && ACCOUNTING_BASIS === 'tms29_vuk', 'Senaryo geri yükleme sektör/bazı korumalı');
+
+    // 5. Browser OLS re-estimation under TMS 29
+    const erpRows = DATA.timeseries.slice(-24).map((ts, i) => ({
+      date: ts.date,
+      rev: 120e6 + i * 2e6,
+      cogs: 92e6 + i * 1.5e6,
+      opex: 12e6,
+      vol: 2100 + i * 10,
+      rec: ((120e6 + i * 2e6) / 30) * (85 + (i % 5) * 3),
+      inv: (92e6 / 30) * 45,
+      pay: (92e6 / 30) * 50,
+      gmPct: 23.3 - (i % 4) * 0.6,
+      ebitdaPct: 13.3,
+      dso: 85 + (i % 5) * 3,
+      dio: 45,
+      dpo: 50,
+    }));
+    setAccountingBasis('tms29_vuk');
+    applyParsedErpRows(erpRows, 'test_tms29.xlsx', 'Veri');
+    assert(CUSTOM_OLS_STATUS.mode === 'reestimated' && CUSTOM_OLS_STATUS.n === 24, 'OLS yeniden tahmin başarısız');
+    assert(DATA.base_params.dso_tufe_coef === 0, 'TMS 29 OLS dso_tufe_coef=0 olmalı');
+
+    // 6. Extreme edge cases (GM <= 0%, DSO > 180) + Sales Deal Desk + Segments
+    setAccountingBasis('nominal');
+    for (const tc of [
+      { name: 'GM=0%, DSO=210', gm: 0, dso: 210 },
+      { name: 'GM=-12%, DSO=300', gm: -12, dso: 300 },
+    ]) {
+      DATA.base_params.base_gm_pct = tc.gm;
+      DATA.base_params.base_dso = tc.dso;
+      DATA.base_params.base_cogs = DATA.base_params.base_rev * (1 - tc.gm / 100);
+      const sim = computeScenario(30, 8, 15, 50, 0, 5);
+      for (const k of ['rev', 'gmPct', 'ebitda', 'ebit', 'dso', 'nwc', 'finCost', 'ebt', 'ocf', 'quarterlyEbtAfterFx']) {
+        assert(isFinite(sim[k]), tc.name + ' sonlu olmayan değer: ' + k);
+      }
+      assert(sim.dso > 180, tc.name + ' DSO 180 sınırında kırpılmamalı');
+      assert(sim.gmPct < 0, tc.name + ' stres altında negatif marj korunmalı');
+      for (const mode of ['customer', 'product', 'commission']) switchSegmentView(mode);
+      setDealCurrency('USD');
+      setDealCurrency('TRY');
+      recalcDeal();
+    }
+    return 'ALL FRONTEND JS QUALITY GATES PASSED (7 profiles, TMS 29, OLS, Deal Desk, GM<=0, DSO>180).';
+  `;
+
+  const result = (0, eval)('(function(){\n' + mainJs + '\n' + testHarness + '\n})()');
+  log(result);
+})();

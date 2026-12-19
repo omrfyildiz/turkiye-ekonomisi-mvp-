@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MakroView — B2B Finans &amp; Satış Karar Terminali</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='6' y1='34' x2='34' y2='6' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%232962ff'/%3E%3Cstop offset='100%25' stop-color='%23089981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='40' height='40' rx='10' fill='%23131722'/%3E%3Cpath d='M20 5.5L32.5 12.75V27.25L20 34.5L7.5 27.25V12.75L20 5.5Z' stroke='url(%23g)' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M11.5 24.5L17.2 18.8L21.3 22.3L28.5 14.5' stroke='url(%23g)' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M24 14.5H28.5V19' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
+  <style>
+__MAKROVIEW_STYLES__
+  </style>
+</head>
+<body>
+<div class="tv-ticker-bar">
+  <div class="tv-ticker-inner" id="tvTickerBar"></div>
+</div>
+<div class="container">
+  <header>
+    <div class="brand-row">
+      <div class="brand-mark">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MakroView">
+          <defs>
+            <linearGradient id="mvGrad" x1="6" y1="34" x2="34" y2="6" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#2962ff"/>
+              <stop offset="100%" stop-color="#089981"/>
+            </linearGradient>
+            <linearGradient id="mvBg" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#1b2234"/>
+              <stop offset="100%" stop-color="#0f141e"/>
+            </linearGradient>
+          </defs>
+          <rect width="40" height="40" rx="10" fill="url(#mvBg)"/>
+          <path d="M20 5.5L32.5 12.75V27.25L20 34.5L7.5 27.25V12.75L20 5.5Z" stroke="url(#mvGrad)" stroke-width="2.2" stroke-linejoin="round" fill="rgba(41,98,255,0.08)"/>
+          <path d="M11.5 24.5L17.2 18.8L21.3 22.3L28.5 14.5" stroke="url(#mvGrad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M24 14.5H28.5V19" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="17.2" cy="18.8" r="1.7" fill="#ffffff"/>
+        </svg>
+      </div>
+      <div>
+        <h1>MakroView</h1>
+        <p id="subtitle">B2B Kimya · Makro Stres Testi, Nakit &amp; Teklif Karar Terminali</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="badge" id="dataModeBadge">● EVDS 3 Canlı Veri</div>
+      <button class="print-btn" onclick="document.getElementById('csvFileInput').click()">ERP Excel / CSV Yükle</button>
+      <button class="print-btn" onclick="downloadSampleCsv()">Örnek CSV</button>
+      <button class="print-btn" onclick="printBoardReport()">Kurul Raporu (PDF)</button>
+      <input id="csvFileInput" type="file" accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" style="display:none" onchange="handleCsvUpload(event)" />
+    </div>
+  </header>
+
+  <nav class="tv-nav" aria-label="Modül Gezinme">
+    <div class="tv-main-tabs" role="tablist" aria-label="Ana Sekmeler">
+      <button id="btnTabTerminal" class="tv-main-tab active" role="tab" aria-selected="true" onclick="switchMainTab('terminal')">Terminal</button>
+      <button id="btnTabGuide" class="tv-main-tab tv-main-tab-guide" role="tab" aria-selected="false" onclick="switchMainTab('guide')">Kullanım Rehberi <span class="tv-tab-badge">8 Adım</span></button>
+    </div>
+    <span class="tv-nav-sep" aria-hidden="true">|</span>
+    <a href="#secCfo" onclick="openTerminalSection('secCfo'); return false;">Bilanço &amp; ERP</a>
+    <a href="#secSim" onclick="openTerminalSection('secSim'); return false;">Stres Simülatörü</a>
+    <a href="#secScenarios" onclick="openTerminalSection('secScenarios'); return false;">Senaryo Karşılaştırma</a>
+    <a href="#secCash" onclick="openTerminalSection('secCash'); return false;">12 Ay Nakit &amp; Limit</a>
+    <a href="#secDeal" onclick="openTerminalSection('secDeal'); return false;">Satış Masası</a>
+    <a href="#secSeg" onclick="openTerminalSection('secSeg'); return false;">Segment &amp; Prim</a>
+    <a href="#secTrend" onclick="openTerminalSection('secTrend'); return false;">48 Ay Makro Trend</a>
+    <a href="#secAgent" onclick="openTerminalSection('secAgent'); return false;">CFO Ajanı &amp; Aksiyon</a>
+  </nav>
+
+  <div id="tabViewTerminal">
+  <div class="guide-banner">
+    <span><strong>Terminal Kullanımı:</strong> Hazır stres senaryolarından birini seçin, bilanço parametrelerini uyarlayın veya kendi ERP CSV dosyanızı sürükleyip bırakın; tüm P&amp;L, nakit ve teklif hesapları anlık güncellenir.</span>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <span id="activeScenarioLabel" style="color:var(--accent-soft);font-weight:700;">Aktif: C: Kombine Stres</span>
+      <button class="print-btn" onclick="switchMainTab('guide')">Kullanım Rehberi →</button>
+    </div>
+  </div>
+
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <div class="card" id="secCfo">
+    <h2>
+      <span>Sektör Profili, CFO Bilanço Parametreleri &amp; Kendi ERP Verini Yükle</span>
+      <button class="print-btn" onclick="resetCfoParams()">Varsayılanlara Sıfırla</button>
+    </h2>
+    <div class="profile-basis-bar">
+      <div class="pb-group">
+        <label for="selIndustryProfile">Sektör Profili Şablonu (TCMB EVDS 3 NACE + Varsayılanlar)</label>
+        <select id="selIndustryProfile" class="profile-select" onchange="onIndustryProfileChange()">
+          <option value="kimya">B2B Kimya (NACE C20 — MVP Varsayılan)</option>
+          <option value="genel">Genel Sanayi / B2B (Sektör Bağımsız EVDS)</option>
+          <option value="otomotiv">Otomotiv Yan Sanayi (NACE C29)</option>
+          <option value="tekstil">Tekstil &amp; Hazır Giyim (NACE C13)</option>
+          <option value="gida">Gıda &amp; İçecek (NACE C10)</option>
+          <option value="metal">Metal &amp; Makine (NACE C24 / C28)</option>
+          <option value="toptan">Toptan Ticaret &amp; Dağıtım (Genel EVDS)</option>
+        </select>
+      </div>
+      <div class="pb-group">
+        <label>Muhasebe Bazı (Çifte Enflasyon Sayımı Koruması)</label>
+        <div class="seg-tabs">
+          <button type="button" class="seg-tab active" id="btnBasisNominal" onclick="setAccountingBasis('nominal')">Nominal (Tarihsel TL)</button>
+          <button type="button" class="seg-tab" id="btnBasisTms29" onclick="setAccountingBasis('tms29_vuk')">TMS 29 / VUK Enflasyon Düzeltmeli</button>
+        </div>
+      </div>
+    </div>
+    <div class="tms29-banner" id="tms29NoticeBar">
+      <strong>TMS 29 / VUK Enflasyon Düzeltmesi Aktif:</strong> Tablolarınız halihazırda satın alma gücüne göre endekslenmiş kabul edilir. Çifte enflasyon sayımını (<em>double-counting</em>) engellemek için yerel Yİ-ÜFE / TÜFE şokları SMM ve OPEX’e tekrar eklenmez; kur şoku yalnızca enflasyon üstü <strong>reel kur sapması (Kur − Yİ-ÜFE)</strong> kadar etki eder. Tarayıcı OLS regresyonlarından enflasyon serileri otomatik dışlanır.
+    </div>
+    <div class="cfo-grid-3">
+      <div class="slider-group" style="margin-bottom:0;">
+        <div class="slider-header"><span>İthal Hammadde Payı (% COGS)</span><span id="valImportShare">%72</span></div>
+        <input id="slImportShare" type="range" min="30" max="95" step="1" value="72" oninput="onCfoParamChange()" />
+        <div class="slider-hint">COGS içinde döviz bazlı ithal girdi ağırlığı.</div>
+      </div>
+      <div class="slider-group" style="margin-bottom:0;">
+        <div class="slider-header"><span>NWC Kredi Fonlama Oranı</span><span id="valCreditShare">%55</span></div>
+        <input id="slCreditShare" type="range" min="10" max="90" step="5" value="55" oninput="onCfoParamChange()" />
+        <div class="slider-hint">İşletme sermayesinin ticari krediyle fonlanan kısmı.</div>
+      </div>
+      <div class="slider-group" style="margin-bottom:0;">
+        <div class="slider-header"><span>NWC Şoku Yayılım Süresi</span><span id="valNwcMonths">3 ay</span></div>
+        <input id="slNwcMonths" type="range" min="1" max="6" step="1" value="3" oninput="onCfoParamChange()" />
+        <div class="slider-hint">Artan NWC yükünün nakit akışına bölündüğü ay sayısı.</div>
+      </div>
+      <div class="slider-group" style="margin-bottom:0;">
+        <div class="slider-header"><span>Net Açık Döviz Pozisyonu</span><span id="valOpenFx">5,0 M$</span></div>
+        <input id="slOpenFx" type="range" min="0" max="25" step="0.5" value="5" oninput="onCfoParamChange()" />
+        <div class="slider-hint">Hedge edilmemiş döviz borç/alacak açığının tek seferlik kur farkı etkisi.</div>
+      </div>
+      <div class="slider-group" style="margin-bottom:0;">
+        <div class="slider-header"><span>Aylık Amortisman &amp; İtfa (D&amp;A)</span><span id="valDa">__BASE_DA_TR__ M₺/ay</span></div>
+        <input id="slDa" type="range" min="0" max="20" step="0.5" value="__BASE_DA_MN__" oninput="onCfoParamChange()" />
+        <div class="slider-hint">EBIT ve kurumlar vergisi kalkanı (tax shield) hesabında kullanılır; nakit çıkışı yaratmaz.</div>
+      </div>
+      <div class="slider-group" style="margin-bottom:0;">
+        <div class="slider-header"><span>Mevcut Uzun Vadeli Kredi Faizi</span><span id="valFixedDebtInt">0,0 M₺/ay</span></div>
+        <input id="slFixedDebtInt" type="range" min="0" max="25" step="0.5" value="0" oninput="onCfoParamChange()" />
+        <div class="slider-hint">NWC rotatif kredisi dışındaki mevcut yatırım/taksitli kredilerin aylık faiz gideri.</div>
+      </div>
+      <div class="slider-group" style="margin-bottom:0;">
+        <div class="slider-header"><span>İhracat / Dövizli Satış Payı</span><span id="valExportShare">%15</span></div>
+        <input id="slExportShare" type="range" min="0" max="90" step="5" value="15" oninput="onCfoParamChange()" />
+        <div class="slider-hint">Cironun döviz bazlı (doğal hedge) kısmı; kur şokuna %100 otomatik fiyat uyumu sağlar.</div>
+      </div>
+      <div class="slider-group" style="margin-bottom:0;">
+        <div class="slider-header"><span>Kur Hedge Oranı (Forward/Opsiyon)</span><span id="valFxHedge">%0</span></div>
+        <input id="slFxHedge" type="range" min="0" max="100" step="5" value="0" oninput="onCfoParamChange()" />
+        <div class="slider-hint">Açık FX pozisyonunun korunan oranı (yıllık ~%3,5 net opsiyon/spread taşıma maliyeti dahil).</div>
+      </div>
+    </div>
+    <div class="upload-strip" id="csvDropZone">
+      <div class="upload-status" id="csvUploadStatus"><strong>Tarayıcıdan ERP Excel / CSV Yükle:</strong> Kendi aylık P&amp;L/bilanço <code>.xlsx</code>, <code>.xls</code> veya <code>.csv</code> dosyanızı buraya sürükleyip bırakın. Kolon adları farklıysa otomatik eşleştirici açılır; veriler tarayıcınızdan hiç çıkmaz.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="print-btn" onclick="document.getElementById('csvFileInput').click()">Dosya Seç (.xlsx / .csv)</button>
+        <button class="print-btn" id="btnToggleMapper" style="display:none;" onclick="toggleColMapper()">Kolon Eşleştir</button>
+        <button class="print-btn" onclick="downloadSampleCsv()">Şablon CSV İndir</button>
+      </div>
+    </div>
+    <div class="col-mapper-box no-print" id="colMapperBox">
+      <div class="col-mapper-header">
+        <div>
+          <div class="col-mapper-title" id="colMapperTitle">Kolon Eşleştirme (Logo / Mikro / SAP / Özel Excel)</div>
+          <div style="font-size:0.73rem;color:var(--muted);" id="colMapperSub">Dosyanızdaki kolonları MakroView alanlarıyla eşleştirip uygulayın.</div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.76rem;color:var(--text);cursor:pointer;">
+            <input type="checkbox" id="chkMapperTms29" onchange="setAccountingBasis(this.checked ? 'tms29_vuk' : 'nominal')" /> TMS 29 / VUK Enflasyon Düzeltmeli
+          </label>
+          <button class="print-btn" onclick="applyMappedTable()">Eşleştirmeyi Uygula</button>
+          <button class="print-btn" onclick="closeColMapper()">Kapat</button>
+        </div>
+      </div>
+      <div class="col-mapper-grid" id="colMapperGrid"></div>
+      <div class="col-mapper-preview" id="colMapperPreview"></div>
+    </div>
+    <div class="seg-insight" id="cfoLiveImpactStrip" style="margin-top:12px;"></div>
+  </div>
+
+  <div class="grid-2" id="secSim">
+    <div class="card">
+      <h2>
+        <span>Canlı Stres Testi &amp; Aksiyon Simülatörü</span>
+        <span id="liveSeverityBadge" class="pill pill-KRİTİK">KRİTİK</span>
+      </h2>
+      <div class="preset-row">
+        <button class="preset-btn" data-name="Baz Senaryo" onclick="applyPreset(0, 0, 0, 55, 0, this)">Baz Senaryo</button>
+        <button class="preset-btn" data-name="A: Kur Şoku (+%20)" onclick="applyPreset(20, 0, 5.5, 55, 0, this)">A: Kur Şoku (+%20)</button>
+        <button class="preset-btn" data-name="B: Faiz Sıkılaşması (+10 puan)" onclick="applyPreset(0, 10, 0, 55, 0, this)">B: Faiz (+10 puan)</button>
+        <button class="preset-btn active" data-name="C: Kombine Stres" onclick="applyPreset(20, 10, 6.5, 55, 0, this)">C: Kombine Stres</button>
+        <button class="preset-btn" data-name="C + Aksiyon Paketi" onclick="applyPreset(20, 10, 6.5, 75, -15, this)">C + Aksiyon Paketi</button>
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-header"><span>Sepet Kur Şoku (USD/EUR)</span><span id="valFx">+20%</span></div>
+        <input id="slFx" type="range" min="-10" max="40" step="1" value="20" oninput="onManualSlider()" />
+        <div class="slider-hint">İthal hammadde (<span id="hintImportSharePct">%72</span> COGS) kura anlık duyarlıdır; satış fiyatı sözleşme geçişkenliği oranında yansır.</div>
+      </div>
+      <div class="slider-group">
+        <div class="slider-header"><span>Ticari Kredi Faiz Şoku</span><span id="valRate">+10 puan</span></div>
+        <input id="slRate" type="range" min="-10" max="20" step="1" value="10" oninput="onManualSlider()" />
+        <div class="slider-hint">Faiz artışı 1 ay gecikmeli olarak tahsilat vadesini (DSO) ve kredi maliyetini yükseltir.</div>
+      </div>
+      <div class="slider-group">
+        <div class="slider-header"><span>Yİ-ÜFE / Yerel Maliyet Şoku</span><span id="valPpi">+6.5%</span></div>
+        <input id="slPpi" type="range" min="0" max="15" step="0.5" value="6.5" oninput="onManualSlider()" />
+        <div class="slider-hint">Yerli enerji, lojistik ve OPEX giderlerini doğrudan etkiler.</div>
+      </div>
+
+      <div class="divider"></div>
+      <div style="font-size:0.78rem;color:var(--green);font-weight:700;margin-bottom:10px;text-transform:uppercase;">Yönetici Karşı Aksiyon Kaldıraçları</div>
+
+      <div class="slider-group">
+        <div class="slider-header"><span>B2B Sözleşme Kur Geçişkenliği (Baz: %55)</span><span id="valPass">%55</span></div>
+        <input id="slPass" type="range" min="55" max="85" step="5" value="55" oninput="onManualSlider()" />
+        <div class="slider-hint">Haftalık/döviz endeksli fiyatlamayla kur şokunun satış fiyatına yansıma oranı.</div>
+      </div>
+      <div class="slider-group">
+        <div class="slider-header"><span>DSO Vade İyileştirme Hedefi (DBS / İskonto)</span><span id="valDsoCut">0 gün</span></div>
+        <input id="slDsoCut" type="range" min="-25" max="0" step="1" value="0" oninput="onManualSlider()" />
+        <div class="slider-hint">DBS ve erken ödeme iskontosuyla ortalama tahsilat süresinde hedeflenen kısalma.</div>
+      </div>
+      <div class="slider-group">
+        <div class="slider-header"><span>Fiyat / Vade Sıkılaştırması Hacim Kaybı (Churn)</span><span id="valChurn">%0</span></div>
+        <input id="slChurn" type="range" min="0" max="25" step="1" value="0" oninput="onManualSlider()" />
+        <div class="slider-hint">Daha sık fiyat revizyonu veya kısa vade nedeniyle olası müşteri / tonaj kaybı hassasiyeti.</div>
+      </div>
+
+      <div class="action-impact-box" id="actionImpactBox"></div>
+      <div class="save-bar">
+        <input id="scenarioNameInput" class="save-input" type="text" maxlength="60" placeholder="Senaryo adı (örn. Q1 Yönetim Kurulu Planı)" />
+        <button class="preset-btn active" onclick="saveCurrentScenario()">Senaryoyu Kaydet</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>Aylık P&amp;L ve Nakit Akışı Simülasyon Çıktısı (Milyon TL)</span>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span style="font-size:0.78rem;color:var(--muted);font-weight:500;">Fark = Simülasyon − Baz</span>
+          <button class="print-btn" onclick="exportCurrentSimCsv()">Simülasyonu CSV İndir</button>
+        </div>
+      </h2>
+      <div class="table-scroll">
+        <table class="sim-table">
+          <thead>
+            <tr>
+              <th>Metrik</th>
+              <th class="num">Baz Senaryo</th>
+              <th class="num">Simülasyon</th>
+              <th class="num">Baz’a Göre Fark</th>
+            </tr>
+          </thead>
+          <tbody id="simTableBody"></tbody>
+        </table>
+      </div>
+      <div class="chart-wrap" style="margin-top:16px;">
+        <svg id="barChart" class="chart-svg-bar" width="100%" height="190" viewBox="0 0 640 190"></svg>
+      </div>
+      <div class="mobile-scroll-hint">← Tablo ve grafiği yatay kaydırabilirsiniz →</div>
+      <div style="display:flex;gap:16px;font-size:0.76rem;color:var(--muted);margin-top:6px;">
+        <span><span class="legend-dot" style="background:#434651"></span> Baz Senaryo</span>
+        <span><span class="legend-dot" style="background:#089981"></span> Simülasyon (Pozitif)</span>
+        <span><span class="legend-dot" style="background:#f23645"></span> Simülasyon (Negatif)</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="secScenarios">
+    <h2>
+      <span>Kaydedilmiş Senaryolar — Yan Yana Karşılaştırma &amp; Excel (CSV) Dışa Aktarım</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="print-btn" onclick="seedDefaultScenarios()">Hazır 3 Senaryoyu Ekle</button>
+        <button class="print-btn" onclick="exportComparisonCsv()">Karşılaştırmayı Excel (CSV) İndir</button>
+        <button class="print-btn" onclick="clearSavedScenarios()">Listeyi Temizle</button>
+      </div>
+    </h2>
+    <div id="savedScenariosContainer"></div>
+    <div class="seg-insight" id="savedScenariosInsight" style="display:none;"></div>
+  </div>
+
+  <div class="card" id="secCash">
+    <h2>
+      <span>12 Aylık Kümülatif Nakit Akışı Projeksiyonu &amp; Banka Kredi Limiti Kontrolü</span>
+      <span id="creditLimitPill" class="pill pill-DÜŞÜK">LİMİT GÜVENLİ</span>
+    </h2>
+    <div class="cfo-grid-3" style="margin-bottom: 14px;">
+      <div class="slider-group" style="margin-bottom:0;">
+        <div class="slider-header"><span>Mevcut Banka Kredi Limiti</span><span id="valCreditLimit">450 M₺</span></div>
+        <input id="slCreditLimit" type="range" min="100" max="1200" step="25" value="450" oninput="recalculate()" />
+        <div class="slider-hint">Toplam rotatif + DBS + spot ticari kredi tavanı.</div>
+      </div>
+      <div class="slider-group" style="margin-bottom:0;">
+        <div class="slider-header"><span>Başlangıç Nakit Rezervi</span><span id="valInitCash">50 M₺</span></div>
+        <input id="slInitCash" type="range" min="0" max="300" step="5" value="50" oninput="recalculate()" />
+        <div class="slider-hint">Dönem başı serbest nakit ve likit mevduat.</div>
+      </div>
+      <div class="slider-group" style="margin-bottom:0;">
+        <div class="slider-header"><span>Aylık Kredi Anapara İtfası</span><span id="valDebtRepay">8 M₺/ay</span></div>
+        <input id="slDebtRepay" type="range" min="0" max="50" step="1" value="8" oninput="recalculate()" />
+        <div class="slider-hint">Mevcut taksitli kredilerin aylık anapara ödemesi.</div>
+      </div>
+    </div>
+    <div class="kpi-grid-4" id="cashProjKpis" style="margin-bottom: 14px;"></div>
+    <div class="chart-wrap">
+      <svg id="cashProjChart" class="chart-svg-wide" width="100%" height="240" viewBox="0 0 1160 240"></svg>
+    </div>
+    <div class="mobile-scroll-hint">← 12 aylık grafiği yatay kaydırabilirsiniz →</div>
+    <div style="display:flex;gap:16px;font-size:0.76rem;color:var(--muted);margin:6px 0 12px 0;flex-wrap:wrap;">
+      <span><span class="legend-dot" style="background:#2962ff"></span> Toplam Kredi İhtiyacı (Limit İçi)</span>
+      <span><span class="legend-dot" style="background:#f23645"></span> Kredi Limiti Aşımı</span>
+      <span><span class="legend-dot" style="background:#089981"></span> Kümülatif Nakit Bakiyesi (M₺)</span>
+    </div>
+    <div class="verdict-box verdict-ok" id="cashProjAlert"></div>
+  </div>
+
+  <div class="card" id="secDeal">
+    <h2>
+      <span>Satış Masası — Münferit Teklif, Parçalı Ödeme &amp; Dövizli Vade Hesaplayıcısı</span>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div class="seg-tabs">
+          <button class="seg-tab active" id="btnCurTRY" onclick="setDealCurrency('TRY')">TL Fatura</button>
+          <button class="seg-tab" id="btnCurUSD" onclick="setDealCurrency('USD')">USD Endeksli</button>
+          <button class="seg-tab" id="btnCurEUR" onclick="setDealCurrency('EUR')">EUR Endeksli</button>
+        </div>
+        <span id="dealVerdictBadge" class="pill pill-DÜŞÜK">ONAY</span>
+      </div>
+    </h2>
+    <div class="deal-grid">
+      <div>
+        <div class="slider-group">
+          <div class="slider-header"><span>Teklif Tutarı (Milyon TL Karşılığı)</span><span id="valDealAmt">10,0 M₺</span></div>
+          <input id="slDealAmt" type="range" min="1" max="50" step="0.5" value="10" oninput="recalcDeal()" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-header"><span>Liste Brüt Kâr Marjı (%)</span><span id="valDealGm">%24,7</span></div>
+          <input id="slDealGm" type="range" min="-20" max="65" step="0.5" value="24.7" oninput="recalcDeal()" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-header"><span>Standart / Hedef Vade (Gün)</span><span id="valDealStd">60 gün</span></div>
+          <input id="slDealStd" type="range" min="0" max="180" step="5" value="60" oninput="recalcDeal()" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-header"><span>Kalan Tutarın Vadesi (Gün)</span><span id="valDealReq">120 gün</span></div>
+          <input id="slDealReq" type="range" min="0" max="240" step="5" value="120" oninput="recalcDeal()" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-header"><span>Parçalı Ödeme — Peşinat Oranı (%)</span><span id="valDealUpfront">%0 (Efektif: 120 gün)</span></div>
+          <input id="slDealUpfront" type="range" min="0" max="80" step="5" value="0" oninput="recalcDeal()" />
+          <div class="slider-hint">Örn. %30 peşin + %70 120 gün çek = 84 gün efektif vade.</div>
+        </div>
+        <div class="slider-group">
+          <div class="slider-header"><span id="lblDealRate">Yıllık TL Ticari Kredi Faizi (Canlı EVDS 3 Bazlı)</span><span id="valDealRate">%48,0</span></div>
+          <input id="slDealRate" type="range" min="20" max="75" step="0.5" value="48" oninput="recalcDeal()" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-header"><span>Önerilen Tam Peşin Ödeme İskontosu</span><span id="valDealDisc">%3,0</span></div>
+          <input id="slDealDisc" type="range" min="0" max="15" step="0.5" value="3" oninput="recalcDeal()" />
+          <div class="slider-hint">Müşteri mevcut vadeli/parçalı teklif yerine %100 peşin öderse uygulanacak iskonto.</div>
+        </div>
+      </div>
+      <div>
+        <div class="deal-kpi-grid" id="dealKpiGrid"></div>
+        <div class="verdict-box verdict-ok" id="dealVerdictBox"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="secSeg">
+    <h2>
+      <span>Müşteri &amp; Ürün Grubu Kırılımı — Canlı Marj, DSO &amp; Satış Primi Simülasyonu</span>
+      <div class="seg-tabs">
+        <button class="seg-tab active" id="tabCustomer" onclick="switchSegmentView('customer')">A/B/C Müşteri Segmentleri</button>
+        <button class="seg-tab" id="tabProduct" onclick="switchSegmentView('product')">Ürün Grupları</button>
+        <button class="seg-tab" id="tabCommission" onclick="switchSegmentView('commission')">Satış Primi &amp; Teşvik</button>
+        <button class="print-btn" id="btnSegEdit" onclick="toggleSegmentEditor()">Segmentleri Düzenle</button>
+        <button class="print-btn" onclick="resetSegments()">Varsayılana Dön</button>
+      </div>
+    </h2>
+    <div id="commissionControls" class="cfo-grid-2" style="display:none; margin-bottom: 14px;">
+      <div class="slider-group" style="margin-bottom:0;">
+        <div class="slider-header"><span>Eski Model — Ciro Bazlı Prim Oranı</span><span id="valRevComm">%1,0 ciro</span></div>
+        <input id="slRevComm" type="range" min="0.2" max="3.0" step="0.1" value="1.0" oninput="recalculate()" />
+        <div class="slider-hint">Vade ve kârlılıktan bağımsız fatura tutarı üzerinden ödenen prim.</div>
+      </div>
+      <div class="slider-group" style="margin-bottom:0;">
+        <div class="slider-header"><span>Yeni Model — Vade Düzeltmeli Net Katkı Primi</span><span id="valNetComm">%5,5 net katkı</span></div>
+        <input id="slNetComm" type="range" min="1.0" max="12.0" step="0.5" value="5.5" oninput="recalculate()" />
+        <div class="slider-hint">Brüt kârdan vade finansman maliyeti düşüldükten sonra kalan net katkı üzerinden prim.</div>
+      </div>
+    </div>
+    <div class="table-scroll">
+      <table class="sim-table">
+        <thead id="segmentTableHead"></thead>
+        <tbody id="segmentTableBody"></tbody>
+      </table>
+    </div>
+    <div class="mobile-scroll-hint">← Segment tablosunu yatay kaydırabilirsiniz →</div>
+    <div class="seg-insight" id="segmentInsightBox"></div>
+  </div>
+
+  <div class="card" id="secTrend">
+    <h2>
+      <span>48 Aylık Canlı EVDS 3 Makro &amp; B2B Kimya Trendi (2023–2026)</span>
+      <span style="font-size:0.76rem;color:var(--muted);font-weight:500;">Aylık detaylar için dokunun veya gezinin · serileri tıklayarak açıp kapatın</span>
+    </h2>
+    <div class="chart-wrap" id="trendWrap">
+      <div class="tooltip" id="trendTooltip"></div>
+      <svg id="trendChart" class="chart-svg-wide" width="100%" height="270" viewBox="0 0 1200 270"></svg>
+    </div>
+    <div class="mobile-scroll-hint">← 48 aylık grafiği yatay kaydırabilir veya aylara dokunabilirsiniz →</div>
+    <div class="legend" id="trendLegend"></div>
+  </div>
+
+  <div class="card" id="secAgent">
+    <h2>
+      <span>Adım 3 Karar Ajanı — Canlı CFO Değerlendirmesi &amp; 30-60-90 Gün Aksiyon Planı</span>
+      <span id="agentModePill" class="pill pill-ORTA">Canlı AI · Varsayılan Şirket</span>
+    </h2>
+    <div class="summary-box" id="agentSummaryBox"></div>
+    <div class="table-scroll">
+      <table class="sim-table">
+        <thead>
+          <tr>
+            <th>Dönem</th>
+            <th>Öncelik</th>
+            <th>Sorumlu</th>
+            <th>Aksiyon</th>
+            <th>Beklenen Nicel Etki</th>
+          </tr>
+        </thead>
+        <tbody id="actionPlanBody"></tbody>
+      </table>
+    </div>
+    <div class="mobile-scroll-hint">← Aksiyon tablosunu yatay kaydırabilirsiniz →</div>
+    <div class="seg-insight" id="methodologyNote" style="margin-top:14px;"></div>
+  </div>
+  </div>
+  <div id="tabViewGuide" style="display:none;"></div>
+</div>
+<div id="boardPrintReport" aria-hidden="true"></div>
+
+<script>
+const DATA = __MAKROVIEW_DATA__;
+
+__MAKROVIEW_SCRIPTS__
+</script>
+</body>
+</html>

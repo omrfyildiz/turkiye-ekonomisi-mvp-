@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MakroView — B2B Kimya Finans &amp; Satış Karar Terminali</title>
+  <title>MakroView — B2B Finans &amp; Satış Karar Terminali</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='6' y1='34' x2='34' y2='6' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%232962ff'/%3E%3Cstop offset='100%25' stop-color='%23089981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='40' height='40' rx='10' fill='%23131722'/%3E%3Cpath d='M20 5.5L32.5 12.75V27.25L20 34.5L7.5 27.25V12.75L20 5.5Z' stroke='url(%23g)' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M11.5 24.5L17.2 18.8L21.3 22.3L28.5 14.5' stroke='url(%23g)' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M24 14.5H28.5V19' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
   <style>
@@ -475,6 +475,7 @@
       .bp-page-break { page-break-before: always; break-before: page; }
       .bp-footer { margin-top: 12px; padding-top: 8px; border-top: 1px solid #cbd5e1; font-size: 9px; color: #64748b; line-height: 1.45; }
     }
+
   </style>
 </head>
 <body>
@@ -909,6 +910,7 @@
 <script>
 const DATA = {"summary": {"data_mode": "evds3_live", "company_data_source": "erp_file:sample_b2b_kimya_erp.xlsx", "note": "TCMB EVDS 3 canlı serileri çekildi: usd_try, eur_try, policy_rate, commercial_loan_rate, tufe_index, yi_ufe_index, yi_ufe_chem_index, kko_rate, rkge_index, sue_total_index, sue_chem_index", "rows": 48, "columns": 45, "date_range": {"start": "2023-01-01", "end": "2026-12-01"}, "kpi_averages_48m": {"avg_monthly_revenue_mn_try": 144.15, "avg_gross_margin_pct": 23.36, "avg_ebitda_margin_pct": 8.16, "avg_dso_days": 100.3, "avg_ccc_days": 100.5}, "live_series": ["usd_try", "eur_try", "policy_rate", "commercial_loan_rate", "tufe_index", "yi_ufe_index", "yi_ufe_chem_index", "kko_rate", "rkge_index", "sue_total_index", "sue_chem_index"], "latest_month_snapshot": {"date": "2026-12-01", "usd_try": 51.06878667, "eur_try": 55.2245, "policy_rate_pct": 38.985, "yi_ufe_yoy_pct": 27.05, "yi_ufe_chem_yoy_pct": 35.74, "kko_rate": 74.1, "rkge_index": 101.3, "sue_total_index": 110.2189093, "sue_chem_index": 103.50554503, "revenue_mn_try": 194.75, "gross_margin_pct": 24.84, "ebitda_margin_pct": 9.19, "dso_days": 103.9}, "output_csv": "/home/runner/work/turkiye-ekonomisi-mvp-/turkiye-ekonomisi-mvp-/data/processed/b2b_kimya_master_48m.csv"}, "base_params": {"base_rev": 190.1312, "base_cogs": 143.1396, "base_opex": 30.0059, "base_da": 4.0, "base_gm_pct": 24.71, "base_dso": 103.1, "base_dio": 48.4, "base_dpo": 46.9, "base_loan_rate": 60.41, "base_vol": 1471.3, "dso_rate_coef": 0.7591, "dso_tufe_coef": 0.0, "dso_fx_coef": 0.0, "vol_rate_coef": 0.0}, "stress": {"engine_used": "statsmodels_ols_hac", "dataset_rows": 48, "date_range": {"start": "2023-01-01", "end": "2026-12-01"}, "econometric_models": {"gross_margin_model": {"target": "gross_margin_pct", "features": ["fx_basket_mom_pct", "fx_basket_mom_lag1", "yi_ufe_chem_mom_pct", "commercial_loan_rate"], "n_obs": 48, "engine": "statsmodels_ols_hac", "hac_maxlags": 3, "durbin_watson": 1.876, "significance_alpha": 0.1, "r_squared": 0.4256, "adj_r_squared": 0.3721, "coefficients": {"const": 30.5775, "fx_basket_mom_pct": -0.0348, "fx_basket_mom_lag1": 0.166, "yi_ufe_chem_mom_pct": -0.4225, "commercial_loan_rate": -0.1064}, "significant_coefficients": {"const": 30.5775, "fx_basket_mom_pct": 0.0, "fx_basket_mom_lag1": 0.166, "yi_ufe_chem_mom_pct": -0.4225, "commercial_loan_rate": -0.1064}, "filtered_out_features": ["fx_basket_mom_pct"], "std_errors": {"const": 1.2531, "fx_basket_mom_pct": 0.0622, "fx_basket_mom_lag1": 0.0523, "yi_ufe_chem_mom_pct": 0.1512, "commercial_loan_rate": 0.0216}, "t_stats": {"const": 24.401, "fx_basket_mom_pct": -0.561, "fx_basket_mom_lag1": 3.172, "yi_ufe_chem_mom_pct": -2.795, "commercial_loan_rate": -4.933}, "p_values": {"const": 0.0, "fx_basket_mom_pct": 0.578, "fx_basket_mom_lag1": 0.0028, "yi_ufe_chem_mom_pct": 0.0077, "commercial_loan_rate": 0.0}}, "dso_model": {"target": "dso_days", "features": ["commercial_loan_rate_lag1", "tufe_mom_pct", "fx_basket_mom_pct"], "n_obs": 48, "engine": "statsmodels_ols_hac", "hac_maxlags": 3, "durbin_watson": 1.693, "significance_alpha": 0.1, "r_squared": 0.9293, "adj_r_squared": 0.9245, "coefficients": {"const": 54.9575, "commercial_loan_rate_lag1": 0.7591, "tufe_mom_pct": -0.2934, "fx_basket_mom_pct": 0.1263}, "significant_coefficients": {"const": 54.9575, "commercial_loan_rate_lag1": 0.7591, "tufe_mom_pct": 0.0, "fx_basket_mom_pct": 0.0}, "filtered_out_features": ["tufe_mom_pct", "fx_basket_mom_pct"], "std_errors": {"const": 1.8818, "commercial_loan_rate_lag1": 0.0291, "tufe_mom_pct": 0.251, "fx_basket_mom_pct": 0.1535}, "t_stats": {"const": 29.205, "commercial_loan_rate_lag1": 26.067, "tufe_mom_pct": -1.169, "fx_basket_mom_pct": 0.823}, "p_values": {"const": 0.0, "commercial_loan_rate_lag1": 0.0, "tufe_mom_pct": 0.2487, "fx_basket_mom_pct": 0.4151}}, "dso_first_diff_check": {"target": "dso_diff", "features": ["loan_rate_lag1_diff", "fx_mom_diff"], "n_obs": 47, "engine": "statsmodels_ols_hac", "hac_maxlags": 3, "durbin_watson": 2.977, "significance_alpha": 0.1, "r_squared": 0.3548, "adj_r_squared": 0.3255, "coefficients": {"const": 0.1509, "loan_rate_lag1_diff": 0.7684, "fx_mom_diff": 0.0968}, "significant_coefficients": {"const": 0.1509, "loan_rate_lag1_diff": 0.7684, "fx_mom_diff": 0.0}, "filtered_out_features": ["fx_mom_diff"], "std_errors": {"const": 0.2979, "loan_rate_lag1_diff": 0.1063, "fx_mom_diff": 0.2218}, "t_stats": {"const": 0.507, "loan_rate_lag1_diff": 7.227, "fx_mom_diff": 0.436}, "p_values": {"const": 0.6149, "loan_rate_lag1_diff": 0.0, "fx_mom_diff": 0.6647}}, "sales_volume_model": {"target": "sales_volume_ton", "features": ["commercial_loan_rate_lag1", "sue_chem_index", "kko_rate", "rkge_index"], "n_obs": 48, "engine": "statsmodels_ols_hac", "hac_maxlags": 3, "durbin_watson": 0.651, "significance_alpha": 0.1, "r_squared": 0.1524, "adj_r_squared": 0.0736, "coefficients": {"const": 5631.8554, "commercial_loan_rate_lag1": -2.4258, "sue_chem_index": -3.455, "kko_rate": -35.9703, "rkge_index": -8.712}, "significant_coefficients": {"const": 5631.8554, "commercial_loan_rate_lag1": 0.0, "sue_chem_index": 0.0, "kko_rate": -35.9703, "rkge_index": 0.0}, "filtered_out_features": ["commercial_loan_rate_lag1", "sue_chem_index", "rkge_index"], "std_errors": {"const": 1980.0655, "commercial_loan_rate_lag1": 2.6666, "sue_chem_index": 8.1148, "kko_rate": 20.0084, "rkge_index": 13.668}, "t_stats": {"const": 2.844, "commercial_loan_rate_lag1": -0.91, "sue_chem_index": -0.426, "kko_rate": -1.798, "rkge_index": -0.637}, "p_values": {"const": 0.0068, "commercial_loan_rate_lag1": 0.3681, "sue_chem_index": 0.6724, "kko_rate": 0.0792, "rkge_index": 0.5272}}}, "stress_test_scenarios": [{"scenario_id": "baseline", "scenario_name": "Baz Senaryo (Son 3 Ay Ort.)", "description": "Mevcut makro koşulların devam ettiği referans durum.", "monthly_revenue_mn_try": 190.13, "monthly_cogs_mn_try": 143.14, "gross_margin_pct": 24.72, "econ_predicted_gm_pct": 24.71, "monthly_ebitda_mn_try": 16.99, "monthly_da_mn_try": 3.8, "monthly_ebit_mn_try": 13.18, "ebitda_margin_pct": 8.93, "ebitda_delta_vs_base_mn_try": 0.0, "dso_days": 103.1, "ccc_days": 104.6, "nwc_mn_try": 660.36, "nwc_delta_vs_base_mn_try": 0.0, "monthly_financing_cost_mn_try": 18.28, "monthly_ebt_mn_try": -5.1, "monthly_ocf_mn_try": -1.3, "ocf_delta_vs_base_mn_try": 0.0, "fx_balance_onetime_mn_try": -0.0, "quarterly_ebt_after_fx_mn_try": -15.3}, {"scenario_id": "scenario_a_fx_shock", "scenario_name": "Senaryo A: Kur Şoku (+%20)", "description": "USD/TRY ve EUR/TRY sepet kurunda ani %20 yükseliş ve ithal hammadde maliyet sıçraması.", "monthly_revenue_mn_try": 212.61, "monthly_cogs_mn_try": 165.96, "gross_margin_pct": 21.94, "econ_predicted_gm_pct": 22.39, "monthly_ebitda_mn_try": 15.29, "monthly_da_mn_try": 3.8, "monthly_ebit_mn_try": 11.49, "ebitda_margin_pct": 7.19, "ebitda_delta_vs_base_mn_try": -1.69, "dso_days": 103.1, "ccc_days": 107.0, "nwc_mn_try": 752.02, "nwc_delta_vs_base_mn_try": 91.66, "monthly_financing_cost_mn_try": 20.82, "monthly_ebt_mn_try": -9.33, "monthly_ocf_mn_try": -36.08, "ocf_delta_vs_base_mn_try": -34.78, "fx_balance_onetime_mn_try": -51.07, "quarterly_ebt_after_fx_mn_try": -79.06}, {"scenario_id": "scenario_b_rate_tightening", "scenario_name": "Senaryo B: Faiz & Likidite Sıkılaşması (+10 puan)", "description": "Ticari kredi faizlerinde +1000 bps artış, DSO uzaması ve finansman maliyeti baskısı.", "monthly_revenue_mn_try": 190.13, "monthly_cogs_mn_try": 143.14, "gross_margin_pct": 24.72, "econ_predicted_gm_pct": 23.65, "monthly_ebitda_mn_try": 16.99, "monthly_da_mn_try": 3.8, "monthly_ebit_mn_try": 13.18, "ebitda_margin_pct": 8.93, "ebitda_delta_vs_base_mn_try": 0.0, "dso_days": 110.7, "ccc_days": 113.2, "nwc_mn_try": 713.24, "nwc_delta_vs_base_mn_try": 52.88, "monthly_financing_cost_mn_try": 23.02, "monthly_ebt_mn_try": -9.83, "monthly_ocf_mn_try": -23.66, "ocf_delta_vs_base_mn_try": -22.36, "fx_balance_onetime_mn_try": -0.0, "quarterly_ebt_after_fx_mn_try": -29.5}, {"scenario_id": "scenario_c_combined_stress", "scenario_name": "Senaryo C: Kombine Stres (Kur +%20 & Faiz +10 puan)", "description": "Yüksek kur sıçraması, enflasyonist maliyet artışı ve sıkı finansal koşulların bileşik etkisi.", "monthly_revenue_mn_try": 212.9, "monthly_cogs_mn_try": 166.36, "gross_margin_pct": 21.86, "econ_predicted_gm_pct": 20.9, "monthly_ebitda_mn_try": 14.88, "monthly_da_mn_try": 3.8, "monthly_ebit_mn_try": 11.08, "ebitda_margin_pct": 6.99, "ebitda_delta_vs_base_mn_try": -2.11, "dso_days": 110.7, "ccc_days": 115.6, "nwc_mn_try": 812.47, "nwc_delta_vs_base_mn_try": 152.11, "monthly_financing_cost_mn_try": 26.22, "monthly_ebt_mn_try": -15.14, "monthly_ocf_mn_try": -62.04, "ocf_delta_vs_base_mn_try": -60.74, "fx_balance_onetime_mn_try": -51.07, "quarterly_ebt_after_fx_mn_try": -96.49}], "outputs": {"comparison_csv": "/home/runner/work/turkiye-ekonomisi-mvp-/turkiye-ekonomisi-mvp-/data/processed/stress_test_comparison.csv", "results_json": "/home/runner/work/turkiye-ekonomisi-mvp-/turkiye-ekonomisi-mvp-/data/processed/econometric_stress_results.json"}}, "agent": {"orchestrator": "builtin_state_machine", "cfo_commentary_mode": "deterministic_cfo_fallback", "executive_summary": "Baz senaryoda aylık 16.99 M TL FAVÖK üretilmesine karşın 18.28 M TL tutarındaki işletme sermayesi finansman maliyeti nakit akışını hafif negatifte (-1.30 M TL/ay) tutmaktadır. Kombine stres senaryosunda (Kur +%20 & Faiz +10 puan) aylık işletme nakit açığı -62.04 M TL seviyesine derinleşmektedir. Önerilen 4 aksiyon kaldıracı birlikte devreye alındığında aylık toplam +70.06 M TL nakit iyileşmesi sağlanarak kombine stres altındaki aylık nakit akışı +8.02 M TL seviyesine taşınabilmektedir.", "cfo_commentary": "Mevcut finansal yapı (erp_file:sample_b2b_kimya_erp.xlsx) incelendiğinde şirketin operasyonel kârlılığı baz senaryoda aylık 16.99 M TL FAVÖK üretebilmekte, ancak 18.28 M TL seviyesindeki işletme sermayesi finansman yükü nedeniyle serbest nakit yaratımı sınırlı kalmaktadır. Özellikle %2.8 puanlık brüt marj daralmasına yol açan ani kur şokları ile DSO'yu +7.6 gün uzatan faiz sıkılaşması birleştiğinde, bilançodaki asıl kırılganlık kârlılıktan ziyade işletme sermayesi nakit açığı (-62.04 M TL/ay) kanalından gelmektedir. Bu nedenle Yönetim Kurulu gündemindeki ilk iki öncelik, yeni kredi limiti aramak yerine çerçeve satış sözleşmelerinde 7–14 günlük döviz eskalasyonuna geçmek ve 100 gün üstü alacakları DBS ile 15 gün kısaltarak işletme sermayesini iç kaynakla fonlamak olmalıdır.", "diagnostics": [{"scenario_id": "baseline", "scenario_name": "Baz Senaryo (Son 3 Ay Ort.)", "severity": "YÜKSEK", "dominant_channel": "Yapısal İşletme Sermayesi Finansman Yükü", "gm_drop_pp": 0.0, "dso_jump_days": 0.0, "ocf_mn_try": -1.3, "ebitda_mn_try": 16.99, "financing_cost_mn_try": 18.28, "breaches": ["Finansman maliyeti FAVÖK'ü aşıyor (+1.29 M TL/ay açık)", "Tahsilat vadesi (DSO) 100 gün kritik sınırında/üzerinde (103.1 gün)", "Negatif işletme nakit akışı (-1.30 M TL/ay)"]}, {"scenario_id": "scenario_a_fx_shock", "scenario_name": "Senaryo A: Kur Şoku (+%20)", "severity": "KRİTİK", "dominant_channel": "İthal Hammadde Kur Şoku & Sözleşme Fiyat Katılığı", "gm_drop_pp": 2.78, "dso_jump_days": 0.0, "ocf_mn_try": -36.08, "ebitda_mn_try": 15.29, "financing_cost_mn_try": 20.82, "breaches": ["Finansman maliyeti FAVÖK'ü aşıyor (+5.53 M TL/ay açık)", "Brüt kâr marjı %22 eşiğinin altında (%21.9)", "Tahsilat vadesi (DSO) 100 gün kritik sınırında/üzerinde (103.1 gün)", "Şiddetli nakit çıkışı (-36.08 M TL/ay)"]}, {"scenario_id": "scenario_b_rate_tightening", "scenario_name": "Senaryo B: Faiz & Likidite Sıkılaşması (+10 puan)", "severity": "YÜKSEK", "dominant_channel": "Tahsilat Vadesi (DSO) Uzaması & Ticari Kredi Maliyeti", "gm_drop_pp": 0.0, "dso_jump_days": 7.6, "ocf_mn_try": -23.66, "ebitda_mn_try": 16.99, "financing_cost_mn_try": 23.02, "breaches": ["Finansman maliyeti FAVÖK'ü aşıyor (+6.03 M TL/ay açık)", "Tahsilat vadesi (DSO) 100 gün kritik sınırında/üzerinde (110.7 gün)", "Şiddetli nakit çıkışı (-23.66 M TL/ay)"]}, {"scenario_id": "scenario_c_combined_stress", "scenario_name": "Senaryo C: Kombine Stres (Kur +%20 & Faiz +10 puan)", "severity": "KRİTİK", "dominant_channel": "Bileşik Marj Daralması + DSO/Finansman Sıkışması", "gm_drop_pp": 2.86, "dso_jump_days": 7.6, "ocf_mn_try": -62.04, "ebitda_mn_try": 14.88, "financing_cost_mn_try": 26.22, "breaches": ["Finansman maliyeti FAVÖK'ü aşıyor (+11.34 M TL/ay açık)", "Brüt kâr marjı %22 eşiğinin altında (%21.9)", "Tahsilat vadesi (DSO) 100 gün kritik sınırında/üzerinde (110.7 gün)", "Şiddetli nakit çıkışı (-62.04 M TL/ay)"]}], "mitigation_levers": {"baseline": [{"lever": "Sözleşme Kur Geçişkenliği Revizyonu (Haftalık/Döviz Endeksli Fiyatlama)", "owner": "Satış Direktörü & CFO", "target_metric": "Brüt Marj +2,0 puan", "monthly_ebitda_impact_mn_try": 3.8, "nwc_release_mn_try": 0.0, "monthly_cash_impact_mn_try": 3.8}, {"lever": "DSO Optimizasyonu (-15 Gün: DBS, Erken Ödeme İskontosu, Kredi Limiti)", "owner": "CFO & Finans Müdürü", "target_metric": "DSO 103.1 -> 88.1 gün", "monthly_ebitda_impact_mn_try": 0.0, "nwc_release_mn_try": 95.06, "monthly_cash_impact_mn_try": 33.76}, {"lever": "Tedarik Zinciri & Stok Optimizasyonu (+7 Gün DPO / -5 Gün DIO)", "owner": "Tedarik Zinciri & Satın Alma", "target_metric": "CCC -12 gün", "monthly_ebitda_impact_mn_try": 0.0, "nwc_release_mn_try": 57.26, "monthly_cash_impact_mn_try": 20.34}, {"lever": "İthal Hammadde FX Hedge Programı (%50 Forward / Opsiyon)", "owner": "Hazine & CFO", "target_metric": "Kur şoku COGS oynaklığında %50 koruma", "monthly_ebitda_impact_mn_try": 0.77, "nwc_release_mn_try": 0.0, "monthly_cash_impact_mn_try": 0.77}], "scenario_a_fx_shock": [{"lever": "Sözleşme Kur Geçişkenliği Revizyonu (Haftalık/Döviz Endeksli Fiyatlama)", "owner": "Satış Direktörü & CFO", "target_metric": "Brüt Marj +2,0 puan", "monthly_ebitda_impact_mn_try": 4.25, "nwc_release_mn_try": 0.0, "monthly_cash_impact_mn_try": 4.25}, {"lever": "DSO Optimizasyonu (-15 Gün: DBS, Erken Ödeme İskontosu, Kredi Limiti)", "owner": "CFO & Finans Müdürü", "target_metric": "DSO 103.1 -> 88.1 gün", "monthly_ebitda_impact_mn_try": 0.0, "nwc_release_mn_try": 106.31, "monthly_cash_impact_mn_try": 37.75}, {"lever": "Tedarik Zinciri & Stok Optimizasyonu (+7 Gün DPO / -5 Gün DIO)", "owner": "Tedarik Zinciri & Satın Alma", "target_metric": "CCC -12 gün", "monthly_ebitda_impact_mn_try": 0.0, "nwc_release_mn_try": 66.38, "monthly_cash_impact_mn_try": 23.57}, {"lever": "İthal Hammadde FX Hedge Programı (%50 Forward / Opsiyon)", "owner": "Hazine & CFO", "target_metric": "Kur şoku COGS oynaklığında %50 koruma", "monthly_ebitda_impact_mn_try": 3.58, "nwc_release_mn_try": 0.0, "monthly_cash_impact_mn_try": 3.58}], "scenario_b_rate_tightening": [{"lever": "Sözleşme Kur Geçişkenliği Revizyonu (Haftalık/Döviz Endeksli Fiyatlama)", "owner": "Satış Direktörü & CFO", "target_metric": "Brüt Marj +2,0 puan", "monthly_ebitda_impact_mn_try": 3.8, "nwc_release_mn_try": 0.0, "monthly_cash_impact_mn_try": 3.8}, {"lever": "DSO Optimizasyonu (-15 Gün: DBS, Erken Ödeme İskontosu, Kredi Limiti)", "owner": "CFO & Finans Müdürü", "target_metric": "DSO 110.7 -> 95.7 gün", "monthly_ebitda_impact_mn_try": 0.0, "nwc_release_mn_try": 95.06, "monthly_cash_impact_mn_try": 34.19}, {"lever": "Tedarik Zinciri & Stok Optimizasyonu (+7 Gün DPO / -5 Gün DIO)", "owner": "Tedarik Zinciri & Satın Alma", "target_metric": "CCC -12 gün", "monthly_ebitda_impact_mn_try": 0.0, "nwc_release_mn_try": 57.26, "monthly_cash_impact_mn_try": 20.6}, {"lever": "İthal Hammadde FX Hedge Programı (%50 Forward / Opsiyon)", "owner": "Hazine & CFO", "target_metric": "Kur şoku COGS oynaklığında %50 koruma", "monthly_ebitda_impact_mn_try": 0.77, "nwc_release_mn_try": 0.0, "monthly_cash_impact_mn_try": 0.77}], "scenario_c_combined_stress": [{"lever": "Sözleşme Kur Geçişkenliği Revizyonu (Haftalık/Döviz Endeksli Fiyatlama)", "owner": "Satış Direktörü & CFO", "target_metric": "Brüt Marj +2,0 puan", "monthly_ebitda_impact_mn_try": 4.26, "nwc_release_mn_try": 0.0, "monthly_cash_impact_mn_try": 4.26}, {"lever": "DSO Optimizasyonu (-15 Gün: DBS, Erken Ödeme İskontosu, Kredi Limiti)", "owner": "CFO & Finans Müdürü", "target_metric": "DSO 110.7 -> 95.7 gün", "monthly_ebitda_impact_mn_try": 0.0, "nwc_release_mn_try": 106.45, "monthly_cash_impact_mn_try": 38.28}, {"lever": "Tedarik Zinciri & Stok Optimizasyonu (+7 Gün DPO / -5 Gün DIO)", "owner": "Tedarik Zinciri & Satın Alma", "target_metric": "CCC -12 gün", "monthly_ebitda_impact_mn_try": 0.0, "nwc_release_mn_try": 66.54, "monthly_cash_impact_mn_try": 23.93}, {"lever": "İthal Hammadde FX Hedge Programı (%50 Forward / Opsiyon)", "owner": "Hazine & CFO", "target_metric": "Kur şoku COGS oynaklığında %50 koruma", "monthly_ebitda_impact_mn_try": 3.59, "nwc_release_mn_try": 0.0, "monthly_cash_impact_mn_try": 3.59}]}, "action_plan_30_60_90": [{"horizon": "0-30 Gün (Acil Koruma)", "priority": "P1", "owner": "Satış Direktörü & CFO", "action": "B2B kimya çerçeve sözleşmelerinde fiyat revizyon periyodunu 30 günden 7-14 güne çek; USD/EUR sepet (%60/%40) eskalasyon maddesi ekle.", "expected_impact": "Kombine streste aylık +4.26 M TL FAVÖK ve nakit koruması."}, {"horizon": "0-30 Gün (Acil Koruma)", "priority": "P1", "owner": "CFO & Finans", "action": "DSO'su 100 günü aşan müşteri segmentini DBS (Doğrudan Borçlandırma Sistemi) ve %2-3 peşin ödeme iskontosu programına geçir.", "expected_impact": "15 günlük DSO düşüşüyle 106.5 M TL işletme sermayesi serbest bırakma (aylık +38.28 M TL nakit iyileşmesi)."}, {"horizon": "31-60 Gün (Yapısal Dengeleme)", "priority": "P2", "owner": "Hazine & CFO", "action": "İthal hammadde (COGS'un %72'si) için 90 günlük dönen %50 FX forward/opsiyon hedge mekanizması kur; TL kısa vadeli kredi payını azalt.", "expected_impact": "Kur şoku senaryosunda aylık +3.59 M TL marj tamponu."}, {"horizon": "61-90 Gün (Operasyonel Verimlilik)", "priority": "P2", "owner": "Tedarik Zinciri & Satın Alma", "action": "Ana Avrupa/Asya kimya tedarikçileriyle tedarikçi finansmanı (DPO +7 gün) ve ABC bazlı stok sınıflandırması (DIO -5 gün) uygula.", "expected_impact": "CCC'de 12 gün iyileşme ve 66.5 M TL ilave nakit serbestisi."}]}, "timeseries": [{"date": "2023-01-01", "usd_try": 18.79137273, "eur_try": 20.2321, "policy_rate": 9.00681818, "commercial_loan_rate": 29.9775, "commercial_loan_rate_lag1": 29.98, "fx_basket_mom_pct": 0.0, "tufe_mom_pct": 2.5, "tufe_yoy_pct": 34.49, "yi_ufe_mom_pct": 2.2, "yi_ufe_yoy_pct": 29.84, "yi_ufe_chem_mom_pct": 2.2, "yi_ufe_chem_yoy_pct": 29.84, "sue_chem_index": 99.21186722, "kko_rate": 75.8, "rkge_index": 103.4, "sue_total_index": 106.34091073, "gross_margin_pct": 28.12, "ebitda_margin_pct": 14.34, "dso_days": 74.1, "revenue_mn_try": 70.45}, {"date": "2023-02-01", "usd_try": 18.85721, "eur_try": 20.23033, "policy_rate": 8.9705, "commercial_loan_rate": 30.115, "commercial_loan_rate_lag1": 29.98, "fx_basket_mom_pct": 0.2, "tufe_mom_pct": 3.145, "tufe_yoy_pct": 45.0, "yi_ufe_mom_pct": 1.561, "yi_ufe_yoy_pct": 20.43, "yi_ufe_chem_mom_pct": 1.315, "yi_ufe_chem_yoy_pct": 16.97, "sue_chem_index": 89.66301104, "kko_rate": 75.7, "rkge_index": 102.4, "sue_total_index": 99.1886574, "gross_margin_pct": 27.56, "ebitda_margin_pct": 12.97, "dso_days": 80.5, "revenue_mn_try": 70.78}, {"date": "2023-03-01", "usd_try": 19.00347826, "eur_try": 20.3254087, "policy_rate": 8.51347826, "commercial_loan_rate": 29.334, "commercial_loan_rate_lag1": 30.12, "fx_basket_mom_pct": 0.648, "tufe_mom_pct": 2.289, "tufe_yoy_pct": 31.2, "yi_ufe_mom_pct": 0.44, "yi_ufe_yoy_pct": 5.41, "yi_ufe_chem_mom_pct": 0.362, "yi_ufe_chem_yoy_pct": 4.43, "sue_chem_index": 95.50161681, "kko_rate": 74.2, "rkge_index": 104.1, "sue_total_index": 104.93178387, "gross_margin_pct": 27.51, "ebitda_margin_pct": 14.21, "dso_days": 78.0, "revenue_mn_try": 80.03}, {"date": "2023-04-01", "usd_try": 19.33703158, "eur_try": 21.18698947, "policy_rate": 8.57473684, "commercial_loan_rate": 33.04, "commercial_loan_rate_lag1": 29.33, "fx_basket_mom_pct": 2.789, "tufe_mom_pct": 2.386, "tufe_yoy_pct": 32.7, "yi_ufe_mom_pct": 0.815, "yi_ufe_yoy_pct": 10.23, "yi_ufe_chem_mom_pct": 0.818, "yi_ufe_chem_yoy_pct": 10.27, "sue_chem_index": 95.36190376, "kko_rate": 75.6, "rkge_index": 105.1, "sue_total_index": 105.33000199, "gross_margin_pct": 24.79, "ebitda_margin_pct": 11.39, "dso_days": 74.6, "revenue_mn_try": 83.41}, {"date": "2023-05-01", "usd_try": 19.71951429, "eur_try": 21.46408571, "policy_rate": 8.89857143, "commercial_loan_rate": 36.9325, "commercial_loan_rate_lag1": 33.04, "fx_basket_mom_pct": 1.695, "tufe_mom_pct": 0.043, "tufe_yoy_pct": 0.52, "yi_ufe_mom_pct": 0.65, "yi_ufe_yoy_pct": 8.08, "yi_ufe_chem_mom_pct": 1.416, "yi_ufe_chem_yoy_pct": 18.38, "sue_chem_index": 94.55443269, "kko_rate": 76.3, "rkge_index": 105.1, "sue_total_index": 106.58718099, "gross_margin_pct": 25.67, "ebitda_margin_pct": 12.58, "dso_days": 76.8, "revenue_mn_try": 82.75}, {"date": "2023-06-01", "usd_try": 23.10604211, "eur_try": 24.98921579, "policy_rate": 9.31578947, "commercial_loan_rate": 41.464, "commercial_loan_rate_lag1": 36.93, "fx_basket_mom_pct": 16.858, "tufe_mom_pct": 3.92, "tufe_yoy_pct": 58.63, "yi_ufe_mom_pct": 6.503, "yi_ufe_yoy_pct": 112.98, "yi_ufe_chem_mom_pct": 6.451, "yi_ufe_chem_yoy_pct": 111.74, "sue_chem_index": 96.43326464, "kko_rate": 76.6, "rkge_index": 105.7, "sue_total_index": 109.22610784, "gross_margin_pct": 23.97, "ebitda_margin_pct": 12.24, "dso_days": 88.0, "revenue_mn_try": 95.88}, {"date": "2023-07-01", "usd_try": 26.4703381, "eur_try": 29.2567, "policy_rate": 15.31095238, "commercial_loan_rate": 47.605, "commercial_loan_rate_lag1": 41.46, "fx_basket_mom_pct": 15.615, "tufe_mom_pct": 9.489, "tufe_yoy_pct": 196.79, "yi_ufe_mom_pct": 8.231, "yi_ufe_yoy_pct": 158.36, "yi_ufe_chem_mom_pct": 10.362, "yi_ufe_chem_yoy_pct": 226.46, "sue_chem_index": 90.74126647, "kko_rate": 76.9, "rkge_index": 104.9, "sue_total_index": 108.73297537, "gross_margin_pct": 22.89, "ebitda_margin_pct": 11.88, "dso_days": 82.8, "revenue_mn_try": 110.76}, {"date": "2023-08-01", "usd_try": 26.99912727, "eur_try": 29.4817, "policy_rate": 18.09227273, "commercial_loan_rate": 47.3625, "commercial_loan_rate_lag1": 47.6, "fx_basket_mom_pct": 1.477, "tufe_mom_pct": 9.087, "tufe_yoy_pct": 183.97, "yi_ufe_mom_pct": 5.886, "yi_ufe_yoy_pct": 98.64, "yi_ufe_chem_mom_pct": 5.83, "yi_ufe_chem_yoy_pct": 97.38, "sue_chem_index": 94.73654803, "kko_rate": 75.7, "rkge_index": 104.6, "sue_total_index": 108.17720543, "gross_margin_pct": 26.41, "ebitda_margin_pct": 14.37, "dso_days": 94.0, "revenue_mn_try": 111.51}, {"date": "2023-09-01", "usd_try": 26.98944762, "eur_try": 28.87240952, "policy_rate": 26.16904762, "commercial_loan_rate": 57.956, "commercial_loan_rate_lag1": 47.36, "fx_basket_mom_pct": -0.892, "tufe_mom_pct": 4.753, "tufe_yoy_pct": 74.58, "yi_ufe_mom_pct": 3.398, "yi_ufe_yoy_pct": 49.33, "yi_ufe_chem_mom_pct": 2.337, "yi_ufe_chem_yoy_pct": 31.94, "sue_chem_index": 95.56308619, "kko_rate": 76.9, "rkge_index": 105.1, "sue_total_index": 107.61218515, "gross_margin_pct": 25.85, "ebitda_margin_pct": 13.23, "dso_days": 92.8, "revenue_mn_try": 107.8}, {"date": "2023-10-01", "usd_try": 27.84611364, "eur_try": 29.40964091, "policy_rate": 30.27409091, "commercial_loan_rate": 60.7225, "commercial_loan_rate_lag1": 57.96, "fx_basket_mom_pct": 2.627, "tufe_mom_pct": 3.434, "tufe_yoy_pct": 49.95, "yi_ufe_mom_pct": 1.939, "yi_ufe_yoy_pct": 25.92, "yi_ufe_chem_mom_pct": 2.63, "yi_ufe_chem_yoy_pct": 36.55, "sue_chem_index": 95.25108635, "kko_rate": 76.8, "rkge_index": 105.3, "sue_total_index": 107.03929583, "gross_margin_pct": 24.09, "ebitda_margin_pct": 10.36, "dso_days": 98.3, "revenue_mn_try": 101.55}, {"date": "2023-11-01", "usd_try": 28.63708182, "eur_try": 30.90251818, "policy_rate": 35.76681818, "commercial_loan_rate": 60.02, "commercial_loan_rate_lag1": 60.72, "fx_basket_mom_pct": 3.764, "tufe_mom_pct": 3.281, "tufe_yoy_pct": 47.31, "yi_ufe_mom_pct": 2.809, "yi_ufe_yoy_pct": 39.44, "yi_ufe_chem_mom_pct": 1.97, "yi_ufe_chem_yoy_pct": 26.38, "sue_chem_index": 95.04515643, "kko_rate": 77.5, "rkge_index": 103.9, "sue_total_index": 104.9939584, "gross_margin_pct": 25.8, "ebitda_margin_pct": 11.11, "dso_days": 100.8, "revenue_mn_try": 98.79}, {"date": "2023-12-01", "usd_try": 29.07485714, "eur_try": 31.71488571, "policy_rate": 40.51380952, "commercial_loan_rate": 61.694, "commercial_loan_rate_lag1": 60.02, "fx_basket_mom_pct": 1.989, "tufe_mom_pct": 2.927, "tufe_yoy_pct": 41.37, "yi_ufe_mom_pct": 1.144, "yi_ufe_yoy_pct": 14.63, "yi_ufe_chem_mom_pct": 1.204, "yi_ufe_chem_yoy_pct": 15.44, "sue_chem_index": 97.15420518, "kko_rate": 77.3, "rkge_index": 103.4, "sue_total_index": 107.32695114, "gross_margin_pct": 23.65, "ebitda_margin_pct": 9.73, "dso_days": 102.6, "revenue_mn_try": 103.01}, {"date": "2024-01-01", "usd_try": 30.05375, "eur_try": 32.81328182, "policy_rate": 42.70318182, "commercial_loan_rate": 62.305, "commercial_loan_rate_lag1": 61.69, "fx_basket_mom_pct": 3.407, "tufe_mom_pct": 6.703, "tufe_yoy_pct": 64.86, "yi_ufe_mom_pct": 4.136, "yi_ufe_yoy_pct": 44.2, "yi_ufe_chem_mom_pct": 5.311, "yi_ufe_chem_yoy_pct": 47.54, "sue_chem_index": 98.13752789, "kko_rate": 76.4, "rkge_index": 102.9, "sue_total_index": 107.98897742, "gross_margin_pct": 23.37, "ebitda_margin_pct": 7.16, "dso_days": 100.3, "revenue_mn_try": 99.55}, {"date": "2024-02-01", "usd_try": 30.75944762, "eur_try": 33.19679524, "policy_rate": 45.23952381, "commercial_loan_rate": 60.9525, "commercial_loan_rate_lag1": 62.3, "fx_basket_mom_pct": 1.851, "tufe_mom_pct": 4.529, "tufe_yoy_pct": 67.07, "yi_ufe_mom_pct": 3.737, "yi_ufe_yoy_pct": 47.29, "yi_ufe_chem_mom_pct": 3.099, "yi_ufe_chem_yoy_pct": 50.14, "sue_chem_index": 100.28574559, "kko_rate": 77.0, "rkge_index": 102.0, "sue_total_index": 111.11024599, "gross_margin_pct": 21.68, "ebitda_margin_pct": 6.44, "dso_days": 99.2, "revenue_mn_try": 109.44}, {"date": "2024-03-01", "usd_try": 31.98674286, "eur_try": 34.77627143, "policy_rate": 47.28761905, "commercial_loan_rate": 73.608, "commercial_loan_rate_lag1": 60.95, "fx_basket_mom_pct": 4.311, "tufe_mom_pct": 3.163, "tufe_yoy_pct": 68.5, "yi_ufe_mom_pct": 3.295, "yi_ufe_yoy_pct": 51.47, "yi_ufe_chem_mom_pct": 3.368, "yi_ufe_chem_yoy_pct": 54.64, "sue_chem_index": 98.9550344, "kko_rate": 77.2, "rkge_index": 103.5, "sue_total_index": 109.56781778, "gross_margin_pct": 22.01, "ebitda_margin_pct": 6.68, "dso_days": 101.1, "revenue_mn_try": 117.35}, {"date": "2024-04-01", "usd_try": 32.32946667, "eur_try": 34.69562222, "policy_rate": 51.35722222, "commercial_loan_rate": 82.2475, "commercial_loan_rate_lag1": 73.61, "fx_basket_mom_pct": 0.524, "tufe_mom_pct": 3.18, "tufe_yoy_pct": 69.8, "yi_ufe_mom_pct": 3.603, "yi_ufe_yoy_pct": 55.66, "yi_ufe_chem_mom_pct": 1.882, "yi_ufe_chem_yoy_pct": 56.27, "sue_chem_index": 95.65269335, "kko_rate": 77.0, "rkge_index": 103.5, "sue_total_index": 104.24880569, "gross_margin_pct": 24.95, "ebitda_margin_pct": 9.76, "dso_days": 109.0, "revenue_mn_try": 116.71}, {"date": "2024-05-01", "usd_try": 32.24788182, "eur_try": 34.84510909, "policy_rate": 50.54454545, "commercial_loan_rate": 78.004, "commercial_loan_rate_lag1": 82.25, "fx_basket_mom_pct": 0.033, "tufe_mom_pct": 3.368, "tufe_yoy_pct": 75.45, "yi_ufe_mom_pct": 1.958, "yi_ufe_yoy_pct": 57.68, "yi_ufe_chem_mom_pct": 1.404, "yi_ufe_chem_yoy_pct": 56.25, "sue_chem_index": 96.75402662, "kko_rate": 76.6, "rkge_index": 102.4, "sue_total_index": 106.42940594, "gross_margin_pct": 21.99, "ebitda_margin_pct": 6.62, "dso_days": 116.3, "revenue_mn_try": 124.07}, {"date": "2024-06-01", "usd_try": 32.52123529, "eur_try": 35.04477059, "policy_rate": 50.10647059, "commercial_loan_rate": 74.91, "commercial_loan_rate_lag1": 78.0, "fx_basket_mom_pct": 0.732, "tufe_mom_pct": 1.641, "tufe_yoy_pct": 71.6, "yi_ufe_mom_pct": 1.376, "yi_ufe_yoy_pct": 50.09, "yi_ufe_chem_mom_pct": 1.067, "yi_ufe_chem_yoy_pct": 48.35, "sue_chem_index": 94.25495159, "kko_rate": 76.2, "rkge_index": 100.5, "sue_total_index": 104.05850833, "gross_margin_pct": 26.15, "ebitda_margin_pct": 11.64, "dso_days": 113.7, "revenue_mn_try": 140.4}, {"date": "2024-07-01", "usd_try": 32.89449545, "eur_try": 35.64064545, "policy_rate": 50.0, "commercial_loan_rate": 76.2225, "commercial_loan_rate_lag1": 74.91, "fx_basket_mom_pct": 1.379, "tufe_mom_pct": 3.226, "tufe_yoy_pct": 61.78, "yi_ufe_mom_pct": 1.942, "yi_ufe_yoy_pct": 41.37, "yi_ufe_chem_mom_pct": 1.333, "yi_ufe_chem_yoy_pct": 36.21, "sue_chem_index": 96.87227466, "kko_rate": 75.9, "rkge_index": 98.7, "sue_total_index": 105.11407201, "gross_margin_pct": 22.03, "ebitda_margin_pct": 6.64, "dso_days": 112.5, "revenue_mn_try": 129.08}, {"date": "2024-08-01", "usd_try": 33.62124762, "eur_try": 36.97315238, "policy_rate": 50.33761905, "commercial_loan_rate": 73.532, "commercial_loan_rate_lag1": 76.22, "fx_basket_mom_pct": 2.851, "tufe_mom_pct": 2.474, "tufe_yoy_pct": 51.97, "yi_ufe_mom_pct": 1.679, "yi_ufe_yoy_pct": 35.75, "yi_ufe_chem_mom_pct": 2.361, "yi_ufe_chem_yoy_pct": 31.75, "sue_chem_index": 93.77776929, "kko_rate": 75.7, "rkge_index": 98.0, "sue_total_index": 103.38497805, "gross_margin_pct": 21.29, "ebitda_margin_pct": 5.47, "dso_days": 117.8, "revenue_mn_try": 126.77}, {"date": "2024-09-01", "usd_try": 34.03046667, "eur_try": 37.78311429, "policy_rate": 50.71904762, "commercial_loan_rate": 71.9025, "commercial_loan_rate_lag1": 73.53, "fx_basket_mom_pct": 1.629, "tufe_mom_pct": 2.968, "tufe_yoy_pct": 49.38, "yi_ufe_mom_pct": 1.366, "yi_ufe_yoy_pct": 33.09, "yi_ufe_chem_mom_pct": 1.776, "yi_ufe_chem_yoy_pct": 31.03, "sue_chem_index": 94.88661217, "kko_rate": 75.9, "rkge_index": 99.2, "sue_total_index": 104.8257442, "gross_margin_pct": 23.52, "ebitda_margin_pct": 7.16, "dso_days": 112.4, "revenue_mn_try": 129.32}, {"date": "2024-10-01", "usd_try": 34.23258182, "eur_try": 37.40082273, "policy_rate": 50.0, "commercial_loan_rate": 71.0575, "commercial_loan_rate_lag1": 71.9, "fx_basket_mom_pct": -0.089, "tufe_mom_pct": 2.88, "tufe_yoy_pct": 48.58, "yi_ufe_mom_pct": 1.291, "yi_ufe_yoy_pct": 32.24, "yi_ufe_chem_mom_pct": 0.94, "yi_ufe_chem_yoy_pct": 28.87, "sue_chem_index": 95.38414583, "kko_rate": 75.2, "rkge_index": 102.2, "sue_total_index": 104.17346989, "gross_margin_pct": 21.41, "ebitda_margin_pct": 5.38, "dso_days": 107.7, "revenue_mn_try": 128.63}, {"date": "2024-11-01", "usd_try": 34.42661905, "eur_try": 36.63851429, "policy_rate": 50.0, "commercial_loan_rate": 70.3, "commercial_loan_rate_lag1": 71.06, "fx_basket_mom_pct": -0.531, "tufe_mom_pct": 2.244, "tufe_yoy_pct": 47.09, "yi_ufe_mom_pct": 0.656, "yi_ufe_yoy_pct": 29.47, "yi_ufe_chem_mom_pct": 0.916, "yi_ufe_chem_yoy_pct": 27.54, "sue_chem_index": 97.04693233, "kko_rate": 75.6, "rkge_index": 103.4, "sue_total_index": 106.93252182, "gross_margin_pct": 19.05, "ebitda_margin_pct": 1.19, "dso_days": 110.8, "revenue_mn_try": 120.86}, {"date": "2024-12-01", "usd_try": 34.96670455, "eur_try": 36.64290909, "policy_rate": 49.83, "commercial_loan_rate": 69.4825, "commercial_loan_rate_lag1": 70.3, "fx_basket_mom_pct": 0.923, "tufe_mom_pct": 1.028, "tufe_yoy_pct": 44.38, "yi_ufe_mom_pct": 0.404, "yi_ufe_yoy_pct": 28.52, "yi_ufe_chem_mom_pct": 0.406, "yi_ufe_chem_yoy_pct": 26.53, "sue_chem_index": 99.27031004, "kko_rate": 75.6, "rkge_index": 102.7, "sue_total_index": 112.48968989, "gross_margin_pct": 20.6, "ebitda_margin_pct": 2.87, "dso_days": 108.7, "revenue_mn_try": 122.93}, {"date": "2025-01-01", "usd_try": 35.51983182, "eur_try": 36.78291818, "policy_rate": 46.90909091, "commercial_loan_rate": 68.342, "commercial_loan_rate_lag1": 69.48, "fx_basket_mom_pct": 1.088, "tufe_mom_pct": 5.033, "tufe_yoy_pct": 42.12, "yi_ufe_mom_pct": 3.064, "yi_ufe_yoy_pct": 27.2, "yi_ufe_chem_mom_pct": 3.03, "yi_ufe_chem_yoy_pct": 23.79, "sue_chem_index": 100.29375045, "kko_rate": 74.8, "rkge_index": 102.6, "sue_total_index": 109.87367213, "gross_margin_pct": 23.95, "ebitda_margin_pct": 6.44, "dso_days": 101.5, "revenue_mn_try": 126.55}, {"date": "2025-02-01", "usd_try": 36.15905, "eur_try": 37.64879, "policy_rate": 45.0, "commercial_loan_rate": 64.155, "commercial_loan_rate_lag1": 68.34, "fx_basket_mom_pct": 2.026, "tufe_mom_pct": 2.273, "tufe_yoy_pct": 39.05, "yi_ufe_mom_pct": 2.115, "yi_ufe_yoy_pct": 25.21, "yi_ufe_chem_mom_pct": 1.722, "yi_ufe_chem_yoy_pct": 22.14, "sue_chem_index": 97.9343238, "kko_rate": 74.9, "rkge_index": 102.8, "sue_total_index": 107.67445743, "gross_margin_pct": 21.37, "ebitda_margin_pct": 3.55, "dso_days": 103.8, "revenue_mn_try": 137.31}, {"date": "2025-03-01", "usd_try": 37.0373, "eur_try": 39.94242, "policy_rate": 43.693, "commercial_loan_rate": 65.76, "commercial_loan_rate_lag1": 64.16, "fx_basket_mom_pct": 3.93, "tufe_mom_pct": 2.46, "tufe_yoy_pct": 38.1, "yi_ufe_mom_pct": 1.884, "yi_ufe_yoy_pct": 23.5, "yi_ufe_chem_mom_pct": 2.11, "yi_ufe_chem_yoy_pct": 20.65, "sue_chem_index": 98.37267139, "kko_rate": 75.2, "rkge_index": 103.2, "sue_total_index": 111.59892233, "gross_margin_pct": 23.46, "ebitda_margin_pct": 7.51, "dso_days": 97.6, "revenue_mn_try": 151.23}, {"date": "2025-04-01", "usd_try": 38.09029, "eur_try": 42.72185, "policy_rate": 46.96, "commercial_loan_rate": 70.2975, "commercial_loan_rate_lag1": 65.76, "fx_basket_mom_pct": 4.564, "tufe_mom_pct": 2.997, "tufe_yoy_pct": 37.86, "yi_ufe_mom_pct": 2.76, "yi_ufe_yoy_pct": 22.5, "yi_ufe_chem_mom_pct": 3.178, "yi_ufe_chem_yoy_pct": 22.18, "sue_chem_index": 97.00052277, "kko_rate": 74.6, "rkge_index": 100.8, "sue_total_index": 106.71438878, "gross_margin_pct": 20.42, "ebitda_margin_pct": 4.98, "dso_days": 104.8, "revenue_mn_try": 164.54}, {"date": "2025-05-01", "usd_try": 38.75504, "eur_try": 43.735155, "policy_rate": 48.39, "commercial_loan_rate": 73.352, "commercial_loan_rate_lag1": 70.3, "fx_basket_mom_pct": 2.013, "tufe_mom_pct": 1.528, "tufe_yoy_pct": 35.41, "yi_ufe_mom_pct": 2.483, "yi_ufe_yoy_pct": 23.13, "yi_ufe_chem_mom_pct": 1.231, "yi_ufe_chem_yoy_pct": 21.97, "sue_chem_index": 99.12871301, "kko_rate": 75.1, "rkge_index": 98.6, "sue_total_index": 110.90132731, "gross_margin_pct": 22.98, "ebitda_margin_pct": 8.43, "dso_days": 109.1, "revenue_mn_try": 174.08}, {"date": "2025-06-01", "usd_try": 39.4101, "eur_try": 45.34390526, "policy_rate": 46.87210526, "commercial_loan_rate": 70.7525, "commercial_loan_rate_lag1": 73.35, "fx_basket_mom_pct": 2.544, "tufe_mom_pct": 1.373, "tufe_yoy_pct": 35.05, "yi_ufe_mom_pct": 2.464, "yi_ufe_yoy_pct": 24.45, "yi_ufe_chem_mom_pct": 1.954, "yi_ufe_chem_yoy_pct": 23.05, "sue_chem_index": 97.9175743, "kko_rate": 74.4, "rkge_index": 98.4, "sue_total_index": 111.4560201, "gross_margin_pct": 21.99, "ebitda_margin_pct": 6.12, "dso_days": 110.1, "revenue_mn_try": 173.41}, {"date": "2025-07-01", "usd_try": 40.17835455, "eur_try": 46.99797727, "policy_rate": 45.31818182, "commercial_loan_rate": 68.185, "commercial_loan_rate_lag1": 70.75, "fx_basket_mom_pct": 2.687, "tufe_mom_pct": 2.059, "tufe_yoy_pct": 33.52, "yi_ufe_mom_pct": 1.725, "yi_ufe_yoy_pct": 24.19, "yi_ufe_chem_mom_pct": 2.673, "yi_ufe_chem_yoy_pct": 24.67, "sue_chem_index": 96.75525785, "kko_rate": 74.1, "rkge_index": 98.9, "sue_total_index": 109.94770933, "gross_margin_pct": 22.2, "ebitda_margin_pct": 6.89, "dso_days": 104.5, "revenue_mn_try": 167.67}, {"date": "2025-08-01", "usd_try": 40.80169524, "eur_try": 47.41672857, "policy_rate": 43.0, "commercial_loan_rate": 65.298, "commercial_loan_rate_lag1": 68.18, "fx_basket_mom_pct": 1.262, "tufe_mom_pct": 2.035, "tufe_yoy_pct": 32.95, "yi_ufe_mom_pct": 2.475, "yi_ufe_yoy_pct": 25.16, "yi_ufe_chem_mom_pct": 1.545, "yi_ufe_chem_yoy_pct": 23.68, "sue_chem_index": 99.65151379, "kko_rate": 73.6, "rkge_index": 100.6, "sue_total_index": 110.4161207, "gross_margin_pct": 21.71, "ebitda_margin_pct": 5.98, "dso_days": 107.7, "revenue_mn_try": 167.35}, {"date": "2025-09-01", "usd_try": 41.29347273, "eur_try": 48.43992273, "policy_rate": 41.55227273, "commercial_loan_rate": 62.1625, "commercial_loan_rate_lag1": 65.3, "fx_basket_mom_pct": 1.621, "tufe_mom_pct": 3.234, "tufe_yoy_pct": 33.29, "yi_ufe_mom_pct": 2.523, "yi_ufe_yoy_pct": 26.59, "yi_ufe_chem_mom_pct": 1.524, "yi_ufe_chem_yoy_pct": 23.37, "sue_chem_index": 99.40217487, "kko_rate": 73.8, "rkge_index": 100.8, "sue_total_index": 107.99328473, "gross_margin_pct": 24.67, "ebitda_margin_pct": 7.89, "dso_days": 102.1, "revenue_mn_try": 172.9}, {"date": "2025-10-01", "usd_try": 41.80541818, "eur_try": 48.68824545, "policy_rate": 40.27272727, "commercial_loan_rate": 61.858, "commercial_loan_rate_lag1": 62.16, "fx_basket_mom_pct": 0.92, "tufe_mom_pct": 2.55, "tufe_yoy_pct": 32.87, "yi_ufe_mom_pct": 1.626, "yi_ufe_yoy_pct": 27.0, "yi_ufe_chem_mom_pct": 0.953, "yi_ufe_chem_yoy_pct": 23.39, "sue_chem_index": 98.50337691, "kko_rate": 74.0, "rkge_index": 102.0, "sue_total_index": 107.13341333, "gross_margin_pct": 22.89, "ebitda_margin_pct": 6.65, "dso_days": 102.4, "revenue_mn_try": 170.64}, {"date": "2025-11-01", "usd_try": 42.25516, "eur_try": 48.83196, "policy_rate": 39.5, "commercial_loan_rate": 62.31, "commercial_loan_rate_lag1": 61.86, "fx_basket_mom_pct": 0.735, "tufe_mom_pct": 0.865, "tufe_yoy_pct": 31.07, "yi_ufe_mom_pct": 0.837, "yi_ufe_yoy_pct": 27.23, "yi_ufe_chem_mom_pct": 0.633, "yi_ufe_chem_yoy_pct": 23.04, "sue_chem_index": 102.51403791, "kko_rate": 74.1, "rkge_index": 103.2, "sue_total_index": 109.81399917, "gross_margin_pct": 23.69, "ebitda_margin_pct": 6.36, "dso_days": 97.3, "revenue_mn_try": 161.86}, {"date": "2025-12-01", "usd_try": 42.66281304, "eur_try": 49.93746957, "policy_rate": 38.58695652, "commercial_loan_rate": 56.415, "commercial_loan_rate_lag1": 62.31, "fx_basket_mom_pct": 1.53, "tufe_mom_pct": 0.887, "tufe_yoy_pct": 30.89, "yi_ufe_mom_pct": 0.746, "yi_ufe_yoy_pct": 27.67, "yi_ufe_chem_mom_pct": 1.999, "yi_ufe_chem_yoy_pct": 25.0, "sue_chem_index": 101.25852303, "kko_rate": 74.2, "rkge_index": 103.7, "sue_total_index": 111.12187198, "gross_margin_pct": 23.11, "ebitda_margin_pct": 6.23, "dso_days": 97.1, "revenue_mn_try": 174.94}, {"date": "2026-01-01", "usd_try": 43.19014286, "eur_try": 50.65428095, "policy_rate": 37.72952381, "commercial_loan_rate": 59.752, "commercial_loan_rate_lag1": 56.42, "fx_basket_mom_pct": 1.323, "tufe_mom_pct": 4.837, "tufe_yoy_pct": 30.65, "yi_ufe_mom_pct": 2.665, "yi_ufe_yoy_pct": 27.17, "yi_ufe_chem_mom_pct": 3.575, "yi_ufe_chem_yoy_pct": 25.66, "sue_chem_index": 98.72049367, "kko_rate": 74.4, "rkge_index": 103.0, "sue_total_index": 107.88397492, "gross_margin_pct": 21.64, "ebitda_margin_pct": 4.65, "dso_days": 92.2, "revenue_mn_try": 177.36}, {"date": "2026-02-01", "usd_try": 43.664225, "eur_try": 51.675895, "policy_rate": 37.0, "commercial_loan_rate": 59.0875, "commercial_loan_rate_lag1": 59.75, "fx_basket_mom_pct": 1.501, "tufe_mom_pct": 0.0, "tufe_yoy_pct": 27.74, "yi_ufe_mom_pct": 2.428, "yi_ufe_yoy_pct": 27.56, "yi_ufe_chem_mom_pct": 1.496, "yi_ufe_chem_yoy_pct": 25.38, "sue_chem_index": 99.69732038, "kko_rate": 74.0, "rkge_index": 104.1, "sue_total_index": 110.74869117, "gross_margin_pct": 24.8, "ebitda_margin_pct": 7.66, "dso_days": 100.0, "revenue_mn_try": 182.18}, {"date": "2026-03-01", "usd_try": 44.15313333, "eur_try": 51.11364286, "policy_rate": 39.8247619, "commercial_loan_rate": 58.63, "commercial_loan_rate_lag1": 59.09, "fx_basket_mom_pct": 0.146, "tufe_mom_pct": 0.0, "tufe_yoy_pct": 24.68, "yi_ufe_mom_pct": 2.298, "yi_ufe_yoy_pct": 28.08, "yi_ufe_chem_mom_pct": 5.791, "yi_ufe_chem_yoy_pct": 29.9, "sue_chem_index": 101.63499408, "kko_rate": 74.0, "rkge_index": 100.0, "sue_total_index": 109.70751102, "gross_margin_pct": 24.08, "ebitda_margin_pct": 8.3, "dso_days": 97.6, "revenue_mn_try": 195.83}, {"date": "2026-04-01", "usd_try": 44.73019048, "eur_try": 52.23933333, "policy_rate": 40.0, "commercial_loan_rate": 62.315, "commercial_loan_rate_lag1": 58.63, "fx_basket_mom_pct": 1.697, "tufe_mom_pct": 0.0, "tufe_yoy_pct": 21.05, "yi_ufe_mom_pct": 3.17, "yi_ufe_yoy_pct": 28.59, "yi_ufe_chem_mom_pct": 7.628, "yi_ufe_chem_yoy_pct": 35.5, "sue_chem_index": 104.76973572, "kko_rate": 74.0, "rkge_index": 98.6, "sue_total_index": 113.80494096, "gross_margin_pct": 19.08, "ebitda_margin_pct": 3.75, "dso_days": 103.0, "revenue_mn_try": 201.83}, {"date": "2026-05-01", "usd_try": 45.3966875, "eur_try": 53.0679625, "policy_rate": 40.0, "commercial_loan_rate": 62.066, "commercial_loan_rate_lag1": 62.32, "fx_basket_mom_pct": 1.532, "tufe_mom_pct": 0.0, "tufe_yoy_pct": 19.23, "yi_ufe_mom_pct": 2.753, "yi_ufe_yoy_pct": 28.93, "yi_ufe_chem_mom_pct": 4.246, "yi_ufe_chem_yoy_pct": 39.54, "sue_chem_index": 103.67367451, "kko_rate": 74.1, "rkge_index": 101.0, "sue_total_index": 110.32143509, "gross_margin_pct": 19.37, "ebitda_margin_pct": 3.52, "dso_days": 100.7, "revenue_mn_try": 196.87}, {"date": "2026-06-01", "usd_try": 46.21843636, "eur_try": 53.28852273, "policy_rate": 40.0, "commercial_loan_rate": 63.68, "commercial_loan_rate_lag1": 62.07, "fx_basket_mom_pct": 1.199, "tufe_mom_pct": 0.0, "tufe_yoy_pct": 17.61, "yi_ufe_mom_pct": 1.796, "yi_ufe_yoy_pct": 28.09, "yi_ufe_chem_mom_pct": 0.833, "yi_ufe_chem_yoy_pct": 38.0, "sue_chem_index": 102.89158146, "kko_rate": 74.3, "rkge_index": 102.0, "sue_total_index": 110.45280888, "gross_margin_pct": 22.33, "ebitda_margin_pct": 8.66, "dso_days": 105.5, "revenue_mn_try": 232.66}, {"date": "2026-07-01", "usd_try": 47.03402727, "eur_try": 53.69934545, "policy_rate": 40.0, "commercial_loan_rate": 64.542, "commercial_loan_rate_lag1": 63.68, "fx_basket_mom_pct": 1.333, "tufe_mom_pct": 0.0, "tufe_yoy_pct": 15.24, "yi_ufe_mom_pct": 1.524, "yi_ufe_yoy_pct": 27.83, "yi_ufe_chem_mom_pct": -0.85, "yi_ufe_chem_yoy_pct": 33.27, "sue_chem_index": 100.99210155, "kko_rate": 73.8, "rkge_index": 101.2, "sue_total_index": 109.40892093, "gross_margin_pct": 25.08, "ebitda_margin_pct": 10.93, "dso_days": 104.4, "revenue_mn_try": 225.2}, {"date": "2026-08-01", "usd_try": 47.82484286, "eur_try": 55.41545238, "policy_rate": 39.14285714, "commercial_loan_rate": 63.9375, "commercial_loan_rate_lag1": 64.54, "fx_basket_mom_pct": 2.336, "tufe_mom_pct": 0.0, "tufe_yoy_pct": 12.94, "yi_ufe_mom_pct": 2.565, "yi_ufe_yoy_pct": 27.95, "yi_ufe_chem_mom_pct": 1.546, "yi_ufe_chem_yoy_pct": 33.27, "sue_chem_index": 101.46198432, "kko_rate": 73.5, "rkge_index": 102.4, "sue_total_index": 108.38023791, "gross_margin_pct": 24.92, "ebitda_margin_pct": 10.8, "dso_days": 105.4, "revenue_mn_try": 217.32}, {"date": "2026-09-01", "usd_try": 48.60608182, "eur_try": 56.01158636, "policy_rate": 37.00409091, "commercial_loan_rate": 63.2125, "commercial_loan_rate_lag1": 63.94, "fx_basket_mom_pct": 1.39, "tufe_mom_pct": 0.0, "tufe_yoy_pct": 9.4, "yi_ufe_mom_pct": 2.067, "yi_ufe_yoy_pct": 27.38, "yi_ufe_chem_mom_pct": 2.718, "yi_ufe_chem_yoy_pct": 34.83, "sue_chem_index": 102.29511881, "kko_rate": 74.1, "rkge_index": 102.5, "sue_total_index": 110.75630283, "gross_margin_pct": 18.94, "ebitda_margin_pct": 4.01, "dso_days": 107.1, "revenue_mn_try": 195.36}, {"date": "2026-10-01", "usd_try": 49.40002381, "eur_try": 55.41291905, "policy_rate": 36.76380952, "commercial_loan_rate": 60.926, "commercial_loan_rate_lag1": 63.21, "fx_basket_mom_pct": 0.459, "tufe_mom_pct": 0.0, "tufe_yoy_pct": 6.68, "yi_ufe_mom_pct": 1.648, "yi_ufe_yoy_pct": 27.41, "yi_ufe_chem_mom_pct": 2.149, "yi_ufe_chem_yoy_pct": 36.43, "sue_chem_index": 103.50554503, "kko_rate": 74.3, "rkge_index": 101.1, "sue_total_index": 110.2189093, "gross_margin_pct": 24.33, "ebitda_margin_pct": 8.26, "dso_days": 103.2, "revenue_mn_try": 185.23}, {"date": "2026-11-01", "usd_try": 50.31430476, "eur_try": 55.74612381, "policy_rate": 36.23428571, "commercial_loan_rate": 59.4725, "commercial_loan_rate_lag1": 60.93, "fx_basket_mom_pct": 1.316, "tufe_mom_pct": 0.0, "tufe_yoy_pct": 5.77, "yi_ufe_mom_pct": 1.305, "yi_ufe_yoy_pct": 28.0, "yi_ufe_chem_mom_pct": 2.125, "yi_ufe_chem_yoy_pct": 38.45, "sue_chem_index": 103.50554503, "kko_rate": 74.1, "rkge_index": 101.3, "sue_total_index": 110.2189093, "gross_margin_pct": 24.96, "ebitda_margin_pct": 9.32, "dso_days": 102.1, "revenue_mn_try": 190.41}, {"date": "2026-12-01", "usd_try": 51.06878667, "eur_try": 55.2245, "policy_rate": 38.985, "commercial_loan_rate": 60.82, "commercial_loan_rate_lag1": 59.47, "fx_basket_mom_pct": 0.465, "tufe_mom_pct": 0.0, "tufe_yoy_pct": 4.84, "yi_ufe_mom_pct": 0.0, "yi_ufe_yoy_pct": 27.05, "yi_ufe_chem_mom_pct": 0.0, "yi_ufe_chem_yoy_pct": 35.74, "sue_chem_index": 103.50554503, "kko_rate": 74.1, "rkge_index": 101.3, "sue_total_index": 110.2189093, "gross_margin_pct": 24.84, "ebitda_margin_pct": 9.19, "dso_days": 103.9, "revenue_mn_try": 194.75}]};
 
+// ===== 01_profiles_and_state.js =====
 const fmt = (n, d=2) => Number(n).toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
 const fmtSigned = (n, d=2, suffix='') => `${n >= 0 ? '+' : ''}${fmt(n, d)}${suffix}`;
 
@@ -1098,6 +1100,746 @@ function onIndustryProfileChange(skipResetSegments=false) {
   onCfoParamChange();
 }
 
+// ===== 02_financial_engine.js =====
+function getCfoParams() {
+  const prof = getActiveProfile();
+  const importShare = Number(document.getElementById('slImportShare')?.value ?? prof.importShare) / 100.0;
+  const creditShare = Number(document.getElementById('slCreditShare')?.value ?? prof.creditShare) / 100.0;
+  const nwcMonths = Math.max(Number(document.getElementById('slNwcMonths')?.value ?? 3), 1);
+  const openFxUsd = Number(document.getElementById('slOpenFx')?.value ?? 5.0);
+  const daMonthly = Number(document.getElementById('slDa')?.value ?? ACTIVE_DEFAULT_DA);
+  const fixedDebtInt = Number(document.getElementById('slFixedDebtInt')?.value ?? 0.0);
+  const exportShare = Number(document.getElementById('slExportShare')?.value ?? prof.exportShare) / 100.0;
+  const fxHedgeRatio = Number(document.getElementById('slFxHedge')?.value ?? 0) / 100.0;
+  return { importShare, creditShare, nwcMonths, openFxUsd, daMonthly, fixedDebtInt, exportShare, fxHedgeRatio };
+}
+
+function computeScenario(fxPct, ratePp, ppiPct, passPct, dsoCutDays, churnPct=0) {
+  const b = DATA.base_params;
+  const cfo = getCfoParams();
+  const isTms29 = ACCOUNTING_BASIS === 'tms29_vuk';
+  // TMS 29 / VUK modunda yerel enflasyon cift sayilmaz; kur soku reel kur sapmasi (Kur - YI-UFE) olarak uygulanir
+  const effPpiPct = isTms29 ? 0.0 : ppiPct;
+  const effCpiPct = effPpiPct * 0.75;
+  const effFxPct = isTms29 ? (fxPct - ppiPct) : fxPct;
+
+  const safeBaseVol = Math.max(Number(b.base_vol) || 1.0, 1e-6);
+  const safeBaseRev = Math.max(Number(b.base_rev) || 0.01, 0.01);
+  const safeBaseCogs = Math.max(Number(b.base_cogs) || 0.0, 0.0);
+  const safeBaseOpex = Math.max(Number(b.base_opex) || 0.0, 0.0);
+  const safeBaseDso = Math.min(Math.max(Number(b.base_dso) || 85.0, 5.0), 365.0);
+  const safeBaseDio = Math.min(Math.max(Number(b.base_dio) || 48.0, 0.0), 365.0);
+  const safeBaseDpo = Math.min(Math.max(Number(b.base_dpo) || 48.0, 0.0), 365.0);
+
+  const deltaVol = (Number(b.vol_rate_coef) || 0) * ratePp;
+  const baseAdjustedVol = Math.max(safeBaseVol + deltaVol, safeBaseVol * 0.70);
+  const simVol = Math.max(baseAdjustedVol * (1.0 - (churnPct / 100.0)), safeBaseVol * 0.45);
+  const volRatio = simVol / safeBaseVol;
+
+  const localShare = 1.0 - cfo.importShare;
+  const domesticRevShare = 1.0 - cfo.exportShare;
+  const effectiveFxPass = cfo.exportShare * 1.0 + domesticRevShare * (passPct / 100.0);
+  const unitCogsMult = Math.max(1.0 + cfo.importShare * (effFxPct / 100.0) + localShare * (effPpiPct / 100.0), 0.1);
+  const unitPriceMult = Math.max(1.0 + effectiveFxPass * (effFxPct / 100.0) + domesticRevShare * 0.15 * (effPpiPct / 100.0), 0.1);
+
+  const rev = Math.max(safeBaseRev * volRatio * unitPriceMult, 0.01);
+  const cogs = safeBaseCogs * volRatio * unitCogsMult;
+  const gp = rev - cogs;
+  const gmPct = (gp / rev) * 100.0;
+  const opex = safeBaseOpex * Math.max(1.0 + 0.65 * (effCpiPct / 100.0) + 0.35 * (effPpiPct / 100.0), 0.1);
+  const ebitda = gp - opex;
+  const ebit = ebitda - cfo.daMonthly;
+
+  const deltaDso = (Number(b.dso_rate_coef) || 0) * ratePp + (Number(b.dso_tufe_coef) || 0) * effCpiPct + (Number(b.dso_fx_coef) || 0) * effFxPct + dsoCutDays;
+  const dsoMin = Math.max(5.0, Math.min(35.0, safeBaseDso * 0.4));
+  const dsoMax = Math.min(365.0, Math.max(180.0, safeBaseDso + 75.0));
+  const dso = Math.min(Math.max(safeBaseDso + deltaDso, dsoMin), dsoMax);
+  const dio = Math.min(Math.max(safeBaseDio + 0.12 * Math.max(effFxPct, 0), 0.0), 365.0);
+  const dpo = Math.min(Math.max(safeBaseDpo - 0.10 * Math.max(ratePp, 0), 0.0), 365.0);
+  const ccc = dso + dio - dpo;
+
+  const nwc = (rev / 30.0) * dso + (cogs / 30.0) * dio - (cogs / 30.0) * dpo;
+  const baseNwc = (safeBaseRev / 30.0) * safeBaseDso + (safeBaseCogs / 30.0) * safeBaseDio - (safeBaseCogs / 30.0) * safeBaseDpo;
+
+  const latestUsd = DATA.summary.latest_month_snapshot.usd_try || 50.0;
+  const loanRate = Math.max((Number(b.base_loan_rate) || 45.0) + ratePp, 10.0);
+  const nwcFinCost = Math.max(nwc, 0) * cfo.creditShare * ((loanRate / 100.0) / 12.0);
+  const hedgedFxUsd = cfo.openFxUsd * cfo.fxHedgeRatio;
+  const netOpenFxUsd = cfo.openFxUsd * (1.0 - cfo.fxHedgeRatio);
+  const hedgeCarryCost = hedgedFxUsd * latestUsd * (0.035 / 12.0);
+  const finCost = nwcFinCost + cfo.fixedDebtInt + hedgeCarryCost;
+  const ebt = ebit - finCost;
+  const nwcShock = (nwc - baseNwc) / cfo.nwcMonths;
+  const ocf = ebitda - finCost - nwcShock;
+
+  const fxBalanceImpact = -(netOpenFxUsd * latestUsd * (effFxPct / 100.0));
+  const quarterlyEbtAfterFx = 3.0 * ebt + fxBalanceImpact;
+
+  return {
+    vol: simVol, rev, cogs, gp, gmPct, ebitda, da: cfo.daMonthly, ebit,
+    dso, ccc, nwc, nwcFinCost, hedgeCarryCost, finCost, ebt, ocf,
+    netOpenFxUsd, effectiveFxPassPct: effectiveFxPass * 100.0,
+    effFxPct, effPpiPct, isTms29,
+    fxBalanceImpact, quarterlyEbtAfterFx, netAfterFx: quarterlyEbtAfterFx
+  };
+}
+
+let BASE_SIM = computeScenario(0, 0, 0, 55, 0, 0);
+
+
+// --- Tarayıcı İçi Saf JS OLS + Newey-West (HAC) + Kesin Student-t ---
+function _logGammaJs(z) {
+  const g = 7;
+  const p = [
+    0.99999999999980993, 676.5203681218851, -1259.1392167224028,
+    771.32342877765313, -176.61502916214059, 12.507343278686905,
+    -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7
+  ];
+  if (z < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * z)) - _logGammaJs(1 - z);
+  z -= 1;
+  let x = p[0];
+  for (let i = 1; i < g + 2; i++) x += p[i] / (z + i);
+  const t = z + g + 0.5;
+  return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
+}
+
+function _betacfJs(a, b, x) {
+  const maxIter = 200, eps = 3e-12, fpmin = 1e-30;
+  let qab = a + b, qap = a + 1, qam = a - 1;
+  let c = 1, d = 1 - qab * x / qap;
+  if (Math.abs(d) < fpmin) d = fpmin;
+  d = 1 / d;
+  let h = d;
+  for (let m = 1; m <= maxIter; m++) {
+    const m2 = 2 * m;
+    let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+    d = 1 + aa * d; if (Math.abs(d) < fpmin) d = fpmin;
+    c = 1 + aa / c; if (Math.abs(c) < fpmin) c = fpmin;
+    d = 1 / d;
+    h *= d * c;
+    aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+    d = 1 + aa * d; if (Math.abs(d) < fpmin) d = fpmin;
+    c = 1 + aa / c; if (Math.abs(c) < fpmin) c = fpmin;
+    d = 1 / d;
+    const del = d * c;
+    h *= del;
+    if (Math.abs(del - 1) < eps) break;
+  }
+  return h;
+}
+
+function _regIncBetaJs(x, a, b) {
+  if (x <= 0) return 0;
+  if (x >= 1) return 1;
+  const bt = Math.exp(_logGammaJs(a + b) - _logGammaJs(a) - _logGammaJs(b) + a * Math.log(x) + b * Math.log(1 - x));
+  if (x < (a + 1) / (a + b + 2)) return bt * _betacfJs(a, b, x) / a;
+  return 1 - bt * _betacfJs(b, a, 1 - x) / b;
+}
+
+function _twoSidedTPJs(tStat, df) {
+  if (!isFinite(tStat) || df <= 0) return 1.0;
+  const x = df / (df + tStat * tStat);
+  return Math.min(1.0, Math.max(0.0, _regIncBetaJs(x, df / 2, 0.5)));
+}
+
+function _invertMatrixJs(M) {
+  const n = M.length;
+  const A = M.map((row, i) => [...row, ...Array.from({ length: n }, (_, j) => (i === j ? 1 : 0))]);
+  for (let col = 0; col < n; col++) {
+    let pivot = col;
+    for (let r = col + 1; r < n; r++) {
+      if (Math.abs(A[r][col]) > Math.abs(A[pivot][col])) pivot = r;
+    }
+    if (Math.abs(A[pivot][col]) < 1e-12) return null;
+    [A[col], A[pivot]] = [A[pivot], A[col]];
+    const div = A[col][col];
+    for (let j = 0; j < 2 * n; j++) A[col][j] /= div;
+    for (let r = 0; r < n; r++) {
+      if (r === col) continue;
+      const f = A[r][col];
+      for (let j = 0; j < 2 * n; j++) A[r][j] -= f * A[col][j];
+    }
+  }
+  return A.map(row => row.slice(n));
+}
+
+function fitBrowserOlsHac(yArr, XRows, featureNames, alpha = 0.10, maxlags = 3) {
+  const n = yArr.length;
+  const k = featureNames.length + 1;
+  if (n <= k + 2) return null;
+  const X = XRows.map(r => [1, ...r]);
+
+  // XtX ve Xty
+  const XtX = Array.from({ length: k }, () => Array(k).fill(0));
+  const Xty = Array(k).fill(0);
+  for (let i = 0; i < n; i++) {
+    for (let a = 0; a < k; a++) {
+      Xty[a] += X[i][a] * yArr[i];
+      for (let b = 0; b < k; b++) XtX[a][b] += X[i][a] * X[i][b];
+    }
+  }
+  const XtXInv = _invertMatrixJs(XtX);
+  if (!XtXInv) return null;
+
+  const beta = Array(k).fill(0);
+  for (let a = 0; a < k; a++) {
+    for (let b = 0; b < k; b++) beta[a] += XtXInv[a][b] * Xty[b];
+  }
+
+  const yMean = yArr.reduce((s, v) => s + v, 0) / n;
+  let ssRes = 0, ssTot = 0, dwNum = 0;
+  const resid = Array(n).fill(0);
+  for (let i = 0; i < n; i++) {
+    let yHat = 0;
+    for (let a = 0; a < k; a++) yHat += X[i][a] * beta[a];
+    resid[i] = yArr[i] - yHat;
+    ssRes += resid[i] * resid[i];
+    ssTot += (yArr[i] - yMean) ** 2;
+    if (i > 0) dwNum += (resid[i] - resid[i - 1]) ** 2;
+  }
+  const r2 = ssTot > 0 ? 1 - ssRes / ssTot : 0;
+  const dw = ssRes > 0 ? dwNum / ssRes : 2.0;
+
+  // Newey-West (HAC) Bartlett çekirdekli kovaryans matrisi
+  const L = Math.min(maxlags, Math.max(1, Math.floor(n / 4)));
+  const S = Array.from({ length: k }, () => Array(k).fill(0));
+  for (let i = 0; i < n; i++) {
+    const e2 = resid[i] * resid[i];
+    for (let a = 0; a < k; a++) {
+      for (let b = 0; b < k; b++) S[a][b] += e2 * X[i][a] * X[i][b];
+    }
+  }
+  for (let lag = 1; lag <= L; lag++) {
+    const w = 1 - lag / (L + 1);
+    for (let i = lag; i < n; i++) {
+      const ee = resid[i] * resid[i - lag];
+      for (let a = 0; a < k; a++) {
+        for (let b = 0; b < k; b++) {
+          S[a][b] += w * ee * (X[i][a] * X[i - lag][b] + X[i - lag][a] * X[i][b]);
+        }
+      }
+    }
+  }
+  const dofScale = n / Math.max(n - k, 1);
+  // cov = dofScale * XtXInv * S * XtXInv
+  const tmp = Array.from({ length: k }, () => Array(k).fill(0));
+  for (let a = 0; a < k; a++) {
+    for (let b = 0; b < k; b++) {
+      for (let c = 0; c < k; c++) tmp[a][b] += XtXInv[a][c] * S[c][b];
+    }
+  }
+  const cov = Array.from({ length: k }, () => Array(k).fill(0));
+  for (let a = 0; a < k; a++) {
+    for (let b = 0; b < k; b++) {
+      for (let c = 0; c < k; c++) cov[a][b] += tmp[a][c] * XtXInv[c][b];
+      cov[a][b] *= dofScale;
+    }
+  }
+
+  const df = n - k;
+  const coefficients = { intercept: Number(beta[0].toFixed(4)) };
+  const significant_coefficients = { intercept: Number(beta[0].toFixed(4)) };
+  const p_values = {};
+  const filtered_out_features = [];
+  const p0 = _twoSidedTPJs(beta[0] / Math.sqrt(Math.max(cov[0][0], 1e-18)), df);
+  p_values.intercept = Number(p0.toFixed(4));
+
+  featureNames.forEach((name, idx) => {
+    const cVal = beta[idx + 1];
+    const se = Math.sqrt(Math.max(cov[idx + 1][idx + 1], 1e-18));
+    const pVal = _twoSidedTPJs(cVal / se, df);
+    coefficients[name] = Number(cVal.toFixed(4));
+    p_values[name] = Number(pVal.toFixed(4));
+    if (pVal <= alpha) {
+      significant_coefficients[name] = Number(cVal.toFixed(4));
+    } else {
+      significant_coefficients[name] = 0.0;
+      filtered_out_features.push(name);
+    }
+  });
+
+  return {
+    n_obs: n,
+    r_squared: Number(r2.toFixed(4)),
+    r2: Number(r2.toFixed(4)),
+    durbin_watson: Number(dw.toFixed(3)),
+    hac_maxlags: L,
+    coefficients,
+    significant_coefficients,
+    p_values,
+    filtered_out_features,
+  };
+}
+
+function reestimateCustomOls(rows) {
+  if (!rows || !rows.length) return '';
+  const byYm = new Map(rows.map(r => [r.date.slice(0, 7), r]));
+  const matchedPairs = [];
+  DATA.timeseries.forEach(tsRow => {
+    const match = byYm.get(tsRow.date.slice(0, 7));
+    if (match) matchedPairs.push({ ts: tsRow, erp: match });
+  });
+
+  const sec = resolveSectorSeries(getActiveProfile());
+  const isTms = ACCOUNTING_BASIS === 'tms29_vuk';
+
+  if (matchedPairs.length >= 12) {
+    const validDso = matchedPairs.filter(p =>
+      isFinite(p.erp.dso) && isFinite(p.ts.commercial_loan_rate_lag1) &&
+      isFinite(p.ts.fx_basket_mom_pct) && (isTms || isFinite(p.ts.tufe_mom_pct))
+    );
+    const dsoRes = validDso.length >= 12 ? (isTms ? fitBrowserOlsHac(
+      validDso.map(p => p.erp.dso),
+      validDso.map(p => [p.ts.commercial_loan_rate_lag1, p.ts.fx_basket_mom_pct]),
+      ['commercial_loan_rate_lag1', 'fx_basket_mom_pct']
+    ) : fitBrowserOlsHac(
+      validDso.map(p => p.erp.dso),
+      validDso.map(p => [p.ts.commercial_loan_rate_lag1, p.ts.tufe_mom_pct, p.ts.fx_basket_mom_pct]),
+      ['commercial_loan_rate_lag1', 'tufe_mom_pct', 'fx_basket_mom_pct']
+    )) : null;
+
+    const diffY = [], diffX = [];
+    for (let i = 1; i < validDso.length; i++) {
+      diffY.push(validDso[i].erp.dso - validDso[i - 1].erp.dso);
+      diffX.push([
+        validDso[i].ts.commercial_loan_rate_lag1 - validDso[i - 1].ts.commercial_loan_rate_lag1,
+        validDso[i].ts.fx_basket_mom_pct - validDso[i - 1].ts.fx_basket_mom_pct,
+      ]);
+    }
+    const diffRes = diffY.length >= 10 ? fitBrowserOlsHac(diffY, diffX, ['loan_rate_lag1_diff', 'fx_basket_diff']) : null;
+
+    const validVol = matchedPairs.filter(p =>
+      isFinite(p.erp.vol) && isFinite(p.ts.commercial_loan_rate_lag1) &&
+      isFinite(p.ts[sec.sueKey]) && isFinite(p.ts.kko_rate) && isFinite(p.ts.rkge_index)
+    );
+    const volRes = validVol.length >= 12 ? fitBrowserOlsHac(
+      validVol.map(p => p.erp.vol),
+      validVol.map(p => [p.ts.commercial_loan_rate_lag1, p.ts[sec.sueKey], p.ts.kko_rate, p.ts.rkge_index]),
+      ['commercial_loan_rate_lag1', sec.sueKey, 'kko_rate', 'rkge_index']
+    ) : null;
+
+    const validGm = matchedPairs.filter(p =>
+      isFinite(p.erp.gmPct) && isFinite(p.ts.fx_basket_mom_pct) &&
+      (isTms || (isFinite(p.ts[sec.ufeMomKey]) && isFinite(p.ts.tufe_mom_pct)))
+    );
+    const gmRes = validGm.length >= 12 ? (isTms ? fitBrowserOlsHac(
+      validGm.map(p => p.erp.gmPct),
+      validGm.map(p => [p.ts.fx_basket_mom_pct]),
+      ['fx_basket_mom_pct']
+    ) : fitBrowserOlsHac(
+      validGm.map(p => p.erp.gmPct),
+      validGm.map(p => [p.ts[sec.ufeMomKey], p.ts.fx_basket_mom_pct, p.ts.tufe_mom_pct]),
+      [sec.ufeMomKey, 'fx_basket_mom_pct', 'tufe_mom_pct']
+    )) : null;
+
+    if (dsoRes) {
+      DATA.base_params.dso_rate_coef = dsoRes.significant_coefficients.commercial_loan_rate_lag1 ?? 0;
+      DATA.base_params.dso_tufe_coef = isTms ? 0 : (dsoRes.significant_coefficients.tufe_mom_pct ?? 0);
+      DATA.base_params.dso_fx_coef = dsoRes.significant_coefficients.fx_basket_mom_pct ?? 0;
+      if (!DATA.stress.econometric_models) DATA.stress.econometric_models = {};
+      DATA.stress.econometric_models.dso_model = dsoRes;
+    }
+    if (diffRes && DATA.stress.econometric_models) {
+      DATA.stress.econometric_models.dso_first_diff_check = diffRes;
+    }
+    if (volRes) {
+      DATA.base_params.vol_rate_coef = volRes.significant_coefficients.commercial_loan_rate_lag1 ?? 0;
+      if (DATA.stress.econometric_models) DATA.stress.econometric_models.sales_volume_model = volRes;
+    }
+    if (gmRes && DATA.stress.econometric_models) {
+      DATA.stress.econometric_models.gross_margin_model = gmRes;
+    }
+    CUSTOM_OLS_STATUS = { mode: 'reestimated', n: matchedPairs.length };
+    return ` · Canlı Newey-West OLS (${matchedPairs.length} eşleşen ay${isTms ? ', TMS 29 enflasyon arındırmalı' : ''}) yenilendi`;
+  } else {
+    CUSTOM_OLS_STATUS = { mode: 'sector_default', n: matchedPairs.length };
+    return ` · Eşleşen ay (${matchedPairs.length} &lt; 12) az olduğu için sektör OLS katsayıları korundu`;
+  }
+}
+
+// ===== 03_erp_loader.js =====
+function downloadSampleCsv() {
+  const headers = ['Tarih', 'Satis_Hacmi_Ton', 'Ciro_TL', 'SMM_COGS_TL', 'Faaliyet_Giderleri_OPEX_TL', 'Ticari_Alacaklar_TL', 'Stoklar_TL', 'Ticari_Borclar_TL'];
+  const lines = [headers.join(';')];
+  DATA.timeseries.forEach(r => {
+    const rev = Math.round((r.revenue_mn_try || 150) * 1e6);
+    const cogs = Math.round(rev * (1 - (r.gross_margin_pct || 23) / 100));
+    const opex = Math.round(rev * Math.max(((r.gross_margin_pct || 23) - (r.ebitda_margin_pct || 8)) / 100, 0.08));
+    const rec = Math.round((rev / 30) * (r.dso_days || 95));
+    const inv = Math.round((cogs / 30) * 48);
+    const pay = Math.round((cogs / 30) * 48);
+    const vol = Math.round(rev / 110000);
+    lines.push([r.date.slice(0, 10), vol, rev, cogs, opex, rec, inv, pay].join(';'));
+  });
+  const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'ornek_b2b_kimya_erp.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+let PENDING_UPLOAD_TABLE = null;
+
+const ERP_FIELD_DEFS = [
+  { key: 'date', label: 'Tarih / Dönem', required: true, aliases: ['tarih', 'date', 'donem', 'ay', 'period', 'yil_ay', 'month'] },
+  { key: 'rev', label: 'Aylık Ciro / Net Satışlar (TL)', required: true, aliases: ['ciro_tl', 'ciro', 'revenue_try', 'revenue', 'net_satislar_tl', 'net_satislar', 'hasilat', 'satis_geliri', 'brut_satislar'] },
+  { key: 'cogs', label: 'SMM / COGS (TL)', required: true, aliases: ['smm_cogs_tl', 'cogs_try', 'smm_tl', 'smm', 'cogs', 'satilan_mal_maliyeti', 'satislarin_maliyeti', 'maliyet'] },
+  { key: 'opex', label: 'Faaliyet Giderleri / OPEX (TL)', required: true, aliases: ['faaliyet_giderleri_opex_tl', 'opex_try', 'opex_tl', 'opex', 'faaliyet_giderleri', 'genel_yonetim_pazarlama'] },
+  { key: 'vol', label: 'Satış Hacmi / Tonaj (Opsiyonel)', required: false, aliases: ['satis_hacmi_ton', 'sales_volume_ton', 'hacim_ton', 'tonaj', 'miktar', 'hacim', 'volume'] },
+  { key: 'rec', label: 'Ticari Alacaklar (TL, Opsiyonel)', required: false, aliases: ['ticari_alacaklar_tl', 'receivables_try', 'alacaklar_tl', 'ticari_alacaklar', 'alacaklar', 'receivables'] },
+  { key: 'inv', label: 'Stoklar (TL, Opsiyonel)', required: false, aliases: ['stoklar_tl', 'inventory_try', 'stok_tl', 'stoklar', 'stok', 'inventory'] },
+  { key: 'pay', label: 'Ticari Borçlar (TL, Opsiyonel)', required: false, aliases: ['ticari_borclar_tl', 'payables_try', 'borclar_tl', 'ticari_borclar', 'borclar', 'payables'] },
+];
+
+function _normHeader(s) {
+  return String(s ?? '').trim().toLowerCase()
+    .replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's')
+    .replace(/ı/g, 'i').replace(/İ/g, 'i').replace(/ö/g, 'o').replace(/ç/g, 'c')
+    .replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+}
+
+function _parseSmartNumber(v) {
+  if (typeof v === 'number') return isFinite(v) ? v : NaN;
+  if (v === undefined || v === null) return NaN;
+  let s = String(v).trim().replace(/^"|"$/g, '').replace(/[₺$€\s]/g, '');
+  if (!s) return NaN;
+  const hasComma = s.includes(',');
+  const hasDot = s.includes('.');
+  if (hasComma && hasDot) {
+    // Son ayraç ondalık ayracıdır (1.234.567,89 -> TR; 1,234,567.89 -> US)
+    if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+      s = s.replace(/\./g, '').replace(',', '.');
+    } else {
+      s = s.replace(/,/g, '');
+    }
+  } else if (hasComma) {
+    const parts = s.split(',');
+    if (parts.length === 2 && parts[1].length <= 2) s = s.replace(',', '.');
+    else s = s.replace(/,/g, '');
+  } else if (hasDot) {
+    const parts = s.split('.');
+    if (parts.length > 2 || (parts.length === 2 && parts[1].length === 3 && parts[0].length <= 3)) {
+      s = s.replace(/\./g, '');
+    }
+  }
+  return Number(s);
+}
+
+function _parseSmartDate(v) {
+  if (v instanceof Date && !isNaN(v.getTime())) {
+    const y = v.getFullYear();
+    const m = String(v.getMonth() + 1).padStart(2, '0');
+    const d = String(v.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+  if (typeof v === 'number' && v > 20000 && v < 80000) {
+    // Excel seri tarihi (1899-12-30 baz)
+    const dt = new Date(Math.round((v - 25569) * 86400 * 1000));
+    if (!isNaN(dt.getTime())) {
+      return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-01`;
+    }
+  }
+  const s = String(v ?? '').trim().replace(/^"|"$/g, '');
+  if (!s) return '';
+  let m = s.match(/^(\d{4})[-./](\d{1,2})(?:[-./](\d{1,2}))?$/);
+  if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${(m[3] || '01').padStart(2, '0')}`;
+  m = s.match(/^(\d{1,2})[-./](\d{1,2})[-./](\d{4})$/);
+  if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+  m = s.match(/^(\d{1,2})[-./](\d{4})$/);
+  if (m) return `${m[2]}-${m[1].padStart(2, '0')}-01`;
+  // Türkçe ay adları ("Ocak 2025", "Şub 2025" vb.)
+  const trMonths = { oca: '01', sub: '02', mar: '03', nis: '04', may: '05', haz: '06', tem: '07', agu: '08', eyl: '09', eki: '10', kas: '11', ara: '12' };
+  const norm = _normHeader(s);
+  const ymMatch = norm.match(/([a-z]{3})[a-z]*_?(\d{4})/) || norm.match(/(\d{4})_?([a-z]{3})/);
+  if (ymMatch) {
+    const monKey = isNaN(Number(ymMatch[1])) ? ymMatch[1] : ymMatch[2];
+    const yr = isNaN(Number(ymMatch[1])) ? ymMatch[2] : ymMatch[1];
+    if (trMonths[monKey]) return `${yr}-${trMonths[monKey]}-01`;
+  }
+  return s;
+}
+
+function autoDetectColumns(headers) {
+  const normHeaders = headers.map(_normHeader);
+  const map = {};
+  ERP_FIELD_DEFS.forEach(def => {
+    let idx = normHeaders.findIndex(h => def.aliases.includes(h));
+    if (idx < 0) {
+      idx = normHeaders.findIndex(h => def.aliases.some(a => a.length >= 3 && (h.includes(a) || a.includes(h))));
+    }
+    map[def.key] = idx;
+  });
+  return map;
+}
+
+function parseRowsWithMapping(rawRows, colMap) {
+  if (colMap.date < 0 || colMap.rev < 0 || colMap.cogs < 0 || colMap.opex < 0) {
+    throw new Error('Zorunlu kolonlar eşleşmedi: Tarih, Ciro, SMM/COGS ve OPEX kolonlarını seçin.');
+  }
+  const parsed = [];
+  for (let i = 0; i < rawRows.length; i++) {
+    const parts = rawRows[i];
+    if (!parts || parts.length === 0) continue;
+    const dStr = _parseSmartDate(parts[colMap.date]);
+    const rev = _parseSmartNumber(parts[colMap.rev]);
+    const cogs = _parseSmartNumber(parts[colMap.cogs]);
+    const opex = _parseSmartNumber(parts[colMap.opex]);
+    if (!dStr || isNaN(rev) || rev <= 0 || isNaN(cogs) || isNaN(opex)) continue;
+    const volRaw = colMap.vol >= 0 ? _parseSmartNumber(parts[colMap.vol]) : NaN;
+    const recRaw = colMap.rec >= 0 ? _parseSmartNumber(parts[colMap.rec]) : NaN;
+    const invRaw = colMap.inv >= 0 ? _parseSmartNumber(parts[colMap.inv]) : NaN;
+    const payRaw = colMap.pay >= 0 ? _parseSmartNumber(parts[colMap.pay]) : NaN;
+    const vol = !isNaN(volRaw) && volRaw > 0 ? volRaw : rev / 50000;
+    const rec = !isNaN(recRaw) && recRaw >= 0 ? recRaw : (rev / 30) * 90;
+    const inv = !isNaN(invRaw) && invRaw >= 0 ? invRaw : (cogs / 30) * 48;
+    const pay = !isNaN(payRaw) && payRaw >= 0 ? payRaw : (cogs / 30) * 52;
+    const gp = rev - cogs;
+    const ebitda = gp - opex;
+    parsed.push({
+      date: dStr, rev, cogs, opex, vol, rec, inv, pay,
+      gmPct: (gp / rev) * 100,
+      ebitdaPct: (ebitda / rev) * 100,
+      dso: Math.min(Math.max((rec / rev) * 30, 5), 365),
+      dio: Math.min(Math.max((inv / Math.max(cogs, 1)) * 30, 0), 365),
+      dpo: Math.min(Math.max((pay / Math.max(cogs, 1)) * 30, 0), 365),
+    });
+  }
+  if (parsed.length < 3) throw new Error('Geçerli en az 3 aylık veri satırı bulunamadı. Kolon eşleştirmesini kontrol edin.');
+  return parsed;
+}
+
+function extractCsvTable(text, fileName) {
+  const clean = text.replace(/^\uFEFF/, '').trim();
+  const rawLines = clean.split(/\r?\n/).filter(l => l.trim().length > 0);
+  if (rawLines.length < 4) throw new Error('CSV dosyasında en az 3 aylık veri satırı olmalıdır.');
+  const sep = (rawLines[0].split(';').length > rawLines[0].split(',').length) ? ';' : ',';
+  const headers = rawLines[0].split(sep).map(h => h.trim().replace(/^"|"$/g, ''));
+  const rows = rawLines.slice(1).map(l => l.split(sep).map(c => c.trim().replace(/^"|"$/g, '')));
+  return { headers, rows, fileName, sheetName: null };
+}
+
+function extractExcelTable(arrayBuffer, fileName) {
+  if (typeof XLSX === 'undefined') {
+    throw new Error('Excel okuyucu (SheetJS) yüklenemedi. İnternet bağlantınızı kontrol edin veya dosyanızı CSV olarak yükleyin.');
+  }
+  const wb = XLSX.read(arrayBuffer, { type: 'array', cellDates: true });
+  if (!wb.SheetNames || wb.SheetNames.length === 0) throw new Error('Excel dosyasında sayfa bulunamadı.');
+  let bestSheet = wb.SheetNames[0];
+  let bestAoA = [];
+  for (const sn of wb.SheetNames) {
+    const aoa = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, raw: true, defval: '' });
+    const nonEmpty = aoa.filter(r => r.some(c => String(c ?? '').trim() !== ''));
+    if (nonEmpty.length > bestAoA.length) {
+      bestSheet = sn;
+      bestAoA = nonEmpty;
+    }
+  }
+  if (bestAoA.length < 4) throw new Error('Excel sayfasında en az 3 aylık veri satırı bulunamadı.');
+  // Başlık satırını bul (en az 3 metin hücresi içeren ilk satır)
+  let headerRowIdx = 0;
+  for (let i = 0; i < Math.min(bestAoA.length, 10); i++) {
+    const strCount = bestAoA[i].filter(c => typeof c === 'string' && c.trim().length > 0).length;
+    if (strCount >= 3) { headerRowIdx = i; break; }
+  }
+  const headers = bestAoA[headerRowIdx].map((h, idx) => String(h ?? '').trim() || `Kolon_${idx + 1}`);
+  const rows = bestAoA.slice(headerRowIdx + 1).filter(r => r.some(c => String(c ?? '').trim() !== ''));
+  return { headers, rows, fileName, sheetName: bestSheet };
+}
+
+function openColMapper(tableObj, detectedMap, reasonText = '') {
+  PENDING_UPLOAD_TABLE = tableObj;
+  const box = document.getElementById('colMapperBox');
+  const titleEl = document.getElementById('colMapperTitle');
+  const subEl = document.getElementById('colMapperSub');
+  const gridEl = document.getElementById('colMapperGrid');
+  const prevEl = document.getElementById('colMapperPreview');
+  const btnEl = document.getElementById('btnToggleMapper');
+  if (btnEl) btnEl.style.display = 'inline-block';
+  if (!box || !gridEl || !prevEl) return;
+
+  const sheetInfo = tableObj.sheetName ? ` · Sayfa: ${tableObj.sheetName}` : '';
+  if (titleEl) titleEl.textContent = `Kolon Eşleştirme — ${tableObj.fileName}${sheetInfo} (${tableObj.rows.length} satır)`;
+  if (subEl) subEl.textContent = reasonText || 'Otomatik eşleştirilen kolonları kontrol edin veya Logo/Mikro/SAP başlıklarınıza göre güncelleyin.';
+
+  const optionsHtml = (selectedIdx) => {
+    let opts = `<option value="-1" ${selectedIdx < 0 ? 'selected' : ''}>— Eşleştirilmedi —</option>`;
+    tableObj.headers.forEach((h, idx) => {
+      opts += `<option value="${idx}" ${idx === selectedIdx ? 'selected' : ''}>${escapeHtml(h)}</option>`;
+    });
+    return opts;
+  };
+
+  gridEl.innerHTML = ERP_FIELD_DEFS.map(def => `
+    <div class="col-mapper-field">
+      <label>${def.label} ${def.required ? '<span class="req">*</span>' : ''}</label>
+      <select id="mapCol_${def.key}">${optionsHtml(detectedMap[def.key] ?? -1)}</select>
+    </div>
+  `).join('');
+
+  const sampleRows = tableObj.rows.slice(0, 3);
+  const headHtml = tableObj.headers.slice(0, 10).map(h => `<th>${escapeHtml(h)}</th>`).join('');
+  const bodyHtml = sampleRows.map(r => `<tr>${tableObj.headers.slice(0, 10).map((_, idx) => `<td>${escapeHtml(String(r[idx] ?? '').slice(0, 24))}</td>`).join('')}</tr>`).join('');
+  prevEl.innerHTML = `<table><thead><tr>${headHtml}</tr></thead><tbody>${bodyHtml}</tbody></table>`;
+  box.classList.add('open');
+}
+
+function closeColMapper() {
+  document.getElementById('colMapperBox')?.classList.remove('open');
+}
+
+function toggleColMapper() {
+  if (!PENDING_UPLOAD_TABLE) return;
+  const box = document.getElementById('colMapperBox');
+  if (!box) return;
+  if (box.classList.contains('open')) box.classList.remove('open');
+  else box.classList.add('open');
+}
+
+function applyMappedTable() {
+  const statusEl = document.getElementById('csvUploadStatus');
+  if (!PENDING_UPLOAD_TABLE) return;
+  try {
+    const colMap = {};
+    ERP_FIELD_DEFS.forEach(def => {
+      colMap[def.key] = Number(document.getElementById(`mapCol_${def.key}`)?.value ?? -1);
+    });
+    const parsedRows = parseRowsWithMapping(PENDING_UPLOAD_TABLE.rows, colMap);
+    applyParsedErpRows(parsedRows, PENDING_UPLOAD_TABLE.fileName, PENDING_UPLOAD_TABLE.sheetName);
+    closeColMapper();
+  } catch (err) {
+    if (statusEl) statusEl.innerHTML = `<span class="neg"><strong>Hata:</strong> ${err.message}</span>`;
+  }
+}
+
+function parseCsvText(text) {
+  const tbl = extractCsvTable(text, 'csv');
+  const map = autoDetectColumns(tbl.headers);
+  return parseRowsWithMapping(tbl.rows, map);
+}
+
+
+function applyParsedErpRows(rows, fileName, sheetName = null) {
+  const statusEl = document.getElementById('csvUploadStatus');
+  LAST_PARSED_ERP_ROWS = rows;
+  LAST_PARSED_ERP_META = { fileName, sheetName };
+  const recent = rows.slice(-3);
+  const avg = (arr, fn) => arr.reduce((s, r) => s + fn(r), 0) / arr.length;
+  DATA.base_params.base_rev = avg(recent, r => r.rev) / 1e6;
+  DATA.base_params.base_cogs = avg(recent, r => r.cogs) / 1e6;
+  DATA.base_params.base_opex = avg(recent, r => r.opex) / 1e6;
+  DATA.base_params.base_gm_pct = avg(recent, r => r.gmPct);
+  DATA.base_params.base_dso = avg(recent, r => r.dso);
+  DATA.base_params.base_dio = avg(recent, r => r.dio);
+  DATA.base_params.base_dpo = avg(recent, r => r.dpo);
+  DATA.base_params.base_vol = avg(recent, r => r.vol);
+
+  const byYm = new Map(rows.map(r => [r.date.slice(0, 7), r]));
+  DATA.timeseries.forEach(tsRow => {
+    const match = byYm.get(tsRow.date.slice(0, 7));
+    if (match) {
+      tsRow.gross_margin_pct = Number(match.gmPct.toFixed(2));
+      tsRow.ebitda_margin_pct = Number(match.ebitdaPct.toFixed(2));
+      tsRow.dso_days = Number(match.dso.toFixed(1));
+      tsRow.revenue_mn_try = Number((match.rev / 1e6).toFixed(2));
+    }
+  });
+
+  DATA.summary.company_data_source = `tarayici_erp:${fileName}`;
+  IS_CUSTOM_COMPANY = true;
+  CUSTOM_ROW_COUNT = rows.length;
+
+  // Şirket ciro ölçeğine göre bilanço, D&A, kredi limiti ve teklif parametre çubuklarını uyarla
+  const revScale = Math.max(DATA.base_params.base_rev / DEFAULT_BASE_REV, 0.15);
+  const scaledOpenFx = Math.min(Math.max(Math.round((5.0 * revScale) * 2) / 2, 0.5), 25);
+  const scaledDa = Math.min(Math.max(Math.round((DATA.base_params.base_rev * 0.02) * 2) / 2, 0.5), 20);
+  const scaledCreditLim = Math.min(Math.max(Math.round((450 * revScale) / 25) * 25, 100), 1200);
+  const scaledInitCash = Math.min(Math.max(Math.round((50 * revScale) / 5) * 5, 5), 300);
+  const scaledDebtRepay = Math.min(Math.max(Math.round(8 * revScale), 1), 50);
+  const scaledDealAmt = Math.min(Math.max(Math.round((10 * revScale) * 2) / 2, 1), 50);
+  ACTIVE_DEFAULT_OPEN_FX = scaledOpenFx;
+  ACTIVE_DEFAULT_DA = scaledDa;
+  DATA.base_params.base_da = scaledDa;
+  document.getElementById('slOpenFx').value = scaledOpenFx;
+  document.getElementById('slDa').value = scaledDa;
+  document.getElementById('slCreditLimit').value = scaledCreditLim;
+  document.getElementById('slInitCash').value = scaledInitCash;
+  document.getElementById('slDebtRepay').value = scaledDebtRepay;
+  document.getElementById('slDealAmt').value = scaledDealAmt;
+
+  const olsNote = reestimateCustomOls(rows);
+  const sheetTxt = sheetName ? ` [${sheetName}]` : '';
+  if (statusEl) {
+    statusEl.innerHTML = `<span class="pos"><strong>Yüklendi:</strong> ${escapeHtml(fileName)}${escapeHtml(sheetTxt)} (${rows.length} ay · Son 3 ay ort. Ciro ${fmt(DATA.base_params.base_rev, 1)} M₺ · Brüt Marj %${fmt(DATA.base_params.base_gm_pct, 1)} · DSO ${fmt(DATA.base_params.base_dso, 1)} gün · D&amp;A ${fmt(scaledDa, 1)} M₺, kredi limiti ${scaledCreditLim} M₺, açık FX ${fmt(scaledOpenFx, 1)} M$${olsNote})</span>`;
+  }
+
+  initHeaderAndAgent();
+  initDealDefaults();
+  renderTrendChart();
+  onCfoParamChange();
+  recalcDeal();
+}
+
+function applyUploadedCsv(file) {
+  const statusEl = document.getElementById('csvUploadStatus');
+  const isExcel = /\.(xlsx|xls)$/i.test(file.name);
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const tableObj = isExcel
+        ? extractExcelTable(e.target.result, file.name)
+        : extractCsvTable(e.target.result, file.name);
+      const detected = autoDetectColumns(tableObj.headers);
+      PENDING_UPLOAD_TABLE = tableObj;
+      const btnEl = document.getElementById('btnToggleMapper');
+      if (btnEl) btnEl.style.display = 'inline-block';
+
+      const missingReq = ERP_FIELD_DEFS.filter(d => d.required && detected[d.key] < 0);
+      if (missingReq.length > 0) {
+        openColMapper(
+          tableObj,
+          detected,
+          `Bazı zorunlu kolonlar otomatik eşleşmedi (${missingReq.map(d => d.label).join(', ')}). Aşağıdan seçip "Eşleştirmeyi Uygula" butonuna basın.`
+        );
+        if (statusEl) {
+          statusEl.innerHTML = `<span class="warn"><strong>Kolon Eşleştirme Gerekli:</strong> ${escapeHtml(file.name)} okundu (${tableObj.rows.length} satır). Aşağıdaki panelden kolonları seçip uygulayın.</span>`;
+        }
+        return;
+      }
+      // Tüm zorunlu kolonlar eşleşti: hemen uygula, yine de düzenleme panelini hazır tut
+      openColMapper(tableObj, detected);
+      closeColMapper();
+      const parsedRows = parseRowsWithMapping(tableObj.rows, detected);
+      applyParsedErpRows(parsedRows, tableObj.fileName, tableObj.sheetName);
+    } catch (err) {
+      if (statusEl) statusEl.innerHTML = `<span class="neg"><strong>Hata:</strong> ${err.message}</span>`;
+    }
+  };
+  if (isExcel) reader.readAsArrayBuffer(file);
+  else reader.readAsText(file, 'utf-8');
+}
+
+function handleCsvUpload(evt) {
+  const file = evt.target.files?.[0];
+  if (file) applyUploadedCsv(file);
+  evt.target.value = '';
+}
+
+function initCsvDropZone() {
+  const dz = document.getElementById('csvDropZone');
+  if (!dz) return;
+  dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('dragover'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+  dz.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dz.classList.remove('dragover');
+    const file = e.dataTransfer?.files?.[0];
+    if (file) applyUploadedCsv(file);
+  });
+}
+
+// ===== 04_ui_charts_and_deal.js =====
 function isDefaultCfoParams() {
   const cfo = getCfoParams();
   return ACTIVE_INDUSTRY_KEY === 'kimya'
@@ -1325,90 +2067,6 @@ function initHeaderAndAgent() {
   renderAgentSection();
 }
 
-function getCfoParams() {
-  const prof = getActiveProfile();
-  const importShare = Number(document.getElementById('slImportShare')?.value ?? prof.importShare) / 100.0;
-  const creditShare = Number(document.getElementById('slCreditShare')?.value ?? prof.creditShare) / 100.0;
-  const nwcMonths = Math.max(Number(document.getElementById('slNwcMonths')?.value ?? 3), 1);
-  const openFxUsd = Number(document.getElementById('slOpenFx')?.value ?? 5.0);
-  const daMonthly = Number(document.getElementById('slDa')?.value ?? ACTIVE_DEFAULT_DA);
-  const fixedDebtInt = Number(document.getElementById('slFixedDebtInt')?.value ?? 0.0);
-  const exportShare = Number(document.getElementById('slExportShare')?.value ?? prof.exportShare) / 100.0;
-  const fxHedgeRatio = Number(document.getElementById('slFxHedge')?.value ?? 0) / 100.0;
-  return { importShare, creditShare, nwcMonths, openFxUsd, daMonthly, fixedDebtInt, exportShare, fxHedgeRatio };
-}
-
-function computeScenario(fxPct, ratePp, ppiPct, passPct, dsoCutDays, churnPct=0) {
-  const b = DATA.base_params;
-  const cfo = getCfoParams();
-  const isTms29 = ACCOUNTING_BASIS === 'tms29_vuk';
-  // TMS 29 / VUK modunda yerel enflasyon cift sayilmaz; kur soku reel kur sapmasi (Kur - YI-UFE) olarak uygulanir
-  const effPpiPct = isTms29 ? 0.0 : ppiPct;
-  const effCpiPct = effPpiPct * 0.75;
-  const effFxPct = isTms29 ? (fxPct - ppiPct) : fxPct;
-
-  const safeBaseVol = Math.max(Number(b.base_vol) || 1.0, 1e-6);
-  const safeBaseRev = Math.max(Number(b.base_rev) || 0.01, 0.01);
-  const safeBaseCogs = Math.max(Number(b.base_cogs) || 0.0, 0.0);
-  const safeBaseOpex = Math.max(Number(b.base_opex) || 0.0, 0.0);
-  const safeBaseDso = Math.min(Math.max(Number(b.base_dso) || 85.0, 5.0), 365.0);
-  const safeBaseDio = Math.min(Math.max(Number(b.base_dio) || 48.0, 0.0), 365.0);
-  const safeBaseDpo = Math.min(Math.max(Number(b.base_dpo) || 48.0, 0.0), 365.0);
-
-  const deltaVol = (Number(b.vol_rate_coef) || 0) * ratePp;
-  const baseAdjustedVol = Math.max(safeBaseVol + deltaVol, safeBaseVol * 0.70);
-  const simVol = Math.max(baseAdjustedVol * (1.0 - (churnPct / 100.0)), safeBaseVol * 0.45);
-  const volRatio = simVol / safeBaseVol;
-
-  const localShare = 1.0 - cfo.importShare;
-  const domesticRevShare = 1.0 - cfo.exportShare;
-  const effectiveFxPass = cfo.exportShare * 1.0 + domesticRevShare * (passPct / 100.0);
-  const unitCogsMult = Math.max(1.0 + cfo.importShare * (effFxPct / 100.0) + localShare * (effPpiPct / 100.0), 0.1);
-  const unitPriceMult = Math.max(1.0 + effectiveFxPass * (effFxPct / 100.0) + domesticRevShare * 0.15 * (effPpiPct / 100.0), 0.1);
-
-  const rev = Math.max(safeBaseRev * volRatio * unitPriceMult, 0.01);
-  const cogs = safeBaseCogs * volRatio * unitCogsMult;
-  const gp = rev - cogs;
-  const gmPct = (gp / rev) * 100.0;
-  const opex = safeBaseOpex * Math.max(1.0 + 0.65 * (effCpiPct / 100.0) + 0.35 * (effPpiPct / 100.0), 0.1);
-  const ebitda = gp - opex;
-  const ebit = ebitda - cfo.daMonthly;
-
-  const deltaDso = (Number(b.dso_rate_coef) || 0) * ratePp + (Number(b.dso_tufe_coef) || 0) * effCpiPct + (Number(b.dso_fx_coef) || 0) * effFxPct + dsoCutDays;
-  const dsoMin = Math.max(5.0, Math.min(35.0, safeBaseDso * 0.4));
-  const dsoMax = Math.min(365.0, Math.max(180.0, safeBaseDso + 75.0));
-  const dso = Math.min(Math.max(safeBaseDso + deltaDso, dsoMin), dsoMax);
-  const dio = Math.min(Math.max(safeBaseDio + 0.12 * Math.max(effFxPct, 0), 0.0), 365.0);
-  const dpo = Math.min(Math.max(safeBaseDpo - 0.10 * Math.max(ratePp, 0), 0.0), 365.0);
-  const ccc = dso + dio - dpo;
-
-  const nwc = (rev / 30.0) * dso + (cogs / 30.0) * dio - (cogs / 30.0) * dpo;
-  const baseNwc = (safeBaseRev / 30.0) * safeBaseDso + (safeBaseCogs / 30.0) * safeBaseDio - (safeBaseCogs / 30.0) * safeBaseDpo;
-
-  const latestUsd = DATA.summary.latest_month_snapshot.usd_try || 50.0;
-  const loanRate = Math.max((Number(b.base_loan_rate) || 45.0) + ratePp, 10.0);
-  const nwcFinCost = Math.max(nwc, 0) * cfo.creditShare * ((loanRate / 100.0) / 12.0);
-  const hedgedFxUsd = cfo.openFxUsd * cfo.fxHedgeRatio;
-  const netOpenFxUsd = cfo.openFxUsd * (1.0 - cfo.fxHedgeRatio);
-  const hedgeCarryCost = hedgedFxUsd * latestUsd * (0.035 / 12.0);
-  const finCost = nwcFinCost + cfo.fixedDebtInt + hedgeCarryCost;
-  const ebt = ebit - finCost;
-  const nwcShock = (nwc - baseNwc) / cfo.nwcMonths;
-  const ocf = ebitda - finCost - nwcShock;
-
-  const fxBalanceImpact = -(netOpenFxUsd * latestUsd * (effFxPct / 100.0));
-  const quarterlyEbtAfterFx = 3.0 * ebt + fxBalanceImpact;
-
-  return {
-    vol: simVol, rev, cogs, gp, gmPct, ebitda, da: cfo.daMonthly, ebit,
-    dso, ccc, nwc, nwcFinCost, hedgeCarryCost, finCost, ebt, ocf,
-    netOpenFxUsd, effectiveFxPassPct: effectiveFxPass * 100.0,
-    effFxPct, effPpiPct, isTms29,
-    fxBalanceImpact, quarterlyEbtAfterFx, netAfterFx: quarterlyEbtAfterFx
-  };
-}
-
-let BASE_SIM = computeScenario(0, 0, 0, 55, 0, 0);
 
 function onCfoParamChange() {
   const cfo = getCfoParams();
@@ -2018,655 +2676,6 @@ function recalcDeal() {
   }
 }
 
-function downloadSampleCsv() {
-  const headers = ['Tarih', 'Satis_Hacmi_Ton', 'Ciro_TL', 'SMM_COGS_TL', 'Faaliyet_Giderleri_OPEX_TL', 'Ticari_Alacaklar_TL', 'Stoklar_TL', 'Ticari_Borclar_TL'];
-  const lines = [headers.join(';')];
-  DATA.timeseries.forEach(r => {
-    const rev = Math.round((r.revenue_mn_try || 150) * 1e6);
-    const cogs = Math.round(rev * (1 - (r.gross_margin_pct || 23) / 100));
-    const opex = Math.round(rev * Math.max(((r.gross_margin_pct || 23) - (r.ebitda_margin_pct || 8)) / 100, 0.08));
-    const rec = Math.round((rev / 30) * (r.dso_days || 95));
-    const inv = Math.round((cogs / 30) * 48);
-    const pay = Math.round((cogs / 30) * 48);
-    const vol = Math.round(rev / 110000);
-    lines.push([r.date.slice(0, 10), vol, rev, cogs, opex, rec, inv, pay].join(';'));
-  });
-  const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'ornek_b2b_kimya_erp.csv';
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
-let PENDING_UPLOAD_TABLE = null;
-
-const ERP_FIELD_DEFS = [
-  { key: 'date', label: 'Tarih / Dönem', required: true, aliases: ['tarih', 'date', 'donem', 'ay', 'period', 'yil_ay', 'month'] },
-  { key: 'rev', label: 'Aylık Ciro / Net Satışlar (TL)', required: true, aliases: ['ciro_tl', 'ciro', 'revenue_try', 'revenue', 'net_satislar_tl', 'net_satislar', 'hasilat', 'satis_geliri', 'brut_satislar'] },
-  { key: 'cogs', label: 'SMM / COGS (TL)', required: true, aliases: ['smm_cogs_tl', 'cogs_try', 'smm_tl', 'smm', 'cogs', 'satilan_mal_maliyeti', 'satislarin_maliyeti', 'maliyet'] },
-  { key: 'opex', label: 'Faaliyet Giderleri / OPEX (TL)', required: true, aliases: ['faaliyet_giderleri_opex_tl', 'opex_try', 'opex_tl', 'opex', 'faaliyet_giderleri', 'genel_yonetim_pazarlama'] },
-  { key: 'vol', label: 'Satış Hacmi / Tonaj (Opsiyonel)', required: false, aliases: ['satis_hacmi_ton', 'sales_volume_ton', 'hacim_ton', 'tonaj', 'miktar', 'hacim', 'volume'] },
-  { key: 'rec', label: 'Ticari Alacaklar (TL, Opsiyonel)', required: false, aliases: ['ticari_alacaklar_tl', 'receivables_try', 'alacaklar_tl', 'ticari_alacaklar', 'alacaklar', 'receivables'] },
-  { key: 'inv', label: 'Stoklar (TL, Opsiyonel)', required: false, aliases: ['stoklar_tl', 'inventory_try', 'stok_tl', 'stoklar', 'stok', 'inventory'] },
-  { key: 'pay', label: 'Ticari Borçlar (TL, Opsiyonel)', required: false, aliases: ['ticari_borclar_tl', 'payables_try', 'borclar_tl', 'ticari_borclar', 'borclar', 'payables'] },
-];
-
-function _normHeader(s) {
-  return String(s ?? '').trim().toLowerCase()
-    .replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's')
-    .replace(/ı/g, 'i').replace(/İ/g, 'i').replace(/ö/g, 'o').replace(/ç/g, 'c')
-    .replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
-}
-
-function _parseSmartNumber(v) {
-  if (typeof v === 'number') return isFinite(v) ? v : NaN;
-  if (v === undefined || v === null) return NaN;
-  let s = String(v).trim().replace(/^"|"$/g, '').replace(/[₺$€\s]/g, '');
-  if (!s) return NaN;
-  const hasComma = s.includes(',');
-  const hasDot = s.includes('.');
-  if (hasComma && hasDot) {
-    // Son ayraç ondalık ayracıdır (1.234.567,89 -> TR; 1,234,567.89 -> US)
-    if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
-      s = s.replace(/\./g, '').replace(',', '.');
-    } else {
-      s = s.replace(/,/g, '');
-    }
-  } else if (hasComma) {
-    const parts = s.split(',');
-    if (parts.length === 2 && parts[1].length <= 2) s = s.replace(',', '.');
-    else s = s.replace(/,/g, '');
-  } else if (hasDot) {
-    const parts = s.split('.');
-    if (parts.length > 2 || (parts.length === 2 && parts[1].length === 3 && parts[0].length <= 3)) {
-      s = s.replace(/\./g, '');
-    }
-  }
-  return Number(s);
-}
-
-function _parseSmartDate(v) {
-  if (v instanceof Date && !isNaN(v.getTime())) {
-    const y = v.getFullYear();
-    const m = String(v.getMonth() + 1).padStart(2, '0');
-    const d = String(v.getDate()).padStart(2, '0');
-    return `${y}-${m}-${d}`;
-  }
-  if (typeof v === 'number' && v > 20000 && v < 80000) {
-    // Excel seri tarihi (1899-12-30 baz)
-    const dt = new Date(Math.round((v - 25569) * 86400 * 1000));
-    if (!isNaN(dt.getTime())) {
-      return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-01`;
-    }
-  }
-  const s = String(v ?? '').trim().replace(/^"|"$/g, '');
-  if (!s) return '';
-  let m = s.match(/^(\d{4})[-./](\d{1,2})(?:[-./](\d{1,2}))?$/);
-  if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${(m[3] || '01').padStart(2, '0')}`;
-  m = s.match(/^(\d{1,2})[-./](\d{1,2})[-./](\d{4})$/);
-  if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
-  m = s.match(/^(\d{1,2})[-./](\d{4})$/);
-  if (m) return `${m[2]}-${m[1].padStart(2, '0')}-01`;
-  // Türkçe ay adları ("Ocak 2025", "Şub 2025" vb.)
-  const trMonths = { oca: '01', sub: '02', mar: '03', nis: '04', may: '05', haz: '06', tem: '07', agu: '08', eyl: '09', eki: '10', kas: '11', ara: '12' };
-  const norm = _normHeader(s);
-  const ymMatch = norm.match(/([a-z]{3})[a-z]*_?(\d{4})/) || norm.match(/(\d{4})_?([a-z]{3})/);
-  if (ymMatch) {
-    const monKey = isNaN(Number(ymMatch[1])) ? ymMatch[1] : ymMatch[2];
-    const yr = isNaN(Number(ymMatch[1])) ? ymMatch[2] : ymMatch[1];
-    if (trMonths[monKey]) return `${yr}-${trMonths[monKey]}-01`;
-  }
-  return s;
-}
-
-function autoDetectColumns(headers) {
-  const normHeaders = headers.map(_normHeader);
-  const map = {};
-  ERP_FIELD_DEFS.forEach(def => {
-    let idx = normHeaders.findIndex(h => def.aliases.includes(h));
-    if (idx < 0) {
-      idx = normHeaders.findIndex(h => def.aliases.some(a => a.length >= 3 && (h.includes(a) || a.includes(h))));
-    }
-    map[def.key] = idx;
-  });
-  return map;
-}
-
-function parseRowsWithMapping(rawRows, colMap) {
-  if (colMap.date < 0 || colMap.rev < 0 || colMap.cogs < 0 || colMap.opex < 0) {
-    throw new Error('Zorunlu kolonlar eşleşmedi: Tarih, Ciro, SMM/COGS ve OPEX kolonlarını seçin.');
-  }
-  const parsed = [];
-  for (let i = 0; i < rawRows.length; i++) {
-    const parts = rawRows[i];
-    if (!parts || parts.length === 0) continue;
-    const dStr = _parseSmartDate(parts[colMap.date]);
-    const rev = _parseSmartNumber(parts[colMap.rev]);
-    const cogs = _parseSmartNumber(parts[colMap.cogs]);
-    const opex = _parseSmartNumber(parts[colMap.opex]);
-    if (!dStr || isNaN(rev) || rev <= 0 || isNaN(cogs) || isNaN(opex)) continue;
-    const volRaw = colMap.vol >= 0 ? _parseSmartNumber(parts[colMap.vol]) : NaN;
-    const recRaw = colMap.rec >= 0 ? _parseSmartNumber(parts[colMap.rec]) : NaN;
-    const invRaw = colMap.inv >= 0 ? _parseSmartNumber(parts[colMap.inv]) : NaN;
-    const payRaw = colMap.pay >= 0 ? _parseSmartNumber(parts[colMap.pay]) : NaN;
-    const vol = !isNaN(volRaw) && volRaw > 0 ? volRaw : rev / 50000;
-    const rec = !isNaN(recRaw) && recRaw >= 0 ? recRaw : (rev / 30) * 90;
-    const inv = !isNaN(invRaw) && invRaw >= 0 ? invRaw : (cogs / 30) * 48;
-    const pay = !isNaN(payRaw) && payRaw >= 0 ? payRaw : (cogs / 30) * 52;
-    const gp = rev - cogs;
-    const ebitda = gp - opex;
-    parsed.push({
-      date: dStr, rev, cogs, opex, vol, rec, inv, pay,
-      gmPct: (gp / rev) * 100,
-      ebitdaPct: (ebitda / rev) * 100,
-      dso: Math.min(Math.max((rec / rev) * 30, 5), 365),
-      dio: Math.min(Math.max((inv / Math.max(cogs, 1)) * 30, 0), 365),
-      dpo: Math.min(Math.max((pay / Math.max(cogs, 1)) * 30, 0), 365),
-    });
-  }
-  if (parsed.length < 3) throw new Error('Geçerli en az 3 aylık veri satırı bulunamadı. Kolon eşleştirmesini kontrol edin.');
-  return parsed;
-}
-
-function extractCsvTable(text, fileName) {
-  const clean = text.replace(/^\uFEFF/, '').trim();
-  const rawLines = clean.split(/\r?\n/).filter(l => l.trim().length > 0);
-  if (rawLines.length < 4) throw new Error('CSV dosyasında en az 3 aylık veri satırı olmalıdır.');
-  const sep = (rawLines[0].split(';').length > rawLines[0].split(',').length) ? ';' : ',';
-  const headers = rawLines[0].split(sep).map(h => h.trim().replace(/^"|"$/g, ''));
-  const rows = rawLines.slice(1).map(l => l.split(sep).map(c => c.trim().replace(/^"|"$/g, '')));
-  return { headers, rows, fileName, sheetName: null };
-}
-
-function extractExcelTable(arrayBuffer, fileName) {
-  if (typeof XLSX === 'undefined') {
-    throw new Error('Excel okuyucu (SheetJS) yüklenemedi. İnternet bağlantınızı kontrol edin veya dosyanızı CSV olarak yükleyin.');
-  }
-  const wb = XLSX.read(arrayBuffer, { type: 'array', cellDates: true });
-  if (!wb.SheetNames || wb.SheetNames.length === 0) throw new Error('Excel dosyasında sayfa bulunamadı.');
-  let bestSheet = wb.SheetNames[0];
-  let bestAoA = [];
-  for (const sn of wb.SheetNames) {
-    const aoa = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, raw: true, defval: '' });
-    const nonEmpty = aoa.filter(r => r.some(c => String(c ?? '').trim() !== ''));
-    if (nonEmpty.length > bestAoA.length) {
-      bestSheet = sn;
-      bestAoA = nonEmpty;
-    }
-  }
-  if (bestAoA.length < 4) throw new Error('Excel sayfasında en az 3 aylık veri satırı bulunamadı.');
-  // Başlık satırını bul (en az 3 metin hücresi içeren ilk satır)
-  let headerRowIdx = 0;
-  for (let i = 0; i < Math.min(bestAoA.length, 10); i++) {
-    const strCount = bestAoA[i].filter(c => typeof c === 'string' && c.trim().length > 0).length;
-    if (strCount >= 3) { headerRowIdx = i; break; }
-  }
-  const headers = bestAoA[headerRowIdx].map((h, idx) => String(h ?? '').trim() || `Kolon_${idx + 1}`);
-  const rows = bestAoA.slice(headerRowIdx + 1).filter(r => r.some(c => String(c ?? '').trim() !== ''));
-  return { headers, rows, fileName, sheetName: bestSheet };
-}
-
-function openColMapper(tableObj, detectedMap, reasonText = '') {
-  PENDING_UPLOAD_TABLE = tableObj;
-  const box = document.getElementById('colMapperBox');
-  const titleEl = document.getElementById('colMapperTitle');
-  const subEl = document.getElementById('colMapperSub');
-  const gridEl = document.getElementById('colMapperGrid');
-  const prevEl = document.getElementById('colMapperPreview');
-  const btnEl = document.getElementById('btnToggleMapper');
-  if (btnEl) btnEl.style.display = 'inline-block';
-  if (!box || !gridEl || !prevEl) return;
-
-  const sheetInfo = tableObj.sheetName ? ` · Sayfa: ${tableObj.sheetName}` : '';
-  if (titleEl) titleEl.textContent = `Kolon Eşleştirme — ${tableObj.fileName}${sheetInfo} (${tableObj.rows.length} satır)`;
-  if (subEl) subEl.textContent = reasonText || 'Otomatik eşleştirilen kolonları kontrol edin veya Logo/Mikro/SAP başlıklarınıza göre güncelleyin.';
-
-  const optionsHtml = (selectedIdx) => {
-    let opts = `<option value="-1" ${selectedIdx < 0 ? 'selected' : ''}>— Eşleştirilmedi —</option>`;
-    tableObj.headers.forEach((h, idx) => {
-      opts += `<option value="${idx}" ${idx === selectedIdx ? 'selected' : ''}>${escapeHtml(h)}</option>`;
-    });
-    return opts;
-  };
-
-  gridEl.innerHTML = ERP_FIELD_DEFS.map(def => `
-    <div class="col-mapper-field">
-      <label>${def.label} ${def.required ? '<span class="req">*</span>' : ''}</label>
-      <select id="mapCol_${def.key}">${optionsHtml(detectedMap[def.key] ?? -1)}</select>
-    </div>
-  `).join('');
-
-  const sampleRows = tableObj.rows.slice(0, 3);
-  const headHtml = tableObj.headers.slice(0, 10).map(h => `<th>${escapeHtml(h)}</th>`).join('');
-  const bodyHtml = sampleRows.map(r => `<tr>${tableObj.headers.slice(0, 10).map((_, idx) => `<td>${escapeHtml(String(r[idx] ?? '').slice(0, 24))}</td>`).join('')}</tr>`).join('');
-  prevEl.innerHTML = `<table><thead><tr>${headHtml}</tr></thead><tbody>${bodyHtml}</tbody></table>`;
-  box.classList.add('open');
-}
-
-function closeColMapper() {
-  document.getElementById('colMapperBox')?.classList.remove('open');
-}
-
-function toggleColMapper() {
-  if (!PENDING_UPLOAD_TABLE) return;
-  const box = document.getElementById('colMapperBox');
-  if (!box) return;
-  if (box.classList.contains('open')) box.classList.remove('open');
-  else box.classList.add('open');
-}
-
-function applyMappedTable() {
-  const statusEl = document.getElementById('csvUploadStatus');
-  if (!PENDING_UPLOAD_TABLE) return;
-  try {
-    const colMap = {};
-    ERP_FIELD_DEFS.forEach(def => {
-      colMap[def.key] = Number(document.getElementById(`mapCol_${def.key}`)?.value ?? -1);
-    });
-    const parsedRows = parseRowsWithMapping(PENDING_UPLOAD_TABLE.rows, colMap);
-    applyParsedErpRows(parsedRows, PENDING_UPLOAD_TABLE.fileName, PENDING_UPLOAD_TABLE.sheetName);
-    closeColMapper();
-  } catch (err) {
-    if (statusEl) statusEl.innerHTML = `<span class="neg"><strong>Hata:</strong> ${err.message}</span>`;
-  }
-}
-
-function parseCsvText(text) {
-  const tbl = extractCsvTable(text, 'csv');
-  const map = autoDetectColumns(tbl.headers);
-  return parseRowsWithMapping(tbl.rows, map);
-}
-
-// --- Tarayıcı İçi Saf JS OLS + Newey-West (HAC) + Kesin Student-t ---
-function _logGammaJs(z) {
-  const g = 7;
-  const p = [
-    0.99999999999980993, 676.5203681218851, -1259.1392167224028,
-    771.32342877765313, -176.61502916214059, 12.507343278686905,
-    -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7
-  ];
-  if (z < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * z)) - _logGammaJs(1 - z);
-  z -= 1;
-  let x = p[0];
-  for (let i = 1; i < g + 2; i++) x += p[i] / (z + i);
-  const t = z + g + 0.5;
-  return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
-}
-
-function _betacfJs(a, b, x) {
-  const maxIter = 200, eps = 3e-12, fpmin = 1e-30;
-  let qab = a + b, qap = a + 1, qam = a - 1;
-  let c = 1, d = 1 - qab * x / qap;
-  if (Math.abs(d) < fpmin) d = fpmin;
-  d = 1 / d;
-  let h = d;
-  for (let m = 1; m <= maxIter; m++) {
-    const m2 = 2 * m;
-    let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
-    d = 1 + aa * d; if (Math.abs(d) < fpmin) d = fpmin;
-    c = 1 + aa / c; if (Math.abs(c) < fpmin) c = fpmin;
-    d = 1 / d;
-    h *= d * c;
-    aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
-    d = 1 + aa * d; if (Math.abs(d) < fpmin) d = fpmin;
-    c = 1 + aa / c; if (Math.abs(c) < fpmin) c = fpmin;
-    d = 1 / d;
-    const del = d * c;
-    h *= del;
-    if (Math.abs(del - 1) < eps) break;
-  }
-  return h;
-}
-
-function _regIncBetaJs(x, a, b) {
-  if (x <= 0) return 0;
-  if (x >= 1) return 1;
-  const bt = Math.exp(_logGammaJs(a + b) - _logGammaJs(a) - _logGammaJs(b) + a * Math.log(x) + b * Math.log(1 - x));
-  if (x < (a + 1) / (a + b + 2)) return bt * _betacfJs(a, b, x) / a;
-  return 1 - bt * _betacfJs(b, a, 1 - x) / b;
-}
-
-function _twoSidedTPJs(tStat, df) {
-  if (!isFinite(tStat) || df <= 0) return 1.0;
-  const x = df / (df + tStat * tStat);
-  return Math.min(1.0, Math.max(0.0, _regIncBetaJs(x, df / 2, 0.5)));
-}
-
-function _invertMatrixJs(M) {
-  const n = M.length;
-  const A = M.map((row, i) => [...row, ...Array.from({ length: n }, (_, j) => (i === j ? 1 : 0))]);
-  for (let col = 0; col < n; col++) {
-    let pivot = col;
-    for (let r = col + 1; r < n; r++) {
-      if (Math.abs(A[r][col]) > Math.abs(A[pivot][col])) pivot = r;
-    }
-    if (Math.abs(A[pivot][col]) < 1e-12) return null;
-    [A[col], A[pivot]] = [A[pivot], A[col]];
-    const div = A[col][col];
-    for (let j = 0; j < 2 * n; j++) A[col][j] /= div;
-    for (let r = 0; r < n; r++) {
-      if (r === col) continue;
-      const f = A[r][col];
-      for (let j = 0; j < 2 * n; j++) A[r][j] -= f * A[col][j];
-    }
-  }
-  return A.map(row => row.slice(n));
-}
-
-function fitBrowserOlsHac(yArr, XRows, featureNames, alpha = 0.10, maxlags = 3) {
-  const n = yArr.length;
-  const k = featureNames.length + 1;
-  if (n <= k + 2) return null;
-  const X = XRows.map(r => [1, ...r]);
-
-  // XtX ve Xty
-  const XtX = Array.from({ length: k }, () => Array(k).fill(0));
-  const Xty = Array(k).fill(0);
-  for (let i = 0; i < n; i++) {
-    for (let a = 0; a < k; a++) {
-      Xty[a] += X[i][a] * yArr[i];
-      for (let b = 0; b < k; b++) XtX[a][b] += X[i][a] * X[i][b];
-    }
-  }
-  const XtXInv = _invertMatrixJs(XtX);
-  if (!XtXInv) return null;
-
-  const beta = Array(k).fill(0);
-  for (let a = 0; a < k; a++) {
-    for (let b = 0; b < k; b++) beta[a] += XtXInv[a][b] * Xty[b];
-  }
-
-  const yMean = yArr.reduce((s, v) => s + v, 0) / n;
-  let ssRes = 0, ssTot = 0, dwNum = 0;
-  const resid = Array(n).fill(0);
-  for (let i = 0; i < n; i++) {
-    let yHat = 0;
-    for (let a = 0; a < k; a++) yHat += X[i][a] * beta[a];
-    resid[i] = yArr[i] - yHat;
-    ssRes += resid[i] * resid[i];
-    ssTot += (yArr[i] - yMean) ** 2;
-    if (i > 0) dwNum += (resid[i] - resid[i - 1]) ** 2;
-  }
-  const r2 = ssTot > 0 ? 1 - ssRes / ssTot : 0;
-  const dw = ssRes > 0 ? dwNum / ssRes : 2.0;
-
-  // Newey-West (HAC) Bartlett çekirdekli kovaryans matrisi
-  const L = Math.min(maxlags, Math.max(1, Math.floor(n / 4)));
-  const S = Array.from({ length: k }, () => Array(k).fill(0));
-  for (let i = 0; i < n; i++) {
-    const e2 = resid[i] * resid[i];
-    for (let a = 0; a < k; a++) {
-      for (let b = 0; b < k; b++) S[a][b] += e2 * X[i][a] * X[i][b];
-    }
-  }
-  for (let lag = 1; lag <= L; lag++) {
-    const w = 1 - lag / (L + 1);
-    for (let i = lag; i < n; i++) {
-      const ee = resid[i] * resid[i - lag];
-      for (let a = 0; a < k; a++) {
-        for (let b = 0; b < k; b++) {
-          S[a][b] += w * ee * (X[i][a] * X[i - lag][b] + X[i - lag][a] * X[i][b]);
-        }
-      }
-    }
-  }
-  const dofScale = n / Math.max(n - k, 1);
-  // cov = dofScale * XtXInv * S * XtXInv
-  const tmp = Array.from({ length: k }, () => Array(k).fill(0));
-  for (let a = 0; a < k; a++) {
-    for (let b = 0; b < k; b++) {
-      for (let c = 0; c < k; c++) tmp[a][b] += XtXInv[a][c] * S[c][b];
-    }
-  }
-  const cov = Array.from({ length: k }, () => Array(k).fill(0));
-  for (let a = 0; a < k; a++) {
-    for (let b = 0; b < k; b++) {
-      for (let c = 0; c < k; c++) cov[a][b] += tmp[a][c] * XtXInv[c][b];
-      cov[a][b] *= dofScale;
-    }
-  }
-
-  const df = n - k;
-  const coefficients = { intercept: Number(beta[0].toFixed(4)) };
-  const significant_coefficients = { intercept: Number(beta[0].toFixed(4)) };
-  const p_values = {};
-  const filtered_out_features = [];
-  const p0 = _twoSidedTPJs(beta[0] / Math.sqrt(Math.max(cov[0][0], 1e-18)), df);
-  p_values.intercept = Number(p0.toFixed(4));
-
-  featureNames.forEach((name, idx) => {
-    const cVal = beta[idx + 1];
-    const se = Math.sqrt(Math.max(cov[idx + 1][idx + 1], 1e-18));
-    const pVal = _twoSidedTPJs(cVal / se, df);
-    coefficients[name] = Number(cVal.toFixed(4));
-    p_values[name] = Number(pVal.toFixed(4));
-    if (pVal <= alpha) {
-      significant_coefficients[name] = Number(cVal.toFixed(4));
-    } else {
-      significant_coefficients[name] = 0.0;
-      filtered_out_features.push(name);
-    }
-  });
-
-  return {
-    n_obs: n,
-    r_squared: Number(r2.toFixed(4)),
-    r2: Number(r2.toFixed(4)),
-    durbin_watson: Number(dw.toFixed(3)),
-    hac_maxlags: L,
-    coefficients,
-    significant_coefficients,
-    p_values,
-    filtered_out_features,
-  };
-}
-
-function reestimateCustomOls(rows) {
-  if (!rows || !rows.length) return '';
-  const byYm = new Map(rows.map(r => [r.date.slice(0, 7), r]));
-  const matchedPairs = [];
-  DATA.timeseries.forEach(tsRow => {
-    const match = byYm.get(tsRow.date.slice(0, 7));
-    if (match) matchedPairs.push({ ts: tsRow, erp: match });
-  });
-
-  const sec = resolveSectorSeries(getActiveProfile());
-  const isTms = ACCOUNTING_BASIS === 'tms29_vuk';
-
-  if (matchedPairs.length >= 12) {
-    const validDso = matchedPairs.filter(p =>
-      isFinite(p.erp.dso) && isFinite(p.ts.commercial_loan_rate_lag1) &&
-      isFinite(p.ts.fx_basket_mom_pct) && (isTms || isFinite(p.ts.tufe_mom_pct))
-    );
-    const dsoRes = validDso.length >= 12 ? (isTms ? fitBrowserOlsHac(
-      validDso.map(p => p.erp.dso),
-      validDso.map(p => [p.ts.commercial_loan_rate_lag1, p.ts.fx_basket_mom_pct]),
-      ['commercial_loan_rate_lag1', 'fx_basket_mom_pct']
-    ) : fitBrowserOlsHac(
-      validDso.map(p => p.erp.dso),
-      validDso.map(p => [p.ts.commercial_loan_rate_lag1, p.ts.tufe_mom_pct, p.ts.fx_basket_mom_pct]),
-      ['commercial_loan_rate_lag1', 'tufe_mom_pct', 'fx_basket_mom_pct']
-    )) : null;
-
-    const diffY = [], diffX = [];
-    for (let i = 1; i < validDso.length; i++) {
-      diffY.push(validDso[i].erp.dso - validDso[i - 1].erp.dso);
-      diffX.push([
-        validDso[i].ts.commercial_loan_rate_lag1 - validDso[i - 1].ts.commercial_loan_rate_lag1,
-        validDso[i].ts.fx_basket_mom_pct - validDso[i - 1].ts.fx_basket_mom_pct,
-      ]);
-    }
-    const diffRes = diffY.length >= 10 ? fitBrowserOlsHac(diffY, diffX, ['loan_rate_lag1_diff', 'fx_basket_diff']) : null;
-
-    const validVol = matchedPairs.filter(p =>
-      isFinite(p.erp.vol) && isFinite(p.ts.commercial_loan_rate_lag1) &&
-      isFinite(p.ts[sec.sueKey]) && isFinite(p.ts.kko_rate) && isFinite(p.ts.rkge_index)
-    );
-    const volRes = validVol.length >= 12 ? fitBrowserOlsHac(
-      validVol.map(p => p.erp.vol),
-      validVol.map(p => [p.ts.commercial_loan_rate_lag1, p.ts[sec.sueKey], p.ts.kko_rate, p.ts.rkge_index]),
-      ['commercial_loan_rate_lag1', sec.sueKey, 'kko_rate', 'rkge_index']
-    ) : null;
-
-    const validGm = matchedPairs.filter(p =>
-      isFinite(p.erp.gmPct) && isFinite(p.ts.fx_basket_mom_pct) &&
-      (isTms || (isFinite(p.ts[sec.ufeMomKey]) && isFinite(p.ts.tufe_mom_pct)))
-    );
-    const gmRes = validGm.length >= 12 ? (isTms ? fitBrowserOlsHac(
-      validGm.map(p => p.erp.gmPct),
-      validGm.map(p => [p.ts.fx_basket_mom_pct]),
-      ['fx_basket_mom_pct']
-    ) : fitBrowserOlsHac(
-      validGm.map(p => p.erp.gmPct),
-      validGm.map(p => [p.ts[sec.ufeMomKey], p.ts.fx_basket_mom_pct, p.ts.tufe_mom_pct]),
-      [sec.ufeMomKey, 'fx_basket_mom_pct', 'tufe_mom_pct']
-    )) : null;
-
-    if (dsoRes) {
-      DATA.base_params.dso_rate_coef = dsoRes.significant_coefficients.commercial_loan_rate_lag1 ?? 0;
-      DATA.base_params.dso_tufe_coef = isTms ? 0 : (dsoRes.significant_coefficients.tufe_mom_pct ?? 0);
-      DATA.base_params.dso_fx_coef = dsoRes.significant_coefficients.fx_basket_mom_pct ?? 0;
-      if (!DATA.stress.econometric_models) DATA.stress.econometric_models = {};
-      DATA.stress.econometric_models.dso_model = dsoRes;
-    }
-    if (diffRes && DATA.stress.econometric_models) {
-      DATA.stress.econometric_models.dso_first_diff_check = diffRes;
-    }
-    if (volRes) {
-      DATA.base_params.vol_rate_coef = volRes.significant_coefficients.commercial_loan_rate_lag1 ?? 0;
-      if (DATA.stress.econometric_models) DATA.stress.econometric_models.sales_volume_model = volRes;
-    }
-    if (gmRes && DATA.stress.econometric_models) {
-      DATA.stress.econometric_models.gross_margin_model = gmRes;
-    }
-    CUSTOM_OLS_STATUS = { mode: 'reestimated', n: matchedPairs.length };
-    return ` · Canlı Newey-West OLS (${matchedPairs.length} eşleşen ay${isTms ? ', TMS 29 enflasyon arındırmalı' : ''}) yenilendi`;
-  } else {
-    CUSTOM_OLS_STATUS = { mode: 'sector_default', n: matchedPairs.length };
-    return ` · Eşleşen ay (${matchedPairs.length} &lt; 12) az olduğu için sektör OLS katsayıları korundu`;
-  }
-}
-
-function applyParsedErpRows(rows, fileName, sheetName = null) {
-  const statusEl = document.getElementById('csvUploadStatus');
-  LAST_PARSED_ERP_ROWS = rows;
-  LAST_PARSED_ERP_META = { fileName, sheetName };
-  const recent = rows.slice(-3);
-  const avg = (arr, fn) => arr.reduce((s, r) => s + fn(r), 0) / arr.length;
-  DATA.base_params.base_rev = avg(recent, r => r.rev) / 1e6;
-  DATA.base_params.base_cogs = avg(recent, r => r.cogs) / 1e6;
-  DATA.base_params.base_opex = avg(recent, r => r.opex) / 1e6;
-  DATA.base_params.base_gm_pct = avg(recent, r => r.gmPct);
-  DATA.base_params.base_dso = avg(recent, r => r.dso);
-  DATA.base_params.base_dio = avg(recent, r => r.dio);
-  DATA.base_params.base_dpo = avg(recent, r => r.dpo);
-  DATA.base_params.base_vol = avg(recent, r => r.vol);
-
-  const byYm = new Map(rows.map(r => [r.date.slice(0, 7), r]));
-  DATA.timeseries.forEach(tsRow => {
-    const match = byYm.get(tsRow.date.slice(0, 7));
-    if (match) {
-      tsRow.gross_margin_pct = Number(match.gmPct.toFixed(2));
-      tsRow.ebitda_margin_pct = Number(match.ebitdaPct.toFixed(2));
-      tsRow.dso_days = Number(match.dso.toFixed(1));
-      tsRow.revenue_mn_try = Number((match.rev / 1e6).toFixed(2));
-    }
-  });
-
-  DATA.summary.company_data_source = `tarayici_erp:${fileName}`;
-  IS_CUSTOM_COMPANY = true;
-  CUSTOM_ROW_COUNT = rows.length;
-
-  // Şirket ciro ölçeğine göre bilanço, D&A, kredi limiti ve teklif parametre çubuklarını uyarla
-  const revScale = Math.max(DATA.base_params.base_rev / DEFAULT_BASE_REV, 0.15);
-  const scaledOpenFx = Math.min(Math.max(Math.round((5.0 * revScale) * 2) / 2, 0.5), 25);
-  const scaledDa = Math.min(Math.max(Math.round((DATA.base_params.base_rev * 0.02) * 2) / 2, 0.5), 20);
-  const scaledCreditLim = Math.min(Math.max(Math.round((450 * revScale) / 25) * 25, 100), 1200);
-  const scaledInitCash = Math.min(Math.max(Math.round((50 * revScale) / 5) * 5, 5), 300);
-  const scaledDebtRepay = Math.min(Math.max(Math.round(8 * revScale), 1), 50);
-  const scaledDealAmt = Math.min(Math.max(Math.round((10 * revScale) * 2) / 2, 1), 50);
-  ACTIVE_DEFAULT_OPEN_FX = scaledOpenFx;
-  ACTIVE_DEFAULT_DA = scaledDa;
-  DATA.base_params.base_da = scaledDa;
-  document.getElementById('slOpenFx').value = scaledOpenFx;
-  document.getElementById('slDa').value = scaledDa;
-  document.getElementById('slCreditLimit').value = scaledCreditLim;
-  document.getElementById('slInitCash').value = scaledInitCash;
-  document.getElementById('slDebtRepay').value = scaledDebtRepay;
-  document.getElementById('slDealAmt').value = scaledDealAmt;
-
-  const olsNote = reestimateCustomOls(rows);
-  const sheetTxt = sheetName ? ` [${sheetName}]` : '';
-  if (statusEl) {
-    statusEl.innerHTML = `<span class="pos"><strong>Yüklendi:</strong> ${escapeHtml(fileName)}${escapeHtml(sheetTxt)} (${rows.length} ay · Son 3 ay ort. Ciro ${fmt(DATA.base_params.base_rev, 1)} M₺ · Brüt Marj %${fmt(DATA.base_params.base_gm_pct, 1)} · DSO ${fmt(DATA.base_params.base_dso, 1)} gün · D&amp;A ${fmt(scaledDa, 1)} M₺, kredi limiti ${scaledCreditLim} M₺, açık FX ${fmt(scaledOpenFx, 1)} M$${olsNote})</span>`;
-  }
-
-  initHeaderAndAgent();
-  initDealDefaults();
-  renderTrendChart();
-  onCfoParamChange();
-  recalcDeal();
-}
-
-function applyUploadedCsv(file) {
-  const statusEl = document.getElementById('csvUploadStatus');
-  const isExcel = /\.(xlsx|xls)$/i.test(file.name);
-  const reader = new FileReader();
-  reader.onload = (e) => {
-    try {
-      const tableObj = isExcel
-        ? extractExcelTable(e.target.result, file.name)
-        : extractCsvTable(e.target.result, file.name);
-      const detected = autoDetectColumns(tableObj.headers);
-      PENDING_UPLOAD_TABLE = tableObj;
-      const btnEl = document.getElementById('btnToggleMapper');
-      if (btnEl) btnEl.style.display = 'inline-block';
-
-      const missingReq = ERP_FIELD_DEFS.filter(d => d.required && detected[d.key] < 0);
-      if (missingReq.length > 0) {
-        openColMapper(
-          tableObj,
-          detected,
-          `Bazı zorunlu kolonlar otomatik eşleşmedi (${missingReq.map(d => d.label).join(', ')}). Aşağıdan seçip "Eşleştirmeyi Uygula" butonuna basın.`
-        );
-        if (statusEl) {
-          statusEl.innerHTML = `<span class="warn"><strong>Kolon Eşleştirme Gerekli:</strong> ${escapeHtml(file.name)} okundu (${tableObj.rows.length} satır). Aşağıdaki panelden kolonları seçip uygulayın.</span>`;
-        }
-        return;
-      }
-      // Tüm zorunlu kolonlar eşleşti: hemen uygula, yine de düzenleme panelini hazır tut
-      openColMapper(tableObj, detected);
-      closeColMapper();
-      const parsedRows = parseRowsWithMapping(tableObj.rows, detected);
-      applyParsedErpRows(parsedRows, tableObj.fileName, tableObj.sheetName);
-    } catch (err) {
-      if (statusEl) statusEl.innerHTML = `<span class="neg"><strong>Hata:</strong> ${err.message}</span>`;
-    }
-  };
-  if (isExcel) reader.readAsArrayBuffer(file);
-  else reader.readAsText(file, 'utf-8');
-}
-
-function handleCsvUpload(evt) {
-  const file = evt.target.files?.[0];
-  if (file) applyUploadedCsv(file);
-  evt.target.value = '';
-}
-
-function initCsvDropZone() {
-  const dz = document.getElementById('csvDropZone');
-  if (!dz) return;
-  dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('dragover'); });
-  dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
-  dz.addEventListener('drop', (e) => {
-    e.preventDefault();
-    dz.classList.remove('dragover');
-    const file = e.dataTransfer?.files?.[0];
-    if (file) applyUploadedCsv(file);
-  });
-}
 
 let ACTIVE_SEG_VIEW = 'customer';
 let SEG_EDIT_MODE = false;
@@ -2905,6 +2914,7 @@ function renderSegments(sim, fx, rate, ppi, pass, dsoCut) {
   }
 }
 
+// ===== 05_scenarios_export_and_init.js =====
 const SCENARIO_STORAGE_KEY = 'tr_ekonomi_saved_scenarios_v1';
 let SAVED_SCENARIOS = [];
 
@@ -3693,6 +3703,7 @@ onCfoParamChange();
 recalcDeal();
 renderSavedScenarios();
 renderUserGuide();
+
 </script>
 </body>
 </html>
