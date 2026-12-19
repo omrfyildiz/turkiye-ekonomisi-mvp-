@@ -609,6 +609,57 @@
       .tv-nav-status { display: none; }
       .settings-drawer { width: 100vw; }
     }
+    /* Paket 2 UI/UX: Kesin Sayısal Giriş & Hızlı Vade/Oran Butonları */
+    .slider-val-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .num-inline {
+      width: 64px;
+      background: var(--bg);
+      color: var(--text-strong);
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      padding: 2px 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+    .num-inline:hover { border-color: var(--accent-soft); }
+    .num-inline:focus { border-color: var(--accent); background: #0c1018; }
+    .quick-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 5px;
+    }
+    .quick-pill {
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+      transition: all 0.12s ease;
+    }
+    .quick-pill:hover {
+      color: var(--text-strong);
+      border-color: var(--accent-soft);
+      background: var(--surface-hover);
+    }
+    .quick-pill.active {
+      background: rgba(41, 98, 255, 0.22);
+      border-color: var(--accent);
+      color: var(--text-strong);
+    }
     #boardPrintReport { display: none; }
     @media print {
       @page { size: A4 portrait; margin: 12mm 14mm; }

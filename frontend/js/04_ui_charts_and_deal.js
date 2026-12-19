@@ -292,6 +292,44 @@ function onManualSlider() {
   recalculate();
 }
 
+function _syncNumInput(numId, val) {
+  const el = document.getElementById(numId);
+  if (!el) return;
+  if (typeof document !== 'undefined' && document.activeElement === el) return;
+  el.value = String(val);
+}
+
+function _syncQuickPills(sliderId, val) {
+  if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') return;
+  document.querySelectorAll(`.quick-pill[data-target="${sliderId}"]`).forEach(btn => {
+    const bVal = Number(btn.dataset.val);
+    btn.classList.toggle('active', Math.abs(bVal - Number(val)) < 1e-6);
+  });
+}
+
+function syncNumericToSlider(sliderId, rawVal, mode) {
+  const sl = document.getElementById(sliderId);
+  if (!sl) return;
+  const parsed = Number(rawVal);
+  if (!Number.isFinite(parsed)) return;
+  const lo = sl.min !== '' ? Number(sl.min) : -Infinity;
+  const hi = sl.max !== '' ? Number(sl.max) : Infinity;
+  const clamped = Math.min(Math.max(parsed, lo), hi);
+  sl.value = String(clamped);
+  if (mode === 'deal') recalcDeal();
+  else if (mode === 'manual') onManualSlider();
+  else recalculate();
+}
+
+function setSliderQuick(sliderId, val, mode) {
+  const sl = document.getElementById(sliderId);
+  if (!sl) return;
+  sl.value = String(val);
+  if (mode === 'deal') recalcDeal();
+  else if (mode === 'manual') onManualSlider();
+  else recalculate();
+}
+
 function formatDeltaText(diff, digits, suffix) {
   if (Math.abs(diff) < 0.01) return 'Baz durum (şok yok)';
   return `Baz’a göre: ${fmtSigned(diff, digits, suffix)}`;
@@ -311,6 +349,13 @@ function recalculate() {
   document.getElementById('valPass').textContent = `%${pass}`;
   document.getElementById('valDsoCut').textContent = dsoCut === 0 ? 'Değişiklik yok' : `${dsoCut} gün`;
   document.getElementById('valChurn').textContent = churn === 0 ? 'Kayıp yok (%0)' : `-%${churn} tonaj`;
+  _syncNumInput('numFx', fx);
+  _syncNumInput('numRate', rate);
+  _syncNumInput('numPpi', ppi);
+  _syncNumInput('numPass', pass);
+  _syncNumInput('numDsoCut', dsoCut);
+  _syncNumInput('numChurn', churn);
+  _syncQuickPills('slDsoCut', dsoCut);
 
   const sim = computeScenario(fx, rate, ppi, pass, dsoCut, churn);
   const noActionSim = computeScenario(fx, rate, ppi, 55, 0, 0);
@@ -421,6 +466,9 @@ function renderCashProjection(sim) {
   if (lblLim) lblLim.textContent = `${fmt(creditLimit, 0)} M₺`;
   if (lblCash) lblCash.textContent = `${fmt(initCash, 0)} M₺`;
   if (lblDebt) lblDebt.textContent = `${fmt(debtRepay, 0)} M₺/ay`;
+  _syncNumInput('numCreditLimit', creditLimit);
+  _syncNumInput('numInitCash', initCash);
+  _syncNumInput('numDebtRepay', debtRepay);
 
   const nwcDeltaTotal = sim.nwc - BASE_SIM.nwc;
   const nwcMonthlyShock = nwcDeltaTotal / cfo.nwcMonths;
@@ -692,6 +740,7 @@ function setDealCurrency(cur) {
     if (btn) btn.classList.toggle('active', c === cur);
   });
   const rateSlider = document.getElementById('slDealRate');
+  const rateNum = document.getElementById('numDealRate');
   if (rateSlider) {
     if (cur === 'TRY') {
       rateSlider.min = 20; rateSlider.max = 75;
@@ -702,6 +751,10 @@ function setDealCurrency(cur) {
     } else {
       rateSlider.min = 4; rateSlider.max = 20;
       rateSlider.value = 8.5;
+    }
+    if (rateNum) {
+      rateNum.min = rateSlider.min;
+      rateNum.max = rateSlider.max;
     }
   }
   recalcDeal();
@@ -745,11 +798,22 @@ function recalcDeal() {
   const rateLabelEl = document.getElementById('lblDealRate');
   if (rateLabelEl) {
     rateLabelEl.textContent = DEAL_CURRENCY === 'TRY'
-      ? 'Yıllık TL Ticari Kredi Faizi (Canlı EVDS 3 Bazlı)'
-      : `Yıllık ${DEAL_CURRENCY} Döviz Kredi / Fonlama Maliyeti`;
+      ? 'Yıllık TL Ticari Kredi Faizi (EVDS 3)'
+      : `Yıllık ${DEAL_CURRENCY} Döviz Fonlama Maliyeti`;
   }
   document.getElementById('valDealRate').textContent = `%${fmt(ratePct, 1)}`;
   document.getElementById('valDealDisc').textContent = `%${fmt(discPct, 1)}`;
+  _syncNumInput('numDealAmt', amt);
+  _syncNumInput('numDealGm', gmPct);
+  _syncNumInput('numDealStd', stdDays);
+  _syncNumInput('numDealReq', reqDays);
+  _syncNumInput('numDealUpfront', upfrontPct);
+  _syncNumInput('numDealRate', ratePct);
+  _syncNumInput('numDealDisc', discPct);
+  _syncQuickPills('slDealStd', stdDays);
+  _syncQuickPills('slDealReq', reqDays);
+  _syncQuickPills('slDealUpfront', upfrontPct);
+  _syncQuickPills('slDealDisc', discPct);
 
   // Parçalı ödeme sonrası efektif ortalama vade
   const effectiveDays = reqDays * (1.0 - upfrontPct / 100.0);

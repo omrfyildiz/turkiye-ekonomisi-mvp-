@@ -83,17 +83,17 @@ __MAKROVIEW_STYLES__
           </div>
 
           <div class="slider-group">
-            <div class="slider-header"><span>Sepet Kur Şoku (USD/EUR)</span><span id="valFx">+20%</span></div>
+            <div class="slider-header"><span>Sepet Kur Şoku (USD/EUR)</span><div class="slider-val-wrap"><span id="valFx">+20%</span><input id="numFx" class="num-inline" type="number" min="-10" max="40" step="1" value="20" aria-label="Sepet Kur Şoku (%)" oninput="syncNumericToSlider('slFx', this.value, 'manual')" /></div></div>
             <input id="slFx" type="range" min="-10" max="40" step="1" value="20" oninput="onManualSlider()" />
             <div class="slider-hint">İthal hammadde (<span id="hintImportSharePct">%72</span> COGS) kura anlık duyarlıdır; satış fiyatı sözleşme geçişkenliği oranında yansır.</div>
           </div>
           <div class="slider-group">
-            <div class="slider-header"><span>Ticari Kredi Faiz Şoku</span><span id="valRate">+10 puan</span></div>
+            <div class="slider-header"><span>Ticari Kredi Faiz Şoku</span><div class="slider-val-wrap"><span id="valRate">+10 puan</span><input id="numRate" class="num-inline" type="number" min="-10" max="20" step="1" value="10" aria-label="Ticari Kredi Faiz Şoku (puan)" oninput="syncNumericToSlider('slRate', this.value, 'manual')" /></div></div>
             <input id="slRate" type="range" min="-10" max="20" step="1" value="10" oninput="onManualSlider()" />
             <div class="slider-hint">Faiz artışı 1 ay gecikmeli olarak tahsilat vadesini (DSO) ve kredi maliyetini yükseltir.</div>
           </div>
           <div class="slider-group">
-            <div class="slider-header"><span>Yİ-ÜFE / Yerel Maliyet Şoku</span><span id="valPpi">+6.5%</span></div>
+            <div class="slider-header"><span>Yİ-ÜFE / Yerel Maliyet Şoku</span><div class="slider-val-wrap"><span id="valPpi">+6.5%</span><input id="numPpi" class="num-inline" type="number" min="0" max="15" step="0.5" value="6.5" aria-label="Yİ-ÜFE Şoku (%)" oninput="syncNumericToSlider('slPpi', this.value, 'manual')" /></div></div>
             <input id="slPpi" type="range" min="0" max="15" step="0.5" value="6.5" oninput="onManualSlider()" />
             <div class="slider-hint">Yerli enerji, lojistik ve OPEX giderlerini doğrudan etkiler.</div>
           </div>
@@ -102,17 +102,22 @@ __MAKROVIEW_STYLES__
           <div class="section-micro-label">Yönetici Karşı Aksiyon Kaldıraçları</div>
 
           <div class="slider-group">
-            <div class="slider-header"><span>B2B Sözleşme Kur Geçişkenliği (Baz: %55)</span><span id="valPass">%55</span></div>
+            <div class="slider-header"><span>B2B Sözleşme Kur Geçişkenliği (Baz: %55)</span><div class="slider-val-wrap"><span id="valPass">%55</span><input id="numPass" class="num-inline" type="number" min="55" max="85" step="5" value="55" aria-label="Kur Geçişkenliği (%)" oninput="syncNumericToSlider('slPass', this.value, 'manual')" /></div></div>
             <input id="slPass" type="range" min="55" max="85" step="5" value="55" oninput="onManualSlider()" />
             <div class="slider-hint">Haftalık/döviz endeksli fiyatlamayla kur şokunun satış fiyatına yansıma oranı.</div>
           </div>
           <div class="slider-group">
-            <div class="slider-header"><span>DSO Vade İyileştirme Hedefi (DBS / İskonto)</span><span id="valDsoCut">0 gün</span></div>
+            <div class="slider-header"><span>DSO Vade İyileştirme Hedefi (DBS / İskonto)</span><div class="slider-val-wrap"><span id="valDsoCut">0 gün</span><input id="numDsoCut" class="num-inline" type="number" min="-25" max="0" step="1" value="0" aria-label="DSO İyileştirme (gün)" oninput="syncNumericToSlider('slDsoCut', this.value, 'manual')" /></div></div>
             <input id="slDsoCut" type="range" min="-25" max="0" step="1" value="0" oninput="onManualSlider()" />
-            <div class="slider-hint">DBS ve erken ödeme iskontosuyla ortalama tahsilat süresinde hedeflenen kısalma.</div>
+            <div class="quick-pills">
+              <button type="button" class="quick-pill" data-target="slDsoCut" data-val="0" onclick="setSliderQuick('slDsoCut', 0, 'manual')">0g</button>
+              <button type="button" class="quick-pill" data-target="slDsoCut" data-val="-10" onclick="setSliderQuick('slDsoCut', -10, 'manual')">-10g</button>
+              <button type="button" class="quick-pill" data-target="slDsoCut" data-val="-15" onclick="setSliderQuick('slDsoCut', -15, 'manual')">-15g</button>
+              <button type="button" class="quick-pill" data-target="slDsoCut" data-val="-20" onclick="setSliderQuick('slDsoCut', -20, 'manual')">-20g</button>
+            </div>
           </div>
           <div class="slider-group">
-            <div class="slider-header"><span>Fiyat / Vade Sıkılaştırması Hacim Kaybı (Churn)</span><span id="valChurn">%0</span></div>
+            <div class="slider-header"><span>Fiyat / Vade Sıkılaştırması Hacim Kaybı (Churn)</span><div class="slider-val-wrap"><span id="valChurn">%0</span><input id="numChurn" class="num-inline" type="number" min="0" max="25" step="1" value="0" aria-label="Hacim Kaybı Churn (%)" oninput="syncNumericToSlider('slChurn', this.value, 'manual')" /></div></div>
             <input id="slChurn" type="range" min="0" max="25" step="1" value="0" oninput="onManualSlider()" />
             <div class="slider-hint">Daha sık fiyat revizyonu veya kısa vade nedeniyle olası müşteri / tonaj kaybı hassasiyeti.</div>
           </div>
@@ -191,17 +196,17 @@ __MAKROVIEW_STYLES__
         </h2>
         <div class="cfo-grid-3" style="margin-bottom: 14px;">
           <div class="slider-group" style="margin-bottom:0;">
-            <div class="slider-header"><span>Mevcut Banka Kredi Limiti</span><span id="valCreditLimit">450 M₺</span></div>
+            <div class="slider-header"><span>Mevcut Banka Kredi Limiti</span><div class="slider-val-wrap"><span id="valCreditLimit">450 M₺</span><input id="numCreditLimit" class="num-inline" type="number" min="100" max="1200" step="25" value="450" aria-label="Banka Kredi Limiti (M₺)" oninput="syncNumericToSlider('slCreditLimit', this.value, 'recalc')" /></div></div>
             <input id="slCreditLimit" type="range" min="100" max="1200" step="25" value="450" oninput="recalculate()" />
             <div class="slider-hint">Toplam rotatif + DBS + spot ticari kredi tavanı.</div>
           </div>
           <div class="slider-group" style="margin-bottom:0;">
-            <div class="slider-header"><span>Başlangıç Nakit Rezervi</span><span id="valInitCash">50 M₺</span></div>
+            <div class="slider-header"><span>Başlangıç Nakit Rezervi</span><div class="slider-val-wrap"><span id="valInitCash">50 M₺</span><input id="numInitCash" class="num-inline" type="number" min="0" max="300" step="5" value="50" aria-label="Başlangıç Nakit Rezervi (M₺)" oninput="syncNumericToSlider('slInitCash', this.value, 'recalc')" /></div></div>
             <input id="slInitCash" type="range" min="0" max="300" step="5" value="50" oninput="recalculate()" />
             <div class="slider-hint">Dönem başı serbest nakit ve likit mevduat.</div>
           </div>
           <div class="slider-group" style="margin-bottom:0;">
-            <div class="slider-header"><span>Aylık Kredi Anapara İtfası</span><span id="valDebtRepay">8 M₺/ay</span></div>
+            <div class="slider-header"><span>Aylık Kredi Anapara İtfası</span><div class="slider-val-wrap"><span id="valDebtRepay">8 M₺/ay</span><input id="numDebtRepay" class="num-inline" type="number" min="0" max="50" step="1" value="8" aria-label="Aylık Anapara İtfası (M₺)" oninput="syncNumericToSlider('slDebtRepay', this.value, 'recalc')" /></div></div>
             <input id="slDebtRepay" type="range" min="0" max="50" step="1" value="8" oninput="recalculate()" />
             <div class="slider-hint">Mevcut taksitli kredilerin aylık anapara ödemesi.</div>
           </div>
@@ -250,34 +255,57 @@ __MAKROVIEW_STYLES__
         <div class="deal-grid">
           <div class="deal-controls-col">
             <div class="slider-group">
-              <div class="slider-header"><span>Teklif Tutarı (Milyon TL Karşılığı)</span><span id="valDealAmt">10,0 M₺</span></div>
+              <div class="slider-header"><span>Teklif Tutarı (M₺ Karşılığı)</span><div class="slider-val-wrap"><span id="valDealAmt">10,0 M₺</span><input id="numDealAmt" class="num-inline" type="number" min="1" max="50" step="0.5" value="10" aria-label="Teklif Tutarı (M₺)" oninput="syncNumericToSlider('slDealAmt', this.value, 'deal')" /></div></div>
               <input id="slDealAmt" type="range" min="1" max="50" step="0.5" value="10" oninput="recalcDeal()" />
             </div>
             <div class="slider-group">
-              <div class="slider-header"><span>Liste Brüt Kâr Marjı (%)</span><span id="valDealGm">%24,7</span></div>
+              <div class="slider-header"><span>Liste Brüt Kâr Marjı (%)</span><div class="slider-val-wrap"><span id="valDealGm">%24,7</span><input id="numDealGm" class="num-inline" type="number" min="-20" max="65" step="0.5" value="24.7" aria-label="Liste Brüt Kâr Marjı (%)" oninput="syncNumericToSlider('slDealGm', this.value, 'deal')" /></div></div>
               <input id="slDealGm" type="range" min="-20" max="65" step="0.5" value="24.7" oninput="recalcDeal()" />
             </div>
             <div class="slider-group">
-              <div class="slider-header"><span>Standart / Hedef Vade (Gün)</span><span id="valDealStd">60 gün</span></div>
+              <div class="slider-header"><span>Standart / Hedef Vade (Gün)</span><div class="slider-val-wrap"><span id="valDealStd">60 gün</span><input id="numDealStd" class="num-inline" type="number" min="0" max="180" step="5" value="60" aria-label="Standart Vade (gün)" oninput="syncNumericToSlider('slDealStd', this.value, 'deal')" /></div></div>
               <input id="slDealStd" type="range" min="0" max="180" step="5" value="60" oninput="recalcDeal()" />
+              <div class="quick-pills">
+                <button type="button" class="quick-pill" data-target="slDealStd" data-val="30" onclick="setSliderQuick('slDealStd', 30, 'deal')">30g</button>
+                <button type="button" class="quick-pill" data-target="slDealStd" data-val="60" onclick="setSliderQuick('slDealStd', 60, 'deal')">60g</button>
+                <button type="button" class="quick-pill" data-target="slDealStd" data-val="90" onclick="setSliderQuick('slDealStd', 90, 'deal')">90g</button>
+              </div>
             </div>
             <div class="slider-group">
-              <div class="slider-header"><span>Kalan Tutarın Vadesi (Gün)</span><span id="valDealReq">120 gün</span></div>
+              <div class="slider-header"><span>Kalan Tutarın Vadesi (Gün)</span><div class="slider-val-wrap"><span id="valDealReq">120 gün</span><input id="numDealReq" class="num-inline" type="number" min="0" max="240" step="5" value="120" aria-label="İstenen Vade (gün)" oninput="syncNumericToSlider('slDealReq', this.value, 'deal')" /></div></div>
               <input id="slDealReq" type="range" min="0" max="240" step="5" value="120" oninput="recalcDeal()" />
+              <div class="quick-pills">
+                <button type="button" class="quick-pill" data-target="slDealReq" data-val="30" onclick="setSliderQuick('slDealReq', 30, 'deal')">30g</button>
+                <button type="button" class="quick-pill" data-target="slDealReq" data-val="60" onclick="setSliderQuick('slDealReq', 60, 'deal')">60g</button>
+                <button type="button" class="quick-pill" data-target="slDealReq" data-val="90" onclick="setSliderQuick('slDealReq', 90, 'deal')">90g</button>
+                <button type="button" class="quick-pill" data-target="slDealReq" data-val="120" onclick="setSliderQuick('slDealReq', 120, 'deal')">120g</button>
+                <button type="button" class="quick-pill" data-target="slDealReq" data-val="150" onclick="setSliderQuick('slDealReq', 150, 'deal')">150g</button>
+                <button type="button" class="quick-pill" data-target="slDealReq" data-val="180" onclick="setSliderQuick('slDealReq', 180, 'deal')">180g</button>
+              </div>
             </div>
             <div class="slider-group">
-              <div class="slider-header"><span>Parçalı Ödeme — Peşinat Oranı (%)</span><span id="valDealUpfront">%0 (Efektif: 120 gün)</span></div>
+              <div class="slider-header"><span>Parçalı Ödeme — Peşinat (%)</span><div class="slider-val-wrap"><span id="valDealUpfront">%0 (Efektif: 120 gün)</span><input id="numDealUpfront" class="num-inline" type="number" min="0" max="80" step="5" value="0" aria-label="Peşinat Oranı (%)" oninput="syncNumericToSlider('slDealUpfront', this.value, 'deal')" /></div></div>
               <input id="slDealUpfront" type="range" min="0" max="80" step="5" value="0" oninput="recalcDeal()" />
-              <div class="slider-hint">Örn. %30 peşin + %70 120 gün çek = 84 gün efektif vade.</div>
+              <div class="quick-pills">
+                <button type="button" class="quick-pill" data-target="slDealUpfront" data-val="0" onclick="setSliderQuick('slDealUpfront', 0, 'deal')">%0</button>
+                <button type="button" class="quick-pill" data-target="slDealUpfront" data-val="20" onclick="setSliderQuick('slDealUpfront', 20, 'deal')">%20</button>
+                <button type="button" class="quick-pill" data-target="slDealUpfront" data-val="30" onclick="setSliderQuick('slDealUpfront', 30, 'deal')">%30</button>
+                <button type="button" class="quick-pill" data-target="slDealUpfront" data-val="50" onclick="setSliderQuick('slDealUpfront', 50, 'deal')">%50</button>
+              </div>
             </div>
             <div class="slider-group">
-              <div class="slider-header"><span id="lblDealRate">Yıllık TL Ticari Kredi Faizi (Canlı EVDS 3 Bazlı)</span><span id="valDealRate">%48,0</span></div>
+              <div class="slider-header"><span id="lblDealRate">Yıllık TL Ticari Kredi Faizi (EVDS 3)</span><div class="slider-val-wrap"><span id="valDealRate">%48,0</span><input id="numDealRate" class="num-inline" type="number" min="20" max="75" step="0.5" value="48" aria-label="Yıllık Fonlama Faizi (%)" oninput="syncNumericToSlider('slDealRate', this.value, 'deal')" /></div></div>
               <input id="slDealRate" type="range" min="20" max="75" step="0.5" value="48" oninput="recalcDeal()" />
             </div>
-            <div class="slider-group">
-              <div class="slider-header"><span>Önerilen Tam Peşin Ödeme İskontosu</span><span id="valDealDisc">%3,0</span></div>
+            <div class="slider-group" style="margin-bottom:0;">
+              <div class="slider-header"><span>Tam Peşin Ödeme İskontosu</span><div class="slider-val-wrap"><span id="valDealDisc">%3,0</span><input id="numDealDisc" class="num-inline" type="number" min="0" max="15" step="0.5" value="3" aria-label="Tam Peşin İskonto (%)" oninput="syncNumericToSlider('slDealDisc', this.value, 'deal')" /></div></div>
               <input id="slDealDisc" type="range" min="0" max="15" step="0.5" value="3" oninput="recalcDeal()" />
-              <div class="slider-hint">Müşteri mevcut vadeli/parçalı teklif yerine %100 peşin öderse uygulanacak iskonto.</div>
+              <div class="quick-pills">
+                <button type="button" class="quick-pill" data-target="slDealDisc" data-val="0" onclick="setSliderQuick('slDealDisc', 0, 'deal')">%0</button>
+                <button type="button" class="quick-pill" data-target="slDealDisc" data-val="2" onclick="setSliderQuick('slDealDisc', 2, 'deal')">%2</button>
+                <button type="button" class="quick-pill" data-target="slDealDisc" data-val="3" onclick="setSliderQuick('slDealDisc', 3, 'deal')">%3</button>
+                <button type="button" class="quick-pill" data-target="slDealDisc" data-val="5" onclick="setSliderQuick('slDealDisc', 5, 'deal')">%5</button>
+              </div>
             </div>
           </div>
           <div>
