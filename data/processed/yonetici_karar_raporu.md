@@ -19,7 +19,7 @@ Mevcut finansal yapı (erp_file:sample_b2b_kimya_erp.xlsx) incelendiğinde şirk
 ## 30-60-90 Gün Öncelikli Aksiyon Planı
 | Dönem | Öncelik | Sorumlu | Aksiyon | Beklenen Etki |
 | :--- | :---: | :--- | :--- | :--- |
-| 0-30 Gün (Acil Koruma) | P1 | Satış Direktörü & CFO | B2B kimya çerçeve sözleşmelerinde fiyat revizyon periyodunu 30 günden 7-14 güne çek; USD/EUR sepet (%60/%40) eskalasyon maddesi ekle. | Kombine streste aylık +4.26 M TL FAVÖK ve nakit koruması. |
+| 0-30 Gün (Acil Koruma) | P1 | Satış Direktörü & CFO | B2B çerçeve sözleşmelerinde fiyat revizyon periyodunu 30 günden 7-14 güne çek; USD/EUR sepet (%60/%40) eskalasyon maddesi ekle. | Kombine streste aylık +4.26 M TL FAVÖK ve nakit koruması. |
 | 0-30 Gün (Acil Koruma) | P1 | CFO & Finans | DSO'su 100 günü aşan müşteri segmentini DBS (Doğrudan Borçlandırma Sistemi) ve %2-3 peşin ödeme iskontosu programına geçir. | 15 günlük DSO düşüşüyle 106.5 M TL işletme sermayesi serbest bırakma (aylık +38.28 M TL nakit iyileşmesi). |
 | 31-60 Gün (Yapısal Dengeleme) | P2 | Hazine & CFO | İthal hammadde (COGS'un %72'si) için 90 günlük dönen %50 FX forward/opsiyon hedge mekanizması kur; TL kısa vadeli kredi payını azalt. | Kur şoku senaryosunda aylık +3.59 M TL marj tamponu. |
-| 61-90 Gün (Operasyonel Verimlilik) | P2 | Tedarik Zinciri & Satın Alma | Ana Avrupa/Asya kimya tedarikçileriyle tedarikçi finansmanı (DPO +7 gün) ve ABC bazlı stok sınıflandırması (DIO -5 gün) uygula. | CCC'de 12 gün iyileşme ve 66.5 M TL ilave nakit serbestisi. |
+| 61-90 Gün (Operasyonel Verimlilik) | P2 | Tedarik Zinciri & Satın Alma | Ana yurt içi ve yurt dışı tedarikçilerle tedarikçi finansmanı (DPO +7 gün) ve ABC bazlı stok sınıflandırması (DIO -5 gün) uygula. | CCC'de 12 gün iyileşme ve 66.5 M TL ilave nakit serbestisi. |

@@ -214,7 +214,7 @@
       "horizon": "0-30 Gün (Acil Koruma)",
       "priority": "P1",
       "owner": "Satış Direktörü & CFO",
-      "action": "B2B kimya çerçeve sözleşmelerinde fiyat revizyon periyodunu 30 günden 7-14 güne çek; USD/EUR sepet (%60/%40) eskalasyon maddesi ekle.",
+      "action": "B2B çerçeve sözleşmelerinde fiyat revizyon periyodunu 30 günden 7-14 güne çek; USD/EUR sepet (%60/%40) eskalasyon maddesi ekle.",
       "expected_impact": "Kombine streste aylık +4.26 M TL FAVÖK ve nakit koruması."
     },
     {
@@ -235,7 +235,7 @@
       "horizon": "61-90 Gün (Operasyonel Verimlilik)",
       "priority": "P2",
       "owner": "Tedarik Zinciri & Satın Alma",
-      "action": "Ana Avrupa/Asya kimya tedarikçileriyle tedarikçi finansmanı (DPO +7 gün) ve ABC bazlı stok sınıflandırması (DIO -5 gün) uygula.",
+      "action": "Ana yurt içi ve yurt dışı tedarikçilerle tedarikçi finansmanı (DPO +7 gün) ve ABC bazlı stok sınıflandırması (DIO -5 gün) uygula.",
       "expected_impact": "CCC'de 12 gün iyileşme ve 66.5 M TL ilave nakit serbestisi."
     }
   ]

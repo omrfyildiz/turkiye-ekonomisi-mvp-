@@ -188,7 +188,31 @@
       setDealCurrency('TRY');
       recalcDeal();
     }
-    return 'ALL FRONTEND JS QUALITY GATES PASSED (7 profiles, TMS 29, OLS, Deal Desk, GM<=0, DSO>180).';
+
+    // 7. Dynamic CFO & Sales Decision Engine (active scenario, sector-agnostic, bottleneck-ranked)
+    selectProfile('otomotiv');
+    document.getElementById('slFx').value = 20;
+    document.getElementById('slRate').value = 10;
+    document.getElementById('slPpi').value = 6.5;
+    document.getElementById('slCreditLimit').value = 100;
+    recalculate();
+    const summaryHtml = document.getElementById('agentSummaryBox').innerHTML;
+    const planHtml = document.getElementById('actionPlanBody').innerHTML;
+    assert(!summaryHtml.toLowerCase().includes('kimyasal') && !planHtml.toLowerCase().includes('kimyasal'), 'Dinamik CFO çıktısında kimyasal sabit metni kalmamalı');
+    assert(summaryHtml.includes('Otomotiv') && summaryHtml.includes('+20%'), 'Dinamik CFO özeti aktif sektör ve senaryoyu yansıtmalı');
+    assert(planHtml.includes('kredi limiti') && planHtml.includes('P1'), 'Kredi limiti aşımında P1 kredi limiti aksiyonu üretilmeli');
+
+    // Doğal ihracat hedge'i yüksek ve açık FX = 0 iken FX forward hedge atlanmalı
+    document.getElementById('slImportShare').value = 20;
+    document.getElementById('slExportShare').value = 85;
+    document.getElementById('slOpenFx').value = 0;
+    document.getElementById('slPpi').value = 0;
+    document.getElementById('slCreditLimit').value = 1200;
+    recalculate();
+    const hedgePlanHtml = document.getElementById('actionPlanBody').innerHTML;
+    assert(!hedgePlanHtml.includes('FX forward'), 'Doğal ihracat hedge varken gereksiz FX forward önerilmemeli');
+
+    return 'ALL FRONTEND JS QUALITY GATES PASSED (7 profiles, TMS 29, OLS, Deal Desk, GM<=0, DSO>180, Dynamic CFO).';
   `;
 
   const result = (0, eval)('(function(){\n' + mainJs + '\n' + testHarness + '\n})()');

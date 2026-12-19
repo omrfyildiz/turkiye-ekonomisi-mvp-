@@ -44,13 +44,26 @@ function renderMethodologyNote() {
   el.innerHTML = `<strong>Ekonometri &amp; Muhasebe Metodolojisi (${prof.name} · ${prof.badge}):</strong> Katsayılar <strong>Newey-West (HAC) dirençli standart hatalar</strong> ve kesin <strong>Student-t</strong> dağılımıyla tahmin edilir; <strong>p &gt; 0,10</strong> olan anlamsız değişkenler (DSO filtrelenen: <code>${filteredDso}</code>) stres simülasyonuna sıfır ağırlıkla alınır. DSO seviye uyumu <strong>R² = ${fmt(r2Dso, 2)}</strong> (DW = ${fmt(dwDso, 2)})${diffTxt}. Brüt marj (<strong>R² = ${fmt(r2Gm, 2)}</strong>) ve satış hacmi (KKO/RKGE/${sec.sueLabel}, <strong>R² = ${fmt(r2Vol, 2)}</strong>) için kara kutu tahmin yerine <strong>yapısal muhasebe kimlikleri</strong> kullanılır.${customOlsTxt}${tmsNote}<br/><strong>Muhasebe Notları:</strong> (1) Brüt kâr marjı <strong>yenileme maliyeti (replacement cost)</strong> bazlıdır; gerçek bilançoda FIFO stoklar nedeniyle kur şokunun ilk ayında kâğıt üstü stok kârı oluşabilir, ancak marj aşınması stok yenilenirken nakde yansır. (2) <strong>D&amp;A</strong> yalnızca EBIT ve çeyreklik %22 kurumlar vergisi kalkanını etkiler, nakit akışından (OCF) düşülmez. (3) Bilanço kur farkı <strong>tek seferlik stok</strong> etkisidir; aylık EBT akışına eklenmez, <strong>Çeyreklik Net EBT (3 Ay Akış + Kur Farkı)</strong> satırında ayrı izlenir.`;
 }
 
-function renderAgentSection() {
+function renderAgentSection(activeSim, activeParams) {
   const summaryBox = document.getElementById('agentSummaryBox');
   const tbody = document.getElementById('actionPlanBody');
   const pill = document.getElementById('agentModePill');
   if (!summaryBox || !tbody) return;
 
-  const useDynamic = IS_CUSTOM_COMPANY || !isDefaultCfoParams();
+  const fx = activeParams ? activeParams.fx : Number(document.getElementById('slFx')?.value ?? 0);
+  const rate = activeParams ? activeParams.rate : Number(document.getElementById('slRate')?.value ?? 0);
+  const ppi = activeParams ? activeParams.ppi : Number(document.getElementById('slPpi')?.value ?? 0);
+  const pass = activeParams ? activeParams.pass : Number(document.getElementById('slPass')?.value ?? 55);
+  const dsoCut = activeParams ? activeParams.dsoCut : Number(document.getElementById('slDso')?.value ?? 0);
+  const churn = activeParams ? activeParams.churn : Number(document.getElementById('slChurn')?.value ?? 0);
+  const sim = activeSim || computeScenario(fx, rate, ppi, pass, dsoCut, churn);
+  const cash12m = compute12mCashSummary(sim);
+
+  const isStressActive = Math.abs(fx) > 0.01 || Math.abs(rate) > 0.01 || Math.abs(ppi) > 0.01
+    || Math.abs(pass - 55) > 0.01 || Math.abs(dsoCut) > 0.01 || Math.abs(churn) > 0.01;
+  const hasCashAlert = cash12m.firstBreachMonth !== null || cash12m.utilPct >= 85;
+  const useDynamic = IS_CUSTOM_COMPANY || !isDefaultCfoParams() || isStressActive || hasCashAlert;
+
   if (!useDynamic) {
     const commentary = DATA.agent.cfo_commentary || DATA.agent.executive_summary;
     const modeRaw = DATA.agent.cfo_commentary_mode || '';
@@ -59,7 +72,7 @@ function renderAgentSection() {
       : 'Yapılandırılmış CFO Özeti';
     if (pill) {
       pill.className = 'pill pill-ORTA';
-      pill.textContent = 'Canlı AI · Varsayılan Şirket';
+      pill.textContent = 'Canlı AI · Baz Görünüm';
     }
     summaryBox.innerHTML =
       `<div style="font-size:0.76rem;color:var(--accent);font-weight:700;margin-bottom:8px;text-transform:uppercase;">${modeLabel}</div><div>${commentary}</div>`;
@@ -78,70 +91,145 @@ function renderAgentSection() {
   }
 
   const cfo = getCfoParams();
-  const baseC = computeScenario(20, 10, 6.5, 55, 0, 0);
-  const passSim = computeScenario(20, 10, 6.5, 75, 0, 0);
-  const dsoSim = computeScenario(20, 10, 6.5, 55, -15, 0);
+  const prof = getActiveProfile();
+  const sevAct = getSeverityOf(sim);
+  const netImportShare = Math.max(cfo.importShare - cfo.exportShare, 0);
+  const unhedgedRatio = Math.max(1 - cfo.fxHedgeRatio, 0);
+  const netOpenFxUsd = cfo.openFxUsd * unhedgedRatio;
+  const candidates = [];
 
-  const passCashGain = Math.max(passSim.ocf - baseC.ocf, 0);
-  const passGmGain = passSim.gmPct - baseC.gmPct;
-  const dsoCashGain = Math.max(dsoSim.ocf - baseC.ocf, 0);
-  const dsoNwcRelease = Math.max(baseC.nwc - dsoSim.nwc, 0);
-
-  const loanRateC = Math.max(DATA.base_params.base_loan_rate + 10.0, 10.0);
-  const scNwcRelease = (baseC.cogs / 30.0) * 12.0; // +7g DPO / -5g DIO = 12 gün COGS NWC rahatlaması
-  const scCashGain = (scNwcRelease / cfo.nwcMonths) + scNwcRelease * cfo.creditShare * ((loanRateC / 100.0) / 12.0);
-  const hedgeCashGain = (DATA.base_params.base_cogs * cfo.importShare * 0.20 * 0.50) * 0.345; // %50 forward hedge net aylık koruma
-
-  const totalGain = passCashGain + dsoCashGain + scCashGain + hedgeCashGain;
-  const postActionOcf = baseC.ocf + totalGain;
-  const sevC = getSeverityOf(baseC);
-
-  if (pill) {
-    pill.className = 'pill pill-DÜŞÜK';
-    pill.textContent = IS_CUSTOM_COMPANY ? 'Dinamik CFO · Yüklenen ERP' : 'Dinamik CFO · Özel Bilanço';
+  // 1. Kredi Limiti & 12 Aylık Likidite Darboğazı
+  if (cash12m.firstBreachMonth !== null || cash12m.utilPct >= 80 || sim.ocf < 0) {
+    const isBreach = cash12m.firstBreachMonth !== null;
+    const extraNeed = isBreach ? Math.ceil(cash12m.breachAmt * 1.15) : Math.ceil(Math.max(cash12m.maxCreditNeed * 0.15, 25));
+    candidates.push({
+      key: 'credit_limit',
+      bottleneckLabel: isBreach ? `Kredi Limiti Aşımı (Ay ${cash12m.firstBreachMonth})` : 'Yüksek Kredi Limit Kullanımı',
+      score: isBreach ? 100 : (cash12m.utilPct >= 85 ? 86 : 68),
+      owner: 'CFO & Banka İlişkileri',
+      action: isBreach
+        ? `${cash12m.firstBreachMonth}. ayda öngörülen ${fmt(cash12m.breachAmt, 1)} M₺ kredi limiti aşımını kapatmak için en az ${fmt(extraNeed, 0)} M₺ ek rotatif/Eximbank limiti açın veya alacak/stok serbestisiyle köprü kurun.`
+        : `12 aylık pik kredi limit kullanımı %${fmt(cash12m.utilPct, 0)} ile yüksek bölgede; yeni dönem öncesi en az ${fmt(extraNeed, 0)} M₺ yedek limit ve nakit tamponu tesis edin.`,
+      impact: `Pik kullanım %${fmt(cash12m.utilPct, 0)} · 12. ay nakit ${fmt(cash12m.finalCash, 1)} M₺`,
+      cashGain: 0,
+    });
   }
 
-  const srcName = (DATA.summary.company_data_source || '').replace(/^tarayici_csv:/, '');
-  const dynSummary = `Aktif şirket profili (${escapeHtml(srcName)}) ve güncel bilanço varsayımları (%${Math.round(cfo.importShare * 100)} ithal girdi, %${Math.round(cfo.creditShare * 100)} NWC kredi fonlaması, ${fmt(cfo.openFxUsd, 1)} M$ açık FX) altında Kombine Stres (Kur +%20 &amp; Faiz +10 puan) senaryosu <strong>${sevC}</strong> risk üretiyor: aylık işletme nakit akışı <strong>${fmt(baseC.ocf, 2)} M₺</strong> seviyesine gerilerken DSO <strong>${fmt(baseC.dso, 1)} güne</strong>, NWC ise <strong>${fmt(baseC.nwc, 1)} M₺</strong>’ye çıkıyor. Aşağıdaki 4 kaldıraçlı 90 günlük paket eşzamanlı uygulandığında aylık <strong>+${fmt(totalGain, 2)} M₺</strong> nakit kazanımı sağlanarak stres altındaki nakit akışı <strong>${fmtSigned(postActionOcf, 2, ' M₺/ay')}</strong> düzeyine taşınıyor.`;
+  // 2. Tahsilat Vadesi (DSO) & Alacak Yönetimi
+  const dsoSim = computeScenario(fx, rate, ppi, pass, dsoCut - 15, churn);
+  const dsoCashGain = Math.max(dsoSim.ocf - sim.ocf, 0);
+  const dsoNwcRelease = Math.max(sim.nwc - dsoSim.nwc, 0);
+  if (sim.dso >= 45 || dsoNwcRelease >= 5) {
+    const targetDso = Math.max(sim.dso - 15, 15);
+    const dsoScore = (sim.dso >= 90 ? 84 : (sim.dso >= 70 ? 70 : 52)) + (rate >= 5 ? 8 : 0) + Math.min(dsoCashGain * 1.2, 12);
+    candidates.push({
+      key: 'dso',
+      bottleneckLabel: 'Tahsilat Vadesi (DSO) & Finansman Yükü',
+      score: dsoScore,
+      owner: 'CFO & Satış Direktörü',
+      action: `Büyük B2B hesaplarda DBS/faktoring geçişi ve %2–3 peşin iskontoyla ortalama DSO vadesini ${fmt(sim.dso, 0)} günden ${fmt(targetDso, 0)} güne (-15 gün) indirin.`,
+      impact: `${fmt(dsoNwcRelease, 1)} M₺ NWC serbest · +${fmt(dsoCashGain, 2)} M₺/ay nakit`,
+      cashGain: dsoCashGain,
+    });
+  }
+
+  // 3. Fiyat Geçişkenliği & Sözleşme Eskalasyonu (Doğal ihracat hedge'i varsa atlanır)
+  const hasCostShock = (fx > 0 && netImportShare >= 0.05) || ppi > 0 || sim.gmPct < BASE_SIM.gmPct - 0.5;
+  if (pass < 90 && hasCostShock) {
+    const targetPass = Math.min(pass + 20, 95);
+    const passSim = computeScenario(fx, rate, ppi, targetPass, dsoCut, churn);
+    const passCashGain = Math.max(passSim.ocf - sim.ocf, 0);
+    const passGmGain = passSim.gmPct - sim.gmPct;
+    if (passCashGain > 0.1 || passGmGain > 0.2) {
+      const gmDrop = BASE_SIM.gmPct - sim.gmPct;
+      const priceScore = (sim.gmPct < 15 ? 90 : (gmDrop >= 2 ? 80 : 62)) + Math.min(passCashGain * 1.2, 12);
+      candidates.push({
+        key: 'pricing',
+        bottleneckLabel: 'Brüt Marj & Fiyat Geçişkenliği',
+        score: priceScore,
+        owner: 'Satış Direktörü & CFO',
+        action: `${prof.name} çerçeve sözleşmelerinde maliyet geçişkenliğini %${Math.round(pass)}’ten %${Math.round(targetPass)}’e çıkarın; 7–14 günlük döviz/ÜFE endeksli fiyat revizyonuna geçin.`,
+        impact: `+${fmt(passCashGain, 2)} M₺/ay nakit · Brüt marj +${fmt(passGmGain, 1)} puan`,
+        cashGain: passCashGain,
+      });
+    }
+  }
+
+  // 4. Döviz Açık Pozisyonu & İthalat Hedge (Kur şoku veya açık FX yoksa atlanır)
+  const fxRelevant = unhedgedRatio > 0.05 && (netOpenFxUsd >= 0.5 || (fx > 0 && netImportShare >= 0.15));
+  if (fxRelevant) {
+    const hedgeCashGain = fx > 0
+      ? (DATA.base_params.base_cogs * netImportShare * (fx / 100.0) * 0.50 * unhedgedRatio) * 0.345
+      : 0;
+    const fxBalShield = Math.abs(sim.fxBalanceImpact) * 0.50;
+    const fxScore = (fx >= 15 && (netOpenFxUsd >= 2 || netImportShare >= 0.30)) ? 82 : (netOpenFxUsd >= 3 ? 64 : 46);
+    candidates.push({
+      key: 'fx_hedge',
+      bottleneckLabel: 'Açık Döviz Pozisyonu & İthal Girdi Riski',
+      score: fxScore,
+      owner: 'Hazine & CFO',
+      action: `Hedgesiz ${fmt(netOpenFxUsd, 1)} M$ açık FX pozisyonu ve %${Math.round(netImportShare * 100)} net ithal maliyet için %50 kademeli FX forward/opsiyon koruması kurun.`,
+      impact: fx > 0
+        ? `+${fmt(hedgeCashGain, 2)} M₺/ay maliyet · ${fmt(fxBalShield, 1)} M₺ kur farkı kalkanı`
+        : `${fmt(netOpenFxUsd * 0.5, 1)} M$ açık pozisyon olası kur şokuna karşı kilitlenir`,
+      cashGain: hedgeCashGain,
+    });
+  }
+
+  // 5. Tedarik Zinciri & Stok Optimizasyonu (Sektör-bağımsız)
+  const loanRateAct = Math.max(DATA.base_params.base_loan_rate + rate, 10.0);
+  const scNwcRelease = (sim.cogs / 30.0) * 12.0;
+  const scCashGain = (scNwcRelease / cfo.nwcMonths) + scNwcRelease * cfo.creditShare * ((loanRateAct / 100.0) / 12.0);
+  candidates.push({
+    key: 'supply_chain',
+    bottleneckLabel: 'Stok Devir Hızı & Tedarikçi Vadesi',
+    score: 48 + (sim.nwc > BASE_SIM.nwc * 1.1 ? 14 : 0),
+    owner: 'Tedarik Zinciri & Operasyon',
+    action: 'Ana yurt içi/yurt dışı tedarikçilerle vade uzatımı (DPO +7 gün) ve ABC analiziyle yavaş dönen stoklarda devir hızlandırma (DIO -5 gün) uygulayın.',
+    impact: `${fmt(scNwcRelease, 1)} M₺ NWC serbest · +${fmt(scCashGain, 2)} M₺/ay nakit`,
+    cashGain: scCashGain,
+  });
+
+  candidates.sort((a, b) => b.score - a.score);
+  const topBottleneck = candidates[0]?.bottleneckLabel || 'İşletme Sermayesi Dengesi';
+  const dynPlan = candidates.map((item, idx) => {
+    let priority = 'P3';
+    let horizon = '61–90 Gün';
+    if (item.score >= 75 || (idx === 0 && (sevAct === 'KRİTİK' || sevAct === 'YÜKSEK'))) {
+      priority = 'P1';
+      horizon = '0–30 Gün';
+    } else if (item.score >= 55 || idx === 1) {
+      priority = 'P2';
+      horizon = '31–60 Gün';
+    }
+    return { ...item, priority, horizon };
+  });
+
+  const totalGain = dynPlan.reduce((acc, a) => acc + (a.cashGain || 0), 0);
+  const postActionOcf = sim.ocf + totalGain;
+  const pillClass = sevAct === 'KRİTİK' || cash12m.firstBreachMonth !== null
+    ? 'pill-KRİTİK'
+    : (sevAct === 'YÜKSEK' || cash12m.utilPct >= 85 ? 'pill-YÜKSEK' : 'pill-DÜŞÜK');
+  if (pill) {
+    pill.className = `pill ${pillClass}`;
+    pill.textContent = `Dinamik CFO · ${prof.name}`;
+  }
+
+  const scenLabel = isStressActive
+    ? `Aktif Senaryo (Kur ${fmtSigned(fx, 0, '%')}, Faiz ${fmtSigned(rate, 0, 'p')}, Yİ-ÜFE ${fmtSigned(ppi, 1, '%')})`
+    : 'Baz Senaryo (Stres Yok)';
+  const limitSentence = cash12m.firstBreachMonth !== null
+    ? `12 aylık projeksiyonda <strong>${cash12m.firstBreachMonth}. ayda ${fmt(cash12m.breachAmt, 1)} M₺ kredi limiti aşımı</strong> oluşuyor.`
+    : `12 aylık pik kredi limit kullanımı <strong>%${fmt(cash12m.utilPct, 0)}</strong> (yıl sonu nakit <strong>${fmt(cash12m.finalCash, 1)} M₺</strong>).`;
+  const dynSummary = `<strong>${escapeHtml(prof.name)}</strong> profili ve <strong>${scenLabel}</strong> altında baskın darboğaz <strong>${topBottleneck}</strong> (Risk: <strong>${sevAct}</strong>). Aylık işletme nakit akışı <strong>${fmt(sim.ocf, 2)} M₺</strong>, brüt marj <strong>%${fmt(sim.gmPct, 1)}</strong>, DSO <strong>${fmt(sim.dso, 1)} gün</strong> seviyesinde; ${limitSentence} Önceliklendirilmiş ${dynPlan.length} kaldıraçlı plan uygulandığında aylık <strong>+${fmt(totalGain, 2)} M₺</strong> ek nakit yaratılarak OCF <strong>${fmtSigned(postActionOcf, 2, ' M₺/ay')}</strong> düzeyine taşınır.`;
 
   summaryBox.innerHTML =
-    `<div style="font-size:0.76rem;color:var(--green);font-weight:700;margin-bottom:8px;text-transform:uppercase;">Dinamik CFO Motoru — Yüklenen Şirket &amp; Bilanço Parametrelerine Göre Anlık Hesaplandı</div><div>${dynSummary}</div>`;
-
-  const dynPlan = [
-    {
-      horizon: '0–30 Gün',
-      priority: 'P1',
-      owner: 'Satış Direktörü & CFO',
-      action: 'B2B sözleşmelerde kur geçişkenliğini %55’ten %75’e çıkarın; haftalık/döviz endeksli fiyat revizyonuna geçin.',
-      impact: `+${fmt(passCashGain, 2)} M₺/ay nakit · Brüt marj +${fmt(passGmGain, 1)} puan`
-    },
-    {
-      horizon: '0–30 Gün',
-      priority: 'P1',
-      owner: 'CFO & Finans',
-      action: 'A-OEM hesaplarda DBS geçişi ve %2–3 peşin iskontoyla ortalama DSO vadesini 15 gün kısaltın.',
-      impact: `${fmt(dsoNwcRelease, 1)} M₺ NWC serbest · +${fmt(dsoCashGain, 2)} M₺/ay nakit`
-    },
-    {
-      horizon: '31–60 Gün',
-      priority: 'P2',
-      owner: 'Hazine & CFO',
-      action: `İthal hammadde (%${Math.round(cfo.importShare * 100)} COGS) ve ${fmt(cfo.openFxUsd, 1)} M$ açık döviz pozisyonu için %50 kademeli FX forward hedge kurun.`,
-      impact: `+${fmt(hedgeCashGain, 2)} M₺/ay maliyet koruması`
-    },
-    {
-      horizon: '61–90 Gün',
-      priority: 'P2',
-      owner: 'Tedarik & Operasyon',
-      action: 'Tedarikçi vadesinde +7 gün (DPO) uzama ve yavaş dönen kimyasal stoklarda -5 gün (DIO) optimizasyon sağlayın.',
-      impact: `${fmt(scNwcRelease, 1)} M₺ NWC serbest · +${fmt(scCashGain, 2)} M₺/ay nakit`
-    }
-  ];
+    `<div style="font-size:0.76rem;color:var(--green);font-weight:700;margin-bottom:8px;text-transform:uppercase;">Dinamik CFO &amp; Satış Karar Motoru — Aktif Senaryo ve Darboğaza Göre Anlık Önceliklendirildi</div><div>${dynSummary}</div>`;
 
   tbody.innerHTML = dynPlan.map(a => `
     <tr>
       <td style="white-space:nowrap;font-weight:600;">${a.horizon}</td>
-      <td><span class="pill ${a.priority === 'P1' ? 'pill-KRİTİK' : 'pill-ORTA'}">${a.priority}</span></td>
+      <td><span class="pill ${a.priority === 'P1' ? 'pill-KRİTİK' : (a.priority === 'P2' ? 'pill-YÜKSEK' : 'pill-ORTA')}">${a.priority}</span></td>
       <td style="white-space:nowrap;">${a.owner}</td>
       <td>${a.action}</td>
       <td class="pos" style="font-weight:600;">${a.impact}</td>
@@ -444,31 +532,16 @@ function recalculate() {
   renderBarChart(sim);
   renderSegments(sim, fx, rate, ppi, pass, dsoCut);
   renderCashProjection(sim);
+  renderAgentSection(sim, { fx, rate, ppi, pass, dsoCut, churn });
 }
 
 const SEASONALITY_12M = [0.92, 0.95, 1.00, 1.04, 1.08, 1.10, 1.06, 1.03, 1.05, 1.01, 0.96, 0.90];
 
-function renderCashProjection(sim) {
-  const svg = document.getElementById('cashProjChart');
-  const kpiWrap = document.getElementById('cashProjKpis');
-  const alertBox = document.getElementById('cashProjAlert');
-  const pill = document.getElementById('creditLimitPill');
-  if (!svg || !kpiWrap || !alertBox) return;
-
+function compute12mCashSummary(sim) {
   const creditLimit = Number(document.getElementById('slCreditLimit')?.value ?? 450);
   const initCash = Number(document.getElementById('slInitCash')?.value ?? 50);
   const debtRepay = Number(document.getElementById('slDebtRepay')?.value ?? 8);
   const cfo = getCfoParams();
-
-  const lblLim = document.getElementById('valCreditLimit');
-  const lblCash = document.getElementById('valInitCash');
-  const lblDebt = document.getElementById('valDebtRepay');
-  if (lblLim) lblLim.textContent = `${fmt(creditLimit, 0)} M₺`;
-  if (lblCash) lblCash.textContent = `${fmt(initCash, 0)} M₺`;
-  if (lblDebt) lblDebt.textContent = `${fmt(debtRepay, 0)} M₺/ay`;
-  _syncNumInput('numCreditLimit', creditLimit);
-  _syncNumInput('numInitCash', initCash);
-  _syncNumInput('numDebtRepay', debtRepay);
 
   const nwcDeltaTotal = sim.nwc - BASE_SIM.nwc;
   const nwcMonthlyShock = nwcDeltaTotal / cfo.nwcMonths;
@@ -485,7 +558,6 @@ function renderCashProjection(sim) {
     const mFinCost = sim.nwcFinCost * (0.85 + 0.15 * seas) + cfo.fixedDebtInt;
     const mEbt = (mEbitda - cfo.daMonthly) - mFinCost;
     qtrEbtAcc += mEbt;
-    // Çeyreklik geçici kurumlar vergisi (D&A vergi kalkanı sonrası gerçek EBT üzerinden %22)
     let taxOutflow = 0;
     if (m % 3 === 0) {
       taxOutflow = qtrEbtAcc > 0 ? qtrEbtAcc * 0.22 : 0;
@@ -506,6 +578,27 @@ function renderCashProjection(sim) {
   const utilPct = (maxCreditNeed / Math.max(creditLimit, 1)) * 100.0;
   const finalCash = points[11].cumCash;
   const breachAmt = Math.max(maxCreditNeed - creditLimit, 0);
+  return { creditLimit, initCash, debtRepay, points, maxCreditNeed, firstBreachMonth, minCumCash, utilPct, finalCash, breachAmt };
+}
+
+function renderCashProjection(sim) {
+  const svg = document.getElementById('cashProjChart');
+  const kpiWrap = document.getElementById('cashProjKpis');
+  const alertBox = document.getElementById('cashProjAlert');
+  const pill = document.getElementById('creditLimitPill');
+  if (!svg || !kpiWrap || !alertBox) return;
+
+  const { creditLimit, initCash, debtRepay, points, maxCreditNeed, firstBreachMonth, minCumCash, utilPct, finalCash, breachAmt } = compute12mCashSummary(sim);
+
+  const lblLim = document.getElementById('valCreditLimit');
+  const lblCash = document.getElementById('valInitCash');
+  const lblDebt = document.getElementById('valDebtRepay');
+  if (lblLim) lblLim.textContent = `${fmt(creditLimit, 0)} M₺`;
+  if (lblCash) lblCash.textContent = `${fmt(initCash, 0)} M₺`;
+  if (lblDebt) lblDebt.textContent = `${fmt(debtRepay, 0)} M₺/ay`;
+  _syncNumInput('numCreditLimit', creditLimit);
+  _syncNumInput('numInitCash', initCash);
+  _syncNumInput('numDebtRepay', debtRepay);
 
   if (pill) {
     if (firstBreachMonth !== null) {

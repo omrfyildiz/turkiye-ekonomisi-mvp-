@@ -193,7 +193,7 @@ def action_planner_node(state: AgentState) -> AgentState:
             "horizon": "0-30 Gün (Acil Koruma)",
             "priority": "P1",
             "owner": "Satış Direktörü & CFO",
-            "action": "B2B kimya çerçeve sözleşmelerinde fiyat revizyon periyodunu 30 günden 7-14 güne çek; USD/EUR sepet (%60/%40) eskalasyon maddesi ekle.",
+            "action": "B2B çerçeve sözleşmelerinde fiyat revizyon periyodunu 30 günden 7-14 güne çek; USD/EUR sepet (%60/%40) eskalasyon maddesi ekle.",
             "expected_impact": f"Kombine streste aylık +{p_gain:.2f} M TL FAVÖK ve nakit koruması.",
         },
         {
@@ -214,7 +214,7 @@ def action_planner_node(state: AgentState) -> AgentState:
             "horizon": "61-90 Gün (Operasyonel Verimlilik)",
             "priority": "P2",
             "owner": "Tedarik Zinciri & Satın Alma",
-            "action": "Ana Avrupa/Asya kimya tedarikçileriyle tedarikçi finansmanı (DPO +7 gün) ve ABC bazlı stok sınıflandırması (DIO -5 gün) uygula.",
+            "action": "Ana yurt içi ve yurt dışı tedarikçilerle tedarikçi finansmanı (DPO +7 gün) ve ABC bazlı stok sınıflandırması (DIO -5 gün) uygula.",
             "expected_impact": f"CCC'de 12 gün iyileşme ve {sc_nwc:.1f} M TL ilave nakit serbestisi.",
         },
     ]
@@ -305,7 +305,7 @@ def llm_commentary_node(state: AgentState) -> AgentState:
     src = state["pipeline_summary"].get("company_data_source", "synthetic_b2b_chemistry")
 
     prompt = (
-        "Sen Türkiye'de faaliyet gösteren orta-büyük ölçekli bir B2B endüstriyel kimya şirketinin "
+        "Sen Türkiye'de faaliyet gösteren orta-büyük ölçekli bir B2B sanayi ve ticaret şirketinin "
         "deneyimli CFO danışmanısın. Aşağıdaki canlı TCMB EVDS 3 tabanlı stres testi çıktılarına dayanarak "
         "Yönetim Kurulu için en fazla 3 kısa paragraftan oluşan, doğrudan aksiyon odaklı ve rakamlara sadık "
         "Türkçe bir yönetici değerlendirmesi yaz (başlık kullanma, giriş cümlesi/selamlama yazma):\n\n"
