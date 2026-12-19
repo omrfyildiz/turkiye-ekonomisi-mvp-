@@ -223,7 +223,7 @@ def simulate_stress_scenarios(
     base_dio = float(recent["dio_days"].mean())
     base_dpo = float(recent["dpo_days"].mean())
     base_loan_rate = float(recent["commercial_loan_rate"].mean())
-    base_vol = float(recent["sales_volume_ton"].mean())
+    base_vol = max(float(recent["sales_volume_ton"].mean()), 1e-6)
     base_usd = float(recent["usd_try"].iloc[-1]) if "usd_try" in recent.columns else 50.0
     base_unit_price = base_rev / base_vol
     base_unit_cogs = base_cogs / base_vol
@@ -291,19 +291,19 @@ def simulate_stress_scenarios(
         sim_unit_cogs = base_unit_cogs * (1.0 + 0.72 * (fx_s / 100.0) + 0.28 * (yi_ufe_s / 100.0))
         sim_unit_price = base_unit_price * (1.0 + 0.55 * (fx_s / 100.0) + 0.15 * (yi_ufe_s / 100.0))
 
-        sim_rev = sim_vol * sim_unit_price
+        sim_rev = max(sim_vol * sim_unit_price, 1e-6)
         sim_cogs = sim_vol * sim_unit_cogs
         sim_gp = sim_rev - sim_cogs
         structural_gm_pct = (sim_gp / sim_rev) * 100.0
 
         # Ekonometrik çapraz doğrulama metriği (yalnızca anlamlı katsayılarla)
-        ufe_key = "yi_ufe_chem_mom_pct" if "yi_ufe_chem_mom_pct" in gm_coef else "yi_ufe_mom_pct"
+        ufe_key = next((k for k in gm_coef if k.startswith("yi_ufe_") and k.endswith("_mom_pct")), "yi_ufe_mom_pct")
         econ_delta_gm = (
             gm_coef.get("fx_basket_mom_pct", 0.0) * fx_s
             + gm_coef.get(ufe_key, 0.0) * yi_ufe_s
             + gm_coef.get("commercial_loan_rate", 0.0) * rate_s
         )
-        econ_gm_pct = max(base_gm_pct + econ_delta_gm, 2.0)
+        econ_gm_pct = max(base_gm_pct + econ_delta_gm, -50.0)
 
         # OPEX artışı (TÜFE %65 + Yİ-ÜFE %35)
         sim_opex = base_opex * (1.0 + 0.65 * (tufe_s / 100.0) + 0.35 * (yi_ufe_s / 100.0))
@@ -311,15 +311,17 @@ def simulate_stress_scenarios(
         sim_ebitda_margin_pct = (sim_ebitda / sim_rev) * 100.0
         sim_ebit = sim_ebitda - base_da
 
-        # 3) DSO ve İşletme Sermayesi etkisi (yalnızca anlamlı katsayılarla)
+        # 3) DSO ve İşletme Sermayesi etkisi (dinamik sınırlar; DSO > 180 gün kırpılmaz)
         delta_dso = (
             dso_coef.get("commercial_loan_rate_lag1", 0.0) * rate_s
             + dso_coef.get("tufe_mom_pct", 0.0) * tufe_s
             + dso_coef.get("fx_basket_mom_pct", 0.0) * fx_s
         )
-        sim_dso = float(np.clip(base_dso + delta_dso, 55.0, 145.0))
-        sim_dio = base_dio + 0.12 * fx_s
-        sim_dpo = max(base_dpo - 0.10 * rate_s, 35.0)
+        dso_lo = max(5.0, min(35.0, base_dso * 0.4))
+        dso_hi = min(365.0, max(180.0, base_dso + 75.0))
+        sim_dso = float(np.clip(base_dso + delta_dso, dso_lo, dso_hi))
+        sim_dio = max(base_dio + 0.12 * fx_s, 0.0)
+        sim_dpo = max(base_dpo - 0.10 * rate_s, 0.0)
         sim_ccc = sim_dso + sim_dio - sim_dpo
 
         sim_receivables = (sim_rev / 30.0) * sim_dso
@@ -377,7 +379,18 @@ def simulate_stress_scenarios(
     return pd.DataFrame(rows), rows
 
 
-def run_econometric_engine() -> Dict:
+SECTOR_SERIES_MAP = {
+    "general": ("yi_ufe_mom_pct", "sue_total_index"),
+    "kimya": ("yi_ufe_chem_mom_pct", "sue_chem_index"),
+    "gida": ("yi_ufe_c10_mom_pct", "sue_c10_index"),
+    "tekstil": ("yi_ufe_c13_mom_pct", "sue_c13_index"),
+    "metal": ("yi_ufe_c24_mom_pct", "sue_c24_index"),
+    "makine": ("yi_ufe_c28_mom_pct", "sue_c28_index"),
+    "otomotiv": ("yi_ufe_c29_mom_pct", "sue_c29_index"),
+}
+
+
+def run_econometric_engine(sector: str = "kimya") -> Dict:
     """Ekonometrik modelleri (Newey-West HAC) ve stres testi simülasyonlarını çalıştırır."""
     if not MASTER_CSV.exists():
         raise FileNotFoundError(
@@ -385,9 +398,10 @@ def run_econometric_engine() -> Dict:
         )
 
     df = pd.read_csv(MASTER_CSV, parse_dates=["date"])
+    pref_ufe, pref_sue = SECTOR_SERIES_MAP.get(sector, SECTOR_SERIES_MAP["general"])
 
-    # Model 1: Brüt Kâr Marjı Duyarlılığı (anlık + 1 ay gecikmeli kur, kimya Yİ-ÜFE, ticari faiz)
-    ufe_col = "yi_ufe_chem_mom_pct" if "yi_ufe_chem_mom_pct" in df.columns else "yi_ufe_mom_pct"
+    # Model 1: Brüt Kâr Marjı Duyarlılığı (sektörel Yİ-ÜFE, yoksa genel Yİ-ÜFE fallback)
+    ufe_col = pref_ufe if (pref_ufe in df.columns and df[pref_ufe].notna().sum() >= 24) else "yi_ufe_mom_pct"
     gm_model = fit_ols_model(
         df,
         target_col="gross_margin_pct",
@@ -413,9 +427,10 @@ def run_econometric_engine() -> Dict:
         feature_cols=["loan_rate_lag1_diff", "fx_mom_diff"],
     )
 
-    # Model 3: Satış Hacmi Duyarlılığı — EVDS 3 reel sektör serileri (Kimya SÜE, KKO, RKGE) + Faiz
+    # Model 3: Satış Hacmi Duyarlılığı — sektörel SÜE (yoksa genel SÜE fallback), KKO, RKGE + Faiz
+    sue_col = pref_sue if (pref_sue in df.columns and df[pref_sue].notna().sum() >= 24) else "sue_total_index"
     vol_features = ["commercial_loan_rate_lag1"]
-    for col in ("sue_chem_index", "kko_rate", "rkge_index"):
+    for col in (sue_col, "kko_rate", "rkge_index"):
         if col in df.columns and df[col].notna().sum() >= 24:
             vol_features.append(col)
     if len(vol_features) == 1:

@@ -61,8 +61,14 @@ def build_dashboard() -> Path:
     wanted_cols = [
         "date", "usd_try", "eur_try", "policy_rate", "commercial_loan_rate",
         "commercial_loan_rate_lag1", "fx_basket_mom_pct", "tufe_mom_pct",
-        "tufe_yoy_pct", "yi_ufe_yoy_pct", "yi_ufe_chem_yoy_pct", "yi_ufe_chem_mom_pct",
-        "kko_rate", "rkge_index", "sue_total_index", "sue_chem_index",
+        "tufe_yoy_pct", "yi_ufe_mom_pct", "yi_ufe_yoy_pct",
+        "yi_ufe_c10_mom_pct", "yi_ufe_c10_yoy_pct", "sue_c10_index",
+        "yi_ufe_c13_mom_pct", "yi_ufe_c13_yoy_pct", "sue_c13_index",
+        "yi_ufe_chem_mom_pct", "yi_ufe_chem_yoy_pct", "sue_chem_index",
+        "yi_ufe_c24_mom_pct", "yi_ufe_c24_yoy_pct", "sue_c24_index",
+        "yi_ufe_c28_mom_pct", "yi_ufe_c28_yoy_pct", "sue_c28_index",
+        "yi_ufe_c29_mom_pct", "yi_ufe_c29_yoy_pct", "sue_c29_index",
+        "kko_rate", "rkge_index", "sue_total_index",
         "gross_margin_pct", "ebitda_margin_pct", "dso_days", "revenue_try"
     ]
     avail_cols = [c for c in wanted_cols if c in df.columns]
@@ -507,6 +513,23 @@ def build_dashboard() -> Path:
       padding: 5px 8px; border-bottom: 1px solid rgba(42,46,57,0.7); text-align: left; white-space: nowrap;
     }}
     .col-mapper-preview th {{ color: var(--muted); background: rgba(255,255,255,0.03); }}
+    .profile-basis-bar {{
+      display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px; margin-bottom: 14px;
+      padding: 12px 14px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border);
+    }}
+    @media (max-width: 820px) {{ .profile-basis-bar {{ grid-template-columns: 1fr; }} }}
+    .pb-group label {{ display: block; font-size: 0.72rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }}
+    .profile-select {{
+      width: 100%; background: var(--bg); color: var(--text-strong);
+      border: 1px solid var(--border-strong); border-radius: 6px; padding: 7px 10px; font-size: 0.81rem; font-weight: 600;
+    }}
+    .profile-select:focus {{ outline: none; border-color: var(--accent); }}
+    .tms29-banner {{
+      display: none; margin-bottom: 14px; padding: 10px 13px; border-radius: 6px;
+      background: rgba(255, 152, 0, 0.11); border: 1px solid rgba(255, 152, 0, 0.4); border-left: 3px solid var(--amber);
+      font-size: 0.8rem; color: #ffe0b2; line-height: 1.48;
+    }}
+    .tms29-banner.open {{ display: block; }}
     #boardPrintReport {{ display: none; }}
     @media print {{
       @page {{ size: A4 portrait; margin: 12mm 14mm; }}
@@ -610,9 +633,33 @@ def build_dashboard() -> Path:
 
   <div class="card" id="secCfo">
     <h2>
-      <span>CFO Bilanço Parametreleri &amp; Kendi ERP Verini Yükle</span>
+      <span>Sektör Profili, CFO Bilanço Parametreleri &amp; Kendi ERP Verini Yükle</span>
       <button class="print-btn" onclick="resetCfoParams()">Varsayılanlara Sıfırla</button>
     </h2>
+    <div class="profile-basis-bar">
+      <div class="pb-group">
+        <label for="selIndustryProfile">Sektör Profili Şablonu (TCMB EVDS 3 NACE + Varsayılanlar)</label>
+        <select id="selIndustryProfile" class="profile-select" onchange="onIndustryProfileChange()">
+          <option value="kimya">B2B Kimya (NACE C20 — MVP Varsayılan)</option>
+          <option value="genel">Genel Sanayi / B2B (Sektör Bağımsız EVDS)</option>
+          <option value="otomotiv">Otomotiv Yan Sanayi (NACE C29)</option>
+          <option value="tekstil">Tekstil &amp; Hazır Giyim (NACE C13)</option>
+          <option value="gida">Gıda &amp; İçecek (NACE C10)</option>
+          <option value="metal">Metal &amp; Makine (NACE C24 / C28)</option>
+          <option value="toptan">Toptan Ticaret &amp; Dağıtım (Genel EVDS)</option>
+        </select>
+      </div>
+      <div class="pb-group">
+        <label>Muhasebe Bazı (Çifte Enflasyon Sayımı Koruması)</label>
+        <div class="seg-tabs">
+          <button type="button" class="seg-tab active" id="btnBasisNominal" onclick="setAccountingBasis('nominal')">Nominal (Tarihsel TL)</button>
+          <button type="button" class="seg-tab" id="btnBasisTms29" onclick="setAccountingBasis('tms29_vuk')">TMS 29 / VUK Enflasyon Düzeltmeli</button>
+        </div>
+      </div>
+    </div>
+    <div class="tms29-banner" id="tms29NoticeBar">
+      <strong>TMS 29 / VUK Enflasyon Düzeltmesi Aktif:</strong> Tablolarınız halihazırda satın alma gücüne göre endekslenmiş kabul edilir. Çifte enflasyon sayımını (<em>double-counting</em>) engellemek için yerel Yİ-ÜFE / TÜFE şokları SMM ve OPEX’e tekrar eklenmez; kur şoku yalnızca enflasyon üstü <strong>reel kur sapması (Kur − Yİ-ÜFE)</strong> kadar etki eder. Tarayıcı OLS regresyonlarından enflasyon serileri otomatik dışlanır.
+    </div>
     <div class="cfo-grid-3">
       <div class="slider-group" style="margin-bottom:0;">
         <div class="slider-header"><span>İthal Hammadde Payı (% COGS)</span><span id="valImportShare">%72</span></div>
@@ -669,7 +716,10 @@ def build_dashboard() -> Path:
           <div class="col-mapper-title" id="colMapperTitle">Kolon Eşleştirme (Logo / Mikro / SAP / Özel Excel)</div>
           <div style="font-size:0.73rem;color:var(--muted);" id="colMapperSub">Dosyanızdaki kolonları MakroView alanlarıyla eşleştirip uygulayın.</div>
         </div>
-        <div style="display:flex;gap:8px;">
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.76rem;color:var(--text);cursor:pointer;">
+            <input type="checkbox" id="chkMapperTms29" onchange="setAccountingBasis(this.checked ? 'tms29_vuk' : 'nominal')" /> TMS 29 / VUK Enflasyon Düzeltmeli
+          </label>
           <button class="print-btn" onclick="applyMappedTable()">Eşleştirmeyi Uygula</button>
           <button class="print-btn" onclick="closeColMapper()">Kapat</button>
         </div>
@@ -837,15 +887,15 @@ def build_dashboard() -> Path:
         </div>
         <div class="slider-group">
           <div class="slider-header"><span>Liste Brüt Kâr Marjı (%)</span><span id="valDealGm">%24,7</span></div>
-          <input id="slDealGm" type="range" min="10" max="45" step="0.5" value="24.7" oninput="recalcDeal()" />
+          <input id="slDealGm" type="range" min="-20" max="65" step="0.5" value="24.7" oninput="recalcDeal()" />
         </div>
         <div class="slider-group">
           <div class="slider-header"><span>Standart / Hedef Vade (Gün)</span><span id="valDealStd">60 gün</span></div>
-          <input id="slDealStd" type="range" min="0" max="120" step="5" value="60" oninput="recalcDeal()" />
+          <input id="slDealStd" type="range" min="0" max="180" step="5" value="60" oninput="recalcDeal()" />
         </div>
         <div class="slider-group">
           <div class="slider-header"><span>Kalan Tutarın Vadesi (Gün)</span><span id="valDealReq">120 gün</span></div>
-          <input id="slDealReq" type="range" min="0" max="180" step="5" value="120" oninput="recalcDeal()" />
+          <input id="slDealReq" type="range" min="0" max="240" step="5" value="120" oninput="recalcDeal()" />
         </div>
         <div class="slider-group">
           <div class="slider-header"><span>Parçalı Ödeme — Peşinat Oranı (%)</span><span id="valDealUpfront">%0 (Efektif: 120 gün)</span></div>
@@ -961,6 +1011,125 @@ const SERIES_META = [
   {{ key: 'sue_chem_index', label: 'Kimya Sanayi Üretimi (C20)', color: '#ffa726', suffix: '', visible: false }},
 ];
 
+const INDUSTRY_PROFILES = {{
+  kimya: {{
+    key: 'kimya', name: 'B2B Kimya', badge: 'NACE C20', importShare: 72, exportShare: 15, creditShare: 55,
+    ufeMomKey: 'yi_ufe_chem_mom_pct', ufeYoyKey: 'yi_ufe_chem_yoy_pct', sueKey: 'sue_chem_index', sueLabel: 'KİMYA SÜE',
+    customerSegments: [
+      {{ name: 'A — Büyük Sanayi / OEM Hesaplar', share: 0.44, dsoOff: 16, gmOff: -2.2, passFactor: 0.85, action: 'DBS geçişi + 7–14 gün kur eskalasyonu' }},
+      {{ name: 'B — Orta Ölçekli Üreticiler', share: 0.31, dsoOff: -4, gmOff: 0.8, passFactor: 1.00, action: '%2–3 peşin iskonto & kademeli vade kısaltma' }},
+      {{ name: 'C — Bölgesel Dağıtıcı & KOBİ', share: 0.15, dsoOff: -24, gmOff: 3.4, passFactor: 1.10, action: 'Kredi limiti kontrolü + hızlı tahsilat koruma' }},
+      {{ name: 'İhracat / Döviz Endeksli Müşteriler', share: 0.10, dsoOff: -26, gmOff: 2.6, passFactor: 1.35, action: 'Öncelikli büyüme & doğal FX hedge payını artır' }},
+    ],
+    productSegments: [
+      {{ name: 'Temel Solventler & Emtia Kimyasallar', share: 0.36, importShare: 0.85, gmOff: -4.5, dsoOff: 8, action: 'Fiyat revizyonunu haftalığa çek; düşük marjlı vadeyi kısalt' }},
+      {{ name: 'Polimerler & Reçineler', share: 0.30, importShare: 0.75, gmOff: -0.5, dsoOff: 4, action: 'USD/EUR (%60/%40) eskalasyon + %50 forward hedge' }},
+      {{ name: 'Özel Katkılar & Formülasyonlar', share: 0.22, importShare: 0.58, gmOff: 5.5, dsoOff: -10, action: 'Satış ekibi prim ağırlığını bu yüksek marjlı gruba kaydır' }},
+      {{ name: 'Yüzey İşlem & Teknik Kimyasallar', share: 0.12, importShare: 0.48, gmOff: 4.8, dsoOff: -14, action: 'Çapraz satış ve uzun dönemli teknik hizmet sözleşmesi' }},
+    ],
+  }},
+  genel: {{
+    key: 'genel', name: 'Genel Sanayi / B2B', badge: 'Genel EVDS', importShare: 55, exportShare: 20, creditShare: 50,
+    ufeMomKey: 'yi_ufe_mom_pct', ufeYoyKey: 'yi_ufe_yoy_pct', sueKey: 'sue_total_index', sueLabel: 'SANAYİ SÜE',
+    customerSegments: [
+      {{ name: 'A — Kurumsal & Ana Hesaplar', share: 0.45, dsoOff: 14, gmOff: -1.8, passFactor: 0.90, action: 'DBS + endeksli fiyat revizyon maddesi' }},
+      {{ name: 'B — Orta Ölçekli B2B Müşteriler', share: 0.30, dsoOff: -3, gmOff: 0.7, passFactor: 1.00, action: 'Erken ödeme iskontosu & vade disiplini' }},
+      {{ name: 'C — KOBİ & Bayi Kanalı', share: 0.15, dsoOff: -18, gmOff: 2.5, passFactor: 1.08, action: 'Teminat/limit takibi ve peşin satış teşviki' }},
+      {{ name: 'İhracat / Dövizli Hesaplar', share: 0.10, dsoOff: -20, gmOff: 2.2, passFactor: 1.35, action: 'Doğal FX hedge payını büyüt' }},
+    ],
+    productSegments: [
+      {{ name: 'Standart Seri Üretim Ürünleri', share: 0.40, importShare: 0.62, gmOff: -3.0, dsoOff: 6, action: 'Maliyet geçişkenliğini kısalt ve stok devrini hızlandır' }},
+      {{ name: 'Yarı Mamul & Endüstriyel Bileşenler', share: 0.30, importShare: 0.55, gmOff: 0.5, dsoOff: 2, action: 'Sözleşme bazlı kur/Yİ-ÜFE eskalasyonu uygula' }},
+      {{ name: 'Katma Değerli Özel Çözümler', share: 0.20, importShare: 0.42, gmOff: 4.5, dsoOff: -8, action: 'Satış primini bu yüksek marjlı segmente yönlendir' }},
+      {{ name: 'Servis, Yedek Parça & Bakım', share: 0.10, importShare: 0.35, gmOff: 6.0, dsoOff: -15, action: 'Yıllık bakım/servis abonelikleriyle nakit akışı sabitle' }},
+    ],
+  }},
+  otomotiv: {{
+    key: 'otomotiv', name: 'Otomotiv Yan Sanayi', badge: 'NACE C29', importShare: 62, exportShare: 45, creditShare: 50,
+    ufeMomKey: 'yi_ufe_c29_mom_pct', ufeYoyKey: 'yi_ufe_c29_yoy_pct', sueKey: 'sue_c29_index', sueLabel: 'OTO SÜE (C29)',
+    customerSegments: [
+      {{ name: 'Yurt İçi OEM & Ana Sanayi', share: 0.35, dsoOff: 15, gmOff: -2.0, passFactor: 0.95, action: 'EUR endeksli fiyat + tedarikçi finansmanı (SCF)' }},
+      {{ name: 'İhracat Tier-1 / AB OEM', share: 0.45, dsoOff: -8, gmOff: 1.5, passFactor: 1.35, action: 'Doğal EUR hedge koru; navlun ve enerji eskalasyonu ekle' }},
+      {{ name: 'Yedek Parça (Aftermarket) Yurt İçi', share: 0.15, dsoOff: -12, gmOff: 3.8, passFactor: 1.05, action: 'Yüksek marjlı aftermarket payını büyüt' }},
+      {{ name: 'Özel Proje & Kalıp Müşterileri', share: 0.05, dsoOff: -20, gmOff: 4.5, passFactor: 1.10, action: 'Kalıp/proje başlangıcında %40 avans şartı koru' }},
+    ],
+    productSegments: [
+      {{ name: 'Metal & Şasi Parçaları', share: 0.35, importShare: 0.68, gmOff: -2.2, dsoOff: 5, action: 'Sac/çelik endeksli çeyreklik fiyat güncellemesi' }},
+      {{ name: 'Plastik, Kauçuk & Trim Sistemleri', share: 0.30, importShare: 0.65, gmOff: -0.5, dsoOff: 2, action: 'Polimer kur geçişkenliğini aylık revizyona bağla' }},
+      {{ name: 'Elektrik / Elektronik Alt Montaj', share: 0.20, importShare: 0.72, gmOff: 2.8, dsoOff: -4, action: 'Yarı iletken/komponent stok tamponunu optimize et' }},
+      {{ name: 'Yüksek Hassasiyetli Talaşlı İmalat', share: 0.15, importShare: 0.45, gmOff: 4.2, dsoOff: -8, action: 'Kapasiteyi yüksek katma değerli ihracat siparişlerine ayır' }},
+    ],
+  }},
+  tekstil: {{
+    key: 'tekstil', name: 'Tekstil & Hazır Giyim', badge: 'NACE C13', importShare: 48, exportShare: 55, creditShare: 60,
+    ufeMomKey: 'yi_ufe_c13_mom_pct', ufeYoyKey: 'yi_ufe_c13_yoy_pct', sueKey: 'sue_c13_index', sueLabel: 'TEKSTİL SÜE',
+    customerSegments: [
+      {{ name: 'Avrupa / Global İhracat Markaları', share: 0.55, dsoOff: -10, gmOff: 1.2, passFactor: 1.35, action: 'EUR/USD fiyatlama + TL işçilik enflasyonu farkını izle' }},
+      {{ name: 'Yurt İçi Perakende Zincirleri', share: 0.25, dsoOff: 22, gmOff: -1.8, passFactor: 0.80, action: 'Çek vadelerini kısalt; DBS ve faktoring maliyeti yansıt' }},
+      {{ name: 'Toptan & Merter / Laleli Kanalı', share: 0.12, dsoOff: 8, gmOff: 0.8, passFactor: 0.95, action: 'Kredi sigortası ve peşinat oranını artır' }},
+      {{ name: 'Teknik Tekstil & Kurumsal', share: 0.08, dsoOff: -14, gmOff: 4.0, passFactor: 1.15, action: 'Yüksek marjlı teknik kumaş portföyünü genişlet' }},
+    ],
+    productSegments: [
+      {{ name: 'Temel İplik & Ham Kumaş', share: 0.35, importShare: 0.60, gmOff: -3.2, dsoOff: 8, action: 'Pamuk/elyaf vadeli alım + stok devir hızını artır' }},
+      {{ name: 'Boyalı & Apreli Kumaş', share: 0.30, importShare: 0.48, gmOff: 0.6, dsoOff: 2, action: 'Enerji ve kimyasal maliyet artışlarını fiyata yansıt' }},
+      {{ name: 'Hazır Giyim / Konfeksiyon İhracat', share: 0.25, importShare: 0.35, gmOff: 2.2, dsoOff: -6, action: 'İşçilik (TÜFE) baskısına karşı verimlilik ve tasarım primi' }},
+      {{ name: 'Teknik & Fonksiyonel Tekstil', share: 0.10, importShare: 0.45, gmOff: 5.5, dsoOff: -10, action: 'Niş ürünlerde uzun vadeli EUR sözleşmeler kur' }},
+    ],
+  }},
+  gida: {{
+    key: 'gida', name: 'Gıda & İçecek', badge: 'NACE C10', importShare: 35, exportShare: 15, creditShare: 45,
+    ufeMomKey: 'yi_ufe_c10_mom_pct', ufeYoyKey: 'yi_ufe_c10_yoy_pct', sueKey: 'sue_c10_index', sueLabel: 'GIDA SÜE (C10)',
+    customerSegments: [
+      {{ name: 'Ulusal Organize Zincir Marketler', share: 0.42, dsoOff: 18, gmOff: -2.4, passFactor: 0.78, action: 'Listeleme/raf vadesini optimize et; promosyon marjını koru' }},
+      {{ name: 'Bölgesel Distribütörler & Toptan', share: 0.28, dsoOff: -6, gmOff: 0.8, passFactor: 0.95, action: 'DBS ile vade disiplini + erken ödeme iskontosu' }},
+      {{ name: 'HORECA & Ev Dışı Tüketim', share: 0.15, dsoOff: -14, gmOff: 2.6, passFactor: 1.05, action: 'Hızlı tahsilatlı paket ürün karmasını büyüt' }},
+      {{ name: 'İhracat & Private Label', share: 0.15, dsoOff: -18, gmOff: 2.0, passFactor: 1.30, action: 'Dövizli ihracat payıyla ambalaj/hammadde kur riskini dengele' }},
+    ],
+    productSegments: [
+      {{ name: 'Temel Tüketim & Emtia Gıda', share: 0.40, importShare: 0.38, gmOff: -3.0, dsoOff: 4, action: 'Tarımsal hammadde alımlarında sezonluk stok planı yap' }},
+      {{ name: 'Ambalajlı Markalı Ürünler', share: 0.32, importShare: 0.35, gmOff: 1.8, dsoOff: -2, action: 'Gramaj/fiyat mimarisi ile enflasyon geçişkenliğini koru' }},
+      {{ name: 'Katma Değerli / Fonksiyonel Gıda', share: 0.18, importShare: 0.30, gmOff: 4.8, dsoOff: -8, action: 'Yüksek marjlı SKU’lara pazarlama ağırlığı ver' }},
+      {{ name: 'Endüstriyel B2B Gıda Girdileri', share: 0.10, importShare: 0.42, gmOff: 1.2, dsoOff: -4, action: 'Hammadde endeksli aylık fiyat formülü uygula' }},
+    ],
+  }},
+  metal: {{
+    key: 'metal', name: 'Metal & Makine', badge: 'NACE C24/C28', importShare: 65, exportShare: 30, creditShare: 55,
+    ufeMomKey: 'yi_ufe_c24_mom_pct', ufeYoyKey: 'yi_ufe_c24_yoy_pct', sueKey: 'sue_c24_index', sueLabel: 'METAL SÜE',
+    customerSegments: [
+      {{ name: 'Büyük İnşaat & Altyapı Müteahhitleri', share: 0.35, dsoOff: 24, gmOff: -2.0, passFactor: 0.85, action: 'Teminat mektubu / DBS zorunluluğu ve hakediş takibi' }},
+      {{ name: 'Sanayi & Makine Üreticileri', share: 0.35, dsoOff: 4, gmOff: 0.5, passFactor: 1.00, action: 'LME/HRC endeksli fiyatlama + sipariş avansı' }},
+      {{ name: 'İhracat Proje & Ekipman', share: 0.22, dsoOff: -16, gmOff: 2.8, passFactor: 1.35, action: 'Akreditifli/dövizli proje teslimatlarını büyüt' }},
+      {{ name: 'Servis & Yedek Parça', share: 0.08, dsoOff: -22, gmOff: 5.5, passFactor: 1.15, action: 'Yüksek marjlı yedek parça nakit akışını genişlet' }},
+    ],
+    productSegments: [
+      {{ name: 'Yassı / Uzun Metal & Profil', share: 0.40, importShare: 0.78, gmOff: -3.5, dsoOff: 10, action: 'Stok kur riskine karşı back-to-back sipariş ve hedge' }},
+      {{ name: 'Çelik Konstrüksiyon & Yarı Mamul', share: 0.25, importShare: 0.62, gmOff: 0.4, dsoOff: 4, action: 'Proje bazlı %30 peşinat + kur farkı maddesi' }},
+      {{ name: 'Endüstriyel Makine & Hatlar', share: 0.25, importShare: 0.55, gmOff: 3.6, dsoOff: -6, action: 'Eximbank / döviz bazlı uzun vadeli proje finansmanı' }},
+      {{ name: 'Otomasyon & Teknik Servis', share: 0.10, importShare: 0.45, gmOff: 6.2, dsoOff: -14, action: 'Periyodik bakım sözleşmeleriyle nakit istikrarı sağla' }},
+    ],
+  }},
+  toptan: {{
+    key: 'toptan', name: 'Toptan Ticaret & Dağıtım', badge: 'Genel EVDS', importShare: 50, exportShare: 5, creditShare: 65,
+    ufeMomKey: 'yi_ufe_mom_pct', ufeYoyKey: 'yi_ufe_yoy_pct', sueKey: 'sue_total_index', sueLabel: 'SANAYİ SÜE',
+    customerSegments: [
+      {{ name: 'Büyük Bayiler & Zincir Noktalar', share: 0.42, dsoOff: 18, gmOff: -2.5, passFactor: 0.85, action: 'DBS limiti bağla; vade aşımında otomatik fiyat farkı uygula' }},
+      {{ name: 'Bölgesel Toptancılar', share: 0.30, dsoOff: 2, gmOff: 0.4, passFactor: 0.98, action: 'Kademeli erken ödeme iskontosu ile nakit döngüsünü kısalt' }},
+      {{ name: 'Bağımsız Perakende & KOBİ', share: 0.23, dsoOff: -16, gmOff: 3.2, passFactor: 1.08, action: 'Kredi kartı / DBS tahsilatıyla risk primini koru' }},
+      {{ name: 'Kurumsal / İhracat Tedarik', share: 0.05, dsoOff: -18, gmOff: 2.0, passFactor: 1.25, action: 'Dövizli kurumsal tedarik kontratlarını artır' }},
+    ],
+    productSegments: [
+      {{ name: 'Yüksek Devirli İthal Dağıtım Ürünleri', share: 0.45, importShare: 0.82, gmOff: -2.8, dsoOff: 6, action: 'Fiyat listesini döviz bazlı günlük güncelle' }},
+      {{ name: 'Yerli Marka Dağıtım Portföyü', share: 0.30, importShare: 0.25, gmOff: 0.8, dsoOff: 0, action: 'Tedarikçi vadesi (DPO) ile müşteri vadesini (DSO) eşleştir' }},
+      {{ name: 'Özel Marka (Private Label) Ürünler', share: 0.15, importShare: 0.40, gmOff: 4.2, dsoOff: -6, action: 'Yüksek marjlı özel marka payını büyüt' }},
+      {{ name: 'Lojistik & Katma Değerli Hizmetler', share: 0.10, importShare: 0.15, gmOff: 5.0, dsoOff: -12, action: 'Teslimat ve depolama hizmetlerini ayrı fiyatla' }},
+    ],
+  }},
+}};
+
+let ACTIVE_INDUSTRY_KEY = 'kimya';
+let ACCOUNTING_BASIS = 'nominal';
+let LAST_PARSED_ERP_ROWS = null;
+let LAST_PARSED_ERP_META = null;
 let IS_CUSTOM_COMPANY = false;
 let CUSTOM_ROW_COUNT = 0;
 const DEFAULT_BASE_REV = DATA.base_params.base_rev || 190.13;
@@ -968,9 +1137,59 @@ let ACTIVE_DEFAULT_OPEN_FX = 5.0;
 let ACTIVE_DEFAULT_DA = DATA.base_params.base_da || 3.8;
 let CUSTOM_OLS_STATUS = null;
 
+function getActiveProfile() {{
+  return INDUSTRY_PROFILES[ACTIVE_INDUSTRY_KEY] || INDUSTRY_PROFILES.kimya;
+}}
+
+function resolveSectorSeries(profile) {{
+  const sample = (DATA.timeseries && DATA.timeseries[0]) || {{}};
+  const ufeMomKey = (profile.ufeMomKey in sample) ? profile.ufeMomKey : (('yi_ufe_mom_pct' in sample) ? 'yi_ufe_mom_pct' : 'yi_ufe_chem_mom_pct');
+  const ufeYoyKey = (profile.ufeYoyKey in sample) ? profile.ufeYoyKey : 'yi_ufe_yoy_pct';
+  const sueKey = (profile.sueKey in sample) ? profile.sueKey : 'sue_total_index';
+  const sueLabel = (profile.sueKey in sample) ? profile.sueLabel : 'SANAYİ SÜE';
+  return {{ ufeMomKey, ufeYoyKey, sueKey, sueLabel }};
+}}
+
+function setAccountingBasis(basis) {{
+  ACCOUNTING_BASIS = basis === 'tms29_vuk' ? 'tms29_vuk' : 'nominal';
+  const isTms = ACCOUNTING_BASIS === 'tms29_vuk';
+  document.getElementById('btnBasisNominal')?.classList.toggle('active', !isTms);
+  document.getElementById('btnBasisTms29')?.classList.toggle('active', isTms);
+  document.getElementById('tms29NoticeBar')?.classList.toggle('open', isTms);
+  const chk = document.getElementById('chkMapperTms29');
+  if (chk) chk.checked = isTms;
+  if (IS_CUSTOM_COMPANY && LAST_PARSED_ERP_ROWS) {{
+    reestimateCustomOls(LAST_PARSED_ERP_ROWS);
+  }}
+  BASE_SIM = computeScenario(0, 0, 0, 55, 0, 0);
+  initHeaderAndAgent();
+  recalculate();
+}}
+
+function onIndustryProfileChange(skipResetSegments=false) {{
+  const sel = document.getElementById('selIndustryProfile');
+  const key = sel ? sel.value : 'kimya';
+  ACTIVE_INDUSTRY_KEY = INDUSTRY_PROFILES[key] ? key : 'kimya';
+  const prof = getActiveProfile();
+  document.getElementById('slImportShare').value = prof.importShare;
+  document.getElementById('slExportShare').value = prof.exportShare;
+  document.getElementById('slCreditShare').value = prof.creditShare;
+  if (!skipResetSegments) {{
+    CUSTOMER_SEGMENTS = prof.customerSegments.map(s => ({{ ...s }}));
+    PRODUCT_SEGMENTS = prof.productSegments.map(s => ({{ ...s }}));
+  }}
+  if (IS_CUSTOM_COMPANY && LAST_PARSED_ERP_ROWS) {{
+    reestimateCustomOls(LAST_PARSED_ERP_ROWS);
+  }}
+  initHeaderAndAgent();
+  onCfoParamChange();
+}}
+
 function isDefaultCfoParams() {{
   const cfo = getCfoParams();
-  return Math.round(cfo.importShare * 100) === 72
+  return ACTIVE_INDUSTRY_KEY === 'kimya'
+    && ACCOUNTING_BASIS === 'nominal'
+    && Math.round(cfo.importShare * 100) === 72
     && Math.round(cfo.creditShare * 100) === 55
     && cfo.nwcMonths === 3
     && Math.abs(cfo.openFxUsd - ACTIVE_DEFAULT_OPEN_FX) < 0.01
@@ -983,6 +1202,8 @@ function isDefaultCfoParams() {{
 function renderMethodologyNote() {{
   const el = document.getElementById('methodologyNote');
   if (!el) return;
+  const prof = getActiveProfile();
+  const sec = resolveSectorSeries(prof);
   const models = DATA.stress?.econometric_models || {{}};
   const dsoM = models.dso_model || {{}};
   const diffM = models.dso_first_diff_check || {{}};
@@ -998,13 +1219,16 @@ function renderMethodologyNote() {{
   const diffTxt = (diffCoef !== undefined && !isNaN(diffCoef))
     ? ` · 1. Fark sağlaması (ΔDSO/ΔFaiz<sub>t-1</sub>): <strong>+${{fmt(diffCoef, 2)}}</strong> (p=${{fmt(diffP ?? 0, 3)}})`
     : '';
+  const tmsNote = ACCOUNTING_BASIS === 'tms29_vuk'
+    ? ` <span class="warn"><strong>TMS 29 / VUK Modu:</strong> Çifte enflasyon sayımını önlemek için yerel Yİ-ÜFE/TÜFE şoku sıfırlandı, reel kur şoku (Kur − Yİ-ÜFE) uygulandı ve OLS regresyonlarından enflasyon serileri çıkarıldı.</span>`
+    : '';
   let customOlsTxt = '';
   if (CUSTOM_OLS_STATUS?.mode === 'reestimated') {{
-    customOlsTxt = ` <span class="pos"><strong>Tarayıcı İçi Canlı OLS Aktif:</strong> Yüklenen ERP verisinden eşleşen ${{CUSTOM_OLS_STATUS.n}} ay üzerinden Newey-West HAC katsayıları yeniden tahmin edildi.</span>`;
+    customOlsTxt = ` <span class="pos"><strong>Tarayıcı İçi Canlı OLS Aktif:</strong> Yüklenen ERP verisinden eşleşen ${{CUSTOM_OLS_STATUS.n}} ay üzerinden Newey-West HAC katsayıları (<code>${{sec.ufeMomKey}}</code> / <code>${{sec.sueKey}}</code>) yeniden tahmin edildi.</span>`;
   }} else if (CUSTOM_OLS_STATUS?.mode === 'sector_default') {{
     customOlsTxt = ` <span class="warn"><strong>Uyarı:</strong> Eşleşen ay sayısı (${{CUSTOM_OLS_STATUS.n}} &lt; 12) yetersiz olduğundan sektör bazlı DSO/hacim katsayıları korundu.</span>`;
   }}
-  el.innerHTML = `<strong>Ekonometri &amp; Muhasebe Metodolojisi:</strong> Katsayılar <strong>Newey-West (HAC) dirençli standart hatalar</strong> ve kesin <strong>Student-t</strong> dağılımıyla tahmin edilir; <strong>p &gt; 0,10</strong> olan anlamsız değişkenler (DSO filtrelenen: <code>${{filteredDso}}</code>) stres simülasyonuna sıfır ağırlıkla alınır. DSO seviye uyumu <strong>R² = ${{fmt(r2Dso, 2)}}</strong> (DW = ${{fmt(dwDso, 2)}})${{diffTxt}}. Brüt marj (<strong>R² = ${{fmt(r2Gm, 2)}}</strong>) ve satış hacmi (KKO/RKGE/Kimya SÜE, <strong>R² = ${{fmt(r2Vol, 2)}}</strong>) için kara kutu tahmin yerine <strong>yapısal muhasebe kimlikleri</strong> kullanılır.${{customOlsTxt}}<br/><strong>Muhasebe Notları:</strong> (1) Brüt kâr marjı <strong>yenileme maliyeti (replacement cost)</strong> bazlıdır; gerçek bilançoda FIFO stoklar nedeniyle kur şokunun ilk ayında kâğıt üstü stok kârı oluşabilir, ancak marj aşınması stok yenilenirken nakde yansır. (2) <strong>D&amp;A</strong> yalnızca EBIT ve çeyreklik %22 kurumlar vergisi kalkanını etkiler, nakit akışından (OCF) düşülmez. (3) Bilanço kur farkı <strong>tek seferlik stok</strong> etkisidir; aylık EBT akışına eklenmez, <strong>Çeyreklik Net EBT (3 Ay Akış + Kur Farkı)</strong> satırında ayrı izlenir.`;
+  el.innerHTML = `<strong>Ekonometri &amp; Muhasebe Metodolojisi (${{prof.name}} · ${{prof.badge}}):</strong> Katsayılar <strong>Newey-West (HAC) dirençli standart hatalar</strong> ve kesin <strong>Student-t</strong> dağılımıyla tahmin edilir; <strong>p &gt; 0,10</strong> olan anlamsız değişkenler (DSO filtrelenen: <code>${{filteredDso}}</code>) stres simülasyonuna sıfır ağırlıkla alınır. DSO seviye uyumu <strong>R² = ${{fmt(r2Dso, 2)}}</strong> (DW = ${{fmt(dwDso, 2)}})${{diffTxt}}. Brüt marj (<strong>R² = ${{fmt(r2Gm, 2)}}</strong>) ve satış hacmi (KKO/RKGE/${{sec.sueLabel}}, <strong>R² = ${{fmt(r2Vol, 2)}}</strong>) için kara kutu tahmin yerine <strong>yapısal muhasebe kimlikleri</strong> kullanılır.${{customOlsTxt}}${{tmsNote}}<br/><strong>Muhasebe Notları:</strong> (1) Brüt kâr marjı <strong>yenileme maliyeti (replacement cost)</strong> bazlıdır; gerçek bilançoda FIFO stoklar nedeniyle kur şokunun ilk ayında kâğıt üstü stok kârı oluşabilir, ancak marj aşınması stok yenilenirken nakde yansır. (2) <strong>D&amp;A</strong> yalnızca EBIT ve çeyreklik %22 kurumlar vergisi kalkanını etkiler, nakit akışından (OCF) düşülmez. (3) Bilanço kur farkı <strong>tek seferlik stok</strong> etkisidir; aylık EBT akışına eklenmez, <strong>Çeyreklik Net EBT (3 Ay Akış + Kur Farkı)</strong> satırında ayrı izlenir.`;
 }}
 
 function renderAgentSection() {{
@@ -1135,14 +1359,17 @@ function renderTickerBar() {{
   const ufe = last.yi_ufe_yoy_pct ?? DATA.summary.latest_month_snapshot?.yi_ufe_yoy_pct ?? null;
   const kko = last.kko_rate ?? DATA.summary.latest_month_snapshot?.kko_rate ?? null;
   const rkge = last.rkge_index ?? DATA.summary.latest_month_snapshot?.rkge_index ?? null;
-  const sueChem = last.sue_chem_index ?? DATA.summary.latest_month_snapshot?.sue_chem_index ?? null;
-  const rawSrc = (DATA.summary.company_data_source || '').replace(/^tarayici_csv:/, '');
-  const srcShort = IS_CUSTOM_COMPANY ? escapeHtml(rawSrc) : 'B2B Kimya (Varsayılan)';
+  const prof = getActiveProfile();
+  const sec = resolveSectorSeries(prof);
+  const sueVal = last[sec.sueKey] ?? DATA.summary.latest_month_snapshot?.[sec.sueKey] ?? last.sue_total_index ?? null;
+  const prevSueVal = prev[sec.sueKey] ?? sueVal;
+  const rawSrc = (DATA.summary.company_data_source || '').replace(/^tarayici_(csv|erp):/, '');
+  const srcShort = IS_CUSTOM_COMPANY ? escapeHtml(rawSrc) : `${{prof.name}} (${{prof.badge}})`;
   const extraTicks = [
     ufe !== null ? `<span class="tv-tick-sep">|</span><span class="tv-tick"><span class="tv-tick-sym">Yİ-ÜFE (YoY)</span><span class="tv-tick-val">%${{fmt(ufe, 1)}}</span>${{chgBadge(ppDiff(ufe, prev.yi_ufe_yoy_pct ?? ufe), 'p', true)}}</span>` : '',
     kko !== null ? `<span class="tv-tick-sep">|</span><span class="tv-tick"><span class="tv-tick-sym">KKO</span><span class="tv-tick-val">%${{fmt(kko, 1)}}</span>${{chgBadge(ppDiff(kko, prev.kko_rate ?? kko), 'p', false)}}</span>` : '',
     rkge !== null ? `<span class="tv-tick-sep">|</span><span class="tv-tick"><span class="tv-tick-sym">RKGE</span><span class="tv-tick-val">${{fmt(rkge, 1)}}</span>${{chgBadge(ppDiff(rkge, prev.rkge_index ?? rkge), '', false)}}</span>` : '',
-    sueChem !== null ? `<span class="tv-tick-sep">|</span><span class="tv-tick"><span class="tv-tick-sym">KİMYA SÜE</span><span class="tv-tick-val">${{fmt(sueChem, 1)}}</span>${{chgBadge(pctDiff(sueChem, prev.sue_chem_index ?? sueChem), '%', false)}}</span>` : '',
+    sueVal !== null ? `<span class="tv-tick-sep">|</span><span class="tv-tick"><span class="tv-tick-sym">${{sec.sueLabel}}</span><span class="tv-tick-val">${{fmt(sueVal, 1)}}</span>${{chgBadge(pctDiff(sueVal, prevSueVal), '%', false)}}</span>` : '',
   ].join('');
   const ticksHtml = `
     <span class="tv-tick"><span class="tv-tick-sym">USD/TRY</span><span class="tv-tick-val">${{fmt(usd, 2)}} ₺</span>${{chgBadge(pctDiff(usd, prev.usd_try), '%', true)}}</span>
@@ -1169,6 +1396,7 @@ function renderTickerBar() {{
 
 function initHeaderAndAgent() {{
   const s = DATA.summary;
+  const prof = getActiveProfile();
   const badgeEl = document.getElementById('dataModeBadge');
   if (IS_CUSTOM_COMPANY) {{
     badgeEl.textContent = `● Özel ERP Yüklendi (${{CUSTOM_ROW_COUNT || s.rows}} ay)`;
@@ -1176,21 +1404,23 @@ function initHeaderAndAgent() {{
     badgeEl.textContent =
       s.data_mode === 'evds3_live' ? '● TCMB EVDS 3 Canlı Veri' : '● Offline Sentetik Mod';
   }}
+  const basisTag = ACCOUNTING_BASIS === 'tms29_vuk' ? ' · TMS 29 / VUK' : '';
   document.getElementById('subtitle').textContent = IS_CUSTOM_COMPANY
-    ? 'B2B Kimya · Makro Stres Testi, Nakit & Teklif Karar Terminali · Özel ERP Aktif'
-    : 'B2B Kimya · Makro Stres Testi, Nakit & Teklif Karar Terminali';
+    ? `${{prof.name}} · Makro Stres Testi, Nakit & Teklif Karar Terminali · Özel ERP Aktif${{basisTag}}`
+    : `${{prof.name}} · Makro Stres Testi, Nakit & Teklif Karar Terminali${{basisTag}}`;
   renderTickerBar();
   renderAgentSection();
 }}
 
 function getCfoParams() {{
-  const importShare = Number(document.getElementById('slImportShare')?.value ?? 72) / 100.0;
-  const creditShare = Number(document.getElementById('slCreditShare')?.value ?? 55) / 100.0;
-  const nwcMonths = Number(document.getElementById('slNwcMonths')?.value ?? 3);
+  const prof = getActiveProfile();
+  const importShare = Number(document.getElementById('slImportShare')?.value ?? prof.importShare) / 100.0;
+  const creditShare = Number(document.getElementById('slCreditShare')?.value ?? prof.creditShare) / 100.0;
+  const nwcMonths = Math.max(Number(document.getElementById('slNwcMonths')?.value ?? 3), 1);
   const openFxUsd = Number(document.getElementById('slOpenFx')?.value ?? 5.0);
   const daMonthly = Number(document.getElementById('slDa')?.value ?? ACTIVE_DEFAULT_DA);
   const fixedDebtInt = Number(document.getElementById('slFixedDebtInt')?.value ?? 0.0);
-  const exportShare = Number(document.getElementById('slExportShare')?.value ?? 15) / 100.0;
+  const exportShare = Number(document.getElementById('slExportShare')?.value ?? prof.exportShare) / 100.0;
   const fxHedgeRatio = Number(document.getElementById('slFxHedge')?.value ?? 0) / 100.0;
   return {{ importShare, creditShare, nwcMonths, openFxUsd, daMonthly, fixedDebtInt, exportShare, fxHedgeRatio }};
 }}
@@ -1198,38 +1428,53 @@ function getCfoParams() {{
 function computeScenario(fxPct, ratePp, ppiPct, passPct, dsoCutDays, churnPct=0) {{
   const b = DATA.base_params;
   const cfo = getCfoParams();
-  const cpiPct = ppiPct * 0.75;
-  const deltaVol = b.vol_rate_coef * ratePp;
-  const baseAdjustedVol = Math.max(b.base_vol + deltaVol, b.base_vol * 0.70);
-  const simVol = Math.max(baseAdjustedVol * (1.0 - (churnPct / 100.0)), b.base_vol * 0.45);
-  const volRatio = simVol / b.base_vol;
+  const isTms29 = ACCOUNTING_BASIS === 'tms29_vuk';
+  // TMS 29 / VUK modunda yerel enflasyon cift sayilmaz; kur soku reel kur sapmasi (Kur - YI-UFE) olarak uygulanir
+  const effPpiPct = isTms29 ? 0.0 : ppiPct;
+  const effCpiPct = effPpiPct * 0.75;
+  const effFxPct = isTms29 ? (fxPct - ppiPct) : fxPct;
+
+  const safeBaseVol = Math.max(Number(b.base_vol) || 1.0, 1e-6);
+  const safeBaseRev = Math.max(Number(b.base_rev) || 0.01, 0.01);
+  const safeBaseCogs = Math.max(Number(b.base_cogs) || 0.0, 0.0);
+  const safeBaseOpex = Math.max(Number(b.base_opex) || 0.0, 0.0);
+  const safeBaseDso = Math.min(Math.max(Number(b.base_dso) || 85.0, 5.0), 365.0);
+  const safeBaseDio = Math.min(Math.max(Number(b.base_dio) || 48.0, 0.0), 365.0);
+  const safeBaseDpo = Math.min(Math.max(Number(b.base_dpo) || 48.0, 0.0), 365.0);
+
+  const deltaVol = (Number(b.vol_rate_coef) || 0) * ratePp;
+  const baseAdjustedVol = Math.max(safeBaseVol + deltaVol, safeBaseVol * 0.70);
+  const simVol = Math.max(baseAdjustedVol * (1.0 - (churnPct / 100.0)), safeBaseVol * 0.45);
+  const volRatio = simVol / safeBaseVol;
 
   const localShare = 1.0 - cfo.importShare;
   const domesticRevShare = 1.0 - cfo.exportShare;
   const effectiveFxPass = cfo.exportShare * 1.0 + domesticRevShare * (passPct / 100.0);
-  const unitCogsMult = 1.0 + cfo.importShare * (fxPct / 100.0) + localShare * (ppiPct / 100.0);
-  const unitPriceMult = 1.0 + effectiveFxPass * (fxPct / 100.0) + domesticRevShare * 0.15 * (ppiPct / 100.0);
+  const unitCogsMult = Math.max(1.0 + cfo.importShare * (effFxPct / 100.0) + localShare * (effPpiPct / 100.0), 0.1);
+  const unitPriceMult = Math.max(1.0 + effectiveFxPass * (effFxPct / 100.0) + domesticRevShare * 0.15 * (effPpiPct / 100.0), 0.1);
 
-  const rev = b.base_rev * volRatio * unitPriceMult;
-  const cogs = b.base_cogs * volRatio * unitCogsMult;
+  const rev = Math.max(safeBaseRev * volRatio * unitPriceMult, 0.01);
+  const cogs = safeBaseCogs * volRatio * unitCogsMult;
   const gp = rev - cogs;
   const gmPct = (gp / rev) * 100.0;
-  const opex = b.base_opex * (1.0 + 0.65 * (cpiPct / 100.0) + 0.35 * (ppiPct / 100.0));
+  const opex = safeBaseOpex * Math.max(1.0 + 0.65 * (effCpiPct / 100.0) + 0.35 * (effPpiPct / 100.0), 0.1);
   const ebitda = gp - opex;
   const ebit = ebitda - cfo.daMonthly;
 
-  const deltaDso = b.dso_rate_coef * ratePp + b.dso_tufe_coef * cpiPct + b.dso_fx_coef * fxPct + dsoCutDays;
-  const dso = Math.min(Math.max(b.base_dso + deltaDso, 55.0), 145.0);
-  const dio = b.base_dio + 0.12 * Math.max(fxPct, 0);
-  const dpo = Math.max(b.base_dpo - 0.10 * Math.max(ratePp, 0), 35.0);
+  const deltaDso = (Number(b.dso_rate_coef) || 0) * ratePp + (Number(b.dso_tufe_coef) || 0) * effCpiPct + (Number(b.dso_fx_coef) || 0) * effFxPct + dsoCutDays;
+  const dsoMin = Math.max(5.0, Math.min(35.0, safeBaseDso * 0.4));
+  const dsoMax = Math.min(365.0, Math.max(180.0, safeBaseDso + 75.0));
+  const dso = Math.min(Math.max(safeBaseDso + deltaDso, dsoMin), dsoMax);
+  const dio = Math.min(Math.max(safeBaseDio + 0.12 * Math.max(effFxPct, 0), 0.0), 365.0);
+  const dpo = Math.min(Math.max(safeBaseDpo - 0.10 * Math.max(ratePp, 0), 0.0), 365.0);
   const ccc = dso + dio - dpo;
 
   const nwc = (rev / 30.0) * dso + (cogs / 30.0) * dio - (cogs / 30.0) * dpo;
-  const baseNwc = (b.base_rev / 30.0) * b.base_dso + (b.base_cogs / 30.0) * b.base_dio - (b.base_cogs / 30.0) * b.base_dpo;
+  const baseNwc = (safeBaseRev / 30.0) * safeBaseDso + (safeBaseCogs / 30.0) * safeBaseDio - (safeBaseCogs / 30.0) * safeBaseDpo;
 
   const latestUsd = DATA.summary.latest_month_snapshot.usd_try || 50.0;
-  const loanRate = Math.max(b.base_loan_rate + ratePp, 10.0);
-  const nwcFinCost = nwc * cfo.creditShare * ((loanRate / 100.0) / 12.0);
+  const loanRate = Math.max((Number(b.base_loan_rate) || 45.0) + ratePp, 10.0);
+  const nwcFinCost = Math.max(nwc, 0) * cfo.creditShare * ((loanRate / 100.0) / 12.0);
   const hedgedFxUsd = cfo.openFxUsd * cfo.fxHedgeRatio;
   const netOpenFxUsd = cfo.openFxUsd * (1.0 - cfo.fxHedgeRatio);
   const hedgeCarryCost = hedgedFxUsd * latestUsd * (0.035 / 12.0);
@@ -1238,13 +1483,14 @@ function computeScenario(fxPct, ratePp, ppiPct, passPct, dsoCutDays, churnPct=0)
   const nwcShock = (nwc - baseNwc) / cfo.nwcMonths;
   const ocf = ebitda - finCost - nwcShock;
 
-  const fxBalanceImpact = -(netOpenFxUsd * latestUsd * (fxPct / 100.0));
+  const fxBalanceImpact = -(netOpenFxUsd * latestUsd * (effFxPct / 100.0));
   const quarterlyEbtAfterFx = 3.0 * ebt + fxBalanceImpact;
 
   return {{
     vol: simVol, rev, cogs, gp, gmPct, ebitda, da: cfo.daMonthly, ebit,
     dso, ccc, nwc, nwcFinCost, hedgeCarryCost, finCost, ebt, ocf,
     netOpenFxUsd, effectiveFxPassPct: effectiveFxPass * 100.0,
+    effFxPct, effPpiPct, isTms29,
     fxBalanceImpact, quarterlyEbtAfterFx, netAfterFx: quarterlyEbtAfterFx
   }};
 }}
@@ -1274,8 +1520,9 @@ function onCfoParamChange() {{
 }}
 
 function resetCfoParams() {{
-  document.getElementById('slImportShare').value = 72;
-  document.getElementById('slCreditShare').value = 55;
+  const prof = getActiveProfile();
+  document.getElementById('slImportShare').value = prof.importShare;
+  document.getElementById('slCreditShare').value = prof.creditShare;
   document.getElementById('slNwcMonths').value = 3;
   document.getElementById('slOpenFx').value = ACTIVE_DEFAULT_OPEN_FX;
   const slDa = document.getElementById('slDa');
@@ -1283,7 +1530,7 @@ function resetCfoParams() {{
   const slFixed = document.getElementById('slFixedDebtInt');
   if (slFixed) slFixed.value = 0;
   const slExp = document.getElementById('slExportShare');
-  if (slExp) slExp.value = 15;
+  if (slExp) slExp.value = prof.exportShare;
   const slHedge = document.getElementById('slFxHedge');
   if (slHedge) slHedge.value = 0;
   onCfoParamChange();
@@ -1362,7 +1609,8 @@ function recalculate() {{
       ? ' · <em>Baz Senaryo (0 şok) seçili — kur ve NWC şok etkisini görmek için A, B veya C stres senaryosunu seçin.</em>'
       : '';
     const fixedNote = cfo.fixedDebtInt > 0 ? ` (+${{fmt(cfo.fixedDebtInt, 1)}} sabit borç)` : '';
-    cfoStrip.innerHTML = `<strong>Aktif Bilanço Etkisi:</strong> İthal Girdi <strong>%${{Math.round(cfo.importShare * 100)}}</strong> · D&amp;A <strong>${{fmt(cfo.daMonthly, 1)}} M₺/ay</strong> · Toplam Fin. Maliyeti <strong>${{fmt(sim.finCost, 2)}} M₺/ay</strong>${{fixedNote}} · NWC Yayılımı <strong>${{fmtSigned(-nwcMonthly, 2, ' M₺/ay')}}</strong> (${{cfo.nwcMonths}} ay) · Bilanço FX Stok Etkisi <strong class="${{sim.fxBalanceImpact < 0 ? 'neg' : 'pos'}}">${{fmtSigned(sim.fxBalanceImpact, 1, ' M₺')}}</strong>${{zeroShockNote}}`;
+    const tmsTag = sim.isTms29 ? ` · <span class="warn"><strong>TMS 29:</strong> Reel Kur ${{fmtSigned(sim.effFxPct, 1, '%')}} (Yİ-ÜFE çifte sayımı kapalı)</span>` : '';
+    cfoStrip.innerHTML = `<strong>Aktif Bilanço Etkisi:</strong> İthal Girdi <strong>%${{Math.round(cfo.importShare * 100)}}</strong> · D&amp;A <strong>${{fmt(cfo.daMonthly, 1)}} M₺/ay</strong> · Toplam Fin. Maliyeti <strong>${{fmt(sim.finCost, 2)}} M₺/ay</strong>${{fixedNote}} · NWC Yayılımı <strong>${{fmtSigned(-nwcMonthly, 2, ' M₺/ay')}}</strong> (${{cfo.nwcMonths}} ay) · Bilanço FX Stok Etkisi <strong class="${{sim.fxBalanceImpact < 0 ? 'neg' : 'pos'}}">${{fmtSigned(sim.fxBalanceImpact, 1, ' M₺')}}</strong>${{tmsTag}}${{zeroShockNote}}`;
   }}
 
   const kpis = [
@@ -1557,30 +1805,35 @@ function renderCashProjection(sim) {{
 
 function renderBarChart(sim) {{
   const svg = document.getElementById('barChart');
+  if (!svg) return;
+  const safeN = v => Number.isFinite(v) ? v : 0;
   const metrics = [
-    {{ name: 'FAVÖK (Akış)', base: BASE_SIM.ebitda, sim: sim.ebitda }},
-    {{ name: 'Aylık EBT (Akış)', base: BASE_SIM.ebt, sim: sim.ebt }},
-    {{ name: 'Nakit Akışı (OCF)', base: BASE_SIM.ocf, sim: sim.ocf }},
-    {{ name: 'Kur Farkı (Stok)', base: BASE_SIM.fxBalanceImpact, sim: sim.fxBalanceImpact }},
+    {{ name: 'FAVÖK (Akış)', base: safeN(BASE_SIM.ebitda), sim: safeN(sim.ebitda) }},
+    {{ name: 'Aylık EBT (Akış)', base: safeN(BASE_SIM.ebt), sim: safeN(sim.ebt) }},
+    {{ name: 'Nakit Akışı (OCF)', base: safeN(BASE_SIM.ocf), sim: safeN(sim.ocf) }},
+    {{ name: 'Kur Farkı (Stok)', base: safeN(BASE_SIM.fxBalanceImpact), sim: safeN(sim.fxBalanceImpact) }},
   ];
   const allVals = metrics.flatMap(m => [m.base, m.sim, 0]);
   const minV = Math.min(...allVals, -20);
   const maxV = Math.max(...allVals, 20);
+  const span = Math.max(maxV - minV, 1e-6);
   const padT = 22, padB = 30, h = 190 - padT - padB;
-  const yScale = v => padT + ((maxV - v) / (maxV - minV)) * h;
+  const yScale = v => padT + ((maxV - v) / span) * h;
   const y0 = yScale(0);
 
-  let html = `<line x1="24" y1="${{y0}}" x2="620" y2="${{y0}}" stroke="#434651" stroke-dasharray="4,4" />`;
+  let html = `<line x1="24" y1="${{y0.toFixed(1)}}" x2="620" y2="${{y0.toFixed(1)}}" stroke="#434651" stroke-dasharray="4,4" />`;
   metrics.forEach((m, i) => {{
     const gx = 52 + i * 148;
     const bY = Math.min(yScale(m.base), y0), bH = Math.abs(yScale(m.base) - y0);
     const sY = Math.min(yScale(m.sim), y0), sH = Math.abs(yScale(m.sim) - y0);
     const sColor = m.sim >= 0 ? '#089981' : '#f23645';
+    const bLblY = Math.min(Math.max(m.base >= 0 ? bY - 5 : bY + bH + 12, 12), 166);
+    const sLblY = Math.min(Math.max(m.sim >= 0 ? sY - 5 : sY + sH + 12, 12), 166);
     html += `
-      <rect x="${{gx}}" y="${{bY}}" width="32" height="${{Math.max(bH, 2)}}" rx="3" fill="#434651" />
-      <rect x="${{gx + 38}}" y="${{sY}}" width="32" height="${{Math.max(sH, 2)}}" rx="3" fill="${{sColor}}" />
-      <text x="${{gx + 16}}" y="${{m.base >= 0 ? bY - 5 : bY + bH + 12}}" text-anchor="middle" fill="#787b86" font-size="10">${{fmt(m.base, 1)}}</text>
-      <text x="${{gx + 54}}" y="${{m.sim >= 0 ? sY - 5 : sY + sH + 12}}" text-anchor="middle" fill="#f0f3fa" font-size="11" font-weight="700">${{fmt(m.sim, 1)}}</text>
+      <rect x="${{gx}}" y="${{bY.toFixed(1)}}" width="32" height="${{Math.max(bH, 2).toFixed(1)}}" rx="3" fill="#434651" />
+      <rect x="${{gx + 38}}" y="${{sY.toFixed(1)}}" width="32" height="${{Math.max(sH, 2).toFixed(1)}}" rx="3" fill="${{sColor}}" />
+      <text x="${{gx + 16}}" y="${{bLblY.toFixed(1)}}" text-anchor="middle" fill="#787b86" font-size="10">${{fmt(m.base, 1)}}</text>
+      <text x="${{gx + 54}}" y="${{sLblY.toFixed(1)}}" text-anchor="middle" fill="#f0f3fa" font-size="11" font-weight="700">${{fmt(m.sim, 1)}}</text>
       <text x="${{gx + 35}}" y="180" text-anchor="middle" fill="#d1d4dc" font-size="11" font-weight="600">${{m.name}}</text>
     `;
   }});
@@ -1721,8 +1974,9 @@ function setDealCurrency(cur) {{
 
 function initDealDefaults() {{
   const b = DATA.base_params;
-  document.getElementById('slDealGm').value = Math.min(Math.max(Math.round(b.base_gm_pct * 2) / 2, 10), 45);
-  document.getElementById('slDealRate').value = Math.min(Math.max(Math.round(b.base_loan_rate * 2) / 2, 20), 75);
+  const gmVal = Number.isFinite(b.base_gm_pct) ? b.base_gm_pct : 24.0;
+  document.getElementById('slDealGm').value = Math.min(Math.max(Math.round(gmVal * 2) / 2, -20), 65);
+  document.getElementById('slDealRate').value = Math.min(Math.max(Math.round((b.base_loan_rate || 45) * 2) / 2, 20), 75);
 }}
 
 function recalcDeal() {{
@@ -1994,9 +2248,9 @@ function parseRowsWithMapping(rawRows, colMap) {{
       date: dStr, rev, cogs, opex, vol, rec, inv, pay,
       gmPct: (gp / rev) * 100,
       ebitdaPct: (ebitda / rev) * 100,
-      dso: (rec / rev) * 30,
-      dio: (inv / Math.max(cogs, 1)) * 30,
-      dpo: (pay / Math.max(cogs, 1)) * 30,
+      dso: Math.min(Math.max((rec / rev) * 30, 5), 365),
+      dio: Math.min(Math.max((inv / Math.max(cogs, 1)) * 30, 0), 365),
+      dpo: Math.min(Math.max((pay / Math.max(cogs, 1)) * 30, 0), 365),
     }});
   }}
   if (parsed.length < 3) throw new Error('Geçerli en az 3 aylık veri satırı bulunamadı. Kolon eşleştirmesini kontrol edin.');
@@ -2296,8 +2550,96 @@ function fitBrowserOlsHac(yArr, XRows, featureNames, alpha = 0.10, maxlags = 3) 
   }};
 }}
 
+function reestimateCustomOls(rows) {{
+  if (!rows || !rows.length) return '';
+  const byYm = new Map(rows.map(r => [r.date.slice(0, 7), r]));
+  const matchedPairs = [];
+  DATA.timeseries.forEach(tsRow => {{
+    const match = byYm.get(tsRow.date.slice(0, 7));
+    if (match) matchedPairs.push({{ ts: tsRow, erp: match }});
+  }});
+
+  const sec = resolveSectorSeries(getActiveProfile());
+  const isTms = ACCOUNTING_BASIS === 'tms29_vuk';
+
+  if (matchedPairs.length >= 12) {{
+    const validDso = matchedPairs.filter(p =>
+      isFinite(p.erp.dso) && isFinite(p.ts.commercial_loan_rate_lag1) &&
+      isFinite(p.ts.fx_basket_mom_pct) && (isTms || isFinite(p.ts.tufe_mom_pct))
+    );
+    const dsoRes = validDso.length >= 12 ? (isTms ? fitBrowserOlsHac(
+      validDso.map(p => p.erp.dso),
+      validDso.map(p => [p.ts.commercial_loan_rate_lag1, p.ts.fx_basket_mom_pct]),
+      ['commercial_loan_rate_lag1', 'fx_basket_mom_pct']
+    ) : fitBrowserOlsHac(
+      validDso.map(p => p.erp.dso),
+      validDso.map(p => [p.ts.commercial_loan_rate_lag1, p.ts.tufe_mom_pct, p.ts.fx_basket_mom_pct]),
+      ['commercial_loan_rate_lag1', 'tufe_mom_pct', 'fx_basket_mom_pct']
+    )) : null;
+
+    const diffY = [], diffX = [];
+    for (let i = 1; i < validDso.length; i++) {{
+      diffY.push(validDso[i].erp.dso - validDso[i - 1].erp.dso);
+      diffX.push([
+        validDso[i].ts.commercial_loan_rate_lag1 - validDso[i - 1].ts.commercial_loan_rate_lag1,
+        validDso[i].ts.fx_basket_mom_pct - validDso[i - 1].ts.fx_basket_mom_pct,
+      ]);
+    }}
+    const diffRes = diffY.length >= 10 ? fitBrowserOlsHac(diffY, diffX, ['loan_rate_lag1_diff', 'fx_basket_diff']) : null;
+
+    const validVol = matchedPairs.filter(p =>
+      isFinite(p.erp.vol) && isFinite(p.ts.commercial_loan_rate_lag1) &&
+      isFinite(p.ts[sec.sueKey]) && isFinite(p.ts.kko_rate) && isFinite(p.ts.rkge_index)
+    );
+    const volRes = validVol.length >= 12 ? fitBrowserOlsHac(
+      validVol.map(p => p.erp.vol),
+      validVol.map(p => [p.ts.commercial_loan_rate_lag1, p.ts[sec.sueKey], p.ts.kko_rate, p.ts.rkge_index]),
+      ['commercial_loan_rate_lag1', sec.sueKey, 'kko_rate', 'rkge_index']
+    ) : null;
+
+    const validGm = matchedPairs.filter(p =>
+      isFinite(p.erp.gmPct) && isFinite(p.ts.fx_basket_mom_pct) &&
+      (isTms || (isFinite(p.ts[sec.ufeMomKey]) && isFinite(p.ts.tufe_mom_pct)))
+    );
+    const gmRes = validGm.length >= 12 ? (isTms ? fitBrowserOlsHac(
+      validGm.map(p => p.erp.gmPct),
+      validGm.map(p => [p.ts.fx_basket_mom_pct]),
+      ['fx_basket_mom_pct']
+    ) : fitBrowserOlsHac(
+      validGm.map(p => p.erp.gmPct),
+      validGm.map(p => [p.ts[sec.ufeMomKey], p.ts.fx_basket_mom_pct, p.ts.tufe_mom_pct]),
+      [sec.ufeMomKey, 'fx_basket_mom_pct', 'tufe_mom_pct']
+    )) : null;
+
+    if (dsoRes) {{
+      DATA.base_params.dso_rate_coef = dsoRes.significant_coefficients.commercial_loan_rate_lag1 ?? 0;
+      DATA.base_params.dso_tufe_coef = isTms ? 0 : (dsoRes.significant_coefficients.tufe_mom_pct ?? 0);
+      DATA.base_params.dso_fx_coef = dsoRes.significant_coefficients.fx_basket_mom_pct ?? 0;
+      if (!DATA.stress.econometric_models) DATA.stress.econometric_models = {{}};
+      DATA.stress.econometric_models.dso_model = dsoRes;
+    }}
+    if (diffRes && DATA.stress.econometric_models) {{
+      DATA.stress.econometric_models.dso_first_diff_check = diffRes;
+    }}
+    if (volRes) {{
+      DATA.base_params.vol_rate_coef = volRes.significant_coefficients.commercial_loan_rate_lag1 ?? 0;
+      if (DATA.stress.econometric_models) DATA.stress.econometric_models.sales_volume_model = volRes;
+    }}
+    if (gmRes && DATA.stress.econometric_models) {{
+      DATA.stress.econometric_models.gross_margin_model = gmRes;
+    }}
+    CUSTOM_OLS_STATUS = {{ mode: 'reestimated', n: matchedPairs.length }};
+    return ` · Canlı Newey-West OLS (${{matchedPairs.length}} eşleşen ay${{isTms ? ', TMS 29 enflasyon arındırmalı' : ''}}) yenilendi`;
+  }} else {{
+    CUSTOM_OLS_STATUS = {{ mode: 'sector_default', n: matchedPairs.length }};
+    return ` · Eşleşen ay (${{matchedPairs.length}} &lt; 12) az olduğu için sektör OLS katsayıları korundu`;
+  }}
+}}
+
 function applyParsedErpRows(rows, fileName, sheetName = null) {{
   const statusEl = document.getElementById('csvUploadStatus');
+  LAST_PARSED_ERP_ROWS = rows;
+  LAST_PARSED_ERP_META = {{ fileName, sheetName }};
   const recent = rows.slice(-3);
   const avg = (arr, fn) => arr.reduce((s, r) => s + fn(r), 0) / arr.length;
   DATA.base_params.base_rev = avg(recent, r => r.rev) / 1e6;
@@ -2310,7 +2652,6 @@ function applyParsedErpRows(rows, fileName, sheetName = null) {{
   DATA.base_params.base_vol = avg(recent, r => r.vol);
 
   const byYm = new Map(rows.map(r => [r.date.slice(0, 7), r]));
-  const matchedPairs = [];
   DATA.timeseries.forEach(tsRow => {{
     const match = byYm.get(tsRow.date.slice(0, 7));
     if (match) {{
@@ -2318,7 +2659,6 @@ function applyParsedErpRows(rows, fileName, sheetName = null) {{
       tsRow.ebitda_margin_pct = Number(match.ebitdaPct.toFixed(2));
       tsRow.dso_days = Number(match.dso.toFixed(1));
       tsRow.revenue_mn_try = Number((match.rev / 1e6).toFixed(2));
-      matchedPairs.push({{ ts: tsRow, erp: match }});
     }}
   }});
 
@@ -2326,7 +2666,7 @@ function applyParsedErpRows(rows, fileName, sheetName = null) {{
   IS_CUSTOM_COMPANY = true;
   CUSTOM_ROW_COUNT = rows.length;
 
-  // Şirket ciro ölçeğine göre bilanço, D&A, kredi limiti ve teklif sürgülerini uyarla
+  // Şirket ciro ölçeğine göre bilanço, D&A, kredi limiti ve teklif parametre çubuklarını uyarla
   const revScale = Math.max(DATA.base_params.base_rev / DEFAULT_BASE_REV, 0.15);
   const scaledOpenFx = Math.min(Math.max(Math.round((5.0 * revScale) * 2) / 2, 0.5), 25);
   const scaledDa = Math.min(Math.max(Math.round((DATA.base_params.base_rev * 0.02) * 2) / 2, 0.5), 20);
@@ -2344,73 +2684,7 @@ function applyParsedErpRows(rows, fileName, sheetName = null) {{
   document.getElementById('slDebtRepay').value = scaledDebtRepay;
   document.getElementById('slDealAmt').value = scaledDealAmt;
 
-  // Tarayıcı içi canlı Newey-West HAC OLS yeniden tahmini (>= 12 eşleşen ay)
-  let olsNote = '';
-  if (matchedPairs.length >= 12) {{
-    const validDso = matchedPairs.filter(p =>
-      isFinite(p.erp.dso) && isFinite(p.ts.commercial_loan_rate_lag1) &&
-      isFinite(p.ts.tufe_mom_pct) && isFinite(p.ts.fx_basket_mom_pct)
-    );
-    const dsoRes = validDso.length >= 12 ? fitBrowserOlsHac(
-      validDso.map(p => p.erp.dso),
-      validDso.map(p => [p.ts.commercial_loan_rate_lag1, p.ts.tufe_mom_pct, p.ts.fx_basket_mom_pct]),
-      ['commercial_loan_rate_lag1', 'tufe_mom_pct', 'fx_basket_mom_pct']
-    ) : null;
-
-    const diffY = [], diffX = [];
-    for (let i = 1; i < validDso.length; i++) {{
-      diffY.push(validDso[i].erp.dso - validDso[i - 1].erp.dso);
-      diffX.push([
-        validDso[i].ts.commercial_loan_rate_lag1 - validDso[i - 1].ts.commercial_loan_rate_lag1,
-        validDso[i].ts.fx_basket_mom_pct - validDso[i - 1].ts.fx_basket_mom_pct,
-      ]);
-    }}
-    const diffRes = diffY.length >= 10 ? fitBrowserOlsHac(diffY, diffX, ['loan_rate_lag1_diff', 'fx_basket_diff']) : null;
-
-    const validVol = matchedPairs.filter(p =>
-      isFinite(p.erp.vol) && isFinite(p.ts.commercial_loan_rate_lag1) &&
-      isFinite(p.ts.sue_chem_index) && isFinite(p.ts.kko_rate) && isFinite(p.ts.rkge_index)
-    );
-    const volRes = validVol.length >= 12 ? fitBrowserOlsHac(
-      validVol.map(p => p.erp.vol),
-      validVol.map(p => [p.ts.commercial_loan_rate_lag1, p.ts.sue_chem_index, p.ts.kko_rate, p.ts.rkge_index]),
-      ['commercial_loan_rate_lag1', 'sue_chem_index', 'kko_rate', 'rkge_index']
-    ) : null;
-
-    const validGm = matchedPairs.filter(p =>
-      isFinite(p.erp.gmPct) && isFinite(p.ts.yi_ufe_chem_mom_pct) &&
-      isFinite(p.ts.fx_basket_mom_pct) && isFinite(p.ts.tufe_mom_pct)
-    );
-    const gmRes = validGm.length >= 12 ? fitBrowserOlsHac(
-      validGm.map(p => p.erp.gmPct),
-      validGm.map(p => [p.ts.yi_ufe_chem_mom_pct, p.ts.fx_basket_mom_pct, p.ts.tufe_mom_pct]),
-      ['yi_ufe_chem_mom_pct', 'fx_basket_mom_pct', 'tufe_mom_pct']
-    ) : null;
-
-    if (dsoRes) {{
-      DATA.base_params.dso_rate_coef = dsoRes.significant_coefficients.commercial_loan_rate_lag1 ?? 0;
-      DATA.base_params.dso_tufe_coef = dsoRes.significant_coefficients.tufe_mom_pct ?? 0;
-      DATA.base_params.dso_fx_coef = dsoRes.significant_coefficients.fx_basket_mom_pct ?? 0;
-      if (!DATA.stress.econometric_models) DATA.stress.econometric_models = {{}};
-      DATA.stress.econometric_models.dso_model = dsoRes;
-    }}
-    if (diffRes && DATA.stress.econometric_models) {{
-      DATA.stress.econometric_models.dso_first_diff_check = diffRes;
-    }}
-    if (volRes) {{
-      DATA.base_params.vol_rate_coef = volRes.significant_coefficients.commercial_loan_rate_lag1 ?? 0;
-      if (DATA.stress.econometric_models) DATA.stress.econometric_models.sales_volume_model = volRes;
-    }}
-    if (gmRes && DATA.stress.econometric_models) {{
-      DATA.stress.econometric_models.gross_margin_model = gmRes;
-    }}
-    CUSTOM_OLS_STATUS = {{ mode: 'reestimated', n: matchedPairs.length }};
-    olsNote = ` · Canlı Newey-West OLS (${{matchedPairs.length}} eşleşen ay) yenilendi`;
-  }} else {{
-    CUSTOM_OLS_STATUS = {{ mode: 'sector_default', n: matchedPairs.length }};
-    olsNote = ` · Eşleşen ay (${{matchedPairs.length}} &lt; 12) az olduğu için sektör OLS katsayıları korundu`;
-  }}
-
+  const olsNote = reestimateCustomOls(rows);
   const sheetTxt = sheetName ? ` [${{sheetName}}]` : '';
   if (statusEl) {{
     statusEl.innerHTML = `<span class="pos"><strong>Yüklendi:</strong> ${{escapeHtml(fileName)}}${{escapeHtml(sheetTxt)}} (${{rows.length}} ay · Son 3 ay ort. Ciro ${{fmt(DATA.base_params.base_rev, 1)}} M₺ · Brüt Marj %${{fmt(DATA.base_params.base_gm_pct, 1)}} · DSO ${{fmt(DATA.base_params.base_dso, 1)}} gün · D&amp;A ${{fmt(scaledDa, 1)}} M₺, kredi limiti ${{scaledCreditLim}} M₺, açık FX ${{fmt(scaledOpenFx, 1)}} M$${{olsNote}})</span>`;
@@ -2509,8 +2783,9 @@ function toggleSegmentEditor() {{
 }}
 
 function resetSegments() {{
-  CUSTOMER_SEGMENTS = DEFAULT_CUSTOMER_SEGMENTS.map(s => ({{ ...s }}));
-  PRODUCT_SEGMENTS = DEFAULT_PRODUCT_SEGMENTS.map(s => ({{ ...s }}));
+  const prof = getActiveProfile();
+  CUSTOMER_SEGMENTS = prof.customerSegments.map(s => ({{ ...s }}));
+  PRODUCT_SEGMENTS = prof.productSegments.map(s => ({{ ...s }}));
   SEG_EDIT_MODE = false;
   const btn = document.getElementById('btnSegEdit');
   if (btn) btn.textContent = 'Segmentleri Düzenle';
@@ -2569,8 +2844,8 @@ function renderSegments(sim, fx, rate, ppi, pass, dsoCut) {{
       const normShare = seg.share / totalShare;
       const segRev = sim.rev * normShare;
       const fxDrag = (fx / 100.0) * (1 - seg.passFactor) * 14.0;
-      const segGm = Math.max(Math.min(sim.gmPct + seg.gmOff - fxDrag, 48), 5);
-      const segDso = Math.max(Math.min(sim.dso + seg.dsoOff, 155), 35);
+      const segGm = Math.max(Math.min(sim.gmPct + seg.gmOff - fxDrag, 85), -60);
+      const segDso = Math.max(Math.min(sim.dso + seg.dsoOff, 365), 5);
       const segRec = (segRev / 30.0) * segDso;
       const segFinCost = segRec * cfo.creditShare * monthlyRate;
       const segFinPct = (segFinCost / Math.max(segRev, 0.01)) * 100.0;
@@ -2626,9 +2901,9 @@ function renderSegments(sim, fx, rate, ppi, pass, dsoCut) {{
       const normShare = seg.share / totalShare;
       const segRev = sim.rev * normShare;
       const fxExtraHit = (seg.importShare - cfo.importShare) * (fx / 100.0) * 65.0;
-      const segGm = Math.max(Math.min(sim.gmPct + seg.gmOff - fxExtraHit, 50), 4);
+      const segGm = Math.max(Math.min(sim.gmPct + seg.gmOff - fxExtraHit, 85), -60);
       const segGp = segRev * (segGm / 100.0);
-      const segDso = Math.max(sim.dso + seg.dsoOff, 40);
+      const segDso = Math.min(Math.max(sim.dso + seg.dsoOff, 5), 365);
       const segRec = (segRev / 30.0) * segDso;
       const segFinPct = ((segRec * cfo.creditShare * monthlyRate) / Math.max(segRev, 0.01)) * 100.0;
       const netContribPct = segGm - segFinPct;
@@ -2684,8 +2959,8 @@ function renderSegments(sim, fx, rate, ppi, pass, dsoCut) {{
       const normShare = seg.share / totalShare;
       const segRev = sim.rev * normShare;
       const fxDrag = (fx / 100.0) * (1 - seg.passFactor) * 14.0;
-      const segGm = Math.max(Math.min(sim.gmPct + seg.gmOff - fxDrag, 48), 5);
-      const segDso = Math.max(Math.min(sim.dso + seg.dsoOff, 155), 35);
+      const segGm = Math.max(Math.min(sim.gmPct + seg.gmOff - fxDrag, 85), -60);
+      const segDso = Math.max(Math.min(sim.dso + seg.dsoOff, 365), 5);
       const segRec = (segRev / 30.0) * segDso;
       const segFinCost = segRec * cfo.creditShare * monthlyRate;
       const netContribAmt = Math.max(segRev * (segGm / 100.0) - segFinCost, 0);
@@ -2793,6 +3068,8 @@ function buildScenarioSnapshot(name, params, cfoOverride=null) {{
     name: name,
     savedAt: new Date().toLocaleTimeString('tr-TR', {{ hour: '2-digit', minute: '2-digit' }}),
     source: DATA.summary.company_data_source || 'varsayilan',
+    industryProfile: ACTIVE_INDUSTRY_KEY,
+    accountingBasis: ACCOUNTING_BASIS,
     params: {{ ...params }},
     cfo: {{ ...cfo }},
     severity: getSeverityOf(sim),
@@ -2848,6 +3125,22 @@ function seedDefaultScenarios() {{
 function loadSavedScenario(id) {{
   const item = SAVED_SCENARIOS.find(s => s.id === id);
   if (!item) return;
+  if (item.industryProfile && INDUSTRY_PROFILES[item.industryProfile]) {{
+    ACTIVE_INDUSTRY_KEY = item.industryProfile;
+    const selProf = document.getElementById('selIndustryProfile');
+    if (selProf) selProf.value = item.industryProfile;
+  }}
+  if (item.accountingBasis) {{
+    ACCOUNTING_BASIS = item.accountingBasis === 'tms29_vuk' ? 'tms29_vuk' : 'nominal';
+    const bNom = document.getElementById('btnBasisNominal');
+    const bTms = document.getElementById('btnBasisTms29');
+    if (bNom) bNom.classList.toggle('active', ACCOUNTING_BASIS === 'nominal');
+    if (bTms) bTms.classList.toggle('active', ACCOUNTING_BASIS === 'tms29_vuk');
+    const notice = document.getElementById('tms29NoticeBar');
+    if (notice) notice.style.display = ACCOUNTING_BASIS === 'tms29_vuk' ? 'block' : 'none';
+    const chk = document.getElementById('chkMapperTms29');
+    if (chk) chk.checked = ACCOUNTING_BASIS === 'tms29_vuk';
+  }}
   document.getElementById('slImportShare').value = Math.round(item.cfo.importShare * 100);
   document.getElementById('slCreditShare').value = Math.round(item.cfo.creditShare * 100);
   document.getElementById('slNwcMonths').value = item.cfo.nwcMonths;
@@ -2864,6 +3157,7 @@ function loadSavedScenario(id) {{
   document.getElementById('slChurn').value = item.params.churn;
   document.querySelectorAll('.preset-btn').forEach(el => el.classList.remove('active'));
   document.getElementById('activeScenarioLabel').textContent = `Yüklendi: ${{item.name}}`;
+  initHeaderAndAgent();
   onCfoParamChange();
 }}
 
@@ -2895,7 +3189,10 @@ function renderSavedScenarios() {{
     const p = s.params;
     const qEbt = m.quarterlyEbtAfterFx ?? m.netAfterFx ?? 0;
     const daTxt = s.cfo.daMonthly !== undefined ? ` · D&A ${{fmt(s.cfo.daMonthly, 1)}}` : '';
-    const metaTxt = `Kur ${{p.fx >= 0 ? '+' : ''}}${{p.fx}}% · Faiz ${{p.rate >= 0 ? '+' : ''}}${{p.rate}}p · Geçiş %${{p.pass}} · DSO ${{p.dsoCut}}g · Churn -%${{p.churn}} · İthal %${{Math.round(s.cfo.importShare * 100)}}${{daTxt}}`;
+    const basisTxt = s.accountingBasis === 'tms29_vuk' ? ' · TMS 29' : '';
+    const profObj = s.industryProfile && INDUSTRY_PROFILES[s.industryProfile] ? INDUSTRY_PROFILES[s.industryProfile] : null;
+    const profTxt = profObj && s.industryProfile !== 'kimya' ? ` · ${{profObj.badge}}` : '';
+    const metaTxt = `Kur ${{p.fx >= 0 ? '+' : ''}}${{p.fx}}% · Faiz ${{p.rate >= 0 ? '+' : ''}}${{p.rate}}p · Geçiş %${{p.pass}} · DSO ${{p.dsoCut}}g · Churn -%${{p.churn}} · İthal %${{Math.round(s.cfo.importShare * 100)}}${{daTxt}}${{profTxt}}${{basisTxt}}`;
     const ocfCls = m.ocf >= 0 ? 'pos' : 'neg';
     const ebtCls = qEbt >= 0 ? 'pos' : 'neg';
     return `
@@ -2990,6 +3287,7 @@ function exportCurrentSimCsv() {{
   const rows = [
     ['MakroView — Canlı Stres Testi P&L Çıktısı', label],
     ['Veri Kaynağı', DATA.summary.company_data_source || 'varsayilan'],
+    ['Sektör Profili / Muhasebe Bazı', `${{getActiveProfile().name}} (${{getActiveProfile().badge}}) / ${{ACCOUNTING_BASIS === 'tms29_vuk' ? 'TMS 29 / VUK' : 'Nominal'}}`],
     ['Kur Şoku (%)', numTr(fx, 1), 'Faiz Şoku (puan)', numTr(rate, 1), 'Yİ-ÜFE Şoku (%)', numTr(ppi, 1)],
     ['Kur Geçişkenliği (%)', numTr(pass, 0), 'DSO Hedefi (gün)', numTr(dsoCut, 0), 'Hacim Kaybı Churn (%)', numTr(churn, 0)],
     ['İthal Hammadde Payı (%)', numTr(cfo.importShare * 100, 0), 'NWC Kredi Fonlama (%)', numTr(cfo.creditShare * 100, 0), 'Açık Döviz Poz. (M$)', numTr(cfo.openFxUsd, 1)],
@@ -3330,7 +3628,9 @@ function buildBoardReportHtml() {{
   const activeLabel = document.getElementById('activeScenarioLabel')?.textContent || 'Aktif Simülasyon';
   const snap = DATA.summary?.latest_month_snapshot || {{}};
   const nowStr = new Date().toLocaleDateString('tr-TR', {{ year: 'numeric', month: 'long', day: 'numeric' }});
-  const srcName = DATA.summary?.company_data_source || 'Varsayılan B2B Kimya';
+  const prof = getActiveProfile();
+  const basisLabel = ACCOUNTING_BASIS === 'tms29_vuk' ? 'TMS 29 / VUK Enflasyon Düzeltmeli' : 'Nominal (Tarihsel TL)';
+  const srcName = DATA.summary?.company_data_source || prof.name;
 
   const diffCell = (v, suffix = '', invert = false) => {{
     const good = invert ? v <= 0 : v >= 0;
@@ -3384,11 +3684,11 @@ function buildBoardReportHtml() {{
     <div class="bp-header">
       <div>
         <h1 class="bp-title">MakroView — Yönetim Kurulu Stres Testi &amp; Nakit Raporu</h1>
-        <p class="bp-sub">Senaryo: <strong>${{escapeHtml(activeLabel)}}</strong> · Veri Kaynağı: ${{escapeHtml(srcName)}}</p>
+        <p class="bp-sub">Senaryo: <strong>${{escapeHtml(activeLabel)}}</strong> · Sektör: <strong>${{escapeHtml(prof.name)}} (${{escapeHtml(prof.badge)}})</strong> · Baz: <strong>${{basisLabel}}</strong> · Kaynak: ${{escapeHtml(srcName)}}</p>
       </div>
       <div class="bp-meta">
         <div>Rapor Tarihi: <strong>${{nowStr}}</strong></div>
-        <div>TCMB EVDS 3 Baz: USD ${{fmt(snap.usd_try ?? 0, 2)}} · Ticari Faiz %${{fmt(snap.commercial_loan_rate_pct ?? 0, 1)}}</div>
+        <div>TCMB EVDS 3 Baz: USD ${{fmt(snap.usd_try ?? 0, 2)}} · Ticari Faiz %${{fmt(snap.commercial_loan_rate_pct ?? DATA.base_params.base_loan_rate ?? 0, 1)}}</div>
         <div style="margin-top:3px;">Risk Seviyesi: <span class="bp-pill bp-pill-${{sev}}">${{sev}}</span></div>
       </div>
     </div>
@@ -3426,6 +3726,7 @@ function buildBoardReportHtml() {{
       </div>
       <div class="bp-box">
         <strong>Bilanço &amp; Hazine Profili:</strong><br/>
+        Sektör: <strong>${{escapeHtml(prof.name)}}</strong> · Muhasebe: <strong>${{basisLabel}}</strong><br/>
         İthal Hammadde: <strong>%${{Math.round(cfo.importShare * 100)}}</strong> · İhracat (Doğal Hedge): <strong>%${{Math.round(cfo.exportShare * 100)}}</strong><br/>
         NWC Kredi Fonlama: <strong>%${{Math.round(cfo.creditShare * 100)}}</strong> (${{cfo.nwcMonths}} ay yayılım) · Aylık D&amp;A: <strong>${{fmt(cfo.daMonthly, 1)}} M₺</strong><br/>
         Açık FX: <strong>${{fmt(cfo.openFxUsd, 1)}} M$</strong> · Kur Hedge: <strong>%${{Math.round(cfo.fxHedgeRatio * 100)}}</strong> (Net Açık: <strong>${{fmt(sim.netOpenFxUsd, 1)}} M$</strong>) · Sabit Borç Faizi: <strong>${{fmt(cfo.fixedDebtInt, 1)}} M₺/ay</strong>

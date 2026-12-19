@@ -426,6 +426,23 @@
       padding: 5px 8px; border-bottom: 1px solid rgba(42,46,57,0.7); text-align: left; white-space: nowrap;
     }
     .col-mapper-preview th { color: var(--muted); background: rgba(255,255,255,0.03); }
+    .profile-basis-bar {
+      display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px; margin-bottom: 14px;
+      padding: 12px 14px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border);
+    }
+    @media (max-width: 820px) { .profile-basis-bar { grid-template-columns: 1fr; } }
+    .pb-group label { display: block; font-size: 0.72rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
+    .profile-select {
+      width: 100%; background: var(--bg); color: var(--text-strong);
+      border: 1px solid var(--border-strong); border-radius: 6px; padding: 7px 10px; font-size: 0.81rem; font-weight: 600;
+    }
+    .profile-select:focus { outline: none; border-color: var(--accent); }
+    .tms29-banner {
+      display: none; margin-bottom: 14px; padding: 10px 13px; border-radius: 6px;
+      background: rgba(255, 152, 0, 0.11); border: 1px solid rgba(255, 152, 0, 0.4); border-left: 3px solid var(--amber);
+      font-size: 0.8rem; color: #ffe0b2; line-height: 1.48;
+    }
+    .tms29-banner.open { display: block; }
     #boardPrintReport { display: none; }
     @media print {
       @page { size: A4 portrait; margin: 12mm 14mm; }
@@ -529,9 +546,33 @@
 
   <div class="card" id="secCfo">
     <h2>
-      <span>CFO Bilanço Parametreleri &amp; Kendi ERP Verini Yükle</span>
+      <span>Sektör Profili, CFO Bilanço Parametreleri &amp; Kendi ERP Verini Yükle</span>
       <button class="print-btn" onclick="resetCfoParams()">Varsayılanlara Sıfırla</button>
     </h2>
+    <div class="profile-basis-bar">
+      <div class="pb-group">
+        <label for="selIndustryProfile">Sektör Profili Şablonu (TCMB EVDS 3 NACE + Varsayılanlar)</label>
+        <select id="selIndustryProfile" class="profile-select" onchange="onIndustryProfileChange()">
+          <option value="kimya">B2B Kimya (NACE C20 — MVP Varsayılan)</option>
+          <option value="genel">Genel Sanayi / B2B (Sektör Bağımsız EVDS)</option>
+          <option value="otomotiv">Otomotiv Yan Sanayi (NACE C29)</option>
+          <option value="tekstil">Tekstil &amp; Hazır Giyim (NACE C13)</option>
+          <option value="gida">Gıda &amp; İçecek (NACE C10)</option>
+          <option value="metal">Metal &amp; Makine (NACE C24 / C28)</option>
+          <option value="toptan">Toptan Ticaret &amp; Dağıtım (Genel EVDS)</option>
+        </select>
+      </div>
+      <div class="pb-group">
+        <label>Muhasebe Bazı (Çifte Enflasyon Sayımı Koruması)</label>
+        <div class="seg-tabs">
+          <button type="button" class="seg-tab active" id="btnBasisNominal" onclick="setAccountingBasis('nominal')">Nominal (Tarihsel TL)</button>
+          <button type="button" class="seg-tab" id="btnBasisTms29" onclick="setAccountingBasis('tms29_vuk')">TMS 29 / VUK Enflasyon Düzeltmeli</button>
+        </div>
+      </div>
+    </div>
+    <div class="tms29-banner" id="tms29NoticeBar">
+      <strong>TMS 29 / VUK Enflasyon Düzeltmesi Aktif:</strong> Tablolarınız halihazırda satın alma gücüne göre endekslenmiş kabul edilir. Çifte enflasyon sayımını (<em>double-counting</em>) engellemek için yerel Yİ-ÜFE / TÜFE şokları SMM ve OPEX’e tekrar eklenmez; kur şoku yalnızca enflasyon üstü <strong>reel kur sapması (Kur − Yİ-ÜFE)</strong> kadar etki eder. Tarayıcı OLS regresyonlarından enflasyon serileri otomatik dışlanır.
+    </div>
     <div class="cfo-grid-3">
       <div class="slider-group" style="margin-bottom:0;">
         <div class="slider-header"><span>İthal Hammadde Payı (% COGS)</span><span id="valImportShare">%72</span></div>
@@ -588,7 +629,10 @@
           <div class="col-mapper-title" id="colMapperTitle">Kolon Eşleştirme (Logo / Mikro / SAP / Özel Excel)</div>
           <div style="font-size:0.73rem;color:var(--muted);" id="colMapperSub">Dosyanızdaki kolonları MakroView alanlarıyla eşleştirip uygulayın.</div>
         </div>
-        <div style="display:flex;gap:8px;">
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.76rem;color:var(--text);cursor:pointer;">
+            <input type="checkbox" id="chkMapperTms29" onchange="setAccountingBasis(this.checked ? 'tms29_vuk' : 'nominal')" /> TMS 29 / VUK Enflasyon Düzeltmeli
+          </label>
           <button class="print-btn" onclick="applyMappedTable()">Eşleştirmeyi Uygula</button>
           <button class="print-btn" onclick="closeColMapper()">Kapat</button>
         </div>
@@ -756,15 +800,15 @@
         </div>
         <div class="slider-group">
           <div class="slider-header"><span>Liste Brüt Kâr Marjı (%)</span><span id="valDealGm">%24,7</span></div>
-          <input id="slDealGm" type="range" min="10" max="45" step="0.5" value="24.7" oninput="recalcDeal()" />
+          <input id="slDealGm" type="range" min="-20" max="65" step="0.5" value="24.7" oninput="recalcDeal()" />
         </div>
         <div class="slider-group">
           <div class="slider-header"><span>Standart / Hedef Vade (Gün)</span><span id="valDealStd">60 gün</span></div>
-          <input id="slDealStd" type="range" min="0" max="120" step="5" value="60" oninput="recalcDeal()" />
+          <input id="slDealStd" type="range" min="0" max="180" step="5" value="60" oninput="recalcDeal()" />
         </div>
         <div class="slider-group">
           <div class="slider-header"><span>Kalan Tutarın Vadesi (Gün)</span><span id="valDealReq">120 gün</span></div>
-          <input id="slDealReq" type="range" min="0" max="180" step="5" value="120" oninput="recalcDeal()" />
+          <input id="slDealReq" type="range" min="0" max="240" step="5" value="120" oninput="recalcDeal()" />
         </div>
         <div class="slider-group">
           <div class="slider-header"><span>Parçalı Ödeme — Peşinat Oranı (%)</span><span id="valDealUpfront">%0 (Efektif: 120 gün)</span></div>
@@ -863,7 +907,7 @@
 <div id="boardPrintReport" aria-hidden="true"></div>
 
 <script>
-const DATA = {"summary": {"data_mode": "evds3_live", "company_data_source": "erp_file:sample_b2b_kimya_erp.xlsx", "note": "TCMB EVDS 3 canlı serileri çekildi: usd_try, eur_try, policy_rate, commercial_loan_rate, tufe_index, yi_ufe_index, yi_ufe_chem_index, kko_rate, rkge_index, sue_total_index, sue_chem_index", "rows": 48, "columns": 45, "date_range": {"start": "2023-01-01", "end": "2026-12-01"}, "kpi_averages_48m": {"avg_monthly_revenue_mn_try": 144.15, "avg_gross_margin_pct": 23.36, "avg_ebitda_margin_pct": 8.16, "avg_dso_days": 100.3, "avg_ccc_days": 100.5}, "live_series": ["usd_try", "eur_try", "policy_rate", "commercial_loan_rate", "tufe_index", "yi_ufe_index", "yi_ufe_chem_index", "kko_rate", "rkge_index", "sue_total_index", "sue_chem_index"], "latest_month_snapshot": {"date": "2026-12-01", "usd_try": 51.06878667, "eur_try": 55.2245, "policy_rate_pct": 38.985, "yi_ufe_yoy_pct": 27.05, "yi_ufe_chem_yoy_pct": 35.74, "kko_rate": 74.1, "rkge_index": 101.3, "sue_total_index": 110.2189093, "sue_chem_index": 103.50554503, "revenue_mn_try": 194.75, "gross_margin_pct": 24.84, "ebitda_margin_pct": 9.19, "dso_days": 103.9}, "output_csv": "/home/runner/work/turkiye-ekonomisi-mvp-/turkiye-ekonomisi-mvp-/data/processed/b2b_kimya_master_48m.csv"}, "base_params": {"base_rev": 190.1312, "base_cogs": 143.1396, "base_opex": 30.0059, "base_da": 4.0, "base_gm_pct": 24.71, "base_dso": 103.1, "base_dio": 48.4, "base_dpo": 46.9, "base_loan_rate": 60.41, "base_vol": 1471.3, "dso_rate_coef": 0.7591, "dso_tufe_coef": 0.0, "dso_fx_coef": 0.0, "vol_rate_coef": 0.0}, "stress": {"engine_used": "statsmodels_ols_hac", "dataset_rows": 48, "date_range": {"start": "2023-01-01", "end": "2026-12-01"}, "econometric_models": {"gross_margin_model": {"target": "gross_margin_pct", "features": ["fx_basket_mom_pct", "fx_basket_mom_lag1", "yi_ufe_chem_mom_pct", "commercial_loan_rate"], "n_obs": 48, "engine": "statsmodels_ols_hac", "hac_maxlags": 3, "durbin_watson": 1.876, "significance_alpha": 0.1, "r_squared": 0.4256, "adj_r_squared": 0.3721, "coefficients": {"const": 30.5775, "fx_basket_mom_pct": -0.0348, "fx_basket_mom_lag1": 0.166, "yi_ufe_chem_mom_pct": -0.4225, "commercial_loan_rate": -0.1064}, "significant_coefficients": {"const": 30.5775, "fx_basket_mom_pct": 0.0, "fx_basket_mom_lag1": 0.166, "yi_ufe_chem_mom_pct": -0.4225, "commercial_loan_rate": -0.1064}, "filtered_out_features": ["fx_basket_mom_pct"], "std_errors": {"const": 1.2531, "fx_basket_mom_pct": 0.0622, "fx_basket_mom_lag1": 0.0523, "yi_ufe_chem_mom_pct": 0.1512, "commercial_loan_rate": 0.0216}, "t_stats": {"const": 24.401, "fx_basket_mom_pct": -0.561, "fx_basket_mom_lag1": 3.172, "yi_ufe_chem_mom_pct": -2.795, "commercial_loan_rate": -4.933}, "p_values": {"const": 0.0, "fx_basket_mom_pct": 0.578, "fx_basket_mom_lag1": 0.0028, "yi_ufe_chem_mom_pct": 0.0077, "commercial_loan_rate": 0.0}}, "dso_model": {"target": "dso_days", "features": ["commercial_loan_rate_lag1", "tufe_mom_pct", "fx_basket_mom_pct"], "n_obs": 48, "engine": "statsmodels_ols_hac", "hac_maxlags": 3, "durbin_watson": 1.693, "significance_alpha": 0.1, "r_squared": 0.9293, "adj_r_squared": 0.9245, "coefficients": {"const": 54.9575, "commercial_loan_rate_lag1": 0.7591, "tufe_mom_pct": -0.2934, "fx_basket_mom_pct": 0.1263}, "significant_coefficients": {"const": 54.9575, "commercial_loan_rate_lag1": 0.7591, "tufe_mom_pct": 0.0, "fx_basket_mom_pct": 0.0}, "filtered_out_features": ["tufe_mom_pct", "fx_basket_mom_pct"], "std_errors": {"const": 1.8818, "commercial_loan_rate_lag1": 0.0291, "tufe_mom_pct": 0.251, "fx_basket_mom_pct": 0.1535}, "t_stats": {"const": 29.205, "commercial_loan_rate_lag1": 26.067, "tufe_mom_pct": -1.169, "fx_basket_mom_pct": 0.823}, "p_values": {"const": 0.0, "commercial_loan_rate_lag1": 0.0, "tufe_mom_pct": 0.2487, "fx_basket_mom_pct": 0.4151}}, "dso_first_diff_check": {"target": "dso_diff", "features": ["loan_rate_lag1_diff", "fx_mom_diff"], "n_obs": 47, "engine": "statsmodels_ols_hac", "hac_maxlags": 3, "durbin_watson": 2.977, "significance_alpha": 0.1, "r_squared": 0.3548, "adj_r_squared": 0.3255, "coefficients": {"const": 0.1509, "loan_rate_lag1_diff": 0.7684, "fx_mom_diff": 0.0968}, "significant_coefficients": {"const": 0.1509, "loan_rate_lag1_diff": 0.7684, "fx_mom_diff": 0.0}, "filtered_out_features": ["fx_mom_diff"], "std_errors": {"const": 0.2979, "loan_rate_lag1_diff": 0.1063, "fx_mom_diff": 0.2218}, "t_stats": {"const": 0.507, "loan_rate_lag1_diff": 7.227, "fx_mom_diff": 0.436}, "p_values": {"const": 0.6149, "loan_rate_lag1_diff": 0.0, "fx_mom_diff": 0.6647}}, "sales_volume_model": {"target": "sales_volume_ton", "features": ["commercial_loan_rate_lag1", "sue_chem_index", "kko_rate", "rkge_index"], "n_obs": 48, "engine": "statsmodels_ols_hac", "hac_maxlags": 3, "durbin_watson": 0.651, "significance_alpha": 0.1, "r_squared": 0.1524, "adj_r_squared": 0.0736, "coefficients": {"const": 5631.8554, "commercial_loan_rate_lag1": -2.4258, "sue_chem_index": -3.455, "kko_rate": -35.9703, "rkge_index": -8.712}, "significant_coefficients": {"const": 5631.8554, "commercial_loan_rate_lag1": 0.0, "sue_chem_index": 0.0, "kko_rate": -35.9703, "rkge_index": 0.0}, "filtered_out_features": ["commercial_loan_rate_lag1", "sue_chem_index", "rkge_index"], "std_errors": {"const": 1980.0655, "commercial_loan_rate_lag1": 2.6666, "sue_chem_index": 8.1148, "kko_rate": 20.0084, "rkge_index": 13.668}, "t_stats": {"const": 2.844, "commercial_loan_rate_lag1": -0.91, "sue_chem_index": -0.426, "kko_rate": -1.798, "rkge_index": -0.637}, "p_values": {"const": 0.0068, "commercial_loan_rate_lag1": 0.3681, "sue_chem_index": 0.6724, "kko_rate": 0.0792, "rkge_index": 0.5272}}}, "stress_test_scenarios": [{"scenario_id": "baseline", "scenario_name": "Baz Senaryo (Son 3 Ay Ort.)", "description": "Mevcut makro koşulların devam ettiği referans durum.", "monthly_revenue_mn_try": 190.13, "monthly_cogs_mn_try": 143.14, "gross_margin_pct": 24.72, "econ_predicted_gm_pct": 24.71, "monthly_ebitda_mn_try": 16.99, "monthly_da_mn_try": 3.8, "monthly_ebit_mn_try": 13.18, "ebitda_margin_pct": 8.93, "ebitda_delta_vs_base_mn_try": 0.0, "dso_days": 103.1, "ccc_days": 104.6, "nwc_mn_try": 660.36, "nwc_delta_vs_base_mn_try": 0.0, "monthly_financing_cost_mn_try": 18.28, "monthly_ebt_mn_try": -5.1, "monthly_ocf_mn_try": -1.3, "ocf_delta_vs_base_mn_try": 0.0, "fx_balance_onetime_mn_try": -0.0, "quarterly_ebt_after_fx_mn_try": -15.3}, {"scenario_id": "scenario_a_fx_shock", "scenario_name": "Senaryo A: Kur Şoku (+%20)", "description": "USD/TRY ve EUR/TRY sepet kurunda ani %20 yükseliş ve ithal hammadde maliyet sıçraması.", "monthly_revenue_mn_try": 212.61, "monthly_cogs_mn_try": 165.96, "gross_margin_pct": 21.94, "econ_predicted_gm_pct": 22.39, "monthly_ebitda_mn_try": 15.29, "monthly_da_mn_try": 3.8, "monthly_ebit_mn_try": 11.49, "ebitda_margin_pct": 7.19, "ebitda_delta_vs_base_mn_try": -1.69, "dso_days": 103.1, "ccc_days": 107.0, "nwc_mn_try": 752.02, "nwc_delta_vs_base_mn_try": 91.66, "monthly_financing_cost_mn_try": 20.82, "monthly_ebt_mn_try": -9.33, "monthly_ocf_mn_try": -36.08, "ocf_delta_vs_base_mn_try": -34.78, "fx_balance_onetime_mn_try": -51.07, "quarterly_ebt_after_fx_mn_try": -79.06}, {"scenario_id": "scenario_b_rate_tightening", "scenario_name": "Senaryo B: Faiz & Likidite Sıkılaşması (+10 puan)", "description": "Ticari kredi faizlerinde +1000 bps artış, DSO uzaması ve finansman maliyeti baskısı.", "monthly_revenue_mn_try": 190.13, "monthly_cogs_mn_try": 143.14, "gross_margin_pct": 24.72, "econ_predicted_gm_pct": 23.65, "monthly_ebitda_mn_try": 16.99, "monthly_da_mn_try": 3.8, "monthly_ebit_mn_try": 13.18, "ebitda_margin_pct": 8.93, "ebitda_delta_vs_base_mn_try": 0.0, "dso_days": 110.7, "ccc_days": 113.2, "nwc_mn_try": 713.24, "nwc_delta_vs_base_mn_try": 52.88, "monthly_financing_cost_mn_try": 23.02, "monthly_ebt_mn_try": -9.83, "monthly_ocf_mn_try": -23.66, "ocf_delta_vs_base_mn_try": -22.36, "fx_balance_onetime_mn_try": -0.0, "quarterly_ebt_after_fx_mn_try": -29.5}, {"scenario_id": "scenario_c_combined_stress", "scenario_name": "Senaryo C: Kombine Stres (Kur +%20 & Faiz +10 puan)", "description": "Yüksek kur sıçraması, enflasyonist maliyet artışı ve sıkı finansal koşulların bileşik etkisi.", "monthly_revenue_mn_try": 212.9, "monthly_cogs_mn_try": 166.36, "gross_margin_pct": 21.86, "econ_predicted_gm_pct": 20.9, "monthly_ebitda_mn_try": 14.88, "monthly_da_mn_try": 3.8, "monthly_ebit_mn_try": 11.08, "ebitda_margin_pct": 6.99, "ebitda_delta_vs_base_mn_try": -2.11, "dso_days": 110.7, "ccc_days": 115.6, "nwc_mn_try": 812.47, "nwc_delta_vs_base_mn_try": 152.11, "monthly_financing_cost_mn_try": 26.22, "monthly_ebt_mn_try": -15.14, "monthly_ocf_mn_try": -62.04, "ocf_delta_vs_base_mn_try": -60.74, "fx_balance_onetime_mn_try": -51.07, "quarterly_ebt_after_fx_mn_try": -96.49}], "outputs": {"comparison_csv": "/home/runner/work/turkiye-ekonomisi-mvp-/turkiye-ekonomisi-mvp-/data/processed/stress_test_comparison.csv", "results_json": "/home/runner/work/turkiye-ekonomisi-mvp-/turkiye-ekonomisi-mvp-/data/processed/econometric_stress_results.json"}}, "agent": {"orchestrator": "builtin_state_machine", "cfo_commentary_mode": "deterministic_cfo_fallback", "executive_summary": "Baz senaryoda aylık 16.99 M TL FAVÖK üretilmesine karşın 18.28 M TL tutarındaki işletme sermayesi finansman maliyeti nakit akışını hafif negatifte (-1.30 M TL/ay) tutmaktadır. Kombine stres senaryosunda (Kur +%20 & Faiz +10 puan) aylık işletme nakit açığı -62.04 M TL seviyesine derinleşmektedir. Önerilen 4 aksiyon kaldıracı birlikte devreye alındığında aylık toplam +70.06 M TL nakit iyileşmesi sağlanarak kombine stres altındaki aylık nakit akışı +8.02 M TL seviyesine taşınabilmektedir.", "cfo_commentary": "Mevcut finansal yapı (erp_file:sample_b2b_kimya_erp.xlsx) incelendiğinde şirketin operasyonel kârlılığı baz senaryoda aylık 16.99 M TL FAVÖK üretebilmekte, ancak 18.28 M TL seviyesindeki işletme sermayesi finansman yükü nedeniyle serbest nakit yaratımı sınırlı kalmaktadır. Özellikle %2.8 puanlık brüt marj daralmasına yol açan ani kur şokları ile DSO'yu +7.6 gün uzatan faiz sıkılaşması birleştiğinde, bilançodaki asıl kırılganlık kârlılıktan ziyade işletme sermayesi nakit açığı (-62.04 M TL/ay) kanalından gelmektedir. Bu nedenle Yönetim Kurulu gündemindeki ilk iki öncelik, yeni kredi limiti aramak yerine çerçeve satış sözleşmelerinde 7–14 günlük döviz eskalasyonuna geçmek ve 100 gün üstü alacakları DBS ile 15 gün kısaltarak işletme sermayesini iç kaynakla fonlamak olmalıdır.", "diagnostics": [{"scenario_id": "baseline", "scenario_name": "Baz Senaryo (Son 3 Ay Ort.)", "severity": "YÜKSEK", "dominant_channel": "Yapısal İşletme Sermayesi Finansman Yükü", "gm_drop_pp": 0.0, "dso_jump_days": 0.0, "ocf_mn_try": -1.3, "ebitda_mn_try": 16.99, "financing_cost_mn_try": 18.28, "breaches": ["Finansman maliyeti FAVÖK'ü aşıyor (+1.29 M TL/ay açık)", "Tahsilat vadesi (DSO) 100 gün kritik sınırında/üzerinde (103.1 gün)", "Negatif işletme nakit akışı (-1.30 M TL/ay)"]}, {"scenario_id": "scenario_a_fx_shock", "scenario_name": "Senaryo A: Kur Şoku (+%20)", "severity": "KRİTİK", "dominant_channel": "İthal Hammadde Kur Şoku & Sözleşme Fiyat Katılığı", "gm_drop_pp": 2.78, "dso_jump_days": 0.0, "ocf_mn_try": -36.08, "ebitda_mn_try": 15.29, "financing_cost_mn_try": 20.82, "breaches": ["Finansman maliyeti FAVÖK'ü aşıyor (+5.53 M TL/ay açık)", "Brüt kâr marjı %22 eşiğinin altında (%21.9)", "Tahsilat vadesi (DSO) 100 gün kritik sınırında/üzerinde (103.1 gün)", "Şiddetli nakit çıkışı (-36.08 M TL/ay)"]}, {"scenario_id": "scenario_b_rate_tightening", "scenario_name": "Senaryo B: Faiz & Likidite Sıkılaşması (+10 puan)", "severity": "YÜKSEK", "dominant_channel": "Tahsilat Vadesi (DSO) Uzaması & Ticari Kredi Maliyeti", "gm_drop_pp": 0.0, "dso_jump_days": 7.6, "ocf_mn_try": -23.66, "ebitda_mn_try": 16.99, "financing_cost_mn_try": 23.02, "breaches": ["Finansman maliyeti FAVÖK'ü aşıyor (+6.03 M TL/ay açık)", "Tahsilat vadesi (DSO) 100 gün kritik sınırında/üzerinde (110.7 gün)", "Şiddetli nakit çıkışı (-23.66 M TL/ay)"]}, {"scenario_id": "scenario_c_combined_stress", "scenario_name": "Senaryo C: Kombine Stres (Kur +%20 & Faiz +10 puan)", "severity": "KRİTİK", "dominant_channel": "Bileşik Marj Daralması + DSO/Finansman Sıkışması", "gm_drop_pp": 2.86, "dso_jump_days": 7.6, "ocf_mn_try": -62.04, "ebitda_mn_try": 14.88, "financing_cost_mn_try": 26.22, "breaches": ["Finansman maliyeti FAVÖK'ü aşıyor (+11.34 M TL/ay açık)", "Brüt kâr marjı %22 eşiğinin altında (%21.9)", "Tahsilat vadesi (DSO) 100 gün kritik sınırında/üzerinde (110.7 gün)", "Şiddetli nakit çıkışı (-62.04 M TL/ay)"]}], "mitigation_levers": {"baseline": [{"lever": "Sözleşme Kur Geçişkenliği Revizyonu (Haftalık/Döviz Endeksli Fiyatlama)", "owner": "Satış Direktörü & CFO", "target_metric": "Brüt Marj +2,0 puan", "monthly_ebitda_impact_mn_try": 3.8, "nwc_release_mn_try": 0.0, "monthly_cash_impact_mn_try": 3.8}, {"lever": "DSO Optimizasyonu (-15 Gün: DBS, Erken Ödeme İskontosu, Kredi Limiti)", "owner": "CFO & Finans Müdürü", "target_metric": "DSO 103.1 -> 88.1 gün", "monthly_ebitda_impact_mn_try": 0.0, "nwc_release_mn_try": 95.06, "monthly_cash_impact_mn_try": 33.76}, {"lever": "Tedarik Zinciri & Stok Optimizasyonu (+7 Gün DPO / -5 Gün DIO)", "owner": "Tedarik Zinciri & Satın Alma", "target_metric": "CCC -12 gün", "monthly_ebitda_impact_mn_try": 0.0, "nwc_release_mn_try": 57.26, "monthly_cash_impact_mn_try": 20.34}, {"lever": "İthal Hammadde FX Hedge Programı (%50 Forward / Opsiyon)", "owner": "Hazine & CFO", "target_metric": "Kur şoku COGS oynaklığında %50 koruma", "monthly_ebitda_impact_mn_try": 0.77, "nwc_release_mn_try": 0.0, "monthly_cash_impact_mn_try": 0.77}], "scenario_a_fx_shock": [{"lever": "Sözleşme Kur Geçişkenliği Revizyonu (Haftalık/Döviz Endeksli Fiyatlama)", "owner": "Satış Direktörü & CFO", "target_metric": "Brüt Marj +2,0 puan", "monthly_ebitda_impact_mn_try": 4.25, "nwc_release_mn_try": 0.0, "monthly_cash_impact_mn_try": 4.25}, {"lever": "DSO Optimizasyonu (-15 Gün: DBS, Erken Ödeme İskontosu, Kredi Limiti)", "owner": "CFO & Finans Müdürü", "target_metric": "DSO 103.1 -> 88.1 gün", "monthly_ebitda_impact_mn_try": 0.0, "nwc_release_mn_try": 106.31, "monthly_cash_impact_mn_try": 37.75}, {"lever": "Tedarik Zinciri & Stok Optimizasyonu (+7 Gün DPO / -5 Gün DIO)", "owner": "Tedarik Zinciri & Satın Alma", "target_metric": "CCC -12 gün", "monthly_ebitda_impact_mn_try": 0.0, "nwc_release_mn_try": 66.38, "monthly_cash_impact_mn_try": 23.57}, {"lever": "İthal Hammadde FX Hedge Programı (%50 Forward / Opsiyon)", "owner": "Hazine & CFO", "target_metric": "Kur şoku COGS oynaklığında %50 koruma", "monthly_ebitda_impact_mn_try": 3.58, "nwc_release_mn_try": 0.0, "monthly_cash_impact_mn_try": 3.58}], "scenario_b_rate_tightening": [{"lever": "Sözleşme Kur Geçişkenliği Revizyonu (Haftalık/Döviz Endeksli Fiyatlama)", "owner": "Satış Direktörü & CFO", "target_metric": "Brüt Marj +2,0 puan", "monthly_ebitda_impact_mn_try": 3.8, "nwc_release_mn_try": 0.0, "monthly_cash_impact_mn_try": 3.8}, {"lever": "DSO Optimizasyonu (-15 Gün: DBS, Erken Ödeme İskontosu, Kredi Limiti)", "owner": "CFO & Finans Müdürü", "target_metric": "DSO 110.7 -> 95.7 gün", "monthly_ebitda_impact_mn_try": 0.0, "nwc_release_mn_try": 95.06, "monthly_cash_impact_mn_try": 34.19}, {"lever": "Tedarik Zinciri & Stok Optimizasyonu (+7 Gün DPO / -5 Gün DIO)", "owner": "Tedarik Zinciri & Satın Alma", "target_metric": "CCC -12 gün", "monthly_ebitda_impact_mn_try": 0.0, "nwc_release_mn_try": 57.26, "monthly_cash_impact_mn_try": 20.6}, {"lever": "İthal Hammadde FX Hedge Programı (%50 Forward / Opsiyon)", "owner": "Hazine & CFO", "target_metric": "Kur şoku COGS oynaklığında %50 koruma", "monthly_ebitda_impact_mn_try": 0.77, "nwc_release_mn_try": 0.0, "monthly_cash_impact_mn_try": 0.77}], "scenario_c_combined_stress": [{"lever": "Sözleşme Kur Geçişkenliği Revizyonu (Haftalık/Döviz Endeksli Fiyatlama)", "owner": "Satış Direktörü & CFO", "target_metric": "Brüt Marj +2,0 puan", "monthly_ebitda_impact_mn_try": 4.26, "nwc_release_mn_try": 0.0, "monthly_cash_impact_mn_try": 4.26}, {"lever": "DSO Optimizasyonu (-15 Gün: DBS, Erken Ödeme İskontosu, Kredi Limiti)", "owner": "CFO & Finans Müdürü", "target_metric": "DSO 110.7 -> 95.7 gün", "monthly_ebitda_impact_mn_try": 0.0, "nwc_release_mn_try": 106.45, "monthly_cash_impact_mn_try": 38.28}, {"lever": "Tedarik Zinciri & Stok Optimizasyonu (+7 Gün DPO / -5 Gün DIO)", "owner": "Tedarik Zinciri & Satın Alma", "target_metric": "CCC -12 gün", "monthly_ebitda_impact_mn_try": 0.0, "nwc_release_mn_try": 66.54, "monthly_cash_impact_mn_try": 23.93}, {"lever": "İthal Hammadde FX Hedge Programı (%50 Forward / Opsiyon)", "owner": "Hazine & CFO", "target_metric": "Kur şoku COGS oynaklığında %50 koruma", "monthly_ebitda_impact_mn_try": 3.59, "nwc_release_mn_try": 0.0, "monthly_cash_impact_mn_try": 3.59}]}, "action_plan_30_60_90": [{"horizon": "0-30 Gün (Acil Koruma)", "priority": "P1", "owner": "Satış Direktörü & CFO", "action": "B2B kimya çerçeve sözleşmelerinde fiyat revizyon periyodunu 30 günden 7-14 güne çek; USD/EUR sepet (%60/%40) eskalasyon maddesi ekle.", "expected_impact": "Kombine streste aylık +4.26 M TL FAVÖK ve nakit koruması."}, {"horizon": "0-30 Gün (Acil Koruma)", "priority": "P1", "owner": "CFO & Finans", "action": "DSO'su 100 günü aşan müşteri segmentini DBS (Doğrudan Borçlandırma Sistemi) ve %2-3 peşin ödeme iskontosu programına geçir.", "expected_impact": "15 günlük DSO düşüşüyle 106.5 M TL işletme sermayesi serbest bırakma (aylık +38.28 M TL nakit iyileşmesi)."}, {"horizon": "31-60 Gün (Yapısal Dengeleme)", "priority": "P2", "owner": "Hazine & CFO", "action": "İthal hammadde (COGS'un %72'si) için 90 günlük dönen %50 FX forward/opsiyon hedge mekanizması kur; TL kısa vadeli kredi payını azalt.", "expected_impact": "Kur şoku senaryosunda aylık +3.59 M TL marj tamponu."}, {"horizon": "61-90 Gün (Operasyonel Verimlilik)", "priority": "P2", "owner": "Tedarik Zinciri & Satın Alma", "action": "Ana Avrupa/Asya kimya tedarikçileriyle tedarikçi finansmanı (DPO +7 gün) ve ABC bazlı stok sınıflandırması (DIO -5 gün) uygula.", "expected_impact": "CCC'de 12 gün iyileşme ve 66.5 M TL ilave nakit serbestisi."}]}, "timeseries": [{"date": "2023-01-01", "usd_try": 18.79137273, "eur_try": 20.2321, "policy_rate": 9.00681818, "commercial_loan_rate": 29.9775, "commercial_loan_rate_lag1": 29.98, "fx_basket_mom_pct": 0.0, "tufe_mom_pct": 2.5, "tufe_yoy_pct": 34.49, "yi_ufe_yoy_pct": 29.84, "yi_ufe_chem_yoy_pct": 29.84, "yi_ufe_chem_mom_pct": 2.2, "kko_rate": 75.8, "rkge_index": 103.4, "sue_total_index": 106.34091073, "sue_chem_index": 99.21186722, "gross_margin_pct": 28.12, "ebitda_margin_pct": 14.34, "dso_days": 74.1, "revenue_mn_try": 70.45}, {"date": "2023-02-01", "usd_try": 18.85721, "eur_try": 20.23033, "policy_rate": 8.9705, "commercial_loan_rate": 30.115, "commercial_loan_rate_lag1": 29.98, "fx_basket_mom_pct": 0.2, "tufe_mom_pct": 3.145, "tufe_yoy_pct": 45.0, "yi_ufe_yoy_pct": 20.43, "yi_ufe_chem_yoy_pct": 16.97, "yi_ufe_chem_mom_pct": 1.315, "kko_rate": 75.7, "rkge_index": 102.4, "sue_total_index": 99.1886574, "sue_chem_index": 89.66301104, "gross_margin_pct": 27.56, "ebitda_margin_pct": 12.97, "dso_days": 80.5, "revenue_mn_try": 70.78}, {"date": "2023-03-01", "usd_try": 19.00347826, "eur_try": 20.3254087, "policy_rate": 8.51347826, "commercial_loan_rate": 29.334, "commercial_loan_rate_lag1": 30.12, "fx_basket_mom_pct": 0.648, "tufe_mom_pct": 2.289, "tufe_yoy_pct": 31.2, "yi_ufe_yoy_pct": 5.41, "yi_ufe_chem_yoy_pct": 4.43, "yi_ufe_chem_mom_pct": 0.362, "kko_rate": 74.2, "rkge_index": 104.1, "sue_total_index": 104.93178387, "sue_chem_index": 95.50161681, "gross_margin_pct": 27.51, "ebitda_margin_pct": 14.21, "dso_days": 78.0, "revenue_mn_try": 80.03}, {"date": "2023-04-01", "usd_try": 19.33703158, "eur_try": 21.18698947, "policy_rate": 8.57473684, "commercial_loan_rate": 33.04, "commercial_loan_rate_lag1": 29.33, "fx_basket_mom_pct": 2.789, "tufe_mom_pct": 2.386, "tufe_yoy_pct": 32.7, "yi_ufe_yoy_pct": 10.23, "yi_ufe_chem_yoy_pct": 10.27, "yi_ufe_chem_mom_pct": 0.818, "kko_rate": 75.6, "rkge_index": 105.1, "sue_total_index": 105.33000199, "sue_chem_index": 95.36190376, "gross_margin_pct": 24.79, "ebitda_margin_pct": 11.39, "dso_days": 74.6, "revenue_mn_try": 83.41}, {"date": "2023-05-01", "usd_try": 19.71951429, "eur_try": 21.46408571, "policy_rate": 8.89857143, "commercial_loan_rate": 36.9325, "commercial_loan_rate_lag1": 33.04, "fx_basket_mom_pct": 1.695, "tufe_mom_pct": 0.043, "tufe_yoy_pct": 0.52, "yi_ufe_yoy_pct": 8.08, "yi_ufe_chem_yoy_pct": 18.38, "yi_ufe_chem_mom_pct": 1.416, "kko_rate": 76.3, "rkge_index": 105.1, "sue_total_index": 106.58718099, "sue_chem_index": 94.55443269, "gross_margin_pct": 25.67, "ebitda_margin_pct": 12.58, "dso_days": 76.8, "revenue_mn_try": 82.75}, {"date": "2023-06-01", "usd_try": 23.10604211, "eur_try": 24.98921579, "policy_rate": 9.31578947, "commercial_loan_rate": 41.464, "commercial_loan_rate_lag1": 36.93, "fx_basket_mom_pct": 16.858, "tufe_mom_pct": 3.92, "tufe_yoy_pct": 58.63, "yi_ufe_yoy_pct": 112.98, "yi_ufe_chem_yoy_pct": 111.74, "yi_ufe_chem_mom_pct": 6.451, "kko_rate": 76.6, "rkge_index": 105.7, "sue_total_index": 109.22610784, "sue_chem_index": 96.43326464, "gross_margin_pct": 23.97, "ebitda_margin_pct": 12.24, "dso_days": 88.0, "revenue_mn_try": 95.88}, {"date": "2023-07-01", "usd_try": 26.4703381, "eur_try": 29.2567, "policy_rate": 15.31095238, "commercial_loan_rate": 47.605, "commercial_loan_rate_lag1": 41.46, "fx_basket_mom_pct": 15.615, "tufe_mom_pct": 9.489, "tufe_yoy_pct": 196.79, "yi_ufe_yoy_pct": 158.36, "yi_ufe_chem_yoy_pct": 226.46, "yi_ufe_chem_mom_pct": 10.362, "kko_rate": 76.9, "rkge_index": 104.9, "sue_total_index": 108.73297537, "sue_chem_index": 90.74126647, "gross_margin_pct": 22.89, "ebitda_margin_pct": 11.88, "dso_days": 82.8, "revenue_mn_try": 110.76}, {"date": "2023-08-01", "usd_try": 26.99912727, "eur_try": 29.4817, "policy_rate": 18.09227273, "commercial_loan_rate": 47.3625, "commercial_loan_rate_lag1": 47.6, "fx_basket_mom_pct": 1.477, "tufe_mom_pct": 9.087, "tufe_yoy_pct": 183.97, "yi_ufe_yoy_pct": 98.64, "yi_ufe_chem_yoy_pct": 97.38, "yi_ufe_chem_mom_pct": 5.83, "kko_rate": 75.7, "rkge_index": 104.6, "sue_total_index": 108.17720543, "sue_chem_index": 94.73654803, "gross_margin_pct": 26.41, "ebitda_margin_pct": 14.37, "dso_days": 94.0, "revenue_mn_try": 111.51}, {"date": "2023-09-01", "usd_try": 26.98944762, "eur_try": 28.87240952, "policy_rate": 26.16904762, "commercial_loan_rate": 57.956, "commercial_loan_rate_lag1": 47.36, "fx_basket_mom_pct": -0.892, "tufe_mom_pct": 4.753, "tufe_yoy_pct": 74.58, "yi_ufe_yoy_pct": 49.33, "yi_ufe_chem_yoy_pct": 31.94, "yi_ufe_chem_mom_pct": 2.337, "kko_rate": 76.9, "rkge_index": 105.1, "sue_total_index": 107.61218515, "sue_chem_index": 95.56308619, "gross_margin_pct": 25.85, "ebitda_margin_pct": 13.23, "dso_days": 92.8, "revenue_mn_try": 107.8}, {"date": "2023-10-01", "usd_try": 27.84611364, "eur_try": 29.40964091, "policy_rate": 30.27409091, "commercial_loan_rate": 60.7225, "commercial_loan_rate_lag1": 57.96, "fx_basket_mom_pct": 2.627, "tufe_mom_pct": 3.434, "tufe_yoy_pct": 49.95, "yi_ufe_yoy_pct": 25.92, "yi_ufe_chem_yoy_pct": 36.55, "yi_ufe_chem_mom_pct": 2.63, "kko_rate": 76.8, "rkge_index": 105.3, "sue_total_index": 107.03929583, "sue_chem_index": 95.25108635, "gross_margin_pct": 24.09, "ebitda_margin_pct": 10.36, "dso_days": 98.3, "revenue_mn_try": 101.55}, {"date": "2023-11-01", "usd_try": 28.63708182, "eur_try": 30.90251818, "policy_rate": 35.76681818, "commercial_loan_rate": 60.02, "commercial_loan_rate_lag1": 60.72, "fx_basket_mom_pct": 3.764, "tufe_mom_pct": 3.281, "tufe_yoy_pct": 47.31, "yi_ufe_yoy_pct": 39.44, "yi_ufe_chem_yoy_pct": 26.38, "yi_ufe_chem_mom_pct": 1.97, "kko_rate": 77.5, "rkge_index": 103.9, "sue_total_index": 104.9939584, "sue_chem_index": 95.04515643, "gross_margin_pct": 25.8, "ebitda_margin_pct": 11.11, "dso_days": 100.8, "revenue_mn_try": 98.79}, {"date": "2023-12-01", "usd_try": 29.07485714, "eur_try": 31.71488571, "policy_rate": 40.51380952, "commercial_loan_rate": 61.694, "commercial_loan_rate_lag1": 60.02, "fx_basket_mom_pct": 1.989, "tufe_mom_pct": 2.927, "tufe_yoy_pct": 41.37, "yi_ufe_yoy_pct": 14.63, "yi_ufe_chem_yoy_pct": 15.44, "yi_ufe_chem_mom_pct": 1.204, "kko_rate": 77.3, "rkge_index": 103.4, "sue_total_index": 107.32695114, "sue_chem_index": 97.15420518, "gross_margin_pct": 23.65, "ebitda_margin_pct": 9.73, "dso_days": 102.6, "revenue_mn_try": 103.01}, {"date": "2024-01-01", "usd_try": 30.05375, "eur_try": 32.81328182, "policy_rate": 42.70318182, "commercial_loan_rate": 62.305, "commercial_loan_rate_lag1": 61.69, "fx_basket_mom_pct": 3.407, "tufe_mom_pct": 6.703, "tufe_yoy_pct": 64.86, "yi_ufe_yoy_pct": 44.2, "yi_ufe_chem_yoy_pct": 47.54, "yi_ufe_chem_mom_pct": 5.311, "kko_rate": 76.4, "rkge_index": 102.9, "sue_total_index": 107.98897742, "sue_chem_index": 98.13752789, "gross_margin_pct": 23.37, "ebitda_margin_pct": 7.16, "dso_days": 100.3, "revenue_mn_try": 99.55}, {"date": "2024-02-01", "usd_try": 30.75944762, "eur_try": 33.19679524, "policy_rate": 45.23952381, "commercial_loan_rate": 60.9525, "commercial_loan_rate_lag1": 62.3, "fx_basket_mom_pct": 1.851, "tufe_mom_pct": 4.529, "tufe_yoy_pct": 67.07, "yi_ufe_yoy_pct": 47.29, "yi_ufe_chem_yoy_pct": 50.14, "yi_ufe_chem_mom_pct": 3.099, "kko_rate": 77.0, "rkge_index": 102.0, "sue_total_index": 111.11024599, "sue_chem_index": 100.28574559, "gross_margin_pct": 21.68, "ebitda_margin_pct": 6.44, "dso_days": 99.2, "revenue_mn_try": 109.44}, {"date": "2024-03-01", "usd_try": 31.98674286, "eur_try": 34.77627143, "policy_rate": 47.28761905, "commercial_loan_rate": 73.608, "commercial_loan_rate_lag1": 60.95, "fx_basket_mom_pct": 4.311, "tufe_mom_pct": 3.163, "tufe_yoy_pct": 68.5, "yi_ufe_yoy_pct": 51.47, "yi_ufe_chem_yoy_pct": 54.64, "yi_ufe_chem_mom_pct": 3.368, "kko_rate": 77.2, "rkge_index": 103.5, "sue_total_index": 109.56781778, "sue_chem_index": 98.9550344, "gross_margin_pct": 22.01, "ebitda_margin_pct": 6.68, "dso_days": 101.1, "revenue_mn_try": 117.35}, {"date": "2024-04-01", "usd_try": 32.32946667, "eur_try": 34.69562222, "policy_rate": 51.35722222, "commercial_loan_rate": 82.2475, "commercial_loan_rate_lag1": 73.61, "fx_basket_mom_pct": 0.524, "tufe_mom_pct": 3.18, "tufe_yoy_pct": 69.8, "yi_ufe_yoy_pct": 55.66, "yi_ufe_chem_yoy_pct": 56.27, "yi_ufe_chem_mom_pct": 1.882, "kko_rate": 77.0, "rkge_index": 103.5, "sue_total_index": 104.24880569, "sue_chem_index": 95.65269335, "gross_margin_pct": 24.95, "ebitda_margin_pct": 9.76, "dso_days": 109.0, "revenue_mn_try": 116.71}, {"date": "2024-05-01", "usd_try": 32.24788182, "eur_try": 34.84510909, "policy_rate": 50.54454545, "commercial_loan_rate": 78.004, "commercial_loan_rate_lag1": 82.25, "fx_basket_mom_pct": 0.033, "tufe_mom_pct": 3.368, "tufe_yoy_pct": 75.45, "yi_ufe_yoy_pct": 57.68, "yi_ufe_chem_yoy_pct": 56.25, "yi_ufe_chem_mom_pct": 1.404, "kko_rate": 76.6, "rkge_index": 102.4, "sue_total_index": 106.42940594, "sue_chem_index": 96.75402662, "gross_margin_pct": 21.99, "ebitda_margin_pct": 6.62, "dso_days": 116.3, "revenue_mn_try": 124.07}, {"date": "2024-06-01", "usd_try": 32.52123529, "eur_try": 35.04477059, "policy_rate": 50.10647059, "commercial_loan_rate": 74.91, "commercial_loan_rate_lag1": 78.0, "fx_basket_mom_pct": 0.732, "tufe_mom_pct": 1.641, "tufe_yoy_pct": 71.6, "yi_ufe_yoy_pct": 50.09, "yi_ufe_chem_yoy_pct": 48.35, "yi_ufe_chem_mom_pct": 1.067, "kko_rate": 76.2, "rkge_index": 100.5, "sue_total_index": 104.05850833, "sue_chem_index": 94.25495159, "gross_margin_pct": 26.15, "ebitda_margin_pct": 11.64, "dso_days": 113.7, "revenue_mn_try": 140.4}, {"date": "2024-07-01", "usd_try": 32.89449545, "eur_try": 35.64064545, "policy_rate": 50.0, "commercial_loan_rate": 76.2225, "commercial_loan_rate_lag1": 74.91, "fx_basket_mom_pct": 1.379, "tufe_mom_pct": 3.226, "tufe_yoy_pct": 61.78, "yi_ufe_yoy_pct": 41.37, "yi_ufe_chem_yoy_pct": 36.21, "yi_ufe_chem_mom_pct": 1.333, "kko_rate": 75.9, "rkge_index": 98.7, "sue_total_index": 105.11407201, "sue_chem_index": 96.87227466, "gross_margin_pct": 22.03, "ebitda_margin_pct": 6.64, "dso_days": 112.5, "revenue_mn_try": 129.08}, {"date": "2024-08-01", "usd_try": 33.62124762, "eur_try": 36.97315238, "policy_rate": 50.33761905, "commercial_loan_rate": 73.532, "commercial_loan_rate_lag1": 76.22, "fx_basket_mom_pct": 2.851, "tufe_mom_pct": 2.474, "tufe_yoy_pct": 51.97, "yi_ufe_yoy_pct": 35.75, "yi_ufe_chem_yoy_pct": 31.75, "yi_ufe_chem_mom_pct": 2.361, "kko_rate": 75.7, "rkge_index": 98.0, "sue_total_index": 103.38497805, "sue_chem_index": 93.77776929, "gross_margin_pct": 21.29, "ebitda_margin_pct": 5.47, "dso_days": 117.8, "revenue_mn_try": 126.77}, {"date": "2024-09-01", "usd_try": 34.03046667, "eur_try": 37.78311429, "policy_rate": 50.71904762, "commercial_loan_rate": 71.9025, "commercial_loan_rate_lag1": 73.53, "fx_basket_mom_pct": 1.629, "tufe_mom_pct": 2.968, "tufe_yoy_pct": 49.38, "yi_ufe_yoy_pct": 33.09, "yi_ufe_chem_yoy_pct": 31.03, "yi_ufe_chem_mom_pct": 1.776, "kko_rate": 75.9, "rkge_index": 99.2, "sue_total_index": 104.8257442, "sue_chem_index": 94.88661217, "gross_margin_pct": 23.52, "ebitda_margin_pct": 7.16, "dso_days": 112.4, "revenue_mn_try": 129.32}, {"date": "2024-10-01", "usd_try": 34.23258182, "eur_try": 37.40082273, "policy_rate": 50.0, "commercial_loan_rate": 71.0575, "commercial_loan_rate_lag1": 71.9, "fx_basket_mom_pct": -0.089, "tufe_mom_pct": 2.88, "tufe_yoy_pct": 48.58, "yi_ufe_yoy_pct": 32.24, "yi_ufe_chem_yoy_pct": 28.87, "yi_ufe_chem_mom_pct": 0.94, "kko_rate": 75.2, "rkge_index": 102.2, "sue_total_index": 104.17346989, "sue_chem_index": 95.38414583, "gross_margin_pct": 21.41, "ebitda_margin_pct": 5.38, "dso_days": 107.7, "revenue_mn_try": 128.63}, {"date": "2024-11-01", "usd_try": 34.42661905, "eur_try": 36.63851429, "policy_rate": 50.0, "commercial_loan_rate": 70.3, "commercial_loan_rate_lag1": 71.06, "fx_basket_mom_pct": -0.531, "tufe_mom_pct": 2.244, "tufe_yoy_pct": 47.09, "yi_ufe_yoy_pct": 29.47, "yi_ufe_chem_yoy_pct": 27.54, "yi_ufe_chem_mom_pct": 0.916, "kko_rate": 75.6, "rkge_index": 103.4, "sue_total_index": 106.93252182, "sue_chem_index": 97.04693233, "gross_margin_pct": 19.05, "ebitda_margin_pct": 1.19, "dso_days": 110.8, "revenue_mn_try": 120.86}, {"date": "2024-12-01", "usd_try": 34.96670455, "eur_try": 36.64290909, "policy_rate": 49.83, "commercial_loan_rate": 69.4825, "commercial_loan_rate_lag1": 70.3, "fx_basket_mom_pct": 0.923, "tufe_mom_pct": 1.028, "tufe_yoy_pct": 44.38, "yi_ufe_yoy_pct": 28.52, "yi_ufe_chem_yoy_pct": 26.53, "yi_ufe_chem_mom_pct": 0.406, "kko_rate": 75.6, "rkge_index": 102.7, "sue_total_index": 112.48968989, "sue_chem_index": 99.27031004, "gross_margin_pct": 20.6, "ebitda_margin_pct": 2.87, "dso_days": 108.7, "revenue_mn_try": 122.93}, {"date": "2025-01-01", "usd_try": 35.51983182, "eur_try": 36.78291818, "policy_rate": 46.90909091, "commercial_loan_rate": 68.342, "commercial_loan_rate_lag1": 69.48, "fx_basket_mom_pct": 1.088, "tufe_mom_pct": 5.033, "tufe_yoy_pct": 42.12, "yi_ufe_yoy_pct": 27.2, "yi_ufe_chem_yoy_pct": 23.79, "yi_ufe_chem_mom_pct": 3.03, "kko_rate": 74.8, "rkge_index": 102.6, "sue_total_index": 109.87367213, "sue_chem_index": 100.29375045, "gross_margin_pct": 23.95, "ebitda_margin_pct": 6.44, "dso_days": 101.5, "revenue_mn_try": 126.55}, {"date": "2025-02-01", "usd_try": 36.15905, "eur_try": 37.64879, "policy_rate": 45.0, "commercial_loan_rate": 64.155, "commercial_loan_rate_lag1": 68.34, "fx_basket_mom_pct": 2.026, "tufe_mom_pct": 2.273, "tufe_yoy_pct": 39.05, "yi_ufe_yoy_pct": 25.21, "yi_ufe_chem_yoy_pct": 22.14, "yi_ufe_chem_mom_pct": 1.722, "kko_rate": 74.9, "rkge_index": 102.8, "sue_total_index": 107.67445743, "sue_chem_index": 97.9343238, "gross_margin_pct": 21.37, "ebitda_margin_pct": 3.55, "dso_days": 103.8, "revenue_mn_try": 137.31}, {"date": "2025-03-01", "usd_try": 37.0373, "eur_try": 39.94242, "policy_rate": 43.693, "commercial_loan_rate": 65.76, "commercial_loan_rate_lag1": 64.16, "fx_basket_mom_pct": 3.93, "tufe_mom_pct": 2.46, "tufe_yoy_pct": 38.1, "yi_ufe_yoy_pct": 23.5, "yi_ufe_chem_yoy_pct": 20.65, "yi_ufe_chem_mom_pct": 2.11, "kko_rate": 75.2, "rkge_index": 103.2, "sue_total_index": 111.59892233, "sue_chem_index": 98.37267139, "gross_margin_pct": 23.46, "ebitda_margin_pct": 7.51, "dso_days": 97.6, "revenue_mn_try": 151.23}, {"date": "2025-04-01", "usd_try": 38.09029, "eur_try": 42.72185, "policy_rate": 46.96, "commercial_loan_rate": 70.2975, "commercial_loan_rate_lag1": 65.76, "fx_basket_mom_pct": 4.564, "tufe_mom_pct": 2.997, "tufe_yoy_pct": 37.86, "yi_ufe_yoy_pct": 22.5, "yi_ufe_chem_yoy_pct": 22.18, "yi_ufe_chem_mom_pct": 3.178, "kko_rate": 74.6, "rkge_index": 100.8, "sue_total_index": 106.71438878, "sue_chem_index": 97.00052277, "gross_margin_pct": 20.42, "ebitda_margin_pct": 4.98, "dso_days": 104.8, "revenue_mn_try": 164.54}, {"date": "2025-05-01", "usd_try": 38.75504, "eur_try": 43.735155, "policy_rate": 48.39, "commercial_loan_rate": 73.352, "commercial_loan_rate_lag1": 70.3, "fx_basket_mom_pct": 2.013, "tufe_mom_pct": 1.528, "tufe_yoy_pct": 35.41, "yi_ufe_yoy_pct": 23.13, "yi_ufe_chem_yoy_pct": 21.97, "yi_ufe_chem_mom_pct": 1.231, "kko_rate": 75.1, "rkge_index": 98.6, "sue_total_index": 110.90132731, "sue_chem_index": 99.12871301, "gross_margin_pct": 22.98, "ebitda_margin_pct": 8.43, "dso_days": 109.1, "revenue_mn_try": 174.08}, {"date": "2025-06-01", "usd_try": 39.4101, "eur_try": 45.34390526, "policy_rate": 46.87210526, "commercial_loan_rate": 70.7525, "commercial_loan_rate_lag1": 73.35, "fx_basket_mom_pct": 2.544, "tufe_mom_pct": 1.373, "tufe_yoy_pct": 35.05, "yi_ufe_yoy_pct": 24.45, "yi_ufe_chem_yoy_pct": 23.05, "yi_ufe_chem_mom_pct": 1.954, "kko_rate": 74.4, "rkge_index": 98.4, "sue_total_index": 111.4560201, "sue_chem_index": 97.9175743, "gross_margin_pct": 21.99, "ebitda_margin_pct": 6.12, "dso_days": 110.1, "revenue_mn_try": 173.41}, {"date": "2025-07-01", "usd_try": 40.17835455, "eur_try": 46.99797727, "policy_rate": 45.31818182, "commercial_loan_rate": 68.185, "commercial_loan_rate_lag1": 70.75, "fx_basket_mom_pct": 2.687, "tufe_mom_pct": 2.059, "tufe_yoy_pct": 33.52, "yi_ufe_yoy_pct": 24.19, "yi_ufe_chem_yoy_pct": 24.67, "yi_ufe_chem_mom_pct": 2.673, "kko_rate": 74.1, "rkge_index": 98.9, "sue_total_index": 109.94770933, "sue_chem_index": 96.75525785, "gross_margin_pct": 22.2, "ebitda_margin_pct": 6.89, "dso_days": 104.5, "revenue_mn_try": 167.67}, {"date": "2025-08-01", "usd_try": 40.80169524, "eur_try": 47.41672857, "policy_rate": 43.0, "commercial_loan_rate": 65.298, "commercial_loan_rate_lag1": 68.18, "fx_basket_mom_pct": 1.262, "tufe_mom_pct": 2.035, "tufe_yoy_pct": 32.95, "yi_ufe_yoy_pct": 25.16, "yi_ufe_chem_yoy_pct": 23.68, "yi_ufe_chem_mom_pct": 1.545, "kko_rate": 73.6, "rkge_index": 100.6, "sue_total_index": 110.4161207, "sue_chem_index": 99.65151379, "gross_margin_pct": 21.71, "ebitda_margin_pct": 5.98, "dso_days": 107.7, "revenue_mn_try": 167.35}, {"date": "2025-09-01", "usd_try": 41.29347273, "eur_try": 48.43992273, "policy_rate": 41.55227273, "commercial_loan_rate": 62.1625, "commercial_loan_rate_lag1": 65.3, "fx_basket_mom_pct": 1.621, "tufe_mom_pct": 3.234, "tufe_yoy_pct": 33.29, "yi_ufe_yoy_pct": 26.59, "yi_ufe_chem_yoy_pct": 23.37, "yi_ufe_chem_mom_pct": 1.524, "kko_rate": 73.8, "rkge_index": 100.8, "sue_total_index": 107.99328473, "sue_chem_index": 99.40217487, "gross_margin_pct": 24.67, "ebitda_margin_pct": 7.89, "dso_days": 102.1, "revenue_mn_try": 172.9}, {"date": "2025-10-01", "usd_try": 41.80541818, "eur_try": 48.68824545, "policy_rate": 40.27272727, "commercial_loan_rate": 61.858, "commercial_loan_rate_lag1": 62.16, "fx_basket_mom_pct": 0.92, "tufe_mom_pct": 2.55, "tufe_yoy_pct": 32.87, "yi_ufe_yoy_pct": 27.0, "yi_ufe_chem_yoy_pct": 23.39, "yi_ufe_chem_mom_pct": 0.953, "kko_rate": 74.0, "rkge_index": 102.0, "sue_total_index": 107.13341333, "sue_chem_index": 98.50337691, "gross_margin_pct": 22.89, "ebitda_margin_pct": 6.65, "dso_days": 102.4, "revenue_mn_try": 170.64}, {"date": "2025-11-01", "usd_try": 42.25516, "eur_try": 48.83196, "policy_rate": 39.5, "commercial_loan_rate": 62.31, "commercial_loan_rate_lag1": 61.86, "fx_basket_mom_pct": 0.735, "tufe_mom_pct": 0.865, "tufe_yoy_pct": 31.07, "yi_ufe_yoy_pct": 27.23, "yi_ufe_chem_yoy_pct": 23.04, "yi_ufe_chem_mom_pct": 0.633, "kko_rate": 74.1, "rkge_index": 103.2, "sue_total_index": 109.81399917, "sue_chem_index": 102.51403791, "gross_margin_pct": 23.69, "ebitda_margin_pct": 6.36, "dso_days": 97.3, "revenue_mn_try": 161.86}, {"date": "2025-12-01", "usd_try": 42.66281304, "eur_try": 49.93746957, "policy_rate": 38.58695652, "commercial_loan_rate": 56.415, "commercial_loan_rate_lag1": 62.31, "fx_basket_mom_pct": 1.53, "tufe_mom_pct": 0.887, "tufe_yoy_pct": 30.89, "yi_ufe_yoy_pct": 27.67, "yi_ufe_chem_yoy_pct": 25.0, "yi_ufe_chem_mom_pct": 1.999, "kko_rate": 74.2, "rkge_index": 103.7, "sue_total_index": 111.12187198, "sue_chem_index": 101.25852303, "gross_margin_pct": 23.11, "ebitda_margin_pct": 6.23, "dso_days": 97.1, "revenue_mn_try": 174.94}, {"date": "2026-01-01", "usd_try": 43.19014286, "eur_try": 50.65428095, "policy_rate": 37.72952381, "commercial_loan_rate": 59.752, "commercial_loan_rate_lag1": 56.42, "fx_basket_mom_pct": 1.323, "tufe_mom_pct": 4.837, "tufe_yoy_pct": 30.65, "yi_ufe_yoy_pct": 27.17, "yi_ufe_chem_yoy_pct": 25.66, "yi_ufe_chem_mom_pct": 3.575, "kko_rate": 74.4, "rkge_index": 103.0, "sue_total_index": 107.88397492, "sue_chem_index": 98.72049367, "gross_margin_pct": 21.64, "ebitda_margin_pct": 4.65, "dso_days": 92.2, "revenue_mn_try": 177.36}, {"date": "2026-02-01", "usd_try": 43.664225, "eur_try": 51.675895, "policy_rate": 37.0, "commercial_loan_rate": 59.0875, "commercial_loan_rate_lag1": 59.75, "fx_basket_mom_pct": 1.501, "tufe_mom_pct": 0.0, "tufe_yoy_pct": 27.74, "yi_ufe_yoy_pct": 27.56, "yi_ufe_chem_yoy_pct": 25.38, "yi_ufe_chem_mom_pct": 1.496, "kko_rate": 74.0, "rkge_index": 104.1, "sue_total_index": 110.74869117, "sue_chem_index": 99.69732038, "gross_margin_pct": 24.8, "ebitda_margin_pct": 7.66, "dso_days": 100.0, "revenue_mn_try": 182.18}, {"date": "2026-03-01", "usd_try": 44.15313333, "eur_try": 51.11364286, "policy_rate": 39.8247619, "commercial_loan_rate": 58.63, "commercial_loan_rate_lag1": 59.09, "fx_basket_mom_pct": 0.146, "tufe_mom_pct": 0.0, "tufe_yoy_pct": 24.68, "yi_ufe_yoy_pct": 28.08, "yi_ufe_chem_yoy_pct": 29.9, "yi_ufe_chem_mom_pct": 5.791, "kko_rate": 74.0, "rkge_index": 100.0, "sue_total_index": 109.70751102, "sue_chem_index": 101.63499408, "gross_margin_pct": 24.08, "ebitda_margin_pct": 8.3, "dso_days": 97.6, "revenue_mn_try": 195.83}, {"date": "2026-04-01", "usd_try": 44.73019048, "eur_try": 52.23933333, "policy_rate": 40.0, "commercial_loan_rate": 62.315, "commercial_loan_rate_lag1": 58.63, "fx_basket_mom_pct": 1.697, "tufe_mom_pct": 0.0, "tufe_yoy_pct": 21.05, "yi_ufe_yoy_pct": 28.59, "yi_ufe_chem_yoy_pct": 35.5, "yi_ufe_chem_mom_pct": 7.628, "kko_rate": 74.0, "rkge_index": 98.6, "sue_total_index": 113.80494096, "sue_chem_index": 104.76973572, "gross_margin_pct": 19.08, "ebitda_margin_pct": 3.75, "dso_days": 103.0, "revenue_mn_try": 201.83}, {"date": "2026-05-01", "usd_try": 45.3966875, "eur_try": 53.0679625, "policy_rate": 40.0, "commercial_loan_rate": 62.066, "commercial_loan_rate_lag1": 62.32, "fx_basket_mom_pct": 1.532, "tufe_mom_pct": 0.0, "tufe_yoy_pct": 19.23, "yi_ufe_yoy_pct": 28.93, "yi_ufe_chem_yoy_pct": 39.54, "yi_ufe_chem_mom_pct": 4.246, "kko_rate": 74.1, "rkge_index": 101.0, "sue_total_index": 110.32143509, "sue_chem_index": 103.67367451, "gross_margin_pct": 19.37, "ebitda_margin_pct": 3.52, "dso_days": 100.7, "revenue_mn_try": 196.87}, {"date": "2026-06-01", "usd_try": 46.21843636, "eur_try": 53.28852273, "policy_rate": 40.0, "commercial_loan_rate": 63.68, "commercial_loan_rate_lag1": 62.07, "fx_basket_mom_pct": 1.199, "tufe_mom_pct": 0.0, "tufe_yoy_pct": 17.61, "yi_ufe_yoy_pct": 28.09, "yi_ufe_chem_yoy_pct": 38.0, "yi_ufe_chem_mom_pct": 0.833, "kko_rate": 74.3, "rkge_index": 102.0, "sue_total_index": 110.45280888, "sue_chem_index": 102.89158146, "gross_margin_pct": 22.33, "ebitda_margin_pct": 8.66, "dso_days": 105.5, "revenue_mn_try": 232.66}, {"date": "2026-07-01", "usd_try": 47.03402727, "eur_try": 53.69934545, "policy_rate": 40.0, "commercial_loan_rate": 64.542, "commercial_loan_rate_lag1": 63.68, "fx_basket_mom_pct": 1.333, "tufe_mom_pct": 0.0, "tufe_yoy_pct": 15.24, "yi_ufe_yoy_pct": 27.83, "yi_ufe_chem_yoy_pct": 33.27, "yi_ufe_chem_mom_pct": -0.85, "kko_rate": 73.8, "rkge_index": 101.2, "sue_total_index": 109.40892093, "sue_chem_index": 100.99210155, "gross_margin_pct": 25.08, "ebitda_margin_pct": 10.93, "dso_days": 104.4, "revenue_mn_try": 225.2}, {"date": "2026-08-01", "usd_try": 47.82484286, "eur_try": 55.41545238, "policy_rate": 39.14285714, "commercial_loan_rate": 63.9375, "commercial_loan_rate_lag1": 64.54, "fx_basket_mom_pct": 2.336, "tufe_mom_pct": 0.0, "tufe_yoy_pct": 12.94, "yi_ufe_yoy_pct": 27.95, "yi_ufe_chem_yoy_pct": 33.27, "yi_ufe_chem_mom_pct": 1.546, "kko_rate": 73.5, "rkge_index": 102.4, "sue_total_index": 108.38023791, "sue_chem_index": 101.46198432, "gross_margin_pct": 24.92, "ebitda_margin_pct": 10.8, "dso_days": 105.4, "revenue_mn_try": 217.32}, {"date": "2026-09-01", "usd_try": 48.60608182, "eur_try": 56.01158636, "policy_rate": 37.00409091, "commercial_loan_rate": 63.2125, "commercial_loan_rate_lag1": 63.94, "fx_basket_mom_pct": 1.39, "tufe_mom_pct": 0.0, "tufe_yoy_pct": 9.4, "yi_ufe_yoy_pct": 27.38, "yi_ufe_chem_yoy_pct": 34.83, "yi_ufe_chem_mom_pct": 2.718, "kko_rate": 74.1, "rkge_index": 102.5, "sue_total_index": 110.75630283, "sue_chem_index": 102.29511881, "gross_margin_pct": 18.94, "ebitda_margin_pct": 4.01, "dso_days": 107.1, "revenue_mn_try": 195.36}, {"date": "2026-10-01", "usd_try": 49.40002381, "eur_try": 55.41291905, "policy_rate": 36.76380952, "commercial_loan_rate": 60.926, "commercial_loan_rate_lag1": 63.21, "fx_basket_mom_pct": 0.459, "tufe_mom_pct": 0.0, "tufe_yoy_pct": 6.68, "yi_ufe_yoy_pct": 27.41, "yi_ufe_chem_yoy_pct": 36.43, "yi_ufe_chem_mom_pct": 2.149, "kko_rate": 74.3, "rkge_index": 101.1, "sue_total_index": 110.2189093, "sue_chem_index": 103.50554503, "gross_margin_pct": 24.33, "ebitda_margin_pct": 8.26, "dso_days": 103.2, "revenue_mn_try": 185.23}, {"date": "2026-11-01", "usd_try": 50.31430476, "eur_try": 55.74612381, "policy_rate": 36.23428571, "commercial_loan_rate": 59.4725, "commercial_loan_rate_lag1": 60.93, "fx_basket_mom_pct": 1.316, "tufe_mom_pct": 0.0, "tufe_yoy_pct": 5.77, "yi_ufe_yoy_pct": 28.0, "yi_ufe_chem_yoy_pct": 38.45, "yi_ufe_chem_mom_pct": 2.125, "kko_rate": 74.1, "rkge_index": 101.3, "sue_total_index": 110.2189093, "sue_chem_index": 103.50554503, "gross_margin_pct": 24.96, "ebitda_margin_pct": 9.32, "dso_days": 102.1, "revenue_mn_try": 190.41}, {"date": "2026-12-01", "usd_try": 51.06878667, "eur_try": 55.2245, "policy_rate": 38.985, "commercial_loan_rate": 60.82, "commercial_loan_rate_lag1": 59.47, "fx_basket_mom_pct": 0.465, "tufe_mom_pct": 0.0, "tufe_yoy_pct": 4.84, "yi_ufe_yoy_pct": 27.05, "yi_ufe_chem_yoy_pct": 35.74, "yi_ufe_chem_mom_pct": 0.0, "kko_rate": 74.1, "rkge_index": 101.3, "sue_total_index": 110.2189093, "sue_chem_index": 103.50554503, "gross_margin_pct": 24.84, "ebitda_margin_pct": 9.19, "dso_days": 103.9, "revenue_mn_try": 194.75}]};
+const DATA = {"summary": {"data_mode": "evds3_live", "company_data_source": "erp_file:sample_b2b_kimya_erp.xlsx", "note": "TCMB EVDS 3 canlı serileri çekildi: usd_try, eur_try, policy_rate, commercial_loan_rate, tufe_index, yi_ufe_index, yi_ufe_chem_index, kko_rate, rkge_index, sue_total_index, sue_chem_index", "rows": 48, "columns": 45, "date_range": {"start": "2023-01-01", "end": "2026-12-01"}, "kpi_averages_48m": {"avg_monthly_revenue_mn_try": 144.15, "avg_gross_margin_pct": 23.36, "avg_ebitda_margin_pct": 8.16, "avg_dso_days": 100.3, "avg_ccc_days": 100.5}, "live_series": ["usd_try", "eur_try", "policy_rate", "commercial_loan_rate", "tufe_index", "yi_ufe_index", "yi_ufe_chem_index", "kko_rate", "rkge_index", "sue_total_index", "sue_chem_index"], "latest_month_snapshot": {"date": "2026-12-01", "usd_try": 51.06878667, "eur_try": 55.2245, "policy_rate_pct": 38.985, "yi_ufe_yoy_pct": 27.05, "yi_ufe_chem_yoy_pct": 35.74, "kko_rate": 74.1, "rkge_index": 101.3, "sue_total_index": 110.2189093, "sue_chem_index": 103.50554503, "revenue_mn_try": 194.75, "gross_margin_pct": 24.84, "ebitda_margin_pct": 9.19, "dso_days": 103.9}, "output_csv": "/home/runner/work/turkiye-ekonomisi-mvp-/turkiye-ekonomisi-mvp-/data/processed/b2b_kimya_master_48m.csv"}, "base_params": {"base_rev": 190.1312, "base_cogs": 143.1396, "base_opex": 30.0059, "base_da": 4.0, "base_gm_pct": 24.71, "base_dso": 103.1, "base_dio": 48.4, "base_dpo": 46.9, "base_loan_rate": 60.41, "base_vol": 1471.3, "dso_rate_coef": 0.7591, "dso_tufe_coef": 0.0, "dso_fx_coef": 0.0, "vol_rate_coef": 0.0}, "stress": {"engine_used": "statsmodels_ols_hac", "dataset_rows": 48, "date_range": {"start": "2023-01-01", "end": "2026-12-01"}, "econometric_models": {"gross_margin_model": {"target": "gross_margin_pct", "features": ["fx_basket_mom_pct", "fx_basket_mom_lag1", "yi_ufe_chem_mom_pct", "commercial_loan_rate"], "n_obs": 48, "engine": "statsmodels_ols_hac", "hac_maxlags": 3, "durbin_watson": 1.876, "significance_alpha": 0.1, "r_squared": 0.4256, "adj_r_squared": 0.3721, "coefficients": {"const": 30.5775, "fx_basket_mom_pct": -0.0348, "fx_basket_mom_lag1": 0.166, "yi_ufe_chem_mom_pct": -0.4225, "commercial_loan_rate": -0.1064}, "significant_coefficients": {"const": 30.5775, "fx_basket_mom_pct": 0.0, "fx_basket_mom_lag1": 0.166, "yi_ufe_chem_mom_pct": -0.4225, "commercial_loan_rate": -0.1064}, "filtered_out_features": ["fx_basket_mom_pct"], "std_errors": {"const": 1.2531, "fx_basket_mom_pct": 0.0622, "fx_basket_mom_lag1": 0.0523, "yi_ufe_chem_mom_pct": 0.1512, "commercial_loan_rate": 0.0216}, "t_stats": {"const": 24.401, "fx_basket_mom_pct": -0.561, "fx_basket_mom_lag1": 3.172, "yi_ufe_chem_mom_pct": -2.795, "commercial_loan_rate": -4.933}, "p_values": {"const": 0.0, "fx_basket_mom_pct": 0.578, "fx_basket_mom_lag1": 0.0028, "yi_ufe_chem_mom_pct": 0.0077, "commercial_loan_rate": 0.0}}, "dso_model": {"target": "dso_days", "features": ["commercial_loan_rate_lag1", "tufe_mom_pct", "fx_basket_mom_pct"], "n_obs": 48, "engine": "statsmodels_ols_hac", "hac_maxlags": 3, "durbin_watson": 1.693, "significance_alpha": 0.1, "r_squared": 0.9293, "adj_r_squared": 0.9245, "coefficients": {"const": 54.9575, "commercial_loan_rate_lag1": 0.7591, "tufe_mom_pct": -0.2934, "fx_basket_mom_pct": 0.1263}, "significant_coefficients": {"const": 54.9575, "commercial_loan_rate_lag1": 0.7591, "tufe_mom_pct": 0.0, "fx_basket_mom_pct": 0.0}, "filtered_out_features": ["tufe_mom_pct", "fx_basket_mom_pct"], "std_errors": {"const": 1.8818, "commercial_loan_rate_lag1": 0.0291, "tufe_mom_pct": 0.251, "fx_basket_mom_pct": 0.1535}, "t_stats": {"const": 29.205, "commercial_loan_rate_lag1": 26.067, "tufe_mom_pct": -1.169, "fx_basket_mom_pct": 0.823}, "p_values": {"const": 0.0, "commercial_loan_rate_lag1": 0.0, "tufe_mom_pct": 0.2487, "fx_basket_mom_pct": 0.4151}}, "dso_first_diff_check": {"target": "dso_diff", "features": ["loan_rate_lag1_diff", "fx_mom_diff"], "n_obs": 47, "engine": "statsmodels_ols_hac", "hac_maxlags": 3, "durbin_watson": 2.977, "significance_alpha": 0.1, "r_squared": 0.3548, "adj_r_squared": 0.3255, "coefficients": {"const": 0.1509, "loan_rate_lag1_diff": 0.7684, "fx_mom_diff": 0.0968}, "significant_coefficients": {"const": 0.1509, "loan_rate_lag1_diff": 0.7684, "fx_mom_diff": 0.0}, "filtered_out_features": ["fx_mom_diff"], "std_errors": {"const": 0.2979, "loan_rate_lag1_diff": 0.1063, "fx_mom_diff": 0.2218}, "t_stats": {"const": 0.507, "loan_rate_lag1_diff": 7.227, "fx_mom_diff": 0.436}, "p_values": {"const": 0.6149, "loan_rate_lag1_diff": 0.0, "fx_mom_diff": 0.6647}}, "sales_volume_model": {"target": "sales_volume_ton", "features": ["commercial_loan_rate_lag1", "sue_chem_index", "kko_rate", "rkge_index"], "n_obs": 48, "engine": "statsmodels_ols_hac", "hac_maxlags": 3, "durbin_watson": 0.651, "significance_alpha": 0.1, "r_squared": 0.1524, "adj_r_squared": 0.0736, "coefficients": {"const": 5631.8554, "commercial_loan_rate_lag1": -2.4258, "sue_chem_index": -3.455, "kko_rate": -35.9703, "rkge_index": -8.712}, "significant_coefficients": {"const": 5631.8554, "commercial_loan_rate_lag1": 0.0, "sue_chem_index": 0.0, "kko_rate": -35.9703, "rkge_index": 0.0}, "filtered_out_features": ["commercial_loan_rate_lag1", "sue_chem_index", "rkge_index"], "std_errors": {"const": 1980.0655, "commercial_loan_rate_lag1": 2.6666, "sue_chem_index": 8.1148, "kko_rate": 20.0084, "rkge_index": 13.668}, "t_stats": {"const": 2.844, "commercial_loan_rate_lag1": -0.91, "sue_chem_index": -0.426, "kko_rate": -1.798, "rkge_index": -0.637}, "p_values": {"const": 0.0068, "commercial_loan_rate_lag1": 0.3681, "sue_chem_index": 0.6724, "kko_rate": 0.0792, "rkge_index": 0.5272}}}, "stress_test_scenarios": [{"scenario_id": "baseline", "scenario_name": "Baz Senaryo (Son 3 Ay Ort.)", "description": "Mevcut makro koşulların devam ettiği referans durum.", "monthly_revenue_mn_try": 190.13, "monthly_cogs_mn_try": 143.14, "gross_margin_pct": 24.72, "econ_predicted_gm_pct": 24.71, "monthly_ebitda_mn_try": 16.99, "monthly_da_mn_try": 3.8, "monthly_ebit_mn_try": 13.18, "ebitda_margin_pct": 8.93, "ebitda_delta_vs_base_mn_try": 0.0, "dso_days": 103.1, "ccc_days": 104.6, "nwc_mn_try": 660.36, "nwc_delta_vs_base_mn_try": 0.0, "monthly_financing_cost_mn_try": 18.28, "monthly_ebt_mn_try": -5.1, "monthly_ocf_mn_try": -1.3, "ocf_delta_vs_base_mn_try": 0.0, "fx_balance_onetime_mn_try": -0.0, "quarterly_ebt_after_fx_mn_try": -15.3}, {"scenario_id": "scenario_a_fx_shock", "scenario_name": "Senaryo A: Kur Şoku (+%20)", "description": "USD/TRY ve EUR/TRY sepet kurunda ani %20 yükseliş ve ithal hammadde maliyet sıçraması.", "monthly_revenue_mn_try": 212.61, "monthly_cogs_mn_try": 165.96, "gross_margin_pct": 21.94, "econ_predicted_gm_pct": 22.39, "monthly_ebitda_mn_try": 15.29, "monthly_da_mn_try": 3.8, "monthly_ebit_mn_try": 11.49, "ebitda_margin_pct": 7.19, "ebitda_delta_vs_base_mn_try": -1.69, "dso_days": 103.1, "ccc_days": 107.0, "nwc_mn_try": 752.02, "nwc_delta_vs_base_mn_try": 91.66, "monthly_financing_cost_mn_try": 20.82, "monthly_ebt_mn_try": -9.33, "monthly_ocf_mn_try": -36.08, "ocf_delta_vs_base_mn_try": -34.78, "fx_balance_onetime_mn_try": -51.07, "quarterly_ebt_after_fx_mn_try": -79.06}, {"scenario_id": "scenario_b_rate_tightening", "scenario_name": "Senaryo B: Faiz & Likidite Sıkılaşması (+10 puan)", "description": "Ticari kredi faizlerinde +1000 bps artış, DSO uzaması ve finansman maliyeti baskısı.", "monthly_revenue_mn_try": 190.13, "monthly_cogs_mn_try": 143.14, "gross_margin_pct": 24.72, "econ_predicted_gm_pct": 23.65, "monthly_ebitda_mn_try": 16.99, "monthly_da_mn_try": 3.8, "monthly_ebit_mn_try": 13.18, "ebitda_margin_pct": 8.93, "ebitda_delta_vs_base_mn_try": 0.0, "dso_days": 110.7, "ccc_days": 113.2, "nwc_mn_try": 713.24, "nwc_delta_vs_base_mn_try": 52.88, "monthly_financing_cost_mn_try": 23.02, "monthly_ebt_mn_try": -9.83, "monthly_ocf_mn_try": -23.66, "ocf_delta_vs_base_mn_try": -22.36, "fx_balance_onetime_mn_try": -0.0, "quarterly_ebt_after_fx_mn_try": -29.5}, {"scenario_id": "scenario_c_combined_stress", "scenario_name": "Senaryo C: Kombine Stres (Kur +%20 & Faiz +10 puan)", "description": "Yüksek kur sıçraması, enflasyonist maliyet artışı ve sıkı finansal koşulların bileşik etkisi.", "monthly_revenue_mn_try": 212.9, "monthly_cogs_mn_try": 166.36, "gross_margin_pct": 21.86, "econ_predicted_gm_pct": 20.9, "monthly_ebitda_mn_try": 14.88, "monthly_da_mn_try": 3.8, "monthly_ebit_mn_try": 11.08, "ebitda_margin_pct": 6.99, "ebitda_delta_vs_base_mn_try": -2.11, "dso_days": 110.7, "ccc_days": 115.6, "nwc_mn_try": 812.47, "nwc_delta_vs_base_mn_try": 152.11, "monthly_financing_cost_mn_try": 26.22, "monthly_ebt_mn_try": -15.14, "monthly_ocf_mn_try": -62.04, "ocf_delta_vs_base_mn_try": -60.74, "fx_balance_onetime_mn_try": -51.07, "quarterly_ebt_after_fx_mn_try": -96.49}], "outputs": {"comparison_csv": "/home/runner/work/turkiye-ekonomisi-mvp-/turkiye-ekonomisi-mvp-/data/processed/stress_test_comparison.csv", "results_json": "/home/runner/work/turkiye-ekonomisi-mvp-/turkiye-ekonomisi-mvp-/data/processed/econometric_stress_results.json"}}, "agent": {"orchestrator": "builtin_state_machine", "cfo_commentary_mode": "deterministic_cfo_fallback", "executive_summary": "Baz senaryoda aylık 16.99 M TL FAVÖK üretilmesine karşın 18.28 M TL tutarındaki işletme sermayesi finansman maliyeti nakit akışını hafif negatifte (-1.30 M TL/ay) tutmaktadır. Kombine stres senaryosunda (Kur +%20 & Faiz +10 puan) aylık işletme nakit açığı -62.04 M TL seviyesine derinleşmektedir. Önerilen 4 aksiyon kaldıracı birlikte devreye alındığında aylık toplam +70.06 M TL nakit iyileşmesi sağlanarak kombine stres altındaki aylık nakit akışı +8.02 M TL seviyesine taşınabilmektedir.", "cfo_commentary": "Mevcut finansal yapı (erp_file:sample_b2b_kimya_erp.xlsx) incelendiğinde şirketin operasyonel kârlılığı baz senaryoda aylık 16.99 M TL FAVÖK üretebilmekte, ancak 18.28 M TL seviyesindeki işletme sermayesi finansman yükü nedeniyle serbest nakit yaratımı sınırlı kalmaktadır. Özellikle %2.8 puanlık brüt marj daralmasına yol açan ani kur şokları ile DSO'yu +7.6 gün uzatan faiz sıkılaşması birleştiğinde, bilançodaki asıl kırılganlık kârlılıktan ziyade işletme sermayesi nakit açığı (-62.04 M TL/ay) kanalından gelmektedir. Bu nedenle Yönetim Kurulu gündemindeki ilk iki öncelik, yeni kredi limiti aramak yerine çerçeve satış sözleşmelerinde 7–14 günlük döviz eskalasyonuna geçmek ve 100 gün üstü alacakları DBS ile 15 gün kısaltarak işletme sermayesini iç kaynakla fonlamak olmalıdır.", "diagnostics": [{"scenario_id": "baseline", "scenario_name": "Baz Senaryo (Son 3 Ay Ort.)", "severity": "YÜKSEK", "dominant_channel": "Yapısal İşletme Sermayesi Finansman Yükü", "gm_drop_pp": 0.0, "dso_jump_days": 0.0, "ocf_mn_try": -1.3, "ebitda_mn_try": 16.99, "financing_cost_mn_try": 18.28, "breaches": ["Finansman maliyeti FAVÖK'ü aşıyor (+1.29 M TL/ay açık)", "Tahsilat vadesi (DSO) 100 gün kritik sınırında/üzerinde (103.1 gün)", "Negatif işletme nakit akışı (-1.30 M TL/ay)"]}, {"scenario_id": "scenario_a_fx_shock", "scenario_name": "Senaryo A: Kur Şoku (+%20)", "severity": "KRİTİK", "dominant_channel": "İthal Hammadde Kur Şoku & Sözleşme Fiyat Katılığı", "gm_drop_pp": 2.78, "dso_jump_days": 0.0, "ocf_mn_try": -36.08, "ebitda_mn_try": 15.29, "financing_cost_mn_try": 20.82, "breaches": ["Finansman maliyeti FAVÖK'ü aşıyor (+5.53 M TL/ay açık)", "Brüt kâr marjı %22 eşiğinin altında (%21.9)", "Tahsilat vadesi (DSO) 100 gün kritik sınırında/üzerinde (103.1 gün)", "Şiddetli nakit çıkışı (-36.08 M TL/ay)"]}, {"scenario_id": "scenario_b_rate_tightening", "scenario_name": "Senaryo B: Faiz & Likidite Sıkılaşması (+10 puan)", "severity": "YÜKSEK", "dominant_channel": "Tahsilat Vadesi (DSO) Uzaması & Ticari Kredi Maliyeti", "gm_drop_pp": 0.0, "dso_jump_days": 7.6, "ocf_mn_try": -23.66, "ebitda_mn_try": 16.99, "financing_cost_mn_try": 23.02, "breaches": ["Finansman maliyeti FAVÖK'ü aşıyor (+6.03 M TL/ay açık)", "Tahsilat vadesi (DSO) 100 gün kritik sınırında/üzerinde (110.7 gün)", "Şiddetli nakit çıkışı (-23.66 M TL/ay)"]}, {"scenario_id": "scenario_c_combined_stress", "scenario_name": "Senaryo C: Kombine Stres (Kur +%20 & Faiz +10 puan)", "severity": "KRİTİK", "dominant_channel": "Bileşik Marj Daralması + DSO/Finansman Sıkışması", "gm_drop_pp": 2.86, "dso_jump_days": 7.6, "ocf_mn_try": -62.04, "ebitda_mn_try": 14.88, "financing_cost_mn_try": 26.22, "breaches": ["Finansman maliyeti FAVÖK'ü aşıyor (+11.34 M TL/ay açık)", "Brüt kâr marjı %22 eşiğinin altında (%21.9)", "Tahsilat vadesi (DSO) 100 gün kritik sınırında/üzerinde (110.7 gün)", "Şiddetli nakit çıkışı (-62.04 M TL/ay)"]}], "mitigation_levers": {"baseline": [{"lever": "Sözleşme Kur Geçişkenliği Revizyonu (Haftalık/Döviz Endeksli Fiyatlama)", "owner": "Satış Direktörü & CFO", "target_metric": "Brüt Marj +2,0 puan", "monthly_ebitda_impact_mn_try": 3.8, "nwc_release_mn_try": 0.0, "monthly_cash_impact_mn_try": 3.8}, {"lever": "DSO Optimizasyonu (-15 Gün: DBS, Erken Ödeme İskontosu, Kredi Limiti)", "owner": "CFO & Finans Müdürü", "target_metric": "DSO 103.1 -> 88.1 gün", "monthly_ebitda_impact_mn_try": 0.0, "nwc_release_mn_try": 95.06, "monthly_cash_impact_mn_try": 33.76}, {"lever": "Tedarik Zinciri & Stok Optimizasyonu (+7 Gün DPO / -5 Gün DIO)", "owner": "Tedarik Zinciri & Satın Alma", "target_metric": "CCC -12 gün", "monthly_ebitda_impact_mn_try": 0.0, "nwc_release_mn_try": 57.26, "monthly_cash_impact_mn_try": 20.34}, {"lever": "İthal Hammadde FX Hedge Programı (%50 Forward / Opsiyon)", "owner": "Hazine & CFO", "target_metric": "Kur şoku COGS oynaklığında %50 koruma", "monthly_ebitda_impact_mn_try": 0.77, "nwc_release_mn_try": 0.0, "monthly_cash_impact_mn_try": 0.77}], "scenario_a_fx_shock": [{"lever": "Sözleşme Kur Geçişkenliği Revizyonu (Haftalık/Döviz Endeksli Fiyatlama)", "owner": "Satış Direktörü & CFO", "target_metric": "Brüt Marj +2,0 puan", "monthly_ebitda_impact_mn_try": 4.25, "nwc_release_mn_try": 0.0, "monthly_cash_impact_mn_try": 4.25}, {"lever": "DSO Optimizasyonu (-15 Gün: DBS, Erken Ödeme İskontosu, Kredi Limiti)", "owner": "CFO & Finans Müdürü", "target_metric": "DSO 103.1 -> 88.1 gün", "monthly_ebitda_impact_mn_try": 0.0, "nwc_release_mn_try": 106.31, "monthly_cash_impact_mn_try": 37.75}, {"lever": "Tedarik Zinciri & Stok Optimizasyonu (+7 Gün DPO / -5 Gün DIO)", "owner": "Tedarik Zinciri & Satın Alma", "target_metric": "CCC -12 gün", "monthly_ebitda_impact_mn_try": 0.0, "nwc_release_mn_try": 66.38, "monthly_cash_impact_mn_try": 23.57}, {"lever": "İthal Hammadde FX Hedge Programı (%50 Forward / Opsiyon)", "owner": "Hazine & CFO", "target_metric": "Kur şoku COGS oynaklığında %50 koruma", "monthly_ebitda_impact_mn_try": 3.58, "nwc_release_mn_try": 0.0, "monthly_cash_impact_mn_try": 3.58}], "scenario_b_rate_tightening": [{"lever": "Sözleşme Kur Geçişkenliği Revizyonu (Haftalık/Döviz Endeksli Fiyatlama)", "owner": "Satış Direktörü & CFO", "target_metric": "Brüt Marj +2,0 puan", "monthly_ebitda_impact_mn_try": 3.8, "nwc_release_mn_try": 0.0, "monthly_cash_impact_mn_try": 3.8}, {"lever": "DSO Optimizasyonu (-15 Gün: DBS, Erken Ödeme İskontosu, Kredi Limiti)", "owner": "CFO & Finans Müdürü", "target_metric": "DSO 110.7 -> 95.7 gün", "monthly_ebitda_impact_mn_try": 0.0, "nwc_release_mn_try": 95.06, "monthly_cash_impact_mn_try": 34.19}, {"lever": "Tedarik Zinciri & Stok Optimizasyonu (+7 Gün DPO / -5 Gün DIO)", "owner": "Tedarik Zinciri & Satın Alma", "target_metric": "CCC -12 gün", "monthly_ebitda_impact_mn_try": 0.0, "nwc_release_mn_try": 57.26, "monthly_cash_impact_mn_try": 20.6}, {"lever": "İthal Hammadde FX Hedge Programı (%50 Forward / Opsiyon)", "owner": "Hazine & CFO", "target_metric": "Kur şoku COGS oynaklığında %50 koruma", "monthly_ebitda_impact_mn_try": 0.77, "nwc_release_mn_try": 0.0, "monthly_cash_impact_mn_try": 0.77}], "scenario_c_combined_stress": [{"lever": "Sözleşme Kur Geçişkenliği Revizyonu (Haftalık/Döviz Endeksli Fiyatlama)", "owner": "Satış Direktörü & CFO", "target_metric": "Brüt Marj +2,0 puan", "monthly_ebitda_impact_mn_try": 4.26, "nwc_release_mn_try": 0.0, "monthly_cash_impact_mn_try": 4.26}, {"lever": "DSO Optimizasyonu (-15 Gün: DBS, Erken Ödeme İskontosu, Kredi Limiti)", "owner": "CFO & Finans Müdürü", "target_metric": "DSO 110.7 -> 95.7 gün", "monthly_ebitda_impact_mn_try": 0.0, "nwc_release_mn_try": 106.45, "monthly_cash_impact_mn_try": 38.28}, {"lever": "Tedarik Zinciri & Stok Optimizasyonu (+7 Gün DPO / -5 Gün DIO)", "owner": "Tedarik Zinciri & Satın Alma", "target_metric": "CCC -12 gün", "monthly_ebitda_impact_mn_try": 0.0, "nwc_release_mn_try": 66.54, "monthly_cash_impact_mn_try": 23.93}, {"lever": "İthal Hammadde FX Hedge Programı (%50 Forward / Opsiyon)", "owner": "Hazine & CFO", "target_metric": "Kur şoku COGS oynaklığında %50 koruma", "monthly_ebitda_impact_mn_try": 3.59, "nwc_release_mn_try": 0.0, "monthly_cash_impact_mn_try": 3.59}]}, "action_plan_30_60_90": [{"horizon": "0-30 Gün (Acil Koruma)", "priority": "P1", "owner": "Satış Direktörü & CFO", "action": "B2B kimya çerçeve sözleşmelerinde fiyat revizyon periyodunu 30 günden 7-14 güne çek; USD/EUR sepet (%60/%40) eskalasyon maddesi ekle.", "expected_impact": "Kombine streste aylık +4.26 M TL FAVÖK ve nakit koruması."}, {"horizon": "0-30 Gün (Acil Koruma)", "priority": "P1", "owner": "CFO & Finans", "action": "DSO'su 100 günü aşan müşteri segmentini DBS (Doğrudan Borçlandırma Sistemi) ve %2-3 peşin ödeme iskontosu programına geçir.", "expected_impact": "15 günlük DSO düşüşüyle 106.5 M TL işletme sermayesi serbest bırakma (aylık +38.28 M TL nakit iyileşmesi)."}, {"horizon": "31-60 Gün (Yapısal Dengeleme)", "priority": "P2", "owner": "Hazine & CFO", "action": "İthal hammadde (COGS'un %72'si) için 90 günlük dönen %50 FX forward/opsiyon hedge mekanizması kur; TL kısa vadeli kredi payını azalt.", "expected_impact": "Kur şoku senaryosunda aylık +3.59 M TL marj tamponu."}, {"horizon": "61-90 Gün (Operasyonel Verimlilik)", "priority": "P2", "owner": "Tedarik Zinciri & Satın Alma", "action": "Ana Avrupa/Asya kimya tedarikçileriyle tedarikçi finansmanı (DPO +7 gün) ve ABC bazlı stok sınıflandırması (DIO -5 gün) uygula.", "expected_impact": "CCC'de 12 gün iyileşme ve 66.5 M TL ilave nakit serbestisi."}]}, "timeseries": [{"date": "2023-01-01", "usd_try": 18.79137273, "eur_try": 20.2321, "policy_rate": 9.00681818, "commercial_loan_rate": 29.9775, "commercial_loan_rate_lag1": 29.98, "fx_basket_mom_pct": 0.0, "tufe_mom_pct": 2.5, "tufe_yoy_pct": 34.49, "yi_ufe_mom_pct": 2.2, "yi_ufe_yoy_pct": 29.84, "yi_ufe_chem_mom_pct": 2.2, "yi_ufe_chem_yoy_pct": 29.84, "sue_chem_index": 99.21186722, "kko_rate": 75.8, "rkge_index": 103.4, "sue_total_index": 106.34091073, "gross_margin_pct": 28.12, "ebitda_margin_pct": 14.34, "dso_days": 74.1, "revenue_mn_try": 70.45}, {"date": "2023-02-01", "usd_try": 18.85721, "eur_try": 20.23033, "policy_rate": 8.9705, "commercial_loan_rate": 30.115, "commercial_loan_rate_lag1": 29.98, "fx_basket_mom_pct": 0.2, "tufe_mom_pct": 3.145, "tufe_yoy_pct": 45.0, "yi_ufe_mom_pct": 1.561, "yi_ufe_yoy_pct": 20.43, "yi_ufe_chem_mom_pct": 1.315, "yi_ufe_chem_yoy_pct": 16.97, "sue_chem_index": 89.66301104, "kko_rate": 75.7, "rkge_index": 102.4, "sue_total_index": 99.1886574, "gross_margin_pct": 27.56, "ebitda_margin_pct": 12.97, "dso_days": 80.5, "revenue_mn_try": 70.78}, {"date": "2023-03-01", "usd_try": 19.00347826, "eur_try": 20.3254087, "policy_rate": 8.51347826, "commercial_loan_rate": 29.334, "commercial_loan_rate_lag1": 30.12, "fx_basket_mom_pct": 0.648, "tufe_mom_pct": 2.289, "tufe_yoy_pct": 31.2, "yi_ufe_mom_pct": 0.44, "yi_ufe_yoy_pct": 5.41, "yi_ufe_chem_mom_pct": 0.362, "yi_ufe_chem_yoy_pct": 4.43, "sue_chem_index": 95.50161681, "kko_rate": 74.2, "rkge_index": 104.1, "sue_total_index": 104.93178387, "gross_margin_pct": 27.51, "ebitda_margin_pct": 14.21, "dso_days": 78.0, "revenue_mn_try": 80.03}, {"date": "2023-04-01", "usd_try": 19.33703158, "eur_try": 21.18698947, "policy_rate": 8.57473684, "commercial_loan_rate": 33.04, "commercial_loan_rate_lag1": 29.33, "fx_basket_mom_pct": 2.789, "tufe_mom_pct": 2.386, "tufe_yoy_pct": 32.7, "yi_ufe_mom_pct": 0.815, "yi_ufe_yoy_pct": 10.23, "yi_ufe_chem_mom_pct": 0.818, "yi_ufe_chem_yoy_pct": 10.27, "sue_chem_index": 95.36190376, "kko_rate": 75.6, "rkge_index": 105.1, "sue_total_index": 105.33000199, "gross_margin_pct": 24.79, "ebitda_margin_pct": 11.39, "dso_days": 74.6, "revenue_mn_try": 83.41}, {"date": "2023-05-01", "usd_try": 19.71951429, "eur_try": 21.46408571, "policy_rate": 8.89857143, "commercial_loan_rate": 36.9325, "commercial_loan_rate_lag1": 33.04, "fx_basket_mom_pct": 1.695, "tufe_mom_pct": 0.043, "tufe_yoy_pct": 0.52, "yi_ufe_mom_pct": 0.65, "yi_ufe_yoy_pct": 8.08, "yi_ufe_chem_mom_pct": 1.416, "yi_ufe_chem_yoy_pct": 18.38, "sue_chem_index": 94.55443269, "kko_rate": 76.3, "rkge_index": 105.1, "sue_total_index": 106.58718099, "gross_margin_pct": 25.67, "ebitda_margin_pct": 12.58, "dso_days": 76.8, "revenue_mn_try": 82.75}, {"date": "2023-06-01", "usd_try": 23.10604211, "eur_try": 24.98921579, "policy_rate": 9.31578947, "commercial_loan_rate": 41.464, "commercial_loan_rate_lag1": 36.93, "fx_basket_mom_pct": 16.858, "tufe_mom_pct": 3.92, "tufe_yoy_pct": 58.63, "yi_ufe_mom_pct": 6.503, "yi_ufe_yoy_pct": 112.98, "yi_ufe_chem_mom_pct": 6.451, "yi_ufe_chem_yoy_pct": 111.74, "sue_chem_index": 96.43326464, "kko_rate": 76.6, "rkge_index": 105.7, "sue_total_index": 109.22610784, "gross_margin_pct": 23.97, "ebitda_margin_pct": 12.24, "dso_days": 88.0, "revenue_mn_try": 95.88}, {"date": "2023-07-01", "usd_try": 26.4703381, "eur_try": 29.2567, "policy_rate": 15.31095238, "commercial_loan_rate": 47.605, "commercial_loan_rate_lag1": 41.46, "fx_basket_mom_pct": 15.615, "tufe_mom_pct": 9.489, "tufe_yoy_pct": 196.79, "yi_ufe_mom_pct": 8.231, "yi_ufe_yoy_pct": 158.36, "yi_ufe_chem_mom_pct": 10.362, "yi_ufe_chem_yoy_pct": 226.46, "sue_chem_index": 90.74126647, "kko_rate": 76.9, "rkge_index": 104.9, "sue_total_index": 108.73297537, "gross_margin_pct": 22.89, "ebitda_margin_pct": 11.88, "dso_days": 82.8, "revenue_mn_try": 110.76}, {"date": "2023-08-01", "usd_try": 26.99912727, "eur_try": 29.4817, "policy_rate": 18.09227273, "commercial_loan_rate": 47.3625, "commercial_loan_rate_lag1": 47.6, "fx_basket_mom_pct": 1.477, "tufe_mom_pct": 9.087, "tufe_yoy_pct": 183.97, "yi_ufe_mom_pct": 5.886, "yi_ufe_yoy_pct": 98.64, "yi_ufe_chem_mom_pct": 5.83, "yi_ufe_chem_yoy_pct": 97.38, "sue_chem_index": 94.73654803, "kko_rate": 75.7, "rkge_index": 104.6, "sue_total_index": 108.17720543, "gross_margin_pct": 26.41, "ebitda_margin_pct": 14.37, "dso_days": 94.0, "revenue_mn_try": 111.51}, {"date": "2023-09-01", "usd_try": 26.98944762, "eur_try": 28.87240952, "policy_rate": 26.16904762, "commercial_loan_rate": 57.956, "commercial_loan_rate_lag1": 47.36, "fx_basket_mom_pct": -0.892, "tufe_mom_pct": 4.753, "tufe_yoy_pct": 74.58, "yi_ufe_mom_pct": 3.398, "yi_ufe_yoy_pct": 49.33, "yi_ufe_chem_mom_pct": 2.337, "yi_ufe_chem_yoy_pct": 31.94, "sue_chem_index": 95.56308619, "kko_rate": 76.9, "rkge_index": 105.1, "sue_total_index": 107.61218515, "gross_margin_pct": 25.85, "ebitda_margin_pct": 13.23, "dso_days": 92.8, "revenue_mn_try": 107.8}, {"date": "2023-10-01", "usd_try": 27.84611364, "eur_try": 29.40964091, "policy_rate": 30.27409091, "commercial_loan_rate": 60.7225, "commercial_loan_rate_lag1": 57.96, "fx_basket_mom_pct": 2.627, "tufe_mom_pct": 3.434, "tufe_yoy_pct": 49.95, "yi_ufe_mom_pct": 1.939, "yi_ufe_yoy_pct": 25.92, "yi_ufe_chem_mom_pct": 2.63, "yi_ufe_chem_yoy_pct": 36.55, "sue_chem_index": 95.25108635, "kko_rate": 76.8, "rkge_index": 105.3, "sue_total_index": 107.03929583, "gross_margin_pct": 24.09, "ebitda_margin_pct": 10.36, "dso_days": 98.3, "revenue_mn_try": 101.55}, {"date": "2023-11-01", "usd_try": 28.63708182, "eur_try": 30.90251818, "policy_rate": 35.76681818, "commercial_loan_rate": 60.02, "commercial_loan_rate_lag1": 60.72, "fx_basket_mom_pct": 3.764, "tufe_mom_pct": 3.281, "tufe_yoy_pct": 47.31, "yi_ufe_mom_pct": 2.809, "yi_ufe_yoy_pct": 39.44, "yi_ufe_chem_mom_pct": 1.97, "yi_ufe_chem_yoy_pct": 26.38, "sue_chem_index": 95.04515643, "kko_rate": 77.5, "rkge_index": 103.9, "sue_total_index": 104.9939584, "gross_margin_pct": 25.8, "ebitda_margin_pct": 11.11, "dso_days": 100.8, "revenue_mn_try": 98.79}, {"date": "2023-12-01", "usd_try": 29.07485714, "eur_try": 31.71488571, "policy_rate": 40.51380952, "commercial_loan_rate": 61.694, "commercial_loan_rate_lag1": 60.02, "fx_basket_mom_pct": 1.989, "tufe_mom_pct": 2.927, "tufe_yoy_pct": 41.37, "yi_ufe_mom_pct": 1.144, "yi_ufe_yoy_pct": 14.63, "yi_ufe_chem_mom_pct": 1.204, "yi_ufe_chem_yoy_pct": 15.44, "sue_chem_index": 97.15420518, "kko_rate": 77.3, "rkge_index": 103.4, "sue_total_index": 107.32695114, "gross_margin_pct": 23.65, "ebitda_margin_pct": 9.73, "dso_days": 102.6, "revenue_mn_try": 103.01}, {"date": "2024-01-01", "usd_try": 30.05375, "eur_try": 32.81328182, "policy_rate": 42.70318182, "commercial_loan_rate": 62.305, "commercial_loan_rate_lag1": 61.69, "fx_basket_mom_pct": 3.407, "tufe_mom_pct": 6.703, "tufe_yoy_pct": 64.86, "yi_ufe_mom_pct": 4.136, "yi_ufe_yoy_pct": 44.2, "yi_ufe_chem_mom_pct": 5.311, "yi_ufe_chem_yoy_pct": 47.54, "sue_chem_index": 98.13752789, "kko_rate": 76.4, "rkge_index": 102.9, "sue_total_index": 107.98897742, "gross_margin_pct": 23.37, "ebitda_margin_pct": 7.16, "dso_days": 100.3, "revenue_mn_try": 99.55}, {"date": "2024-02-01", "usd_try": 30.75944762, "eur_try": 33.19679524, "policy_rate": 45.23952381, "commercial_loan_rate": 60.9525, "commercial_loan_rate_lag1": 62.3, "fx_basket_mom_pct": 1.851, "tufe_mom_pct": 4.529, "tufe_yoy_pct": 67.07, "yi_ufe_mom_pct": 3.737, "yi_ufe_yoy_pct": 47.29, "yi_ufe_chem_mom_pct": 3.099, "yi_ufe_chem_yoy_pct": 50.14, "sue_chem_index": 100.28574559, "kko_rate": 77.0, "rkge_index": 102.0, "sue_total_index": 111.11024599, "gross_margin_pct": 21.68, "ebitda_margin_pct": 6.44, "dso_days": 99.2, "revenue_mn_try": 109.44}, {"date": "2024-03-01", "usd_try": 31.98674286, "eur_try": 34.77627143, "policy_rate": 47.28761905, "commercial_loan_rate": 73.608, "commercial_loan_rate_lag1": 60.95, "fx_basket_mom_pct": 4.311, "tufe_mom_pct": 3.163, "tufe_yoy_pct": 68.5, "yi_ufe_mom_pct": 3.295, "yi_ufe_yoy_pct": 51.47, "yi_ufe_chem_mom_pct": 3.368, "yi_ufe_chem_yoy_pct": 54.64, "sue_chem_index": 98.9550344, "kko_rate": 77.2, "rkge_index": 103.5, "sue_total_index": 109.56781778, "gross_margin_pct": 22.01, "ebitda_margin_pct": 6.68, "dso_days": 101.1, "revenue_mn_try": 117.35}, {"date": "2024-04-01", "usd_try": 32.32946667, "eur_try": 34.69562222, "policy_rate": 51.35722222, "commercial_loan_rate": 82.2475, "commercial_loan_rate_lag1": 73.61, "fx_basket_mom_pct": 0.524, "tufe_mom_pct": 3.18, "tufe_yoy_pct": 69.8, "yi_ufe_mom_pct": 3.603, "yi_ufe_yoy_pct": 55.66, "yi_ufe_chem_mom_pct": 1.882, "yi_ufe_chem_yoy_pct": 56.27, "sue_chem_index": 95.65269335, "kko_rate": 77.0, "rkge_index": 103.5, "sue_total_index": 104.24880569, "gross_margin_pct": 24.95, "ebitda_margin_pct": 9.76, "dso_days": 109.0, "revenue_mn_try": 116.71}, {"date": "2024-05-01", "usd_try": 32.24788182, "eur_try": 34.84510909, "policy_rate": 50.54454545, "commercial_loan_rate": 78.004, "commercial_loan_rate_lag1": 82.25, "fx_basket_mom_pct": 0.033, "tufe_mom_pct": 3.368, "tufe_yoy_pct": 75.45, "yi_ufe_mom_pct": 1.958, "yi_ufe_yoy_pct": 57.68, "yi_ufe_chem_mom_pct": 1.404, "yi_ufe_chem_yoy_pct": 56.25, "sue_chem_index": 96.75402662, "kko_rate": 76.6, "rkge_index": 102.4, "sue_total_index": 106.42940594, "gross_margin_pct": 21.99, "ebitda_margin_pct": 6.62, "dso_days": 116.3, "revenue_mn_try": 124.07}, {"date": "2024-06-01", "usd_try": 32.52123529, "eur_try": 35.04477059, "policy_rate": 50.10647059, "commercial_loan_rate": 74.91, "commercial_loan_rate_lag1": 78.0, "fx_basket_mom_pct": 0.732, "tufe_mom_pct": 1.641, "tufe_yoy_pct": 71.6, "yi_ufe_mom_pct": 1.376, "yi_ufe_yoy_pct": 50.09, "yi_ufe_chem_mom_pct": 1.067, "yi_ufe_chem_yoy_pct": 48.35, "sue_chem_index": 94.25495159, "kko_rate": 76.2, "rkge_index": 100.5, "sue_total_index": 104.05850833, "gross_margin_pct": 26.15, "ebitda_margin_pct": 11.64, "dso_days": 113.7, "revenue_mn_try": 140.4}, {"date": "2024-07-01", "usd_try": 32.89449545, "eur_try": 35.64064545, "policy_rate": 50.0, "commercial_loan_rate": 76.2225, "commercial_loan_rate_lag1": 74.91, "fx_basket_mom_pct": 1.379, "tufe_mom_pct": 3.226, "tufe_yoy_pct": 61.78, "yi_ufe_mom_pct": 1.942, "yi_ufe_yoy_pct": 41.37, "yi_ufe_chem_mom_pct": 1.333, "yi_ufe_chem_yoy_pct": 36.21, "sue_chem_index": 96.87227466, "kko_rate": 75.9, "rkge_index": 98.7, "sue_total_index": 105.11407201, "gross_margin_pct": 22.03, "ebitda_margin_pct": 6.64, "dso_days": 112.5, "revenue_mn_try": 129.08}, {"date": "2024-08-01", "usd_try": 33.62124762, "eur_try": 36.97315238, "policy_rate": 50.33761905, "commercial_loan_rate": 73.532, "commercial_loan_rate_lag1": 76.22, "fx_basket_mom_pct": 2.851, "tufe_mom_pct": 2.474, "tufe_yoy_pct": 51.97, "yi_ufe_mom_pct": 1.679, "yi_ufe_yoy_pct": 35.75, "yi_ufe_chem_mom_pct": 2.361, "yi_ufe_chem_yoy_pct": 31.75, "sue_chem_index": 93.77776929, "kko_rate": 75.7, "rkge_index": 98.0, "sue_total_index": 103.38497805, "gross_margin_pct": 21.29, "ebitda_margin_pct": 5.47, "dso_days": 117.8, "revenue_mn_try": 126.77}, {"date": "2024-09-01", "usd_try": 34.03046667, "eur_try": 37.78311429, "policy_rate": 50.71904762, "commercial_loan_rate": 71.9025, "commercial_loan_rate_lag1": 73.53, "fx_basket_mom_pct": 1.629, "tufe_mom_pct": 2.968, "tufe_yoy_pct": 49.38, "yi_ufe_mom_pct": 1.366, "yi_ufe_yoy_pct": 33.09, "yi_ufe_chem_mom_pct": 1.776, "yi_ufe_chem_yoy_pct": 31.03, "sue_chem_index": 94.88661217, "kko_rate": 75.9, "rkge_index": 99.2, "sue_total_index": 104.8257442, "gross_margin_pct": 23.52, "ebitda_margin_pct": 7.16, "dso_days": 112.4, "revenue_mn_try": 129.32}, {"date": "2024-10-01", "usd_try": 34.23258182, "eur_try": 37.40082273, "policy_rate": 50.0, "commercial_loan_rate": 71.0575, "commercial_loan_rate_lag1": 71.9, "fx_basket_mom_pct": -0.089, "tufe_mom_pct": 2.88, "tufe_yoy_pct": 48.58, "yi_ufe_mom_pct": 1.291, "yi_ufe_yoy_pct": 32.24, "yi_ufe_chem_mom_pct": 0.94, "yi_ufe_chem_yoy_pct": 28.87, "sue_chem_index": 95.38414583, "kko_rate": 75.2, "rkge_index": 102.2, "sue_total_index": 104.17346989, "gross_margin_pct": 21.41, "ebitda_margin_pct": 5.38, "dso_days": 107.7, "revenue_mn_try": 128.63}, {"date": "2024-11-01", "usd_try": 34.42661905, "eur_try": 36.63851429, "policy_rate": 50.0, "commercial_loan_rate": 70.3, "commercial_loan_rate_lag1": 71.06, "fx_basket_mom_pct": -0.531, "tufe_mom_pct": 2.244, "tufe_yoy_pct": 47.09, "yi_ufe_mom_pct": 0.656, "yi_ufe_yoy_pct": 29.47, "yi_ufe_chem_mom_pct": 0.916, "yi_ufe_chem_yoy_pct": 27.54, "sue_chem_index": 97.04693233, "kko_rate": 75.6, "rkge_index": 103.4, "sue_total_index": 106.93252182, "gross_margin_pct": 19.05, "ebitda_margin_pct": 1.19, "dso_days": 110.8, "revenue_mn_try": 120.86}, {"date": "2024-12-01", "usd_try": 34.96670455, "eur_try": 36.64290909, "policy_rate": 49.83, "commercial_loan_rate": 69.4825, "commercial_loan_rate_lag1": 70.3, "fx_basket_mom_pct": 0.923, "tufe_mom_pct": 1.028, "tufe_yoy_pct": 44.38, "yi_ufe_mom_pct": 0.404, "yi_ufe_yoy_pct": 28.52, "yi_ufe_chem_mom_pct": 0.406, "yi_ufe_chem_yoy_pct": 26.53, "sue_chem_index": 99.27031004, "kko_rate": 75.6, "rkge_index": 102.7, "sue_total_index": 112.48968989, "gross_margin_pct": 20.6, "ebitda_margin_pct": 2.87, "dso_days": 108.7, "revenue_mn_try": 122.93}, {"date": "2025-01-01", "usd_try": 35.51983182, "eur_try": 36.78291818, "policy_rate": 46.90909091, "commercial_loan_rate": 68.342, "commercial_loan_rate_lag1": 69.48, "fx_basket_mom_pct": 1.088, "tufe_mom_pct": 5.033, "tufe_yoy_pct": 42.12, "yi_ufe_mom_pct": 3.064, "yi_ufe_yoy_pct": 27.2, "yi_ufe_chem_mom_pct": 3.03, "yi_ufe_chem_yoy_pct": 23.79, "sue_chem_index": 100.29375045, "kko_rate": 74.8, "rkge_index": 102.6, "sue_total_index": 109.87367213, "gross_margin_pct": 23.95, "ebitda_margin_pct": 6.44, "dso_days": 101.5, "revenue_mn_try": 126.55}, {"date": "2025-02-01", "usd_try": 36.15905, "eur_try": 37.64879, "policy_rate": 45.0, "commercial_loan_rate": 64.155, "commercial_loan_rate_lag1": 68.34, "fx_basket_mom_pct": 2.026, "tufe_mom_pct": 2.273, "tufe_yoy_pct": 39.05, "yi_ufe_mom_pct": 2.115, "yi_ufe_yoy_pct": 25.21, "yi_ufe_chem_mom_pct": 1.722, "yi_ufe_chem_yoy_pct": 22.14, "sue_chem_index": 97.9343238, "kko_rate": 74.9, "rkge_index": 102.8, "sue_total_index": 107.67445743, "gross_margin_pct": 21.37, "ebitda_margin_pct": 3.55, "dso_days": 103.8, "revenue_mn_try": 137.31}, {"date": "2025-03-01", "usd_try": 37.0373, "eur_try": 39.94242, "policy_rate": 43.693, "commercial_loan_rate": 65.76, "commercial_loan_rate_lag1": 64.16, "fx_basket_mom_pct": 3.93, "tufe_mom_pct": 2.46, "tufe_yoy_pct": 38.1, "yi_ufe_mom_pct": 1.884, "yi_ufe_yoy_pct": 23.5, "yi_ufe_chem_mom_pct": 2.11, "yi_ufe_chem_yoy_pct": 20.65, "sue_chem_index": 98.37267139, "kko_rate": 75.2, "rkge_index": 103.2, "sue_total_index": 111.59892233, "gross_margin_pct": 23.46, "ebitda_margin_pct": 7.51, "dso_days": 97.6, "revenue_mn_try": 151.23}, {"date": "2025-04-01", "usd_try": 38.09029, "eur_try": 42.72185, "policy_rate": 46.96, "commercial_loan_rate": 70.2975, "commercial_loan_rate_lag1": 65.76, "fx_basket_mom_pct": 4.564, "tufe_mom_pct": 2.997, "tufe_yoy_pct": 37.86, "yi_ufe_mom_pct": 2.76, "yi_ufe_yoy_pct": 22.5, "yi_ufe_chem_mom_pct": 3.178, "yi_ufe_chem_yoy_pct": 22.18, "sue_chem_index": 97.00052277, "kko_rate": 74.6, "rkge_index": 100.8, "sue_total_index": 106.71438878, "gross_margin_pct": 20.42, "ebitda_margin_pct": 4.98, "dso_days": 104.8, "revenue_mn_try": 164.54}, {"date": "2025-05-01", "usd_try": 38.75504, "eur_try": 43.735155, "policy_rate": 48.39, "commercial_loan_rate": 73.352, "commercial_loan_rate_lag1": 70.3, "fx_basket_mom_pct": 2.013, "tufe_mom_pct": 1.528, "tufe_yoy_pct": 35.41, "yi_ufe_mom_pct": 2.483, "yi_ufe_yoy_pct": 23.13, "yi_ufe_chem_mom_pct": 1.231, "yi_ufe_chem_yoy_pct": 21.97, "sue_chem_index": 99.12871301, "kko_rate": 75.1, "rkge_index": 98.6, "sue_total_index": 110.90132731, "gross_margin_pct": 22.98, "ebitda_margin_pct": 8.43, "dso_days": 109.1, "revenue_mn_try": 174.08}, {"date": "2025-06-01", "usd_try": 39.4101, "eur_try": 45.34390526, "policy_rate": 46.87210526, "commercial_loan_rate": 70.7525, "commercial_loan_rate_lag1": 73.35, "fx_basket_mom_pct": 2.544, "tufe_mom_pct": 1.373, "tufe_yoy_pct": 35.05, "yi_ufe_mom_pct": 2.464, "yi_ufe_yoy_pct": 24.45, "yi_ufe_chem_mom_pct": 1.954, "yi_ufe_chem_yoy_pct": 23.05, "sue_chem_index": 97.9175743, "kko_rate": 74.4, "rkge_index": 98.4, "sue_total_index": 111.4560201, "gross_margin_pct": 21.99, "ebitda_margin_pct": 6.12, "dso_days": 110.1, "revenue_mn_try": 173.41}, {"date": "2025-07-01", "usd_try": 40.17835455, "eur_try": 46.99797727, "policy_rate": 45.31818182, "commercial_loan_rate": 68.185, "commercial_loan_rate_lag1": 70.75, "fx_basket_mom_pct": 2.687, "tufe_mom_pct": 2.059, "tufe_yoy_pct": 33.52, "yi_ufe_mom_pct": 1.725, "yi_ufe_yoy_pct": 24.19, "yi_ufe_chem_mom_pct": 2.673, "yi_ufe_chem_yoy_pct": 24.67, "sue_chem_index": 96.75525785, "kko_rate": 74.1, "rkge_index": 98.9, "sue_total_index": 109.94770933, "gross_margin_pct": 22.2, "ebitda_margin_pct": 6.89, "dso_days": 104.5, "revenue_mn_try": 167.67}, {"date": "2025-08-01", "usd_try": 40.80169524, "eur_try": 47.41672857, "policy_rate": 43.0, "commercial_loan_rate": 65.298, "commercial_loan_rate_lag1": 68.18, "fx_basket_mom_pct": 1.262, "tufe_mom_pct": 2.035, "tufe_yoy_pct": 32.95, "yi_ufe_mom_pct": 2.475, "yi_ufe_yoy_pct": 25.16, "yi_ufe_chem_mom_pct": 1.545, "yi_ufe_chem_yoy_pct": 23.68, "sue_chem_index": 99.65151379, "kko_rate": 73.6, "rkge_index": 100.6, "sue_total_index": 110.4161207, "gross_margin_pct": 21.71, "ebitda_margin_pct": 5.98, "dso_days": 107.7, "revenue_mn_try": 167.35}, {"date": "2025-09-01", "usd_try": 41.29347273, "eur_try": 48.43992273, "policy_rate": 41.55227273, "commercial_loan_rate": 62.1625, "commercial_loan_rate_lag1": 65.3, "fx_basket_mom_pct": 1.621, "tufe_mom_pct": 3.234, "tufe_yoy_pct": 33.29, "yi_ufe_mom_pct": 2.523, "yi_ufe_yoy_pct": 26.59, "yi_ufe_chem_mom_pct": 1.524, "yi_ufe_chem_yoy_pct": 23.37, "sue_chem_index": 99.40217487, "kko_rate": 73.8, "rkge_index": 100.8, "sue_total_index": 107.99328473, "gross_margin_pct": 24.67, "ebitda_margin_pct": 7.89, "dso_days": 102.1, "revenue_mn_try": 172.9}, {"date": "2025-10-01", "usd_try": 41.80541818, "eur_try": 48.68824545, "policy_rate": 40.27272727, "commercial_loan_rate": 61.858, "commercial_loan_rate_lag1": 62.16, "fx_basket_mom_pct": 0.92, "tufe_mom_pct": 2.55, "tufe_yoy_pct": 32.87, "yi_ufe_mom_pct": 1.626, "yi_ufe_yoy_pct": 27.0, "yi_ufe_chem_mom_pct": 0.953, "yi_ufe_chem_yoy_pct": 23.39, "sue_chem_index": 98.50337691, "kko_rate": 74.0, "rkge_index": 102.0, "sue_total_index": 107.13341333, "gross_margin_pct": 22.89, "ebitda_margin_pct": 6.65, "dso_days": 102.4, "revenue_mn_try": 170.64}, {"date": "2025-11-01", "usd_try": 42.25516, "eur_try": 48.83196, "policy_rate": 39.5, "commercial_loan_rate": 62.31, "commercial_loan_rate_lag1": 61.86, "fx_basket_mom_pct": 0.735, "tufe_mom_pct": 0.865, "tufe_yoy_pct": 31.07, "yi_ufe_mom_pct": 0.837, "yi_ufe_yoy_pct": 27.23, "yi_ufe_chem_mom_pct": 0.633, "yi_ufe_chem_yoy_pct": 23.04, "sue_chem_index": 102.51403791, "kko_rate": 74.1, "rkge_index": 103.2, "sue_total_index": 109.81399917, "gross_margin_pct": 23.69, "ebitda_margin_pct": 6.36, "dso_days": 97.3, "revenue_mn_try": 161.86}, {"date": "2025-12-01", "usd_try": 42.66281304, "eur_try": 49.93746957, "policy_rate": 38.58695652, "commercial_loan_rate": 56.415, "commercial_loan_rate_lag1": 62.31, "fx_basket_mom_pct": 1.53, "tufe_mom_pct": 0.887, "tufe_yoy_pct": 30.89, "yi_ufe_mom_pct": 0.746, "yi_ufe_yoy_pct": 27.67, "yi_ufe_chem_mom_pct": 1.999, "yi_ufe_chem_yoy_pct": 25.0, "sue_chem_index": 101.25852303, "kko_rate": 74.2, "rkge_index": 103.7, "sue_total_index": 111.12187198, "gross_margin_pct": 23.11, "ebitda_margin_pct": 6.23, "dso_days": 97.1, "revenue_mn_try": 174.94}, {"date": "2026-01-01", "usd_try": 43.19014286, "eur_try": 50.65428095, "policy_rate": 37.72952381, "commercial_loan_rate": 59.752, "commercial_loan_rate_lag1": 56.42, "fx_basket_mom_pct": 1.323, "tufe_mom_pct": 4.837, "tufe_yoy_pct": 30.65, "yi_ufe_mom_pct": 2.665, "yi_ufe_yoy_pct": 27.17, "yi_ufe_chem_mom_pct": 3.575, "yi_ufe_chem_yoy_pct": 25.66, "sue_chem_index": 98.72049367, "kko_rate": 74.4, "rkge_index": 103.0, "sue_total_index": 107.88397492, "gross_margin_pct": 21.64, "ebitda_margin_pct": 4.65, "dso_days": 92.2, "revenue_mn_try": 177.36}, {"date": "2026-02-01", "usd_try": 43.664225, "eur_try": 51.675895, "policy_rate": 37.0, "commercial_loan_rate": 59.0875, "commercial_loan_rate_lag1": 59.75, "fx_basket_mom_pct": 1.501, "tufe_mom_pct": 0.0, "tufe_yoy_pct": 27.74, "yi_ufe_mom_pct": 2.428, "yi_ufe_yoy_pct": 27.56, "yi_ufe_chem_mom_pct": 1.496, "yi_ufe_chem_yoy_pct": 25.38, "sue_chem_index": 99.69732038, "kko_rate": 74.0, "rkge_index": 104.1, "sue_total_index": 110.74869117, "gross_margin_pct": 24.8, "ebitda_margin_pct": 7.66, "dso_days": 100.0, "revenue_mn_try": 182.18}, {"date": "2026-03-01", "usd_try": 44.15313333, "eur_try": 51.11364286, "policy_rate": 39.8247619, "commercial_loan_rate": 58.63, "commercial_loan_rate_lag1": 59.09, "fx_basket_mom_pct": 0.146, "tufe_mom_pct": 0.0, "tufe_yoy_pct": 24.68, "yi_ufe_mom_pct": 2.298, "yi_ufe_yoy_pct": 28.08, "yi_ufe_chem_mom_pct": 5.791, "yi_ufe_chem_yoy_pct": 29.9, "sue_chem_index": 101.63499408, "kko_rate": 74.0, "rkge_index": 100.0, "sue_total_index": 109.70751102, "gross_margin_pct": 24.08, "ebitda_margin_pct": 8.3, "dso_days": 97.6, "revenue_mn_try": 195.83}, {"date": "2026-04-01", "usd_try": 44.73019048, "eur_try": 52.23933333, "policy_rate": 40.0, "commercial_loan_rate": 62.315, "commercial_loan_rate_lag1": 58.63, "fx_basket_mom_pct": 1.697, "tufe_mom_pct": 0.0, "tufe_yoy_pct": 21.05, "yi_ufe_mom_pct": 3.17, "yi_ufe_yoy_pct": 28.59, "yi_ufe_chem_mom_pct": 7.628, "yi_ufe_chem_yoy_pct": 35.5, "sue_chem_index": 104.76973572, "kko_rate": 74.0, "rkge_index": 98.6, "sue_total_index": 113.80494096, "gross_margin_pct": 19.08, "ebitda_margin_pct": 3.75, "dso_days": 103.0, "revenue_mn_try": 201.83}, {"date": "2026-05-01", "usd_try": 45.3966875, "eur_try": 53.0679625, "policy_rate": 40.0, "commercial_loan_rate": 62.066, "commercial_loan_rate_lag1": 62.32, "fx_basket_mom_pct": 1.532, "tufe_mom_pct": 0.0, "tufe_yoy_pct": 19.23, "yi_ufe_mom_pct": 2.753, "yi_ufe_yoy_pct": 28.93, "yi_ufe_chem_mom_pct": 4.246, "yi_ufe_chem_yoy_pct": 39.54, "sue_chem_index": 103.67367451, "kko_rate": 74.1, "rkge_index": 101.0, "sue_total_index": 110.32143509, "gross_margin_pct": 19.37, "ebitda_margin_pct": 3.52, "dso_days": 100.7, "revenue_mn_try": 196.87}, {"date": "2026-06-01", "usd_try": 46.21843636, "eur_try": 53.28852273, "policy_rate": 40.0, "commercial_loan_rate": 63.68, "commercial_loan_rate_lag1": 62.07, "fx_basket_mom_pct": 1.199, "tufe_mom_pct": 0.0, "tufe_yoy_pct": 17.61, "yi_ufe_mom_pct": 1.796, "yi_ufe_yoy_pct": 28.09, "yi_ufe_chem_mom_pct": 0.833, "yi_ufe_chem_yoy_pct": 38.0, "sue_chem_index": 102.89158146, "kko_rate": 74.3, "rkge_index": 102.0, "sue_total_index": 110.45280888, "gross_margin_pct": 22.33, "ebitda_margin_pct": 8.66, "dso_days": 105.5, "revenue_mn_try": 232.66}, {"date": "2026-07-01", "usd_try": 47.03402727, "eur_try": 53.69934545, "policy_rate": 40.0, "commercial_loan_rate": 64.542, "commercial_loan_rate_lag1": 63.68, "fx_basket_mom_pct": 1.333, "tufe_mom_pct": 0.0, "tufe_yoy_pct": 15.24, "yi_ufe_mom_pct": 1.524, "yi_ufe_yoy_pct": 27.83, "yi_ufe_chem_mom_pct": -0.85, "yi_ufe_chem_yoy_pct": 33.27, "sue_chem_index": 100.99210155, "kko_rate": 73.8, "rkge_index": 101.2, "sue_total_index": 109.40892093, "gross_margin_pct": 25.08, "ebitda_margin_pct": 10.93, "dso_days": 104.4, "revenue_mn_try": 225.2}, {"date": "2026-08-01", "usd_try": 47.82484286, "eur_try": 55.41545238, "policy_rate": 39.14285714, "commercial_loan_rate": 63.9375, "commercial_loan_rate_lag1": 64.54, "fx_basket_mom_pct": 2.336, "tufe_mom_pct": 0.0, "tufe_yoy_pct": 12.94, "yi_ufe_mom_pct": 2.565, "yi_ufe_yoy_pct": 27.95, "yi_ufe_chem_mom_pct": 1.546, "yi_ufe_chem_yoy_pct": 33.27, "sue_chem_index": 101.46198432, "kko_rate": 73.5, "rkge_index": 102.4, "sue_total_index": 108.38023791, "gross_margin_pct": 24.92, "ebitda_margin_pct": 10.8, "dso_days": 105.4, "revenue_mn_try": 217.32}, {"date": "2026-09-01", "usd_try": 48.60608182, "eur_try": 56.01158636, "policy_rate": 37.00409091, "commercial_loan_rate": 63.2125, "commercial_loan_rate_lag1": 63.94, "fx_basket_mom_pct": 1.39, "tufe_mom_pct": 0.0, "tufe_yoy_pct": 9.4, "yi_ufe_mom_pct": 2.067, "yi_ufe_yoy_pct": 27.38, "yi_ufe_chem_mom_pct": 2.718, "yi_ufe_chem_yoy_pct": 34.83, "sue_chem_index": 102.29511881, "kko_rate": 74.1, "rkge_index": 102.5, "sue_total_index": 110.75630283, "gross_margin_pct": 18.94, "ebitda_margin_pct": 4.01, "dso_days": 107.1, "revenue_mn_try": 195.36}, {"date": "2026-10-01", "usd_try": 49.40002381, "eur_try": 55.41291905, "policy_rate": 36.76380952, "commercial_loan_rate": 60.926, "commercial_loan_rate_lag1": 63.21, "fx_basket_mom_pct": 0.459, "tufe_mom_pct": 0.0, "tufe_yoy_pct": 6.68, "yi_ufe_mom_pct": 1.648, "yi_ufe_yoy_pct": 27.41, "yi_ufe_chem_mom_pct": 2.149, "yi_ufe_chem_yoy_pct": 36.43, "sue_chem_index": 103.50554503, "kko_rate": 74.3, "rkge_index": 101.1, "sue_total_index": 110.2189093, "gross_margin_pct": 24.33, "ebitda_margin_pct": 8.26, "dso_days": 103.2, "revenue_mn_try": 185.23}, {"date": "2026-11-01", "usd_try": 50.31430476, "eur_try": 55.74612381, "policy_rate": 36.23428571, "commercial_loan_rate": 59.4725, "commercial_loan_rate_lag1": 60.93, "fx_basket_mom_pct": 1.316, "tufe_mom_pct": 0.0, "tufe_yoy_pct": 5.77, "yi_ufe_mom_pct": 1.305, "yi_ufe_yoy_pct": 28.0, "yi_ufe_chem_mom_pct": 2.125, "yi_ufe_chem_yoy_pct": 38.45, "sue_chem_index": 103.50554503, "kko_rate": 74.1, "rkge_index": 101.3, "sue_total_index": 110.2189093, "gross_margin_pct": 24.96, "ebitda_margin_pct": 9.32, "dso_days": 102.1, "revenue_mn_try": 190.41}, {"date": "2026-12-01", "usd_try": 51.06878667, "eur_try": 55.2245, "policy_rate": 38.985, "commercial_loan_rate": 60.82, "commercial_loan_rate_lag1": 59.47, "fx_basket_mom_pct": 0.465, "tufe_mom_pct": 0.0, "tufe_yoy_pct": 4.84, "yi_ufe_mom_pct": 0.0, "yi_ufe_yoy_pct": 27.05, "yi_ufe_chem_mom_pct": 0.0, "yi_ufe_chem_yoy_pct": 35.74, "sue_chem_index": 103.50554503, "kko_rate": 74.1, "rkge_index": 101.3, "sue_total_index": 110.2189093, "gross_margin_pct": 24.84, "ebitda_margin_pct": 9.19, "dso_days": 103.9, "revenue_mn_try": 194.75}]};
 
 const fmt = (n, d=2) => Number(n).toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
 const fmtSigned = (n, d=2, suffix='') => `${n >= 0 ? '+' : ''}${fmt(n, d)}${suffix}`;
@@ -880,6 +924,125 @@ const SERIES_META = [
   { key: 'sue_chem_index', label: 'Kimya Sanayi Üretimi (C20)', color: '#ffa726', suffix: '', visible: false },
 ];
 
+const INDUSTRY_PROFILES = {
+  kimya: {
+    key: 'kimya', name: 'B2B Kimya', badge: 'NACE C20', importShare: 72, exportShare: 15, creditShare: 55,
+    ufeMomKey: 'yi_ufe_chem_mom_pct', ufeYoyKey: 'yi_ufe_chem_yoy_pct', sueKey: 'sue_chem_index', sueLabel: 'KİMYA SÜE',
+    customerSegments: [
+      { name: 'A — Büyük Sanayi / OEM Hesaplar', share: 0.44, dsoOff: 16, gmOff: -2.2, passFactor: 0.85, action: 'DBS geçişi + 7–14 gün kur eskalasyonu' },
+      { name: 'B — Orta Ölçekli Üreticiler', share: 0.31, dsoOff: -4, gmOff: 0.8, passFactor: 1.00, action: '%2–3 peşin iskonto & kademeli vade kısaltma' },
+      { name: 'C — Bölgesel Dağıtıcı & KOBİ', share: 0.15, dsoOff: -24, gmOff: 3.4, passFactor: 1.10, action: 'Kredi limiti kontrolü + hızlı tahsilat koruma' },
+      { name: 'İhracat / Döviz Endeksli Müşteriler', share: 0.10, dsoOff: -26, gmOff: 2.6, passFactor: 1.35, action: 'Öncelikli büyüme & doğal FX hedge payını artır' },
+    ],
+    productSegments: [
+      { name: 'Temel Solventler & Emtia Kimyasallar', share: 0.36, importShare: 0.85, gmOff: -4.5, dsoOff: 8, action: 'Fiyat revizyonunu haftalığa çek; düşük marjlı vadeyi kısalt' },
+      { name: 'Polimerler & Reçineler', share: 0.30, importShare: 0.75, gmOff: -0.5, dsoOff: 4, action: 'USD/EUR (%60/%40) eskalasyon + %50 forward hedge' },
+      { name: 'Özel Katkılar & Formülasyonlar', share: 0.22, importShare: 0.58, gmOff: 5.5, dsoOff: -10, action: 'Satış ekibi prim ağırlığını bu yüksek marjlı gruba kaydır' },
+      { name: 'Yüzey İşlem & Teknik Kimyasallar', share: 0.12, importShare: 0.48, gmOff: 4.8, dsoOff: -14, action: 'Çapraz satış ve uzun dönemli teknik hizmet sözleşmesi' },
+    ],
+  },
+  genel: {
+    key: 'genel', name: 'Genel Sanayi / B2B', badge: 'Genel EVDS', importShare: 55, exportShare: 20, creditShare: 50,
+    ufeMomKey: 'yi_ufe_mom_pct', ufeYoyKey: 'yi_ufe_yoy_pct', sueKey: 'sue_total_index', sueLabel: 'SANAYİ SÜE',
+    customerSegments: [
+      { name: 'A — Kurumsal & Ana Hesaplar', share: 0.45, dsoOff: 14, gmOff: -1.8, passFactor: 0.90, action: 'DBS + endeksli fiyat revizyon maddesi' },
+      { name: 'B — Orta Ölçekli B2B Müşteriler', share: 0.30, dsoOff: -3, gmOff: 0.7, passFactor: 1.00, action: 'Erken ödeme iskontosu & vade disiplini' },
+      { name: 'C — KOBİ & Bayi Kanalı', share: 0.15, dsoOff: -18, gmOff: 2.5, passFactor: 1.08, action: 'Teminat/limit takibi ve peşin satış teşviki' },
+      { name: 'İhracat / Dövizli Hesaplar', share: 0.10, dsoOff: -20, gmOff: 2.2, passFactor: 1.35, action: 'Doğal FX hedge payını büyüt' },
+    ],
+    productSegments: [
+      { name: 'Standart Seri Üretim Ürünleri', share: 0.40, importShare: 0.62, gmOff: -3.0, dsoOff: 6, action: 'Maliyet geçişkenliğini kısalt ve stok devrini hızlandır' },
+      { name: 'Yarı Mamul & Endüstriyel Bileşenler', share: 0.30, importShare: 0.55, gmOff: 0.5, dsoOff: 2, action: 'Sözleşme bazlı kur/Yİ-ÜFE eskalasyonu uygula' },
+      { name: 'Katma Değerli Özel Çözümler', share: 0.20, importShare: 0.42, gmOff: 4.5, dsoOff: -8, action: 'Satış primini bu yüksek marjlı segmente yönlendir' },
+      { name: 'Servis, Yedek Parça & Bakım', share: 0.10, importShare: 0.35, gmOff: 6.0, dsoOff: -15, action: 'Yıllık bakım/servis abonelikleriyle nakit akışı sabitle' },
+    ],
+  },
+  otomotiv: {
+    key: 'otomotiv', name: 'Otomotiv Yan Sanayi', badge: 'NACE C29', importShare: 62, exportShare: 45, creditShare: 50,
+    ufeMomKey: 'yi_ufe_c29_mom_pct', ufeYoyKey: 'yi_ufe_c29_yoy_pct', sueKey: 'sue_c29_index', sueLabel: 'OTO SÜE (C29)',
+    customerSegments: [
+      { name: 'Yurt İçi OEM & Ana Sanayi', share: 0.35, dsoOff: 15, gmOff: -2.0, passFactor: 0.95, action: 'EUR endeksli fiyat + tedarikçi finansmanı (SCF)' },
+      { name: 'İhracat Tier-1 / AB OEM', share: 0.45, dsoOff: -8, gmOff: 1.5, passFactor: 1.35, action: 'Doğal EUR hedge koru; navlun ve enerji eskalasyonu ekle' },
+      { name: 'Yedek Parça (Aftermarket) Yurt İçi', share: 0.15, dsoOff: -12, gmOff: 3.8, passFactor: 1.05, action: 'Yüksek marjlı aftermarket payını büyüt' },
+      { name: 'Özel Proje & Kalıp Müşterileri', share: 0.05, dsoOff: -20, gmOff: 4.5, passFactor: 1.10, action: 'Kalıp/proje başlangıcında %40 avans şartı koru' },
+    ],
+    productSegments: [
+      { name: 'Metal & Şasi Parçaları', share: 0.35, importShare: 0.68, gmOff: -2.2, dsoOff: 5, action: 'Sac/çelik endeksli çeyreklik fiyat güncellemesi' },
+      { name: 'Plastik, Kauçuk & Trim Sistemleri', share: 0.30, importShare: 0.65, gmOff: -0.5, dsoOff: 2, action: 'Polimer kur geçişkenliğini aylık revizyona bağla' },
+      { name: 'Elektrik / Elektronik Alt Montaj', share: 0.20, importShare: 0.72, gmOff: 2.8, dsoOff: -4, action: 'Yarı iletken/komponent stok tamponunu optimize et' },
+      { name: 'Yüksek Hassasiyetli Talaşlı İmalat', share: 0.15, importShare: 0.45, gmOff: 4.2, dsoOff: -8, action: 'Kapasiteyi yüksek katma değerli ihracat siparişlerine ayır' },
+    ],
+  },
+  tekstil: {
+    key: 'tekstil', name: 'Tekstil & Hazır Giyim', badge: 'NACE C13', importShare: 48, exportShare: 55, creditShare: 60,
+    ufeMomKey: 'yi_ufe_c13_mom_pct', ufeYoyKey: 'yi_ufe_c13_yoy_pct', sueKey: 'sue_c13_index', sueLabel: 'TEKSTİL SÜE',
+    customerSegments: [
+      { name: 'Avrupa / Global İhracat Markaları', share: 0.55, dsoOff: -10, gmOff: 1.2, passFactor: 1.35, action: 'EUR/USD fiyatlama + TL işçilik enflasyonu farkını izle' },
+      { name: 'Yurt İçi Perakende Zincirleri', share: 0.25, dsoOff: 22, gmOff: -1.8, passFactor: 0.80, action: 'Çek vadelerini kısalt; DBS ve faktoring maliyeti yansıt' },
+      { name: 'Toptan & Merter / Laleli Kanalı', share: 0.12, dsoOff: 8, gmOff: 0.8, passFactor: 0.95, action: 'Kredi sigortası ve peşinat oranını artır' },
+      { name: 'Teknik Tekstil & Kurumsal', share: 0.08, dsoOff: -14, gmOff: 4.0, passFactor: 1.15, action: 'Yüksek marjlı teknik kumaş portföyünü genişlet' },
+    ],
+    productSegments: [
+      { name: 'Temel İplik & Ham Kumaş', share: 0.35, importShare: 0.60, gmOff: -3.2, dsoOff: 8, action: 'Pamuk/elyaf vadeli alım + stok devir hızını artır' },
+      { name: 'Boyalı & Apreli Kumaş', share: 0.30, importShare: 0.48, gmOff: 0.6, dsoOff: 2, action: 'Enerji ve kimyasal maliyet artışlarını fiyata yansıt' },
+      { name: 'Hazır Giyim / Konfeksiyon İhracat', share: 0.25, importShare: 0.35, gmOff: 2.2, dsoOff: -6, action: 'İşçilik (TÜFE) baskısına karşı verimlilik ve tasarım primi' },
+      { name: 'Teknik & Fonksiyonel Tekstil', share: 0.10, importShare: 0.45, gmOff: 5.5, dsoOff: -10, action: 'Niş ürünlerde uzun vadeli EUR sözleşmeler kur' },
+    ],
+  },
+  gida: {
+    key: 'gida', name: 'Gıda & İçecek', badge: 'NACE C10', importShare: 35, exportShare: 15, creditShare: 45,
+    ufeMomKey: 'yi_ufe_c10_mom_pct', ufeYoyKey: 'yi_ufe_c10_yoy_pct', sueKey: 'sue_c10_index', sueLabel: 'GIDA SÜE (C10)',
+    customerSegments: [
+      { name: 'Ulusal Organize Zincir Marketler', share: 0.42, dsoOff: 18, gmOff: -2.4, passFactor: 0.78, action: 'Listeleme/raf vadesini optimize et; promosyon marjını koru' },
+      { name: 'Bölgesel Distribütörler & Toptan', share: 0.28, dsoOff: -6, gmOff: 0.8, passFactor: 0.95, action: 'DBS ile vade disiplini + erken ödeme iskontosu' },
+      { name: 'HORECA & Ev Dışı Tüketim', share: 0.15, dsoOff: -14, gmOff: 2.6, passFactor: 1.05, action: 'Hızlı tahsilatlı paket ürün karmasını büyüt' },
+      { name: 'İhracat & Private Label', share: 0.15, dsoOff: -18, gmOff: 2.0, passFactor: 1.30, action: 'Dövizli ihracat payıyla ambalaj/hammadde kur riskini dengele' },
+    ],
+    productSegments: [
+      { name: 'Temel Tüketim & Emtia Gıda', share: 0.40, importShare: 0.38, gmOff: -3.0, dsoOff: 4, action: 'Tarımsal hammadde alımlarında sezonluk stok planı yap' },
+      { name: 'Ambalajlı Markalı Ürünler', share: 0.32, importShare: 0.35, gmOff: 1.8, dsoOff: -2, action: 'Gramaj/fiyat mimarisi ile enflasyon geçişkenliğini koru' },
+      { name: 'Katma Değerli / Fonksiyonel Gıda', share: 0.18, importShare: 0.30, gmOff: 4.8, dsoOff: -8, action: 'Yüksek marjlı SKU’lara pazarlama ağırlığı ver' },
+      { name: 'Endüstriyel B2B Gıda Girdileri', share: 0.10, importShare: 0.42, gmOff: 1.2, dsoOff: -4, action: 'Hammadde endeksli aylık fiyat formülü uygula' },
+    ],
+  },
+  metal: {
+    key: 'metal', name: 'Metal & Makine', badge: 'NACE C24/C28', importShare: 65, exportShare: 30, creditShare: 55,
+    ufeMomKey: 'yi_ufe_c24_mom_pct', ufeYoyKey: 'yi_ufe_c24_yoy_pct', sueKey: 'sue_c24_index', sueLabel: 'METAL SÜE',
+    customerSegments: [
+      { name: 'Büyük İnşaat & Altyapı Müteahhitleri', share: 0.35, dsoOff: 24, gmOff: -2.0, passFactor: 0.85, action: 'Teminat mektubu / DBS zorunluluğu ve hakediş takibi' },
+      { name: 'Sanayi & Makine Üreticileri', share: 0.35, dsoOff: 4, gmOff: 0.5, passFactor: 1.00, action: 'LME/HRC endeksli fiyatlama + sipariş avansı' },
+      { name: 'İhracat Proje & Ekipman', share: 0.22, dsoOff: -16, gmOff: 2.8, passFactor: 1.35, action: 'Akreditifli/dövizli proje teslimatlarını büyüt' },
+      { name: 'Servis & Yedek Parça', share: 0.08, dsoOff: -22, gmOff: 5.5, passFactor: 1.15, action: 'Yüksek marjlı yedek parça nakit akışını genişlet' },
+    ],
+    productSegments: [
+      { name: 'Yassı / Uzun Metal & Profil', share: 0.40, importShare: 0.78, gmOff: -3.5, dsoOff: 10, action: 'Stok kur riskine karşı back-to-back sipariş ve hedge' },
+      { name: 'Çelik Konstrüksiyon & Yarı Mamul', share: 0.25, importShare: 0.62, gmOff: 0.4, dsoOff: 4, action: 'Proje bazlı %30 peşinat + kur farkı maddesi' },
+      { name: 'Endüstriyel Makine & Hatlar', share: 0.25, importShare: 0.55, gmOff: 3.6, dsoOff: -6, action: 'Eximbank / döviz bazlı uzun vadeli proje finansmanı' },
+      { name: 'Otomasyon & Teknik Servis', share: 0.10, importShare: 0.45, gmOff: 6.2, dsoOff: -14, action: 'Periyodik bakım sözleşmeleriyle nakit istikrarı sağla' },
+    ],
+  },
+  toptan: {
+    key: 'toptan', name: 'Toptan Ticaret & Dağıtım', badge: 'Genel EVDS', importShare: 50, exportShare: 5, creditShare: 65,
+    ufeMomKey: 'yi_ufe_mom_pct', ufeYoyKey: 'yi_ufe_yoy_pct', sueKey: 'sue_total_index', sueLabel: 'SANAYİ SÜE',
+    customerSegments: [
+      { name: 'Büyük Bayiler & Zincir Noktalar', share: 0.42, dsoOff: 18, gmOff: -2.5, passFactor: 0.85, action: 'DBS limiti bağla; vade aşımında otomatik fiyat farkı uygula' },
+      { name: 'Bölgesel Toptancılar', share: 0.30, dsoOff: 2, gmOff: 0.4, passFactor: 0.98, action: 'Kademeli erken ödeme iskontosu ile nakit döngüsünü kısalt' },
+      { name: 'Bağımsız Perakende & KOBİ', share: 0.23, dsoOff: -16, gmOff: 3.2, passFactor: 1.08, action: 'Kredi kartı / DBS tahsilatıyla risk primini koru' },
+      { name: 'Kurumsal / İhracat Tedarik', share: 0.05, dsoOff: -18, gmOff: 2.0, passFactor: 1.25, action: 'Dövizli kurumsal tedarik kontratlarını artır' },
+    ],
+    productSegments: [
+      { name: 'Yüksek Devirli İthal Dağıtım Ürünleri', share: 0.45, importShare: 0.82, gmOff: -2.8, dsoOff: 6, action: 'Fiyat listesini döviz bazlı günlük güncelle' },
+      { name: 'Yerli Marka Dağıtım Portföyü', share: 0.30, importShare: 0.25, gmOff: 0.8, dsoOff: 0, action: 'Tedarikçi vadesi (DPO) ile müşteri vadesini (DSO) eşleştir' },
+      { name: 'Özel Marka (Private Label) Ürünler', share: 0.15, importShare: 0.40, gmOff: 4.2, dsoOff: -6, action: 'Yüksek marjlı özel marka payını büyüt' },
+      { name: 'Lojistik & Katma Değerli Hizmetler', share: 0.10, importShare: 0.15, gmOff: 5.0, dsoOff: -12, action: 'Teslimat ve depolama hizmetlerini ayrı fiyatla' },
+    ],
+  },
+};
+
+let ACTIVE_INDUSTRY_KEY = 'kimya';
+let ACCOUNTING_BASIS = 'nominal';
+let LAST_PARSED_ERP_ROWS = null;
+let LAST_PARSED_ERP_META = null;
 let IS_CUSTOM_COMPANY = false;
 let CUSTOM_ROW_COUNT = 0;
 const DEFAULT_BASE_REV = DATA.base_params.base_rev || 190.13;
@@ -887,9 +1050,59 @@ let ACTIVE_DEFAULT_OPEN_FX = 5.0;
 let ACTIVE_DEFAULT_DA = DATA.base_params.base_da || 3.8;
 let CUSTOM_OLS_STATUS = null;
 
+function getActiveProfile() {
+  return INDUSTRY_PROFILES[ACTIVE_INDUSTRY_KEY] || INDUSTRY_PROFILES.kimya;
+}
+
+function resolveSectorSeries(profile) {
+  const sample = (DATA.timeseries && DATA.timeseries[0]) || {};
+  const ufeMomKey = (profile.ufeMomKey in sample) ? profile.ufeMomKey : (('yi_ufe_mom_pct' in sample) ? 'yi_ufe_mom_pct' : 'yi_ufe_chem_mom_pct');
+  const ufeYoyKey = (profile.ufeYoyKey in sample) ? profile.ufeYoyKey : 'yi_ufe_yoy_pct';
+  const sueKey = (profile.sueKey in sample) ? profile.sueKey : 'sue_total_index';
+  const sueLabel = (profile.sueKey in sample) ? profile.sueLabel : 'SANAYİ SÜE';
+  return { ufeMomKey, ufeYoyKey, sueKey, sueLabel };
+}
+
+function setAccountingBasis(basis) {
+  ACCOUNTING_BASIS = basis === 'tms29_vuk' ? 'tms29_vuk' : 'nominal';
+  const isTms = ACCOUNTING_BASIS === 'tms29_vuk';
+  document.getElementById('btnBasisNominal')?.classList.toggle('active', !isTms);
+  document.getElementById('btnBasisTms29')?.classList.toggle('active', isTms);
+  document.getElementById('tms29NoticeBar')?.classList.toggle('open', isTms);
+  const chk = document.getElementById('chkMapperTms29');
+  if (chk) chk.checked = isTms;
+  if (IS_CUSTOM_COMPANY && LAST_PARSED_ERP_ROWS) {
+    reestimateCustomOls(LAST_PARSED_ERP_ROWS);
+  }
+  BASE_SIM = computeScenario(0, 0, 0, 55, 0, 0);
+  initHeaderAndAgent();
+  recalculate();
+}
+
+function onIndustryProfileChange(skipResetSegments=false) {
+  const sel = document.getElementById('selIndustryProfile');
+  const key = sel ? sel.value : 'kimya';
+  ACTIVE_INDUSTRY_KEY = INDUSTRY_PROFILES[key] ? key : 'kimya';
+  const prof = getActiveProfile();
+  document.getElementById('slImportShare').value = prof.importShare;
+  document.getElementById('slExportShare').value = prof.exportShare;
+  document.getElementById('slCreditShare').value = prof.creditShare;
+  if (!skipResetSegments) {
+    CUSTOMER_SEGMENTS = prof.customerSegments.map(s => ({ ...s }));
+    PRODUCT_SEGMENTS = prof.productSegments.map(s => ({ ...s }));
+  }
+  if (IS_CUSTOM_COMPANY && LAST_PARSED_ERP_ROWS) {
+    reestimateCustomOls(LAST_PARSED_ERP_ROWS);
+  }
+  initHeaderAndAgent();
+  onCfoParamChange();
+}
+
 function isDefaultCfoParams() {
   const cfo = getCfoParams();
-  return Math.round(cfo.importShare * 100) === 72
+  return ACTIVE_INDUSTRY_KEY === 'kimya'
+    && ACCOUNTING_BASIS === 'nominal'
+    && Math.round(cfo.importShare * 100) === 72
     && Math.round(cfo.creditShare * 100) === 55
     && cfo.nwcMonths === 3
     && Math.abs(cfo.openFxUsd - ACTIVE_DEFAULT_OPEN_FX) < 0.01
@@ -902,6 +1115,8 @@ function isDefaultCfoParams() {
 function renderMethodologyNote() {
   const el = document.getElementById('methodologyNote');
   if (!el) return;
+  const prof = getActiveProfile();
+  const sec = resolveSectorSeries(prof);
   const models = DATA.stress?.econometric_models || {};
   const dsoM = models.dso_model || {};
   const diffM = models.dso_first_diff_check || {};
@@ -917,13 +1132,16 @@ function renderMethodologyNote() {
   const diffTxt = (diffCoef !== undefined && !isNaN(diffCoef))
     ? ` · 1. Fark sağlaması (ΔDSO/ΔFaiz<sub>t-1</sub>): <strong>+${fmt(diffCoef, 2)}</strong> (p=${fmt(diffP ?? 0, 3)})`
     : '';
+  const tmsNote = ACCOUNTING_BASIS === 'tms29_vuk'
+    ? ` <span class="warn"><strong>TMS 29 / VUK Modu:</strong> Çifte enflasyon sayımını önlemek için yerel Yİ-ÜFE/TÜFE şoku sıfırlandı, reel kur şoku (Kur − Yİ-ÜFE) uygulandı ve OLS regresyonlarından enflasyon serileri çıkarıldı.</span>`
+    : '';
   let customOlsTxt = '';
   if (CUSTOM_OLS_STATUS?.mode === 'reestimated') {
-    customOlsTxt = ` <span class="pos"><strong>Tarayıcı İçi Canlı OLS Aktif:</strong> Yüklenen ERP verisinden eşleşen ${CUSTOM_OLS_STATUS.n} ay üzerinden Newey-West HAC katsayıları yeniden tahmin edildi.</span>`;
+    customOlsTxt = ` <span class="pos"><strong>Tarayıcı İçi Canlı OLS Aktif:</strong> Yüklenen ERP verisinden eşleşen ${CUSTOM_OLS_STATUS.n} ay üzerinden Newey-West HAC katsayıları (<code>${sec.ufeMomKey}</code> / <code>${sec.sueKey}</code>) yeniden tahmin edildi.</span>`;
   } else if (CUSTOM_OLS_STATUS?.mode === 'sector_default') {
     customOlsTxt = ` <span class="warn"><strong>Uyarı:</strong> Eşleşen ay sayısı (${CUSTOM_OLS_STATUS.n} &lt; 12) yetersiz olduğundan sektör bazlı DSO/hacim katsayıları korundu.</span>`;
   }
-  el.innerHTML = `<strong>Ekonometri &amp; Muhasebe Metodolojisi:</strong> Katsayılar <strong>Newey-West (HAC) dirençli standart hatalar</strong> ve kesin <strong>Student-t</strong> dağılımıyla tahmin edilir; <strong>p &gt; 0,10</strong> olan anlamsız değişkenler (DSO filtrelenen: <code>${filteredDso}</code>) stres simülasyonuna sıfır ağırlıkla alınır. DSO seviye uyumu <strong>R² = ${fmt(r2Dso, 2)}</strong> (DW = ${fmt(dwDso, 2)})${diffTxt}. Brüt marj (<strong>R² = ${fmt(r2Gm, 2)}</strong>) ve satış hacmi (KKO/RKGE/Kimya SÜE, <strong>R² = ${fmt(r2Vol, 2)}</strong>) için kara kutu tahmin yerine <strong>yapısal muhasebe kimlikleri</strong> kullanılır.${customOlsTxt}<br/><strong>Muhasebe Notları:</strong> (1) Brüt kâr marjı <strong>yenileme maliyeti (replacement cost)</strong> bazlıdır; gerçek bilançoda FIFO stoklar nedeniyle kur şokunun ilk ayında kâğıt üstü stok kârı oluşabilir, ancak marj aşınması stok yenilenirken nakde yansır. (2) <strong>D&amp;A</strong> yalnızca EBIT ve çeyreklik %22 kurumlar vergisi kalkanını etkiler, nakit akışından (OCF) düşülmez. (3) Bilanço kur farkı <strong>tek seferlik stok</strong> etkisidir; aylık EBT akışına eklenmez, <strong>Çeyreklik Net EBT (3 Ay Akış + Kur Farkı)</strong> satırında ayrı izlenir.`;
+  el.innerHTML = `<strong>Ekonometri &amp; Muhasebe Metodolojisi (${prof.name} · ${prof.badge}):</strong> Katsayılar <strong>Newey-West (HAC) dirençli standart hatalar</strong> ve kesin <strong>Student-t</strong> dağılımıyla tahmin edilir; <strong>p &gt; 0,10</strong> olan anlamsız değişkenler (DSO filtrelenen: <code>${filteredDso}</code>) stres simülasyonuna sıfır ağırlıkla alınır. DSO seviye uyumu <strong>R² = ${fmt(r2Dso, 2)}</strong> (DW = ${fmt(dwDso, 2)})${diffTxt}. Brüt marj (<strong>R² = ${fmt(r2Gm, 2)}</strong>) ve satış hacmi (KKO/RKGE/${sec.sueLabel}, <strong>R² = ${fmt(r2Vol, 2)}</strong>) için kara kutu tahmin yerine <strong>yapısal muhasebe kimlikleri</strong> kullanılır.${customOlsTxt}${tmsNote}<br/><strong>Muhasebe Notları:</strong> (1) Brüt kâr marjı <strong>yenileme maliyeti (replacement cost)</strong> bazlıdır; gerçek bilançoda FIFO stoklar nedeniyle kur şokunun ilk ayında kâğıt üstü stok kârı oluşabilir, ancak marj aşınması stok yenilenirken nakde yansır. (2) <strong>D&amp;A</strong> yalnızca EBIT ve çeyreklik %22 kurumlar vergisi kalkanını etkiler, nakit akışından (OCF) düşülmez. (3) Bilanço kur farkı <strong>tek seferlik stok</strong> etkisidir; aylık EBT akışına eklenmez, <strong>Çeyreklik Net EBT (3 Ay Akış + Kur Farkı)</strong> satırında ayrı izlenir.`;
 }
 
 function renderAgentSection() {
@@ -1054,14 +1272,17 @@ function renderTickerBar() {
   const ufe = last.yi_ufe_yoy_pct ?? DATA.summary.latest_month_snapshot?.yi_ufe_yoy_pct ?? null;
   const kko = last.kko_rate ?? DATA.summary.latest_month_snapshot?.kko_rate ?? null;
   const rkge = last.rkge_index ?? DATA.summary.latest_month_snapshot?.rkge_index ?? null;
-  const sueChem = last.sue_chem_index ?? DATA.summary.latest_month_snapshot?.sue_chem_index ?? null;
-  const rawSrc = (DATA.summary.company_data_source || '').replace(/^tarayici_csv:/, '');
-  const srcShort = IS_CUSTOM_COMPANY ? escapeHtml(rawSrc) : 'B2B Kimya (Varsayılan)';
+  const prof = getActiveProfile();
+  const sec = resolveSectorSeries(prof);
+  const sueVal = last[sec.sueKey] ?? DATA.summary.latest_month_snapshot?.[sec.sueKey] ?? last.sue_total_index ?? null;
+  const prevSueVal = prev[sec.sueKey] ?? sueVal;
+  const rawSrc = (DATA.summary.company_data_source || '').replace(/^tarayici_(csv|erp):/, '');
+  const srcShort = IS_CUSTOM_COMPANY ? escapeHtml(rawSrc) : `${prof.name} (${prof.badge})`;
   const extraTicks = [
     ufe !== null ? `<span class="tv-tick-sep">|</span><span class="tv-tick"><span class="tv-tick-sym">Yİ-ÜFE (YoY)</span><span class="tv-tick-val">%${fmt(ufe, 1)}</span>${chgBadge(ppDiff(ufe, prev.yi_ufe_yoy_pct ?? ufe), 'p', true)}</span>` : '',
     kko !== null ? `<span class="tv-tick-sep">|</span><span class="tv-tick"><span class="tv-tick-sym">KKO</span><span class="tv-tick-val">%${fmt(kko, 1)}</span>${chgBadge(ppDiff(kko, prev.kko_rate ?? kko), 'p', false)}</span>` : '',
     rkge !== null ? `<span class="tv-tick-sep">|</span><span class="tv-tick"><span class="tv-tick-sym">RKGE</span><span class="tv-tick-val">${fmt(rkge, 1)}</span>${chgBadge(ppDiff(rkge, prev.rkge_index ?? rkge), '', false)}</span>` : '',
-    sueChem !== null ? `<span class="tv-tick-sep">|</span><span class="tv-tick"><span class="tv-tick-sym">KİMYA SÜE</span><span class="tv-tick-val">${fmt(sueChem, 1)}</span>${chgBadge(pctDiff(sueChem, prev.sue_chem_index ?? sueChem), '%', false)}</span>` : '',
+    sueVal !== null ? `<span class="tv-tick-sep">|</span><span class="tv-tick"><span class="tv-tick-sym">${sec.sueLabel}</span><span class="tv-tick-val">${fmt(sueVal, 1)}</span>${chgBadge(pctDiff(sueVal, prevSueVal), '%', false)}</span>` : '',
   ].join('');
   const ticksHtml = `
     <span class="tv-tick"><span class="tv-tick-sym">USD/TRY</span><span class="tv-tick-val">${fmt(usd, 2)} ₺</span>${chgBadge(pctDiff(usd, prev.usd_try), '%', true)}</span>
@@ -1088,6 +1309,7 @@ function renderTickerBar() {
 
 function initHeaderAndAgent() {
   const s = DATA.summary;
+  const prof = getActiveProfile();
   const badgeEl = document.getElementById('dataModeBadge');
   if (IS_CUSTOM_COMPANY) {
     badgeEl.textContent = `● Özel ERP Yüklendi (${CUSTOM_ROW_COUNT || s.rows} ay)`;
@@ -1095,21 +1317,23 @@ function initHeaderAndAgent() {
     badgeEl.textContent =
       s.data_mode === 'evds3_live' ? '● TCMB EVDS 3 Canlı Veri' : '● Offline Sentetik Mod';
   }
+  const basisTag = ACCOUNTING_BASIS === 'tms29_vuk' ? ' · TMS 29 / VUK' : '';
   document.getElementById('subtitle').textContent = IS_CUSTOM_COMPANY
-    ? 'B2B Kimya · Makro Stres Testi, Nakit & Teklif Karar Terminali · Özel ERP Aktif'
-    : 'B2B Kimya · Makro Stres Testi, Nakit & Teklif Karar Terminali';
+    ? `${prof.name} · Makro Stres Testi, Nakit & Teklif Karar Terminali · Özel ERP Aktif${basisTag}`
+    : `${prof.name} · Makro Stres Testi, Nakit & Teklif Karar Terminali${basisTag}`;
   renderTickerBar();
   renderAgentSection();
 }
 
 function getCfoParams() {
-  const importShare = Number(document.getElementById('slImportShare')?.value ?? 72) / 100.0;
-  const creditShare = Number(document.getElementById('slCreditShare')?.value ?? 55) / 100.0;
-  const nwcMonths = Number(document.getElementById('slNwcMonths')?.value ?? 3);
+  const prof = getActiveProfile();
+  const importShare = Number(document.getElementById('slImportShare')?.value ?? prof.importShare) / 100.0;
+  const creditShare = Number(document.getElementById('slCreditShare')?.value ?? prof.creditShare) / 100.0;
+  const nwcMonths = Math.max(Number(document.getElementById('slNwcMonths')?.value ?? 3), 1);
   const openFxUsd = Number(document.getElementById('slOpenFx')?.value ?? 5.0);
   const daMonthly = Number(document.getElementById('slDa')?.value ?? ACTIVE_DEFAULT_DA);
   const fixedDebtInt = Number(document.getElementById('slFixedDebtInt')?.value ?? 0.0);
-  const exportShare = Number(document.getElementById('slExportShare')?.value ?? 15) / 100.0;
+  const exportShare = Number(document.getElementById('slExportShare')?.value ?? prof.exportShare) / 100.0;
   const fxHedgeRatio = Number(document.getElementById('slFxHedge')?.value ?? 0) / 100.0;
   return { importShare, creditShare, nwcMonths, openFxUsd, daMonthly, fixedDebtInt, exportShare, fxHedgeRatio };
 }
@@ -1117,38 +1341,53 @@ function getCfoParams() {
 function computeScenario(fxPct, ratePp, ppiPct, passPct, dsoCutDays, churnPct=0) {
   const b = DATA.base_params;
   const cfo = getCfoParams();
-  const cpiPct = ppiPct * 0.75;
-  const deltaVol = b.vol_rate_coef * ratePp;
-  const baseAdjustedVol = Math.max(b.base_vol + deltaVol, b.base_vol * 0.70);
-  const simVol = Math.max(baseAdjustedVol * (1.0 - (churnPct / 100.0)), b.base_vol * 0.45);
-  const volRatio = simVol / b.base_vol;
+  const isTms29 = ACCOUNTING_BASIS === 'tms29_vuk';
+  // TMS 29 / VUK modunda yerel enflasyon cift sayilmaz; kur soku reel kur sapmasi (Kur - YI-UFE) olarak uygulanir
+  const effPpiPct = isTms29 ? 0.0 : ppiPct;
+  const effCpiPct = effPpiPct * 0.75;
+  const effFxPct = isTms29 ? (fxPct - ppiPct) : fxPct;
+
+  const safeBaseVol = Math.max(Number(b.base_vol) || 1.0, 1e-6);
+  const safeBaseRev = Math.max(Number(b.base_rev) || 0.01, 0.01);
+  const safeBaseCogs = Math.max(Number(b.base_cogs) || 0.0, 0.0);
+  const safeBaseOpex = Math.max(Number(b.base_opex) || 0.0, 0.0);
+  const safeBaseDso = Math.min(Math.max(Number(b.base_dso) || 85.0, 5.0), 365.0);
+  const safeBaseDio = Math.min(Math.max(Number(b.base_dio) || 48.0, 0.0), 365.0);
+  const safeBaseDpo = Math.min(Math.max(Number(b.base_dpo) || 48.0, 0.0), 365.0);
+
+  const deltaVol = (Number(b.vol_rate_coef) || 0) * ratePp;
+  const baseAdjustedVol = Math.max(safeBaseVol + deltaVol, safeBaseVol * 0.70);
+  const simVol = Math.max(baseAdjustedVol * (1.0 - (churnPct / 100.0)), safeBaseVol * 0.45);
+  const volRatio = simVol / safeBaseVol;
 
   const localShare = 1.0 - cfo.importShare;
   const domesticRevShare = 1.0 - cfo.exportShare;
   const effectiveFxPass = cfo.exportShare * 1.0 + domesticRevShare * (passPct / 100.0);
-  const unitCogsMult = 1.0 + cfo.importShare * (fxPct / 100.0) + localShare * (ppiPct / 100.0);
-  const unitPriceMult = 1.0 + effectiveFxPass * (fxPct / 100.0) + domesticRevShare * 0.15 * (ppiPct / 100.0);
+  const unitCogsMult = Math.max(1.0 + cfo.importShare * (effFxPct / 100.0) + localShare * (effPpiPct / 100.0), 0.1);
+  const unitPriceMult = Math.max(1.0 + effectiveFxPass * (effFxPct / 100.0) + domesticRevShare * 0.15 * (effPpiPct / 100.0), 0.1);
 
-  const rev = b.base_rev * volRatio * unitPriceMult;
-  const cogs = b.base_cogs * volRatio * unitCogsMult;
+  const rev = Math.max(safeBaseRev * volRatio * unitPriceMult, 0.01);
+  const cogs = safeBaseCogs * volRatio * unitCogsMult;
   const gp = rev - cogs;
   const gmPct = (gp / rev) * 100.0;
-  const opex = b.base_opex * (1.0 + 0.65 * (cpiPct / 100.0) + 0.35 * (ppiPct / 100.0));
+  const opex = safeBaseOpex * Math.max(1.0 + 0.65 * (effCpiPct / 100.0) + 0.35 * (effPpiPct / 100.0), 0.1);
   const ebitda = gp - opex;
   const ebit = ebitda - cfo.daMonthly;
 
-  const deltaDso = b.dso_rate_coef * ratePp + b.dso_tufe_coef * cpiPct + b.dso_fx_coef * fxPct + dsoCutDays;
-  const dso = Math.min(Math.max(b.base_dso + deltaDso, 55.0), 145.0);
-  const dio = b.base_dio + 0.12 * Math.max(fxPct, 0);
-  const dpo = Math.max(b.base_dpo - 0.10 * Math.max(ratePp, 0), 35.0);
+  const deltaDso = (Number(b.dso_rate_coef) || 0) * ratePp + (Number(b.dso_tufe_coef) || 0) * effCpiPct + (Number(b.dso_fx_coef) || 0) * effFxPct + dsoCutDays;
+  const dsoMin = Math.max(5.0, Math.min(35.0, safeBaseDso * 0.4));
+  const dsoMax = Math.min(365.0, Math.max(180.0, safeBaseDso + 75.0));
+  const dso = Math.min(Math.max(safeBaseDso + deltaDso, dsoMin), dsoMax);
+  const dio = Math.min(Math.max(safeBaseDio + 0.12 * Math.max(effFxPct, 0), 0.0), 365.0);
+  const dpo = Math.min(Math.max(safeBaseDpo - 0.10 * Math.max(ratePp, 0), 0.0), 365.0);
   const ccc = dso + dio - dpo;
 
   const nwc = (rev / 30.0) * dso + (cogs / 30.0) * dio - (cogs / 30.0) * dpo;
-  const baseNwc = (b.base_rev / 30.0) * b.base_dso + (b.base_cogs / 30.0) * b.base_dio - (b.base_cogs / 30.0) * b.base_dpo;
+  const baseNwc = (safeBaseRev / 30.0) * safeBaseDso + (safeBaseCogs / 30.0) * safeBaseDio - (safeBaseCogs / 30.0) * safeBaseDpo;
 
   const latestUsd = DATA.summary.latest_month_snapshot.usd_try || 50.0;
-  const loanRate = Math.max(b.base_loan_rate + ratePp, 10.0);
-  const nwcFinCost = nwc * cfo.creditShare * ((loanRate / 100.0) / 12.0);
+  const loanRate = Math.max((Number(b.base_loan_rate) || 45.0) + ratePp, 10.0);
+  const nwcFinCost = Math.max(nwc, 0) * cfo.creditShare * ((loanRate / 100.0) / 12.0);
   const hedgedFxUsd = cfo.openFxUsd * cfo.fxHedgeRatio;
   const netOpenFxUsd = cfo.openFxUsd * (1.0 - cfo.fxHedgeRatio);
   const hedgeCarryCost = hedgedFxUsd * latestUsd * (0.035 / 12.0);
@@ -1157,13 +1396,14 @@ function computeScenario(fxPct, ratePp, ppiPct, passPct, dsoCutDays, churnPct=0)
   const nwcShock = (nwc - baseNwc) / cfo.nwcMonths;
   const ocf = ebitda - finCost - nwcShock;
 
-  const fxBalanceImpact = -(netOpenFxUsd * latestUsd * (fxPct / 100.0));
+  const fxBalanceImpact = -(netOpenFxUsd * latestUsd * (effFxPct / 100.0));
   const quarterlyEbtAfterFx = 3.0 * ebt + fxBalanceImpact;
 
   return {
     vol: simVol, rev, cogs, gp, gmPct, ebitda, da: cfo.daMonthly, ebit,
     dso, ccc, nwc, nwcFinCost, hedgeCarryCost, finCost, ebt, ocf,
     netOpenFxUsd, effectiveFxPassPct: effectiveFxPass * 100.0,
+    effFxPct, effPpiPct, isTms29,
     fxBalanceImpact, quarterlyEbtAfterFx, netAfterFx: quarterlyEbtAfterFx
   };
 }
@@ -1193,8 +1433,9 @@ function onCfoParamChange() {
 }
 
 function resetCfoParams() {
-  document.getElementById('slImportShare').value = 72;
-  document.getElementById('slCreditShare').value = 55;
+  const prof = getActiveProfile();
+  document.getElementById('slImportShare').value = prof.importShare;
+  document.getElementById('slCreditShare').value = prof.creditShare;
   document.getElementById('slNwcMonths').value = 3;
   document.getElementById('slOpenFx').value = ACTIVE_DEFAULT_OPEN_FX;
   const slDa = document.getElementById('slDa');
@@ -1202,7 +1443,7 @@ function resetCfoParams() {
   const slFixed = document.getElementById('slFixedDebtInt');
   if (slFixed) slFixed.value = 0;
   const slExp = document.getElementById('slExportShare');
-  if (slExp) slExp.value = 15;
+  if (slExp) slExp.value = prof.exportShare;
   const slHedge = document.getElementById('slFxHedge');
   if (slHedge) slHedge.value = 0;
   onCfoParamChange();
@@ -1281,7 +1522,8 @@ function recalculate() {
       ? ' · <em>Baz Senaryo (0 şok) seçili — kur ve NWC şok etkisini görmek için A, B veya C stres senaryosunu seçin.</em>'
       : '';
     const fixedNote = cfo.fixedDebtInt > 0 ? ` (+${fmt(cfo.fixedDebtInt, 1)} sabit borç)` : '';
-    cfoStrip.innerHTML = `<strong>Aktif Bilanço Etkisi:</strong> İthal Girdi <strong>%${Math.round(cfo.importShare * 100)}</strong> · D&amp;A <strong>${fmt(cfo.daMonthly, 1)} M₺/ay</strong> · Toplam Fin. Maliyeti <strong>${fmt(sim.finCost, 2)} M₺/ay</strong>${fixedNote} · NWC Yayılımı <strong>${fmtSigned(-nwcMonthly, 2, ' M₺/ay')}</strong> (${cfo.nwcMonths} ay) · Bilanço FX Stok Etkisi <strong class="${sim.fxBalanceImpact < 0 ? 'neg' : 'pos'}">${fmtSigned(sim.fxBalanceImpact, 1, ' M₺')}</strong>${zeroShockNote}`;
+    const tmsTag = sim.isTms29 ? ` · <span class="warn"><strong>TMS 29:</strong> Reel Kur ${fmtSigned(sim.effFxPct, 1, '%')} (Yİ-ÜFE çifte sayımı kapalı)</span>` : '';
+    cfoStrip.innerHTML = `<strong>Aktif Bilanço Etkisi:</strong> İthal Girdi <strong>%${Math.round(cfo.importShare * 100)}</strong> · D&amp;A <strong>${fmt(cfo.daMonthly, 1)} M₺/ay</strong> · Toplam Fin. Maliyeti <strong>${fmt(sim.finCost, 2)} M₺/ay</strong>${fixedNote} · NWC Yayılımı <strong>${fmtSigned(-nwcMonthly, 2, ' M₺/ay')}</strong> (${cfo.nwcMonths} ay) · Bilanço FX Stok Etkisi <strong class="${sim.fxBalanceImpact < 0 ? 'neg' : 'pos'}">${fmtSigned(sim.fxBalanceImpact, 1, ' M₺')}</strong>${tmsTag}${zeroShockNote}`;
   }
 
   const kpis = [
@@ -1476,30 +1718,35 @@ function renderCashProjection(sim) {
 
 function renderBarChart(sim) {
   const svg = document.getElementById('barChart');
+  if (!svg) return;
+  const safeN = v => Number.isFinite(v) ? v : 0;
   const metrics = [
-    { name: 'FAVÖK (Akış)', base: BASE_SIM.ebitda, sim: sim.ebitda },
-    { name: 'Aylık EBT (Akış)', base: BASE_SIM.ebt, sim: sim.ebt },
-    { name: 'Nakit Akışı (OCF)', base: BASE_SIM.ocf, sim: sim.ocf },
-    { name: 'Kur Farkı (Stok)', base: BASE_SIM.fxBalanceImpact, sim: sim.fxBalanceImpact },
+    { name: 'FAVÖK (Akış)', base: safeN(BASE_SIM.ebitda), sim: safeN(sim.ebitda) },
+    { name: 'Aylık EBT (Akış)', base: safeN(BASE_SIM.ebt), sim: safeN(sim.ebt) },
+    { name: 'Nakit Akışı (OCF)', base: safeN(BASE_SIM.ocf), sim: safeN(sim.ocf) },
+    { name: 'Kur Farkı (Stok)', base: safeN(BASE_SIM.fxBalanceImpact), sim: safeN(sim.fxBalanceImpact) },
   ];
   const allVals = metrics.flatMap(m => [m.base, m.sim, 0]);
   const minV = Math.min(...allVals, -20);
   const maxV = Math.max(...allVals, 20);
+  const span = Math.max(maxV - minV, 1e-6);
   const padT = 22, padB = 30, h = 190 - padT - padB;
-  const yScale = v => padT + ((maxV - v) / (maxV - minV)) * h;
+  const yScale = v => padT + ((maxV - v) / span) * h;
   const y0 = yScale(0);
 
-  let html = `<line x1="24" y1="${y0}" x2="620" y2="${y0}" stroke="#434651" stroke-dasharray="4,4" />`;
+  let html = `<line x1="24" y1="${y0.toFixed(1)}" x2="620" y2="${y0.toFixed(1)}" stroke="#434651" stroke-dasharray="4,4" />`;
   metrics.forEach((m, i) => {
     const gx = 52 + i * 148;
     const bY = Math.min(yScale(m.base), y0), bH = Math.abs(yScale(m.base) - y0);
     const sY = Math.min(yScale(m.sim), y0), sH = Math.abs(yScale(m.sim) - y0);
     const sColor = m.sim >= 0 ? '#089981' : '#f23645';
+    const bLblY = Math.min(Math.max(m.base >= 0 ? bY - 5 : bY + bH + 12, 12), 166);
+    const sLblY = Math.min(Math.max(m.sim >= 0 ? sY - 5 : sY + sH + 12, 12), 166);
     html += `
-      <rect x="${gx}" y="${bY}" width="32" height="${Math.max(bH, 2)}" rx="3" fill="#434651" />
-      <rect x="${gx + 38}" y="${sY}" width="32" height="${Math.max(sH, 2)}" rx="3" fill="${sColor}" />
-      <text x="${gx + 16}" y="${m.base >= 0 ? bY - 5 : bY + bH + 12}" text-anchor="middle" fill="#787b86" font-size="10">${fmt(m.base, 1)}</text>
-      <text x="${gx + 54}" y="${m.sim >= 0 ? sY - 5 : sY + sH + 12}" text-anchor="middle" fill="#f0f3fa" font-size="11" font-weight="700">${fmt(m.sim, 1)}</text>
+      <rect x="${gx}" y="${bY.toFixed(1)}" width="32" height="${Math.max(bH, 2).toFixed(1)}" rx="3" fill="#434651" />
+      <rect x="${gx + 38}" y="${sY.toFixed(1)}" width="32" height="${Math.max(sH, 2).toFixed(1)}" rx="3" fill="${sColor}" />
+      <text x="${gx + 16}" y="${bLblY.toFixed(1)}" text-anchor="middle" fill="#787b86" font-size="10">${fmt(m.base, 1)}</text>
+      <text x="${gx + 54}" y="${sLblY.toFixed(1)}" text-anchor="middle" fill="#f0f3fa" font-size="11" font-weight="700">${fmt(m.sim, 1)}</text>
       <text x="${gx + 35}" y="180" text-anchor="middle" fill="#d1d4dc" font-size="11" font-weight="600">${m.name}</text>
     `;
   });
@@ -1640,8 +1887,9 @@ function setDealCurrency(cur) {
 
 function initDealDefaults() {
   const b = DATA.base_params;
-  document.getElementById('slDealGm').value = Math.min(Math.max(Math.round(b.base_gm_pct * 2) / 2, 10), 45);
-  document.getElementById('slDealRate').value = Math.min(Math.max(Math.round(b.base_loan_rate * 2) / 2, 20), 75);
+  const gmVal = Number.isFinite(b.base_gm_pct) ? b.base_gm_pct : 24.0;
+  document.getElementById('slDealGm').value = Math.min(Math.max(Math.round(gmVal * 2) / 2, -20), 65);
+  document.getElementById('slDealRate').value = Math.min(Math.max(Math.round((b.base_loan_rate || 45) * 2) / 2, 20), 75);
 }
 
 function recalcDeal() {
@@ -1913,9 +2161,9 @@ function parseRowsWithMapping(rawRows, colMap) {
       date: dStr, rev, cogs, opex, vol, rec, inv, pay,
       gmPct: (gp / rev) * 100,
       ebitdaPct: (ebitda / rev) * 100,
-      dso: (rec / rev) * 30,
-      dio: (inv / Math.max(cogs, 1)) * 30,
-      dpo: (pay / Math.max(cogs, 1)) * 30,
+      dso: Math.min(Math.max((rec / rev) * 30, 5), 365),
+      dio: Math.min(Math.max((inv / Math.max(cogs, 1)) * 30, 0), 365),
+      dpo: Math.min(Math.max((pay / Math.max(cogs, 1)) * 30, 0), 365),
     });
   }
   if (parsed.length < 3) throw new Error('Geçerli en az 3 aylık veri satırı bulunamadı. Kolon eşleştirmesini kontrol edin.');
@@ -2215,8 +2463,96 @@ function fitBrowserOlsHac(yArr, XRows, featureNames, alpha = 0.10, maxlags = 3) 
   };
 }
 
+function reestimateCustomOls(rows) {
+  if (!rows || !rows.length) return '';
+  const byYm = new Map(rows.map(r => [r.date.slice(0, 7), r]));
+  const matchedPairs = [];
+  DATA.timeseries.forEach(tsRow => {
+    const match = byYm.get(tsRow.date.slice(0, 7));
+    if (match) matchedPairs.push({ ts: tsRow, erp: match });
+  });
+
+  const sec = resolveSectorSeries(getActiveProfile());
+  const isTms = ACCOUNTING_BASIS === 'tms29_vuk';
+
+  if (matchedPairs.length >= 12) {
+    const validDso = matchedPairs.filter(p =>
+      isFinite(p.erp.dso) && isFinite(p.ts.commercial_loan_rate_lag1) &&
+      isFinite(p.ts.fx_basket_mom_pct) && (isTms || isFinite(p.ts.tufe_mom_pct))
+    );
+    const dsoRes = validDso.length >= 12 ? (isTms ? fitBrowserOlsHac(
+      validDso.map(p => p.erp.dso),
+      validDso.map(p => [p.ts.commercial_loan_rate_lag1, p.ts.fx_basket_mom_pct]),
+      ['commercial_loan_rate_lag1', 'fx_basket_mom_pct']
+    ) : fitBrowserOlsHac(
+      validDso.map(p => p.erp.dso),
+      validDso.map(p => [p.ts.commercial_loan_rate_lag1, p.ts.tufe_mom_pct, p.ts.fx_basket_mom_pct]),
+      ['commercial_loan_rate_lag1', 'tufe_mom_pct', 'fx_basket_mom_pct']
+    )) : null;
+
+    const diffY = [], diffX = [];
+    for (let i = 1; i < validDso.length; i++) {
+      diffY.push(validDso[i].erp.dso - validDso[i - 1].erp.dso);
+      diffX.push([
+        validDso[i].ts.commercial_loan_rate_lag1 - validDso[i - 1].ts.commercial_loan_rate_lag1,
+        validDso[i].ts.fx_basket_mom_pct - validDso[i - 1].ts.fx_basket_mom_pct,
+      ]);
+    }
+    const diffRes = diffY.length >= 10 ? fitBrowserOlsHac(diffY, diffX, ['loan_rate_lag1_diff', 'fx_basket_diff']) : null;
+
+    const validVol = matchedPairs.filter(p =>
+      isFinite(p.erp.vol) && isFinite(p.ts.commercial_loan_rate_lag1) &&
+      isFinite(p.ts[sec.sueKey]) && isFinite(p.ts.kko_rate) && isFinite(p.ts.rkge_index)
+    );
+    const volRes = validVol.length >= 12 ? fitBrowserOlsHac(
+      validVol.map(p => p.erp.vol),
+      validVol.map(p => [p.ts.commercial_loan_rate_lag1, p.ts[sec.sueKey], p.ts.kko_rate, p.ts.rkge_index]),
+      ['commercial_loan_rate_lag1', sec.sueKey, 'kko_rate', 'rkge_index']
+    ) : null;
+
+    const validGm = matchedPairs.filter(p =>
+      isFinite(p.erp.gmPct) && isFinite(p.ts.fx_basket_mom_pct) &&
+      (isTms || (isFinite(p.ts[sec.ufeMomKey]) && isFinite(p.ts.tufe_mom_pct)))
+    );
+    const gmRes = validGm.length >= 12 ? (isTms ? fitBrowserOlsHac(
+      validGm.map(p => p.erp.gmPct),
+      validGm.map(p => [p.ts.fx_basket_mom_pct]),
+      ['fx_basket_mom_pct']
+    ) : fitBrowserOlsHac(
+      validGm.map(p => p.erp.gmPct),
+      validGm.map(p => [p.ts[sec.ufeMomKey], p.ts.fx_basket_mom_pct, p.ts.tufe_mom_pct]),
+      [sec.ufeMomKey, 'fx_basket_mom_pct', 'tufe_mom_pct']
+    )) : null;
+
+    if (dsoRes) {
+      DATA.base_params.dso_rate_coef = dsoRes.significant_coefficients.commercial_loan_rate_lag1 ?? 0;
+      DATA.base_params.dso_tufe_coef = isTms ? 0 : (dsoRes.significant_coefficients.tufe_mom_pct ?? 0);
+      DATA.base_params.dso_fx_coef = dsoRes.significant_coefficients.fx_basket_mom_pct ?? 0;
+      if (!DATA.stress.econometric_models) DATA.stress.econometric_models = {};
+      DATA.stress.econometric_models.dso_model = dsoRes;
+    }
+    if (diffRes && DATA.stress.econometric_models) {
+      DATA.stress.econometric_models.dso_first_diff_check = diffRes;
+    }
+    if (volRes) {
+      DATA.base_params.vol_rate_coef = volRes.significant_coefficients.commercial_loan_rate_lag1 ?? 0;
+      if (DATA.stress.econometric_models) DATA.stress.econometric_models.sales_volume_model = volRes;
+    }
+    if (gmRes && DATA.stress.econometric_models) {
+      DATA.stress.econometric_models.gross_margin_model = gmRes;
+    }
+    CUSTOM_OLS_STATUS = { mode: 'reestimated', n: matchedPairs.length };
+    return ` · Canlı Newey-West OLS (${matchedPairs.length} eşleşen ay${isTms ? ', TMS 29 enflasyon arındırmalı' : ''}) yenilendi`;
+  } else {
+    CUSTOM_OLS_STATUS = { mode: 'sector_default', n: matchedPairs.length };
+    return ` · Eşleşen ay (${matchedPairs.length} &lt; 12) az olduğu için sektör OLS katsayıları korundu`;
+  }
+}
+
 function applyParsedErpRows(rows, fileName, sheetName = null) {
   const statusEl = document.getElementById('csvUploadStatus');
+  LAST_PARSED_ERP_ROWS = rows;
+  LAST_PARSED_ERP_META = { fileName, sheetName };
   const recent = rows.slice(-3);
   const avg = (arr, fn) => arr.reduce((s, r) => s + fn(r), 0) / arr.length;
   DATA.base_params.base_rev = avg(recent, r => r.rev) / 1e6;
@@ -2229,7 +2565,6 @@ function applyParsedErpRows(rows, fileName, sheetName = null) {
   DATA.base_params.base_vol = avg(recent, r => r.vol);
 
   const byYm = new Map(rows.map(r => [r.date.slice(0, 7), r]));
-  const matchedPairs = [];
   DATA.timeseries.forEach(tsRow => {
     const match = byYm.get(tsRow.date.slice(0, 7));
     if (match) {
@@ -2237,7 +2572,6 @@ function applyParsedErpRows(rows, fileName, sheetName = null) {
       tsRow.ebitda_margin_pct = Number(match.ebitdaPct.toFixed(2));
       tsRow.dso_days = Number(match.dso.toFixed(1));
       tsRow.revenue_mn_try = Number((match.rev / 1e6).toFixed(2));
-      matchedPairs.push({ ts: tsRow, erp: match });
     }
   });
 
@@ -2245,7 +2579,7 @@ function applyParsedErpRows(rows, fileName, sheetName = null) {
   IS_CUSTOM_COMPANY = true;
   CUSTOM_ROW_COUNT = rows.length;
 
-  // Şirket ciro ölçeğine göre bilanço, D&A, kredi limiti ve teklif sürgülerini uyarla
+  // Şirket ciro ölçeğine göre bilanço, D&A, kredi limiti ve teklif parametre çubuklarını uyarla
   const revScale = Math.max(DATA.base_params.base_rev / DEFAULT_BASE_REV, 0.15);
   const scaledOpenFx = Math.min(Math.max(Math.round((5.0 * revScale) * 2) / 2, 0.5), 25);
   const scaledDa = Math.min(Math.max(Math.round((DATA.base_params.base_rev * 0.02) * 2) / 2, 0.5), 20);
@@ -2263,73 +2597,7 @@ function applyParsedErpRows(rows, fileName, sheetName = null) {
   document.getElementById('slDebtRepay').value = scaledDebtRepay;
   document.getElementById('slDealAmt').value = scaledDealAmt;
 
-  // Tarayıcı içi canlı Newey-West HAC OLS yeniden tahmini (>= 12 eşleşen ay)
-  let olsNote = '';
-  if (matchedPairs.length >= 12) {
-    const validDso = matchedPairs.filter(p =>
-      isFinite(p.erp.dso) && isFinite(p.ts.commercial_loan_rate_lag1) &&
-      isFinite(p.ts.tufe_mom_pct) && isFinite(p.ts.fx_basket_mom_pct)
-    );
-    const dsoRes = validDso.length >= 12 ? fitBrowserOlsHac(
-      validDso.map(p => p.erp.dso),
-      validDso.map(p => [p.ts.commercial_loan_rate_lag1, p.ts.tufe_mom_pct, p.ts.fx_basket_mom_pct]),
-      ['commercial_loan_rate_lag1', 'tufe_mom_pct', 'fx_basket_mom_pct']
-    ) : null;
-
-    const diffY = [], diffX = [];
-    for (let i = 1; i < validDso.length; i++) {
-      diffY.push(validDso[i].erp.dso - validDso[i - 1].erp.dso);
-      diffX.push([
-        validDso[i].ts.commercial_loan_rate_lag1 - validDso[i - 1].ts.commercial_loan_rate_lag1,
-        validDso[i].ts.fx_basket_mom_pct - validDso[i - 1].ts.fx_basket_mom_pct,
-      ]);
-    }
-    const diffRes = diffY.length >= 10 ? fitBrowserOlsHac(diffY, diffX, ['loan_rate_lag1_diff', 'fx_basket_diff']) : null;
-
-    const validVol = matchedPairs.filter(p =>
-      isFinite(p.erp.vol) && isFinite(p.ts.commercial_loan_rate_lag1) &&
-      isFinite(p.ts.sue_chem_index) && isFinite(p.ts.kko_rate) && isFinite(p.ts.rkge_index)
-    );
-    const volRes = validVol.length >= 12 ? fitBrowserOlsHac(
-      validVol.map(p => p.erp.vol),
-      validVol.map(p => [p.ts.commercial_loan_rate_lag1, p.ts.sue_chem_index, p.ts.kko_rate, p.ts.rkge_index]),
-      ['commercial_loan_rate_lag1', 'sue_chem_index', 'kko_rate', 'rkge_index']
-    ) : null;
-
-    const validGm = matchedPairs.filter(p =>
-      isFinite(p.erp.gmPct) && isFinite(p.ts.yi_ufe_chem_mom_pct) &&
-      isFinite(p.ts.fx_basket_mom_pct) && isFinite(p.ts.tufe_mom_pct)
-    );
-    const gmRes = validGm.length >= 12 ? fitBrowserOlsHac(
-      validGm.map(p => p.erp.gmPct),
-      validGm.map(p => [p.ts.yi_ufe_chem_mom_pct, p.ts.fx_basket_mom_pct, p.ts.tufe_mom_pct]),
-      ['yi_ufe_chem_mom_pct', 'fx_basket_mom_pct', 'tufe_mom_pct']
-    ) : null;
-
-    if (dsoRes) {
-      DATA.base_params.dso_rate_coef = dsoRes.significant_coefficients.commercial_loan_rate_lag1 ?? 0;
-      DATA.base_params.dso_tufe_coef = dsoRes.significant_coefficients.tufe_mom_pct ?? 0;
-      DATA.base_params.dso_fx_coef = dsoRes.significant_coefficients.fx_basket_mom_pct ?? 0;
-      if (!DATA.stress.econometric_models) DATA.stress.econometric_models = {};
-      DATA.stress.econometric_models.dso_model = dsoRes;
-    }
-    if (diffRes && DATA.stress.econometric_models) {
-      DATA.stress.econometric_models.dso_first_diff_check = diffRes;
-    }
-    if (volRes) {
-      DATA.base_params.vol_rate_coef = volRes.significant_coefficients.commercial_loan_rate_lag1 ?? 0;
-      if (DATA.stress.econometric_models) DATA.stress.econometric_models.sales_volume_model = volRes;
-    }
-    if (gmRes && DATA.stress.econometric_models) {
-      DATA.stress.econometric_models.gross_margin_model = gmRes;
-    }
-    CUSTOM_OLS_STATUS = { mode: 'reestimated', n: matchedPairs.length };
-    olsNote = ` · Canlı Newey-West OLS (${matchedPairs.length} eşleşen ay) yenilendi`;
-  } else {
-    CUSTOM_OLS_STATUS = { mode: 'sector_default', n: matchedPairs.length };
-    olsNote = ` · Eşleşen ay (${matchedPairs.length} &lt; 12) az olduğu için sektör OLS katsayıları korundu`;
-  }
-
+  const olsNote = reestimateCustomOls(rows);
   const sheetTxt = sheetName ? ` [${sheetName}]` : '';
   if (statusEl) {
     statusEl.innerHTML = `<span class="pos"><strong>Yüklendi:</strong> ${escapeHtml(fileName)}${escapeHtml(sheetTxt)} (${rows.length} ay · Son 3 ay ort. Ciro ${fmt(DATA.base_params.base_rev, 1)} M₺ · Brüt Marj %${fmt(DATA.base_params.base_gm_pct, 1)} · DSO ${fmt(DATA.base_params.base_dso, 1)} gün · D&amp;A ${fmt(scaledDa, 1)} M₺, kredi limiti ${scaledCreditLim} M₺, açık FX ${fmt(scaledOpenFx, 1)} M$${olsNote})</span>`;
@@ -2428,8 +2696,9 @@ function toggleSegmentEditor() {
 }
 
 function resetSegments() {
-  CUSTOMER_SEGMENTS = DEFAULT_CUSTOMER_SEGMENTS.map(s => ({ ...s }));
-  PRODUCT_SEGMENTS = DEFAULT_PRODUCT_SEGMENTS.map(s => ({ ...s }));
+  const prof = getActiveProfile();
+  CUSTOMER_SEGMENTS = prof.customerSegments.map(s => ({ ...s }));
+  PRODUCT_SEGMENTS = prof.productSegments.map(s => ({ ...s }));
   SEG_EDIT_MODE = false;
   const btn = document.getElementById('btnSegEdit');
   if (btn) btn.textContent = 'Segmentleri Düzenle';
@@ -2488,8 +2757,8 @@ function renderSegments(sim, fx, rate, ppi, pass, dsoCut) {
       const normShare = seg.share / totalShare;
       const segRev = sim.rev * normShare;
       const fxDrag = (fx / 100.0) * (1 - seg.passFactor) * 14.0;
-      const segGm = Math.max(Math.min(sim.gmPct + seg.gmOff - fxDrag, 48), 5);
-      const segDso = Math.max(Math.min(sim.dso + seg.dsoOff, 155), 35);
+      const segGm = Math.max(Math.min(sim.gmPct + seg.gmOff - fxDrag, 85), -60);
+      const segDso = Math.max(Math.min(sim.dso + seg.dsoOff, 365), 5);
       const segRec = (segRev / 30.0) * segDso;
       const segFinCost = segRec * cfo.creditShare * monthlyRate;
       const segFinPct = (segFinCost / Math.max(segRev, 0.01)) * 100.0;
@@ -2545,9 +2814,9 @@ function renderSegments(sim, fx, rate, ppi, pass, dsoCut) {
       const normShare = seg.share / totalShare;
       const segRev = sim.rev * normShare;
       const fxExtraHit = (seg.importShare - cfo.importShare) * (fx / 100.0) * 65.0;
-      const segGm = Math.max(Math.min(sim.gmPct + seg.gmOff - fxExtraHit, 50), 4);
+      const segGm = Math.max(Math.min(sim.gmPct + seg.gmOff - fxExtraHit, 85), -60);
       const segGp = segRev * (segGm / 100.0);
-      const segDso = Math.max(sim.dso + seg.dsoOff, 40);
+      const segDso = Math.min(Math.max(sim.dso + seg.dsoOff, 5), 365);
       const segRec = (segRev / 30.0) * segDso;
       const segFinPct = ((segRec * cfo.creditShare * monthlyRate) / Math.max(segRev, 0.01)) * 100.0;
       const netContribPct = segGm - segFinPct;
@@ -2603,8 +2872,8 @@ function renderSegments(sim, fx, rate, ppi, pass, dsoCut) {
       const normShare = seg.share / totalShare;
       const segRev = sim.rev * normShare;
       const fxDrag = (fx / 100.0) * (1 - seg.passFactor) * 14.0;
-      const segGm = Math.max(Math.min(sim.gmPct + seg.gmOff - fxDrag, 48), 5);
-      const segDso = Math.max(Math.min(sim.dso + seg.dsoOff, 155), 35);
+      const segGm = Math.max(Math.min(sim.gmPct + seg.gmOff - fxDrag, 85), -60);
+      const segDso = Math.max(Math.min(sim.dso + seg.dsoOff, 365), 5);
       const segRec = (segRev / 30.0) * segDso;
       const segFinCost = segRec * cfo.creditShare * monthlyRate;
       const netContribAmt = Math.max(segRev * (segGm / 100.0) - segFinCost, 0);
@@ -2712,6 +2981,8 @@ function buildScenarioSnapshot(name, params, cfoOverride=null) {
     name: name,
     savedAt: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }),
     source: DATA.summary.company_data_source || 'varsayilan',
+    industryProfile: ACTIVE_INDUSTRY_KEY,
+    accountingBasis: ACCOUNTING_BASIS,
     params: { ...params },
     cfo: { ...cfo },
     severity: getSeverityOf(sim),
@@ -2767,6 +3038,22 @@ function seedDefaultScenarios() {
 function loadSavedScenario(id) {
   const item = SAVED_SCENARIOS.find(s => s.id === id);
   if (!item) return;
+  if (item.industryProfile && INDUSTRY_PROFILES[item.industryProfile]) {
+    ACTIVE_INDUSTRY_KEY = item.industryProfile;
+    const selProf = document.getElementById('selIndustryProfile');
+    if (selProf) selProf.value = item.industryProfile;
+  }
+  if (item.accountingBasis) {
+    ACCOUNTING_BASIS = item.accountingBasis === 'tms29_vuk' ? 'tms29_vuk' : 'nominal';
+    const bNom = document.getElementById('btnBasisNominal');
+    const bTms = document.getElementById('btnBasisTms29');
+    if (bNom) bNom.classList.toggle('active', ACCOUNTING_BASIS === 'nominal');
+    if (bTms) bTms.classList.toggle('active', ACCOUNTING_BASIS === 'tms29_vuk');
+    const notice = document.getElementById('tms29NoticeBar');
+    if (notice) notice.style.display = ACCOUNTING_BASIS === 'tms29_vuk' ? 'block' : 'none';
+    const chk = document.getElementById('chkMapperTms29');
+    if (chk) chk.checked = ACCOUNTING_BASIS === 'tms29_vuk';
+  }
   document.getElementById('slImportShare').value = Math.round(item.cfo.importShare * 100);
   document.getElementById('slCreditShare').value = Math.round(item.cfo.creditShare * 100);
   document.getElementById('slNwcMonths').value = item.cfo.nwcMonths;
@@ -2783,6 +3070,7 @@ function loadSavedScenario(id) {
   document.getElementById('slChurn').value = item.params.churn;
   document.querySelectorAll('.preset-btn').forEach(el => el.classList.remove('active'));
   document.getElementById('activeScenarioLabel').textContent = `Yüklendi: ${item.name}`;
+  initHeaderAndAgent();
   onCfoParamChange();
 }
 
@@ -2814,7 +3102,10 @@ function renderSavedScenarios() {
     const p = s.params;
     const qEbt = m.quarterlyEbtAfterFx ?? m.netAfterFx ?? 0;
     const daTxt = s.cfo.daMonthly !== undefined ? ` · D&A ${fmt(s.cfo.daMonthly, 1)}` : '';
-    const metaTxt = `Kur ${p.fx >= 0 ? '+' : ''}${p.fx}% · Faiz ${p.rate >= 0 ? '+' : ''}${p.rate}p · Geçiş %${p.pass} · DSO ${p.dsoCut}g · Churn -%${p.churn} · İthal %${Math.round(s.cfo.importShare * 100)}${daTxt}`;
+    const basisTxt = s.accountingBasis === 'tms29_vuk' ? ' · TMS 29' : '';
+    const profObj = s.industryProfile && INDUSTRY_PROFILES[s.industryProfile] ? INDUSTRY_PROFILES[s.industryProfile] : null;
+    const profTxt = profObj && s.industryProfile !== 'kimya' ? ` · ${profObj.badge}` : '';
+    const metaTxt = `Kur ${p.fx >= 0 ? '+' : ''}${p.fx}% · Faiz ${p.rate >= 0 ? '+' : ''}${p.rate}p · Geçiş %${p.pass} · DSO ${p.dsoCut}g · Churn -%${p.churn} · İthal %${Math.round(s.cfo.importShare * 100)}${daTxt}${profTxt}${basisTxt}`;
     const ocfCls = m.ocf >= 0 ? 'pos' : 'neg';
     const ebtCls = qEbt >= 0 ? 'pos' : 'neg';
     return `
@@ -2909,6 +3200,7 @@ function exportCurrentSimCsv() {
   const rows = [
     ['MakroView — Canlı Stres Testi P&L Çıktısı', label],
     ['Veri Kaynağı', DATA.summary.company_data_source || 'varsayilan'],
+    ['Sektör Profili / Muhasebe Bazı', `${getActiveProfile().name} (${getActiveProfile().badge}) / ${ACCOUNTING_BASIS === 'tms29_vuk' ? 'TMS 29 / VUK' : 'Nominal'}`],
     ['Kur Şoku (%)', numTr(fx, 1), 'Faiz Şoku (puan)', numTr(rate, 1), 'Yİ-ÜFE Şoku (%)', numTr(ppi, 1)],
     ['Kur Geçişkenliği (%)', numTr(pass, 0), 'DSO Hedefi (gün)', numTr(dsoCut, 0), 'Hacim Kaybı Churn (%)', numTr(churn, 0)],
     ['İthal Hammadde Payı (%)', numTr(cfo.importShare * 100, 0), 'NWC Kredi Fonlama (%)', numTr(cfo.creditShare * 100, 0), 'Açık Döviz Poz. (M$)', numTr(cfo.openFxUsd, 1)],
@@ -3249,7 +3541,9 @@ function buildBoardReportHtml() {
   const activeLabel = document.getElementById('activeScenarioLabel')?.textContent || 'Aktif Simülasyon';
   const snap = DATA.summary?.latest_month_snapshot || {};
   const nowStr = new Date().toLocaleDateString('tr-TR', { year: 'numeric', month: 'long', day: 'numeric' });
-  const srcName = DATA.summary?.company_data_source || 'Varsayılan B2B Kimya';
+  const prof = getActiveProfile();
+  const basisLabel = ACCOUNTING_BASIS === 'tms29_vuk' ? 'TMS 29 / VUK Enflasyon Düzeltmeli' : 'Nominal (Tarihsel TL)';
+  const srcName = DATA.summary?.company_data_source || prof.name;
 
   const diffCell = (v, suffix = '', invert = false) => {
     const good = invert ? v <= 0 : v >= 0;
@@ -3303,11 +3597,11 @@ function buildBoardReportHtml() {
     <div class="bp-header">
       <div>
         <h1 class="bp-title">MakroView — Yönetim Kurulu Stres Testi &amp; Nakit Raporu</h1>
-        <p class="bp-sub">Senaryo: <strong>${escapeHtml(activeLabel)}</strong> · Veri Kaynağı: ${escapeHtml(srcName)}</p>
+        <p class="bp-sub">Senaryo: <strong>${escapeHtml(activeLabel)}</strong> · Sektör: <strong>${escapeHtml(prof.name)} (${escapeHtml(prof.badge)})</strong> · Baz: <strong>${basisLabel}</strong> · Kaynak: ${escapeHtml(srcName)}</p>
       </div>
       <div class="bp-meta">
         <div>Rapor Tarihi: <strong>${nowStr}</strong></div>
-        <div>TCMB EVDS 3 Baz: USD ${fmt(snap.usd_try ?? 0, 2)} · Ticari Faiz %${fmt(snap.commercial_loan_rate_pct ?? 0, 1)}</div>
+        <div>TCMB EVDS 3 Baz: USD ${fmt(snap.usd_try ?? 0, 2)} · Ticari Faiz %${fmt(snap.commercial_loan_rate_pct ?? DATA.base_params.base_loan_rate ?? 0, 1)}</div>
         <div style="margin-top:3px;">Risk Seviyesi: <span class="bp-pill bp-pill-${sev}">${sev}</span></div>
       </div>
     </div>
@@ -3345,6 +3639,7 @@ function buildBoardReportHtml() {
       </div>
       <div class="bp-box">
         <strong>Bilanço &amp; Hazine Profili:</strong><br/>
+        Sektör: <strong>${escapeHtml(prof.name)}</strong> · Muhasebe: <strong>${basisLabel}</strong><br/>
         İthal Hammadde: <strong>%${Math.round(cfo.importShare * 100)}</strong> · İhracat (Doğal Hedge): <strong>%${Math.round(cfo.exportShare * 100)}</strong><br/>
         NWC Kredi Fonlama: <strong>%${Math.round(cfo.creditShare * 100)}</strong> (${cfo.nwcMonths} ay yayılım) · Aylık D&amp;A: <strong>${fmt(cfo.daMonthly, 1)} M₺</strong><br/>
         Açık FX: <strong>${fmt(cfo.openFxUsd, 1)} M$</strong> · Kur Hedge: <strong>%${Math.round(cfo.fxHedgeRatio * 100)}</strong> (Net Açık: <strong>${fmt(sim.netOpenFxUsd, 1)} M$</strong>) · Sabit Borç Faizi: <strong>${fmt(cfo.fixedDebtInt, 1)} M₺/ay</strong>
