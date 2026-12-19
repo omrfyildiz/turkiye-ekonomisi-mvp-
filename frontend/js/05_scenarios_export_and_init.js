@@ -853,6 +853,38 @@ function printBoardReport() {
   window.print();
 }
 
+const THEME_STORAGE_KEY = 'makroview_theme';
+
+function applyTheme(theme, persist = true) {
+  const mode = theme === 'dark' ? 'dark' : 'light';
+  if (document.documentElement) {
+    document.documentElement.setAttribute('data-theme', mode);
+  }
+  const btn = document.getElementById('btnThemeToggle');
+  if (btn) {
+    btn.textContent = mode === 'dark' ? '☀️ Açık' : '🌙 Koyu';
+    btn.setAttribute('aria-pressed', mode === 'dark' ? 'true' : 'false');
+  }
+  if (persist) {
+    try { localStorage.setItem(THEME_STORAGE_KEY, mode); } catch (_) {}
+  }
+}
+
+function toggleTheme() {
+  const cur = document.documentElement?.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  applyTheme(cur === 'dark' ? 'light' : 'dark', true);
+}
+
+function initTheme() {
+  let saved = 'light';
+  try {
+    const stored = localStorage.getItem(THEME_STORAGE_KEY);
+    if (stored === 'dark' || stored === 'light') saved = stored;
+  } catch (_) {}
+  applyTheme(saved, false);
+}
+
+initTheme();
 SAVED_SCENARIOS = loadStoredScenarios();
 GUIDE_COMPLETED = loadGuideProgress();
 initHeaderAndAgent();

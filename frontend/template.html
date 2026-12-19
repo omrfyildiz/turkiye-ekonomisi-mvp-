@@ -46,6 +46,7 @@ __MAKROVIEW_STYLES__
       <div class="badge" id="dataModeBadge">● EVDS 3 Canlı Veri</div>
       <button class="print-btn btn-settings" id="btnOpenSettings" onclick="openSettingsDrawer()">⚙ Şirket &amp; Veri Ayarları</button>
       <button class="print-btn" onclick="printBoardReport()">Kurul Raporu (PDF)</button>
+      <button type="button" class="btn-theme-toggle" id="btnThemeToggle" onclick="toggleTheme()" aria-label="Tema Değiştir" title="Açık / Koyu Tema">🌙 Koyu</button>
       <input id="csvFileInput" type="file" accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" style="display:none" onchange="handleCsvUpload(event)" />
     </div>
   </header>
@@ -155,7 +156,7 @@ __MAKROVIEW_STYLES__
           </div>
           <div class="mobile-scroll-hint">← Tablo ve grafiği yatay kaydırabilirsiniz →</div>
           <div style="display:flex;gap:16px;font-size:0.76rem;color:var(--muted);margin-top:6px;">
-            <span><span class="legend-dot" style="background:#434651"></span> Baz Senaryo</span>
+            <span><span class="legend-dot" style="background:var(--chart-bar-base)"></span> Baz Senaryo</span>
             <span><span class="legend-dot" style="background:#089981"></span> Simülasyon (Pozitif)</span>
             <span><span class="legend-dot" style="background:#f23645"></span> Simülasyon (Negatif)</span>
           </div>

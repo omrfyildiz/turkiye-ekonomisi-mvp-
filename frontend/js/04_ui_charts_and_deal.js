@@ -641,10 +641,10 @@ function renderCashProjection(sim) {
   for (let g = 0; g <= 4; g++) {
     const v = minV + (g / 4) * (maxV - minV);
     const y = yOf(v);
-    html += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#2a2e39" />`;
-    html += `<text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#787b86" font-size="10">${fmt(v, 0)}</text>`;
+    html += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="var(--chart-grid)" />`;
+    html += `<text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="10">${fmt(v, 0)}</text>`;
   }
-  html += `<line x1="${padL}" y1="${y0.toFixed(1)}" x2="${W - padR}" y2="${y0.toFixed(1)}" stroke="#434651" stroke-width="1.2" />`;
+  html += `<line x1="${padL}" y1="${y0.toFixed(1)}" x2="${W - padR}" y2="${y0.toFixed(1)}" stroke="var(--chart-axis)" stroke-width="1.2" />`;
 
   const cashPts = [];
   points.forEach((p, i) => {
@@ -652,18 +652,18 @@ function renderCashProjection(sim) {
     const barW = Math.min(colW * 0.42, 34);
     const by = Math.min(yOf(p.creditNeed), y0);
     const bh = Math.max(Math.abs(yOf(p.creditNeed) - y0), 2);
-    const barColor = p.creditNeed > creditLimit ? '#f23645' : '#2962ff';
-    html += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${barColor}" opacity="0.78" />`;
-    html += `<text x="${cx.toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="#787b86" font-size="11">Ay ${p.m}</text>`;
+    const barColor = p.creditNeed > creditLimit ? 'var(--red)' : 'var(--accent)';
+    html += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${barColor}" opacity="0.82" />`;
+    html += `<text x="${cx.toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="var(--muted)" font-size="11">Ay ${p.m}</text>`;
     cashPts.push(`${cx.toFixed(1)},${yOf(p.cumCash).toFixed(1)}`);
   });
 
-  html += `<line x1="${padL}" y1="${yLim.toFixed(1)}" x2="${W - padR}" y2="${yLim.toFixed(1)}" stroke="#f23645" stroke-width="1.8" stroke-dasharray="6,4" />`;
-  html += `<text x="${W - padR - 4}" y="${(yLim - 6).toFixed(1)}" text-anchor="end" fill="#f23645" font-size="11" font-weight="700">Banka Kredi Limiti: ${fmt(creditLimit, 0)} M₺</text>`;
-  html += `<polyline fill="none" stroke="#089981" stroke-width="2.6" points="${cashPts.join(' ')}" />`;
+  html += `<line x1="${padL}" y1="${yLim.toFixed(1)}" x2="${W - padR}" y2="${yLim.toFixed(1)}" stroke="var(--red)" stroke-width="1.8" stroke-dasharray="6,4" />`;
+  html += `<text x="${W - padR - 4}" y="${(yLim - 6).toFixed(1)}" text-anchor="end" fill="var(--red)" font-size="11" font-weight="700">Banka Kredi Limiti: ${fmt(creditLimit, 0)} M₺</text>`;
+  html += `<polyline fill="none" stroke="var(--green)" stroke-width="2.6" points="${cashPts.join(' ')}" />`;
   points.forEach((p, i) => {
     const cx = padL + i * colW + colW / 2;
-    html += `<circle cx="${cx.toFixed(1)}" cy="${yOf(p.cumCash).toFixed(1)}" r="3.5" fill="#089981" />`;
+    html += `<circle cx="${cx.toFixed(1)}" cy="${yOf(p.cumCash).toFixed(1)}" r="3.5" fill="var(--green)" />`;
   });
   svg.innerHTML = html;
 
@@ -697,20 +697,20 @@ function renderBarChart(sim) {
   const yScale = v => padT + ((maxV - v) / span) * h;
   const y0 = yScale(0);
 
-  let html = `<line x1="24" y1="${y0.toFixed(1)}" x2="620" y2="${y0.toFixed(1)}" stroke="#434651" stroke-dasharray="4,4" />`;
+  let html = `<line x1="24" y1="${y0.toFixed(1)}" x2="620" y2="${y0.toFixed(1)}" stroke="var(--chart-axis)" stroke-dasharray="4,4" />`;
   metrics.forEach((m, i) => {
     const gx = 52 + i * 148;
     const bY = Math.min(yScale(m.base), y0), bH = Math.abs(yScale(m.base) - y0);
     const sY = Math.min(yScale(m.sim), y0), sH = Math.abs(yScale(m.sim) - y0);
-    const sColor = m.sim >= 0 ? '#089981' : '#f23645';
+    const sColor = m.sim >= 0 ? 'var(--green)' : 'var(--red)';
     const bLblY = Math.min(Math.max(m.base >= 0 ? bY - 5 : bY + bH + 12, 12), 166);
     const sLblY = Math.min(Math.max(m.sim >= 0 ? sY - 5 : sY + sH + 12, 12), 166);
     html += `
-      <rect x="${gx}" y="${bY.toFixed(1)}" width="32" height="${Math.max(bH, 2).toFixed(1)}" rx="3" fill="#434651" />
+      <rect x="${gx}" y="${bY.toFixed(1)}" width="32" height="${Math.max(bH, 2).toFixed(1)}" rx="3" fill="var(--chart-bar-base)" />
       <rect x="${gx + 38}" y="${sY.toFixed(1)}" width="32" height="${Math.max(sH, 2).toFixed(1)}" rx="3" fill="${sColor}" />
-      <text x="${gx + 16}" y="${bLblY.toFixed(1)}" text-anchor="middle" fill="#787b86" font-size="10">${fmt(m.base, 1)}</text>
-      <text x="${gx + 54}" y="${sLblY.toFixed(1)}" text-anchor="middle" fill="#f0f3fa" font-size="11" font-weight="700">${fmt(m.sim, 1)}</text>
-      <text x="${gx + 35}" y="180" text-anchor="middle" fill="#d1d4dc" font-size="11" font-weight="600">${m.name}</text>
+      <text x="${gx + 16}" y="${bLblY.toFixed(1)}" text-anchor="middle" fill="var(--muted)" font-size="10">${fmt(m.base, 1)}</text>
+      <text x="${gx + 54}" y="${sLblY.toFixed(1)}" text-anchor="middle" fill="var(--text-strong)" font-size="11" font-weight="700">${fmt(m.sim, 1)}</text>
+      <text x="${gx + 35}" y="180" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="600">${m.name}</text>
     `;
   });
   svg.innerHTML = html;
@@ -761,11 +761,11 @@ function renderTrendChart() {
   let html = '';
   for (let g = 0; g <= 4; g++) {
     const y = padT + (g / 4) * plotH;
-    html += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#2a2e39" />`;
+    html += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--chart-grid)" />`;
   }
   ts.forEach((r, i) => {
     if (i % 6 === 0 || i === ts.length - 1) {
-      html += `<text x="${xOf(i)}" y="${H - 10}" text-anchor="middle" fill="#787b86" font-size="11">${r.date.slice(0, 7)}</text>`;
+      html += `<text x="${xOf(i)}" y="${H - 10}" text-anchor="middle" fill="var(--muted)" font-size="11">${r.date.slice(0, 7)}</text>`;
     }
   });
 
@@ -773,7 +773,7 @@ function renderTrendChart() {
     if (m.visible) html += makePath(m.key, m.color);
   });
 
-  html += `<line id="hoverLine" x1="0" y1="${padT}" x2="0" y2="${H - padB}" stroke="#787b86" stroke-dasharray="3,3" visibility="hidden" />`;
+  html += `<line id="hoverLine" x1="0" y1="${padT}" x2="0" y2="${H - padB}" stroke="var(--muted)" stroke-dasharray="3,3" visibility="hidden" />`;
   html += `<rect id="hoverOverlay" x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="transparent" style="cursor:crosshair;" />`;
   svg.innerHTML = html;
 
@@ -1118,7 +1118,7 @@ function renderSegments(sim, fx, rate, ppi, pass, dsoCut) {
           <td class="num">${dsoCell}</td>
           <td class="num">${fmt(segRec, 1)}</td>
           <td class="num ${netCls}" style="font-weight:700;">%${fmt(netContribPct, 1)}</td>
-          <td style="font-size:0.82rem;color:#cbd5e1;">${seg.action}</td>
+          <td style="font-size:0.82rem;color:var(--text);">${seg.action}</td>
         </tr>`;
     }).join('');
     tbody.innerHTML = rowsHtml;
@@ -1171,7 +1171,7 @@ function renderSegments(sim, fx, rate, ppi, pass, dsoCut) {
           <td class="num"><span class="heat-cell ${gmCls}">%${fmt(segGm, 1)}</span></td>
           <td class="num">${fmt(segGp, 1)}</td>
           <td class="num ${netCls}" style="font-weight:700;">%${fmt(netContribPct, 1)}</td>
-          <td style="font-size:0.82rem;color:#cbd5e1;">${seg.action}</td>
+          <td style="font-size:0.82rem;color:var(--text);">${seg.action}</td>
         </tr>`;
     }).join('');
     tbody.innerHTML = rowsHtml;
@@ -1226,7 +1226,7 @@ function renderSegments(sim, fx, rate, ppi, pass, dsoCut) {
           <td class="num">${fmt(oldCommK, 0)}</td>
           <td class="num" style="font-weight:700;">${fmt(newCommK, 0)}</td>
           <td class="num ${diffCls}" style="font-weight:700;">${fmtSigned(diffK, 0, ' bin ₺')}</td>
-          <td style="font-size:0.82rem;color:#cbd5e1;">${behavior}</td>
+          <td style="font-size:0.82rem;color:var(--text);">${behavior}</td>
         </tr>`;
     }).join('');
     tbody.innerHTML = rowsHtml;
