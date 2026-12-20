@@ -44,20 +44,20 @@ __MAKROVIEW_STYLES__
     </div>
     <div class="header-actions">
       <div class="badge" id="dataModeBadge">● EVDS 3 Canlı Veri</div>
-      <button class="print-btn btn-settings" id="btnOpenSettings" onclick="openSettingsDrawer()">⚙ Şirket &amp; Veri Ayarları</button>
-      <button class="print-btn" onclick="printBoardReport()">Kurul Raporu (PDF)</button>
-      <button type="button" class="theme-switch" id="btnThemeToggle" role="switch" aria-checked="false" onclick="toggleTheme()" aria-label="Koyu Tema Anahtarı" title="Açık / Koyu Tema"><span class="theme-switch-icon" aria-hidden="true">☀</span><span class="theme-switch-track"><span class="theme-switch-thumb"></span></span><span class="theme-switch-icon" aria-hidden="true">☾</span></button>
+      <button class="print-btn btn-settings" id="btnOpenSettings" onclick="openSettingsDrawer()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg><span>Şirket &amp; Veri Ayarları</span></button>
+      <button class="print-btn" onclick="printBoardReport()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg><span>Kurul Raporu (PDF)</span></button>
+      <button type="button" class="theme-switch" id="btnThemeToggle" role="switch" aria-checked="false" onclick="toggleTheme()" aria-label="Koyu Tema Anahtarı" title="Açık / Koyu Tema"><span class="theme-switch-icon" aria-hidden="true"><svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span><span class="theme-switch-track"><span class="theme-switch-thumb"></span></span><span class="theme-switch-icon" aria-hidden="true"><svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span></button>
       <input id="csvFileInput" type="file" accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" style="display:none" onchange="handleCsvUpload(event)" />
     </div>
   </header>
 
   <nav class="tv-nav" aria-label="Çalışma Alanları">
     <div class="tv-main-tabs" role="tablist" aria-label="Rol Odaklı Çalışma Alanları">
-      <button id="btnWsOverview" class="tv-main-tab active" role="tab" aria-selected="true" onclick="switchWorkspace('overview')">Özet &amp; Stres</button>
-      <button id="btnWsCash" class="tv-main-tab" role="tab" aria-selected="false" onclick="switchWorkspace('cash')">Nakit &amp; Limit</button>
-      <button id="btnWsSales" class="tv-main-tab" role="tab" aria-selected="false" onclick="switchWorkspace('sales')">Satış Masası</button>
-      <button id="btnWsTrend" class="tv-main-tab" role="tab" aria-selected="false" onclick="switchWorkspace('trend')">Makro Trend</button>
-      <button id="btnTabGuide" class="tv-main-tab tv-main-tab-guide" role="tab" aria-selected="false" onclick="switchWorkspace('guide')">Rehber <span class="tv-tab-badge">8</span></button>
+      <button id="btnWsOverview" class="tv-main-tab active" role="tab" aria-selected="true" onclick="switchWorkspace('overview')"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>Özet &amp; Stres</span></button>
+      <button id="btnWsCash" class="tv-main-tab" role="tab" aria-selected="false" onclick="switchWorkspace('cash')"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg><span>Nakit &amp; Limit</span></button>
+      <button id="btnWsSales" class="tv-main-tab" role="tab" aria-selected="false" onclick="switchWorkspace('sales')"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg><span>Satış Masası</span></button>
+      <button id="btnWsTrend" class="tv-main-tab" role="tab" aria-selected="false" onclick="switchWorkspace('trend')"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg><span>Makro Trend</span></button>
+      <button id="btnTabGuide" class="tv-main-tab tv-main-tab-guide" role="tab" aria-selected="false" onclick="switchWorkspace('guide')"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg><span>Rehber</span> <span class="tv-tab-badge">8</span></button>
     </div>
     <div class="tv-nav-status">
       <span id="activeScenarioLabel" class="nav-scenario-pill">Aktif: C: Kombine Stres</span>
@@ -126,7 +126,7 @@ __MAKROVIEW_STYLES__
           <div class="action-impact-box" id="actionImpactBox"></div>
           <div class="save-bar">
             <input id="scenarioNameInput" class="save-input" type="text" maxlength="60" placeholder="Senaryo adı (örn. Q1 Yönetim Kurulu Planı)" />
-            <button class="preset-btn active" onclick="saveCurrentScenario()">Senaryoyu Kaydet</button>
+            <button class="preset-btn active" onclick="saveCurrentScenario()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span>Senaryoyu Kaydet</span></button>
           </div>
         </div>
 
@@ -135,7 +135,7 @@ __MAKROVIEW_STYLES__
             <span>Aylık P&amp;L ve Nakit Akışı Simülasyon Çıktısı (Milyon TL)</span>
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
               <span style="font-size:0.78rem;color:var(--muted);font-weight:500;">Fark = Simülasyon − Baz</span>
-              <button class="print-btn" onclick="exportCurrentSimCsv()">CSV İndir</button>
+              <button class="print-btn" onclick="exportCurrentSimCsv()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>CSV İndir</span></button>
             </div>
           </h2>
           <div class="table-scroll">
@@ -230,7 +230,7 @@ __MAKROVIEW_STYLES__
           <span>Kaydedilmiş Senaryolar — Yan Yana Karşılaştırma &amp; Excel (CSV) Dışa Aktarım</span>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="print-btn" onclick="seedDefaultScenarios()">Hazır 3 Senaryoyu Ekle</button>
-            <button class="print-btn" onclick="exportComparisonCsv()">Excel (CSV) İndir</button>
+            <button class="print-btn" onclick="exportComparisonCsv()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Excel (CSV) İndir</span></button>
             <button class="print-btn" onclick="clearSavedScenarios()">Temizle</button>
           </div>
         </h2>
@@ -414,9 +414,9 @@ __MAKROVIEW_STYLES__
     <div class="upload-strip" id="csvDropZone">
       <div class="upload-status" id="csvUploadStatus"><strong>Tarayıcıdan ERP Excel / CSV Yükle:</strong> Aylık P&amp;L/bilanço <code>.xlsx</code>, <code>.xls</code> veya <code>.csv</code> dosyanızı sürükleyin. Veriler tarayıcınızdan hiç çıkmaz.</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;width:100%;">
-        <button class="preset-btn active" onclick="document.getElementById('csvFileInput').click()">ERP Dosyası Seç (.xlsx / .csv)</button>
+        <button class="preset-btn active" onclick="document.getElementById('csvFileInput').click()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>ERP Dosyası Seç (.xlsx / .csv)</span></button>
         <button class="print-btn" id="btnToggleMapper" style="display:none;" onclick="toggleColMapper()">Kolon Eşleştir</button>
-        <button class="print-btn" onclick="downloadSampleCsv()">Örnek CSV İndir</button>
+        <button class="print-btn" onclick="downloadSampleCsv()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Örnek CSV İndir</span></button>
       </div>
     </div>
 
