@@ -84,8 +84,147 @@ def test_step4_bundle_integrity() -> None:
     print(f"PASS [Py-3]: step4 modüler bundle doğrulandı ({len(html):,} bayt, stray=0, dup_ids=0).")
 
 
+def test_python_js_formula_parity() -> None:
+    """Python (step2_econometric_engine.py) vs. JS (02_financial_engine.js) formül paritesi."""
+    import json
+    import shutil
+    import subprocess
+
+    jsc_bin = "/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc"
+    js_runner = jsc_bin if Path(jsc_bin).exists() else shutil.which("node")
+    assert js_runner is not None, "Parite testi için jsc veya node bulunamadı"
+
+    df = pd.read_csv(ROOT / "data" / "processed" / "b2b_kimya_master_48m.csv", parse_dates=["date"])
+    stress_json = json.loads((ROOT / "data" / "processed" / "econometric_stress_results.json").read_text(encoding="utf-8"))
+    models = stress_json["econometric_models"]
+    _, py_rows = s2.simulate_stress_scenarios(
+        df, models["gross_margin_model"], models["dso_model"], models["sales_volume_model"]
+    )
+    py_by_id = {r["scenario_id"]: r for r in py_rows}
+
+    eval_script = r"""
+const isNode = typeof process !== 'undefined' && process.versions && process.versions.node;
+const html = isNode
+  ? require('fs').readFileSync('dashboard/index.html', 'utf8')
+  : read('dashboard/index.html');
+const matches = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+const mainJs = matches.reduce((a, b) => (b[1].length > a[1].length ? b : a))[1];
+const _els = {};
+function mk(id, val) {
+  return {
+    id, value: val ?? '0', checked: false, textContent: '', innerHTML: '',
+    style: { display: '' }, className: '',
+    classList: { _s: new Set(), add(c){this._s.add(c);}, remove(c){this._s.delete(c);}, toggle(c,f){if(f===undefined){if(this._s.has(c))this._s.delete(c);else this._s.add(c);}else if(f)this._s.add(c);else this._s.delete(c);}, contains(c){return this._s.has(c);} },
+    addEventListener(){}, setAttribute(){}, getAttribute(){return '';},
+    querySelectorAll(){return [];}, querySelector(){return mk('');},
+    appendChild(){}, focus(){}, select(){}, scrollIntoView(){},
+  };
+}
+const _store = {};
+Object.assign(globalThis, {
+  document: {
+    documentElement: mk('html'),
+    getElementById(id){ if(!_els[id]) _els[id]=mk(id); return _els[id]; },
+    querySelectorAll(){return [];}, querySelector(s){return mk(s);},
+    createElement(t){return mk(t);}, body: mk('body'), addEventListener(){},
+  },
+  localStorage: { getItem(k){return _store[k]??null;}, setItem(k,v){_store[k]=String(v);}, removeItem(k){delete _store[k];} },
+  window: { addEventListener(){}, print(){}, scrollTo(){}, location: { href: 'http://localhost/' } },
+  navigator: { clipboard: { writeText(){return Promise.resolve();} } },
+  URL: { createObjectURL(){return 'blob:t';}, revokeObjectURL(){} },
+  Blob: function(){}, alert(){}, confirm(){return true;}, prompt(){return '';},
+});
+const out = (0, eval)('(function(){\n' + mainJs + '\n' + `
+  document.getElementById('selIndustryProfile').value = 'kimya';
+  onIndustryProfileChange();
+  // Python step2 eslesmesi: exportShare=0, fxHedge=0, fixedDebtInt=0, importShare=72, creditShare=55, nwcMonths=3, openFx=5
+  document.getElementById('slImportShare').value = '72';
+  document.getElementById('slExportShare').value = '0';
+  document.getElementById('slCreditShare').value = '55';
+  document.getElementById('slNwcMonths').value = '3';
+  document.getElementById('slOpenFx').value = '5';
+  document.getElementById('slFxHedge').value = '0';
+  document.getElementById('slFixedDebtInt').value = '0';
+  document.getElementById('slDa').value = String(__PY_BASE_DA__);
+  setAccountingBasis('nominal');
+
+  const specs = [
+    ['baseline', 0, 0, 0],
+    ['scenario_a_fx_shock', 20, 0, 5.5],
+    ['scenario_b_rate_tightening', 0, 10, 0],
+    ['scenario_c_combined_stress', 20, 10, 6.5],
+  ];
+  const parity = {};
+  for (const [id, fx, rate, ppi] of specs) {
+    const s = computeScenario(fx, rate, ppi, 55, 0, 0);
+    parity[id] = s;
+  }
+
+  // JS-ekstralar: Dogal ihracat hedge, FX forward hedge, TMS 29
+  document.getElementById('slExportShare').value = '40';
+  const withExport = computeScenario(20, 0, 5.5, 55, 0, 0);
+  document.getElementById('slExportShare').value = '0';
+  document.getElementById('slFxHedge').value = '50';
+  const withHedge = computeScenario(20, 0, 5.5, 55, 0, 0);
+  document.getElementById('slFxHedge').value = '0';
+  setAccountingBasis('tms29_vuk');
+  const withTms29 = computeScenario(20, 0, 5.5, 55, 0, 0);
+
+  return JSON.stringify({ parity, withExport, withHedge, withTms29 });
+` + '\n})()');
+if (isNode) console.log(out); else print(out);
+"""
+
+    tmp_js = ROOT / "tests" / "_tmp_parity.js"
+    try:
+        tmp_js.write_text(eval_script.replace("__PY_BASE_DA__", str(py_by_id["baseline"]["monthly_da_mn_try"])), encoding="utf-8")
+        proc = subprocess.run([js_runner, str(tmp_js)], cwd=str(ROOT), capture_output=True, text=True, check=True)
+        payload = json.loads(proc.stdout.strip().splitlines()[-1])
+    finally:
+        if tmp_js.exists():
+            tmp_js.unlink()
+
+    js_parity = payload["parity"]
+    metric_pairs = [
+        ("monthly_revenue_mn_try", "rev"),
+        ("monthly_cogs_mn_try", "cogs"),
+        ("gross_margin_pct", "gmPct"),
+        ("monthly_ebitda_mn_try", "ebitda"),
+        ("monthly_ebit_mn_try", "ebit"),
+        ("dso_days", "dso"),
+        ("ccc_days", "ccc"),
+        ("nwc_mn_try", "nwc"),
+        ("monthly_financing_cost_mn_try", "finCost"),
+        ("monthly_ebt_mn_try", "ebt"),
+        ("monthly_ocf_mn_try", "ocf"),
+        ("fx_balance_onetime_mn_try", "fxBalanceImpact"),
+        ("quarterly_ebt_after_fx_mn_try", "quarterlyEbtAfterFx"),
+    ]
+    for sc_id, py_row in py_by_id.items():
+        js_row = js_parity[sc_id]
+        # Baz ve Senaryo B'de TUFE=0 (yalnizca 2-ondalik JSON yuvarlama payi %0.2); A ve C'de JS 0.75*UFE proxy'si (%0.5)
+        rel_tol = 0.002 if sc_id in ("baseline", "scenario_b_rate_tightening") else 0.005
+        abs_tol = 0.12 if sc_id in ("baseline", "scenario_b_rate_tightening") else 0.35
+        for py_k, js_k in metric_pairs:
+            py_val = float(py_row[py_k])
+            js_val = float(js_row[js_k])
+            tol = max(abs_tol, abs(py_val) * rel_tol)
+            diff = abs(py_val - js_val)
+            assert diff <= tol, f"Parite sapması [{sc_id}.{py_k}]: Py={py_val} vs JS={js_val:.2f} (fark={diff:.3f} > {tol:.3f})"
+
+    # JS uzantıları doğrulaması
+    base_fx = js_parity["scenario_a_fx_shock"]
+    assert payload["withExport"]["gmPct"] > base_fx["gmPct"], "İhracat doğal hedge brüt marjı korumalı"
+    assert abs(payload["withHedge"]["fxBalanceImpact"] - base_fx["fxBalanceImpact"] * 0.5) < 0.05, "%50 FX hedge bilanço kur farkını yarılamalı"
+    assert payload["withHedge"]["hedgeCarryCost"] > 0, "FX hedge taşıma maliyeti pozitif olmalı"
+    assert payload["withTms29"]["effPpiPct"] == 0 and abs(payload["withTms29"]["effFxPct"] - 14.5) < 1e-6, "TMS 29 reel kur şoku 20-5.5=14.5 olmalı"
+
+    print("PASS [Py-4]: Python vs. JS formül paritesi (4 senaryo x 13 metrik + ihracat/FX hedge/TMS 29) doğrulandı.")
+
+
 if __name__ == "__main__":
     test_step1_nace_config()
     test_step2_sector_map_and_edge_cases()
     test_step4_bundle_integrity()
+    test_python_js_formula_parity()
     print("ALL PYTHON QUALITY GATES PASSED.")

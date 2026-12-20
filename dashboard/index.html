@@ -216,13 +216,40 @@
       border-color: var(--accent-soft);
       color: #ffffff;
     }
-    .btn-theme-toggle {
+    .theme-switch {
       display: inline-flex; align-items: center; gap: 6px;
-      background: var(--surface); color: var(--text-strong); border: 1px solid var(--border-strong);
-      padding: 7px 11px; border-radius: var(--radius-sm); font-size: 0.78rem; font-weight: 600; cursor: pointer;
-      transition: all 0.14s ease;
+      background: var(--surface); color: var(--muted); border: 1px solid var(--border-strong);
+      padding: 4px 8px; border-radius: 999px; cursor: pointer;
+      transition: border-color 0.16s ease, background-color 0.16s ease;
     }
-    .btn-theme-toggle:hover { background: var(--surface-2); border-color: var(--text-strong); }
+    .theme-switch:hover { border-color: var(--text-strong); background: var(--surface-2); }
+    .theme-switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .theme-switch-icon { font-size: 0.76rem; line-height: 1; user-select: none; color: var(--muted); transition: color 0.16s ease; }
+    html:not([data-theme="dark"]) .theme-switch-icon:first-child { color: var(--amber); }
+    html[data-theme="dark"] .theme-switch-icon:last-child { color: var(--accent-soft); }
+    .theme-switch-track {
+      position: relative; display: inline-flex; align-items: center;
+      width: 36px; height: 18px; border-radius: 999px;
+      background: var(--surface-2); border: 1px solid var(--border-strong);
+      transition: background-color 0.18s ease, border-color 0.18s ease;
+    }
+    html[data-theme="dark"] .theme-switch-track { background: var(--accent); border-color: var(--accent); }
+    .theme-switch-thumb {
+      position: absolute; left: 2px; width: 12px; height: 12px; border-radius: 50%;
+      background: var(--text-strong);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      transition: transform 0.18s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.18s ease;
+    }
+    html[data-theme="dark"] .theme-switch-thumb { transform: translateX(18px); background: #ffffff; }
+    .vuk-toggle-row {
+      margin-top: 6px; padding: 9px 11px; border-radius: var(--radius-sm);
+      background: var(--surface); border: 1px solid var(--border);
+    }
+    .vuk-check-label {
+      display: flex; align-items: center; gap: 8px; cursor: pointer;
+      font-size: 0.8rem; color: var(--text-strong);
+    }
+    .vuk-check-label input[type="checkbox"] { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
 
     /* Editorial Workspace Navigation (Underline Tabs) */
     .tv-nav {
@@ -609,7 +636,7 @@
       header p { font-size: 0.76rem; }
       .header-actions { width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
       .header-actions .badge { grid-column: 1 / -1; justify-content: center; }
-      .header-actions .print-btn, .header-actions .btn-theme-toggle { width: 100%; min-height: 36px; justify-content: center; text-align: center; }
+      .header-actions .print-btn, .header-actions .theme-switch { width: 100%; min-height: 36px; justify-content: center; text-align: center; }
       .tv-nav { top: 31px; padding: 4px 0 0; margin-bottom: 12px; }
       .tv-nav-status { display: none; }
       .settings-drawer { width: 100vw; }
@@ -722,7 +749,7 @@
       <div class="badge" id="dataModeBadge">● EVDS 3 Canlı Veri</div>
       <button class="print-btn btn-settings" id="btnOpenSettings" onclick="openSettingsDrawer()">⚙ Şirket &amp; Veri Ayarları</button>
       <button class="print-btn" onclick="printBoardReport()">Kurul Raporu (PDF)</button>
-      <button type="button" class="btn-theme-toggle" id="btnThemeToggle" onclick="toggleTheme()" aria-label="Tema Değiştir" title="Açık / Koyu Tema">🌙 Koyu</button>
+      <button type="button" class="theme-switch" id="btnThemeToggle" role="switch" aria-checked="false" onclick="toggleTheme()" aria-label="Koyu Tema Anahtarı" title="Açık / Koyu Tema"><span class="theme-switch-icon" aria-hidden="true">☀</span><span class="theme-switch-track"><span class="theme-switch-thumb"></span></span><span class="theme-switch-icon" aria-hidden="true">☾</span></button>
       <input id="csvFileInput" type="file" accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" style="display:none" onchange="handleCsvUpload(event)" />
     </div>
   </header>
@@ -1134,7 +1161,7 @@
     </div>
 
     <details class="adv-accordion" id="advBalanceAccordion">
-      <summary>Gelişmiş Hazine &amp; Bilanço Parametreleri (5 Alan)</summary>
+      <summary>Gelişmiş Hazine, Bilanço &amp; Vergi Parametreleri (7 Alan)</summary>
       <div class="drawer-sliders" style="margin-top:12px;">
         <div class="slider-group">
           <div class="slider-header"><span>NWC Şoku Yayılım Süresi</span><span id="valNwcMonths">3 ay</span></div>
@@ -1156,10 +1183,27 @@
           <input id="slDa" type="range" min="0" max="20" step="0.5" value="4.0" oninput="onCfoParamChange()" />
           <div class="slider-hint">EBIT ve kurumlar vergisi kalkanı hesabında kullanılır; nakit çıkışı yaratmaz.</div>
         </div>
-        <div class="slider-group" style="margin-bottom:0;">
+        <div class="slider-group">
           <div class="slider-header"><span>Mevcut Uzun Vadeli Kredi Faizi</span><span id="valFixedDebtInt">0,0 M₺/ay</span></div>
           <input id="slFixedDebtInt" type="range" min="0" max="25" step="0.5" value="0" oninput="onCfoParamChange()" />
           <div class="slider-hint">NWC rotatif kredisi dışındaki mevcut yatırım/taksitli kredilerin aylık faiz gideri.</div>
+        </div>
+        <div class="slider-group">
+          <div class="slider-header"><span>Kurumlar Vergisi Oranı (KVK)</span><span id="valCorpTaxRate">%24</span></div>
+          <input id="slCorpTaxRate" type="range" min="20" max="25" step="1" value="24" oninput="onCfoParamChange()" />
+          <div class="quick-pills">
+            <button type="button" class="quick-pill" data-target="slCorpTaxRate" data-val="20" onclick="setSliderQuick('slCorpTaxRate', 20, 'cfo')">%20 İhracat</button>
+            <button type="button" class="quick-pill active" data-target="slCorpTaxRate" data-val="24" onclick="setSliderQuick('slCorpTaxRate', 24, 'cfo')">%24 Üretim</button>
+            <button type="button" class="quick-pill" data-target="slCorpTaxRate" data-val="25" onclick="setSliderQuick('slCorpTaxRate', 25, 'cfo')">%25 Genel</button>
+          </div>
+          <div class="slider-hint">Türkiye KVK mevzuatı: Genel %25, Sanayi Sicil üretim kazancı %24 (-1p), ihracat kazancı %20 (-5p).</div>
+        </div>
+        <div class="vuk-toggle-row">
+          <label class="vuk-check-label">
+            <input type="checkbox" id="chkFgkEnabled" onchange="onCfoParamChange()" />
+            <span><strong>VUK Finansman Gider Kısıtlaması (FGK — %10 KKEG)</strong></span>
+          </label>
+          <div class="slider-hint" style="margin-top:4px;">Yabancı kaynak &gt; özkaynak durumunda finansman giderlerinin %10’u KKEG olarak çeyreklik vergi matrahına eklenir.</div>
         </div>
       </div>
     </details>
@@ -1191,7 +1235,7 @@ const SERIES_META = [
 
 const INDUSTRY_PROFILES = {
   kimya: {
-    key: 'kimya', name: 'B2B Kimya', badge: 'NACE C20', importShare: 72, exportShare: 15, creditShare: 55,
+    key: 'kimya', name: 'B2B Kimya', badge: 'NACE C20', importShare: 72, exportShare: 15, creditShare: 55, corpTaxRate: 24,
     ufeMomKey: 'yi_ufe_chem_mom_pct', ufeYoyKey: 'yi_ufe_chem_yoy_pct', sueKey: 'sue_chem_index', sueLabel: 'KİMYA SÜE',
     customerSegments: [
       { name: 'A — Büyük Sanayi / OEM Hesaplar', share: 0.44, dsoOff: 16, gmOff: -2.2, passFactor: 0.85, action: 'DBS geçişi + 7–14 gün kur eskalasyonu' },
@@ -1207,7 +1251,7 @@ const INDUSTRY_PROFILES = {
     ],
   },
   genel: {
-    key: 'genel', name: 'Genel Sanayi / B2B', badge: 'Genel EVDS', importShare: 55, exportShare: 20, creditShare: 50,
+    key: 'genel', name: 'Genel Sanayi / B2B', badge: 'Genel EVDS', importShare: 55, exportShare: 20, creditShare: 50, corpTaxRate: 25,
     ufeMomKey: 'yi_ufe_mom_pct', ufeYoyKey: 'yi_ufe_yoy_pct', sueKey: 'sue_total_index', sueLabel: 'SANAYİ SÜE',
     customerSegments: [
       { name: 'A — Kurumsal & Ana Hesaplar', share: 0.45, dsoOff: 14, gmOff: -1.8, passFactor: 0.90, action: 'DBS + endeksli fiyat revizyon maddesi' },
@@ -1223,7 +1267,7 @@ const INDUSTRY_PROFILES = {
     ],
   },
   otomotiv: {
-    key: 'otomotiv', name: 'Otomotiv Yan Sanayi', badge: 'NACE C29', importShare: 62, exportShare: 45, creditShare: 50,
+    key: 'otomotiv', name: 'Otomotiv Yan Sanayi', badge: 'NACE C29', importShare: 62, exportShare: 45, creditShare: 50, corpTaxRate: 24,
     ufeMomKey: 'yi_ufe_c29_mom_pct', ufeYoyKey: 'yi_ufe_c29_yoy_pct', sueKey: 'sue_c29_index', sueLabel: 'OTO SÜE (C29)',
     customerSegments: [
       { name: 'Yurt İçi OEM & Ana Sanayi', share: 0.35, dsoOff: 15, gmOff: -2.0, passFactor: 0.95, action: 'EUR endeksli fiyat + tedarikçi finansmanı (SCF)' },
@@ -1239,7 +1283,7 @@ const INDUSTRY_PROFILES = {
     ],
   },
   tekstil: {
-    key: 'tekstil', name: 'Tekstil & Hazır Giyim', badge: 'NACE C13', importShare: 48, exportShare: 55, creditShare: 60,
+    key: 'tekstil', name: 'Tekstil & Hazır Giyim', badge: 'NACE C13', importShare: 48, exportShare: 55, creditShare: 60, corpTaxRate: 24,
     ufeMomKey: 'yi_ufe_c13_mom_pct', ufeYoyKey: 'yi_ufe_c13_yoy_pct', sueKey: 'sue_c13_index', sueLabel: 'TEKSTİL SÜE',
     customerSegments: [
       { name: 'Avrupa / Global İhracat Markaları', share: 0.55, dsoOff: -10, gmOff: 1.2, passFactor: 1.35, action: 'EUR/USD fiyatlama + TL işçilik enflasyonu farkını izle' },
@@ -1255,7 +1299,7 @@ const INDUSTRY_PROFILES = {
     ],
   },
   gida: {
-    key: 'gida', name: 'Gıda & İçecek', badge: 'NACE C10', importShare: 35, exportShare: 15, creditShare: 45,
+    key: 'gida', name: 'Gıda & İçecek', badge: 'NACE C10', importShare: 35, exportShare: 15, creditShare: 45, corpTaxRate: 24,
     ufeMomKey: 'yi_ufe_c10_mom_pct', ufeYoyKey: 'yi_ufe_c10_yoy_pct', sueKey: 'sue_c10_index', sueLabel: 'GIDA SÜE (C10)',
     customerSegments: [
       { name: 'Ulusal Organize Zincir Marketler', share: 0.42, dsoOff: 18, gmOff: -2.4, passFactor: 0.78, action: 'Listeleme/raf vadesini optimize et; promosyon marjını koru' },
@@ -1271,7 +1315,7 @@ const INDUSTRY_PROFILES = {
     ],
   },
   metal: {
-    key: 'metal', name: 'Metal & Makine', badge: 'NACE C24/C28', importShare: 65, exportShare: 30, creditShare: 55,
+    key: 'metal', name: 'Metal & Makine', badge: 'NACE C24/C28', importShare: 65, exportShare: 30, creditShare: 55, corpTaxRate: 24,
     ufeMomKey: 'yi_ufe_c24_mom_pct', ufeYoyKey: 'yi_ufe_c24_yoy_pct', sueKey: 'sue_c24_index', sueLabel: 'METAL SÜE',
     customerSegments: [
       { name: 'Büyük İnşaat & Altyapı Müteahhitleri', share: 0.35, dsoOff: 24, gmOff: -2.0, passFactor: 0.85, action: 'Teminat mektubu / DBS zorunluluğu ve hakediş takibi' },
@@ -1287,7 +1331,7 @@ const INDUSTRY_PROFILES = {
     ],
   },
   toptan: {
-    key: 'toptan', name: 'Toptan Ticaret & Dağıtım', badge: 'Genel EVDS', importShare: 50, exportShare: 5, creditShare: 65,
+    key: 'toptan', name: 'Toptan Ticaret & Dağıtım', badge: 'Genel EVDS', importShare: 50, exportShare: 5, creditShare: 65, corpTaxRate: 25,
     ufeMomKey: 'yi_ufe_mom_pct', ufeYoyKey: 'yi_ufe_yoy_pct', sueKey: 'sue_total_index', sueLabel: 'SANAYİ SÜE',
     customerSegments: [
       { name: 'Büyük Bayiler & Zincir Noktalar', share: 0.42, dsoOff: 18, gmOff: -2.5, passFactor: 0.85, action: 'DBS limiti bağla; vade aşımında otomatik fiyat farkı uygula' },
@@ -1352,6 +1396,8 @@ function onIndustryProfileChange(skipResetSegments=false) {
   document.getElementById('slImportShare').value = prof.importShare;
   document.getElementById('slExportShare').value = prof.exportShare;
   document.getElementById('slCreditShare').value = prof.creditShare;
+  const slTax = document.getElementById('slCorpTaxRate');
+  if (slTax) slTax.value = prof.corpTaxRate ?? 25;
   if (!skipResetSegments) {
     CUSTOMER_SEGMENTS = prof.customerSegments.map(s => ({ ...s }));
     PRODUCT_SEGMENTS = prof.productSegments.map(s => ({ ...s }));
@@ -1374,7 +1420,10 @@ function getCfoParams() {
   const fixedDebtInt = Number(document.getElementById('slFixedDebtInt')?.value ?? 0.0);
   const exportShare = Number(document.getElementById('slExportShare')?.value ?? prof.exportShare) / 100.0;
   const fxHedgeRatio = Number(document.getElementById('slFxHedge')?.value ?? 0) / 100.0;
-  return { importShare, creditShare, nwcMonths, openFxUsd, daMonthly, fixedDebtInt, exportShare, fxHedgeRatio };
+  const corpTaxRaw = Number(document.getElementById('slCorpTaxRate')?.value ?? (prof.corpTaxRate ?? 24));
+  const corpTaxRate = Math.min(Math.max(Number.isFinite(corpTaxRaw) ? corpTaxRaw : 24, 0), 50) / 100.0;
+  const fgkEnabled = Boolean(document.getElementById('chkFgkEnabled')?.checked);
+  return { importShare, creditShare, nwcMonths, openFxUsd, daMonthly, fixedDebtInt, exportShare, fxHedgeRatio, corpTaxRate, fgkEnabled };
 }
 
 function computeScenario(fxPct, ratePp, ppiPct, passPct, dsoCutDays, churnPct=0) {
@@ -1530,6 +1579,14 @@ function fitBrowserOlsHac(yArr, XRows, featureNames, alpha = 0.10, maxlags = 3) 
   const n = yArr.length;
   const k = featureNames.length + 1;
   if (n <= k + 2) return null;
+  const yMeanChk = yArr.reduce((s, v) => s + v, 0) / n;
+  const yVarChk = yArr.reduce((s, v) => s + (v - yMeanChk) ** 2, 0) / n;
+  if (!isFinite(yVarChk) || yVarChk < 1e-10) return null;
+  for (let c = 0; c < featureNames.length; c++) {
+    const colMean = XRows.reduce((s, r) => s + r[c], 0) / n;
+    const colVar = XRows.reduce((s, r) => s + (r[c] - colMean) ** 2, 0) / n;
+    if (!isFinite(colVar) || colVar < 1e-10) return null;
+  }
   const X = XRows.map(r => [1, ...r]);
 
   // XtX ve Xty
@@ -1695,27 +1752,66 @@ function reestimateCustomOls(rows) {
       [sec.ufeMomKey, 'fx_basket_mom_pct', 'tufe_mom_pct']
     )) : null;
 
+    const warnings = [];
+    const clampCoef = (val, lo, hi, label) => {
+      if (!isFinite(val)) return 0;
+      if (val < lo || val > hi) {
+        warnings.push(`${label} ekonomik sınır [${lo}, ${hi}] dışındaydı (${val.toFixed(2)}), sınırlandı`);
+        return Math.min(Math.max(val, lo), hi);
+      }
+      return val;
+    };
+
+    let diffConfirmed = false;
+    if (diffRes && DATA.stress.econometric_models) {
+      DATA.stress.econometric_models.dso_first_diff_check = diffRes;
+      const dP = diffRes.p_values?.loan_rate_lag1_diff ?? 1.0;
+      const dC = diffRes.coefficients?.loan_rate_lag1_diff ?? 0.0;
+      diffConfirmed = dP <= 0.10 && dC > 0;
+    }
+
     if (dsoRes) {
-      DATA.base_params.dso_rate_coef = dsoRes.significant_coefficients.commercial_loan_rate_lag1 ?? 0;
-      DATA.base_params.dso_tufe_coef = isTms ? 0 : (dsoRes.significant_coefficients.tufe_mom_pct ?? 0);
-      DATA.base_params.dso_fx_coef = dsoRes.significant_coefficients.fx_basket_mom_pct ?? 0;
+      let rateCoef = dsoRes.significant_coefficients.commercial_loan_rate_lag1 ?? 0;
+      let tufeCoef = isTms ? 0 : (dsoRes.significant_coefficients.tufe_mom_pct ?? 0);
+      let fxCoef = dsoRes.significant_coefficients.fx_basket_mom_pct ?? 0;
+      const isSpurious = (dsoRes.durbin_watson < 1.0) && (dsoRes.r_squared > 0.70);
+      if (isSpurious) {
+        if (diffConfirmed && diffRes) {
+          rateCoef = diffRes.coefficients.loan_rate_lag1_diff;
+          warnings.push(`DSO seviye modelinde sahte regresyon riski (DW=${dsoRes.durbin_watson.toFixed(2)} < 1,0); 1. fark katsayısı (+${rateCoef.toFixed(2)}) kullanıldı`);
+        } else {
+          rateCoef = 0;
+          tufeCoef = 0;
+          fxCoef = 0;
+          warnings.push(`DSO modelinde sahte regresyon riski (DW=${dsoRes.durbin_watson.toFixed(2)} < 1,0, 1. fark teyitsiz); DSO şok katsayıları güvenli 0'a çekildi`);
+        }
+      }
+      DATA.base_params.dso_rate_coef = clampCoef(rateCoef, -0.5, 2.5, 'DSO/Faiz');
+      DATA.base_params.dso_tufe_coef = clampCoef(tufeCoef, -2.0, 4.0, 'DSO/TÜFE');
+      DATA.base_params.dso_fx_coef = clampCoef(fxCoef, -1.5, 3.0, 'DSO/Kur');
       if (!DATA.stress.econometric_models) DATA.stress.econometric_models = {};
       DATA.stress.econometric_models.dso_model = dsoRes;
     }
-    if (diffRes && DATA.stress.econometric_models) {
-      DATA.stress.econometric_models.dso_first_diff_check = diffRes;
-    }
     if (volRes) {
-      DATA.base_params.vol_rate_coef = volRes.significant_coefficients.commercial_loan_rate_lag1 ?? 0;
+      const rawVolCoef = volRes.significant_coefficients.commercial_loan_rate_lag1 ?? 0;
+      const baseVol = Math.max(Number(DATA.base_params.base_vol) || 1000, 1);
+      DATA.base_params.vol_rate_coef = clampCoef(rawVolCoef, -0.03 * baseVol, 0.01 * baseVol, 'Hacim/Faiz');
       if (DATA.stress.econometric_models) DATA.stress.econometric_models.sales_volume_model = volRes;
     }
     if (gmRes && DATA.stress.econometric_models) {
       DATA.stress.econometric_models.gross_margin_model = gmRes;
     }
-    CUSTOM_OLS_STATUS = { mode: 'reestimated', n: matchedPairs.length };
-    return ` · Canlı Newey-West OLS (${matchedPairs.length} eşleşen ay${isTms ? ', TMS 29 enflasyon arındırmalı' : ''}) yenilendi`;
+    CUSTOM_OLS_STATUS = {
+      mode: 'reestimated',
+      n: matchedPairs.length,
+      warnings,
+      dwDso: dsoRes?.durbin_watson ?? null,
+      diffConfirmed,
+    };
+    const warnSuffix = warnings.length ? ` · ⚠ ${warnings.length} ekonometrik koruma uygulandı` : '';
+    return ` · Canlı Newey-West OLS (${matchedPairs.length} eşleşen ay${isTms ? ', TMS 29 enflasyon arındırmalı' : ''}) yenilendi${warnSuffix}`;
   } else {
-    CUSTOM_OLS_STATUS = { mode: 'sector_default', n: matchedPairs.length };
+    CUSTOM_OLS_STATUS = { mode: 'sector_default', n: matchedPairs.length, warnings: [] };
     return ` · Eşleşen ay (${matchedPairs.length} &lt; 12) az olduğu için sektör OLS katsayıları korundu`;
   }
 }
@@ -2117,7 +2213,9 @@ function isDefaultCfoParams() {
     && Math.abs(cfo.daMonthly - ACTIVE_DEFAULT_DA) < 0.05
     && Math.abs(cfo.fixedDebtInt) < 0.01
     && Math.round(cfo.exportShare * 100) === 15
-    && Math.round(cfo.fxHedgeRatio * 100) === 0;
+    && Math.round(cfo.fxHedgeRatio * 100) === 0
+    && Math.round(cfo.corpTaxRate * 100) === 24
+    && !cfo.fgkEnabled;
 }
 
 function renderMethodologyNote() {
@@ -2143,13 +2241,19 @@ function renderMethodologyNote() {
   const tmsNote = ACCOUNTING_BASIS === 'tms29_vuk'
     ? ` <span class="warn"><strong>TMS 29 / VUK Modu:</strong> Çifte enflasyon sayımını önlemek için yerel Yİ-ÜFE/TÜFE şoku sıfırlandı, reel kur şoku (Kur − Yİ-ÜFE) uygulandı ve OLS regresyonlarından enflasyon serileri çıkarıldı.</span>`
     : '';
+  const cfo = getCfoParams();
+  const taxPctInt = Math.round(cfo.corpTaxRate * 100);
+  const fgkTxt = cfo.fgkEnabled ? ' · <strong>VUK FGK (%10 KKEG) aktif</strong>' : '';
   let customOlsTxt = '';
   if (CUSTOM_OLS_STATUS?.mode === 'reestimated') {
-    customOlsTxt = ` <span class="pos"><strong>Tarayıcı İçi Canlı OLS Aktif:</strong> Yüklenen ERP verisinden eşleşen ${CUSTOM_OLS_STATUS.n} ay üzerinden Newey-West HAC katsayıları (<code>${sec.ufeMomKey}</code> / <code>${sec.sueKey}</code>) yeniden tahmin edildi.</span>`;
+    const warnHtml = (CUSTOM_OLS_STATUS.warnings && CUSTOM_OLS_STATUS.warnings.length)
+      ? ` <span class="warn"><strong>Ekonometrik Koruma:</strong> ${CUSTOM_OLS_STATUS.warnings.map(escapeHtml).join('; ')}.</span>`
+      : '';
+    customOlsTxt = ` <span class="pos"><strong>Tarayıcı İçi Canlı OLS Aktif:</strong> Yüklenen ERP verisinden eşleşen ${CUSTOM_OLS_STATUS.n} ay üzerinden Newey-West HAC katsayıları (<code>${sec.ufeMomKey}</code> / <code>${sec.sueKey}</code>) yeniden tahmin edildi.</span>${warnHtml}`;
   } else if (CUSTOM_OLS_STATUS?.mode === 'sector_default') {
     customOlsTxt = ` <span class="warn"><strong>Uyarı:</strong> Eşleşen ay sayısı (${CUSTOM_OLS_STATUS.n} &lt; 12) yetersiz olduğundan sektör bazlı DSO/hacim katsayıları korundu.</span>`;
   }
-  el.innerHTML = `<strong>Ekonometri &amp; Muhasebe Metodolojisi (${prof.name} · ${prof.badge}):</strong> Katsayılar <strong>Newey-West (HAC) dirençli standart hatalar</strong> ve kesin <strong>Student-t</strong> dağılımıyla tahmin edilir; <strong>p &gt; 0,10</strong> olan anlamsız değişkenler (DSO filtrelenen: <code>${filteredDso}</code>) stres simülasyonuna sıfır ağırlıkla alınır. DSO seviye uyumu <strong>R² = ${fmt(r2Dso, 2)}</strong> (DW = ${fmt(dwDso, 2)})${diffTxt}. Brüt marj (<strong>R² = ${fmt(r2Gm, 2)}</strong>) ve satış hacmi (KKO/RKGE/${sec.sueLabel}, <strong>R² = ${fmt(r2Vol, 2)}</strong>) için kara kutu tahmin yerine <strong>yapısal muhasebe kimlikleri</strong> kullanılır.${customOlsTxt}${tmsNote}<br/><strong>Muhasebe Notları:</strong> (1) Brüt kâr marjı <strong>yenileme maliyeti (replacement cost)</strong> bazlıdır; gerçek bilançoda FIFO stoklar nedeniyle kur şokunun ilk ayında kâğıt üstü stok kârı oluşabilir, ancak marj aşınması stok yenilenirken nakde yansır. (2) <strong>D&amp;A</strong> yalnızca EBIT ve çeyreklik %22 kurumlar vergisi kalkanını etkiler, nakit akışından (OCF) düşülmez. (3) Bilanço kur farkı <strong>tek seferlik stok</strong> etkisidir; aylık EBT akışına eklenmez, <strong>Çeyreklik Net EBT (3 Ay Akış + Kur Farkı)</strong> satırında ayrı izlenir.`;
+  el.innerHTML = `<strong>Ekonometri &amp; Muhasebe Metodolojisi (${prof.name} · ${prof.badge}):</strong> Katsayılar <strong>Newey-West (HAC) dirençli standart hatalar</strong> ve kesin <strong>Student-t</strong> dağılımıyla tahmin edilir; <strong>p &gt; 0,10</strong> olan anlamsız değişkenler (DSO filtrelenen: <code>${filteredDso}</code>) stres simülasyonuna sıfır ağırlıkla alınır. DSO seviye uyumu <strong>R² = ${fmt(r2Dso, 2)}</strong> (DW = ${fmt(dwDso, 2)})${diffTxt}. Brüt marj (<strong>R² = ${fmt(r2Gm, 2)}</strong>) ve satış hacmi (KKO/RKGE/${sec.sueLabel}, <strong>R² = ${fmt(r2Vol, 2)}</strong>) için kara kutu tahmin yerine <strong>yapısal muhasebe kimlikleri</strong> kullanılır.${customOlsTxt}${tmsNote}<br/><strong>Muhasebe &amp; VUK Notları:</strong> (1) Brüt kâr marjı <strong>yenileme maliyeti (replacement cost)</strong> bazlıdır; FIFO stoklarda kur şokunun ilk ayında kâğıt üstü stok kârı oluşabilir, ancak marj aşınması stok yenilenirken nakde yansır. (2) <strong>D&amp;A</strong> yalnızca EBIT ve çeyreklik <strong>%${taxPctInt} KVK</strong> vergi kalkanını etkiler, nakit akışından (OCF) düşülmez${fgkTxt}. (3) Bilanço kur farkı <strong>tek seferlik stok</strong> etkisidir; aylık EBT akışına eklenmez, <strong>Çeyreklik Net EBT</strong> satırında ayrı izlenir. (4) <strong>VUK KDV Etkisi:</strong> P&amp;L ciro/SMM KDV hariçtir; ancak Türkiye B2B ticaretinde alacak ve borç bakiyeleri %20 KDV (gıda/tekstil %10) içerdiğinden brüt NWC ve devreden KDV zamanlaması fiili kredi ihtiyacını artırabilir.`;
 }
 
 function renderAgentSection(activeSim, activeParams) {
@@ -2443,6 +2547,10 @@ function onCfoParamChange() {
   if (valExpEl) valExpEl.textContent = `%${Math.round(cfo.exportShare * 100)}`;
   const valHedgeEl = document.getElementById('valFxHedge');
   if (valHedgeEl) valHedgeEl.textContent = `%${Math.round(cfo.fxHedgeRatio * 100)}`;
+  const taxPctInt = Math.round(cfo.corpTaxRate * 100);
+  const valTaxEl = document.getElementById('valCorpTaxRate');
+  if (valTaxEl) valTaxEl.textContent = `%${taxPctInt}`;
+  _syncQuickPills('slCorpTaxRate', taxPctInt);
   const hintImp = document.getElementById('hintImportSharePct');
   if (hintImp) hintImp.textContent = `%${impPct}`;
   BASE_SIM = computeScenario(0, 0, 0, 55, 0, 0);
@@ -2464,6 +2572,10 @@ function resetCfoParams() {
   if (slExp) slExp.value = prof.exportShare;
   const slHedge = document.getElementById('slFxHedge');
   if (slHedge) slHedge.value = 0;
+  const slTax = document.getElementById('slCorpTaxRate');
+  if (slTax) slTax.value = prof.corpTaxRate ?? 24;
+  const chkFgk = document.getElementById('chkFgkEnabled');
+  if (chkFgk) chkFgk.checked = false;
   onCfoParamChange();
 }
 
@@ -2523,6 +2635,7 @@ function setSliderQuick(sliderId, val, mode) {
   sl.value = String(val);
   if (mode === 'deal') recalcDeal();
   else if (mode === 'manual') onManualSlider();
+  else if (mode === 'cfo') onCfoParamChange();
   else recalculate();
 }
 
@@ -2655,6 +2768,8 @@ function compute12mCashSummary(sim) {
   const nwcMonthlyShock = nwcDeltaTotal / cfo.nwcMonths;
   let cumCash = initCash;
   let qtrEbtAcc = 0;
+  let qtrFinCostAcc = 0;
+  let totalTaxOutflow = 0;
   const points = [];
   let maxCreditNeed = 0;
   let firstBreachMonth = null;
@@ -2666,10 +2781,15 @@ function compute12mCashSummary(sim) {
     const mFinCost = sim.nwcFinCost * (0.85 + 0.15 * seas) + cfo.fixedDebtInt;
     const mEbt = (mEbitda - cfo.daMonthly) - mFinCost;
     qtrEbtAcc += mEbt;
+    qtrFinCostAcc += mFinCost;
     let taxOutflow = 0;
     if (m % 3 === 0) {
-      taxOutflow = qtrEbtAcc > 0 ? qtrEbtAcc * 0.22 : 0;
+      const fgkAddBack = cfo.fgkEnabled ? (qtrFinCostAcc * 0.10) : 0;
+      const taxableQtrEbt = qtrEbtAcc + fgkAddBack;
+      taxOutflow = taxableQtrEbt > 0 ? taxableQtrEbt * cfo.corpTaxRate : 0;
+      totalTaxOutflow += taxOutflow;
       qtrEbtAcc = 0;
+      qtrFinCostAcc = 0;
     }
     const shockThisMonth = m <= cfo.nwcMonths ? nwcMonthlyShock : 0;
     const mOcf = mEbitda - mFinCost - shockThisMonth;
@@ -2686,7 +2806,7 @@ function compute12mCashSummary(sim) {
   const utilPct = (maxCreditNeed / Math.max(creditLimit, 1)) * 100.0;
   const finalCash = points[11].cumCash;
   const breachAmt = Math.max(maxCreditNeed - creditLimit, 0);
-  return { creditLimit, initCash, debtRepay, points, maxCreditNeed, firstBreachMonth, minCumCash, utilPct, finalCash, breachAmt };
+  return { creditLimit, initCash, debtRepay, points, maxCreditNeed, firstBreachMonth, minCumCash, utilPct, finalCash, breachAmt, totalTaxOutflow };
 }
 
 function renderCashProjection(sim) {
@@ -3394,6 +3514,8 @@ function buildScenarioSnapshot(name, params, cfoOverride=null) {
   const prevFixedInt = document.getElementById('slFixedDebtInt').value;
   const prevExport = document.getElementById('slExportShare').value;
   const prevHedge = document.getElementById('slFxHedge').value;
+  const prevTax = document.getElementById('slCorpTaxRate')?.value ?? '24';
+  const prevFgk = Boolean(document.getElementById('chkFgkEnabled')?.checked);
   if (cfoOverride) {
     document.getElementById('slImportShare').value = Math.round(cfo.importShare * 100);
     document.getElementById('slCreditShare').value = Math.round(cfo.creditShare * 100);
@@ -3403,6 +3525,10 @@ function buildScenarioSnapshot(name, params, cfoOverride=null) {
     document.getElementById('slFixedDebtInt').value = cfo.fixedDebtInt ?? 0;
     document.getElementById('slExportShare').value = Math.round((cfo.exportShare ?? 0.15) * 100);
     document.getElementById('slFxHedge').value = Math.round((cfo.fxHedgeRatio ?? 0) * 100);
+    const slTax = document.getElementById('slCorpTaxRate');
+    if (slTax && cfo.corpTaxRate !== undefined) slTax.value = Math.round(cfo.corpTaxRate * 100);
+    const chkFgk = document.getElementById('chkFgkEnabled');
+    if (chkFgk && cfo.fgkEnabled !== undefined) chkFgk.checked = Boolean(cfo.fgkEnabled);
   }
   const sim = computeScenario(params.fx, params.rate, params.ppi, params.pass, params.dsoCut, params.churn);
   if (cfoOverride) {
@@ -3414,6 +3540,10 @@ function buildScenarioSnapshot(name, params, cfoOverride=null) {
     document.getElementById('slFixedDebtInt').value = prevFixedInt;
     document.getElementById('slExportShare').value = prevExport;
     document.getElementById('slFxHedge').value = prevHedge;
+    const slTax = document.getElementById('slCorpTaxRate');
+    if (slTax) slTax.value = prevTax;
+    const chkFgk = document.getElementById('chkFgkEnabled');
+    if (chkFgk) chkFgk.checked = prevFgk;
   }
   return {
     id: Date.now() + Math.floor(Math.random() * 10000),
@@ -3501,6 +3631,10 @@ function loadSavedScenario(id) {
   document.getElementById('slFixedDebtInt').value = item.cfo.fixedDebtInt ?? 0;
   document.getElementById('slExportShare').value = Math.round((item.cfo.exportShare ?? 0.15) * 100);
   document.getElementById('slFxHedge').value = Math.round((item.cfo.fxHedgeRatio ?? 0) * 100);
+  const slTax = document.getElementById('slCorpTaxRate');
+  if (slTax) slTax.value = Math.round((item.cfo.corpTaxRate ?? 0.24) * 100);
+  const chkFgk = document.getElementById('chkFgkEnabled');
+  if (chkFgk) chkFgk.checked = Boolean(item.cfo.fgkEnabled);
   document.getElementById('slFx').value = item.params.fx;
   document.getElementById('slRate').value = item.params.rate;
   document.getElementById('slPpi').value = item.params.ppi;
@@ -3644,6 +3778,7 @@ function exportCurrentSimCsv() {
     ['Kur Geçişkenliği (%)', numTr(pass, 0), 'DSO Hedefi (gün)', numTr(dsoCut, 0), 'Hacim Kaybı Churn (%)', numTr(churn, 0)],
     ['İthal Hammadde Payı (%)', numTr(cfo.importShare * 100, 0), 'NWC Kredi Fonlama (%)', numTr(cfo.creditShare * 100, 0), 'Açık Döviz Poz. (M$)', numTr(cfo.openFxUsd, 1)],
     ['Aylık Amortisman D&A (M TL)', numTr(cfo.daMonthly, 2), 'Mevcut Borç Faizi (M TL/ay)', numTr(cfo.fixedDebtInt, 2), 'İhracat Payı (%) / FX Hedge (%)', `${numTr(cfo.exportShare * 100, 0)} / ${numTr(cfo.fxHedgeRatio * 100, 0)}`],
+    ['Kurumlar Vergisi Oranı (%)', numTr(cfo.corpTaxRate * 100, 0), 'VUK FGK (%10 KKEG)', cfo.fgkEnabled ? 'Aktif' : 'Pasif'],
     [],
     ['Metrik', 'Baz Senaryo', 'Simülasyon', 'Baz Göre Fark'],
     ['Satış Hacmi (Ton)', numTr(BASE_SIM.vol, 1), numTr(sim.vol, 1), numTr(sim.vol - BASE_SIM.vol, 1)],
@@ -4039,7 +4174,7 @@ function renderUserGuide() {
       </div>
       <div class="guide-faq-card">
         <h3>Ekonometri &amp; Muhasebe Şeffaflığı</h3>
-        <p>Katsayılar Newey-West (HAC) dirençli standart hatalar ve kesin Student-t testiyle tahmin edilir; p &gt; 0,10 değişkenler simülasyona sıfır ağırlıkla alınır. D&amp;A yalnızca EBIT ve %22 vergi kalkanını etkiler (OCF’den düşülmez); bilanço kur farkı ise aylık EBT akışından ayrı olarak çeyreklik net EBT’de izlenir.</p>
+        <p>Katsayılar Newey-West (HAC) dirençli standart hatalar ve kesin Student-t testiyle tahmin edilir; p &gt; 0,10 değişkenler simülasyona sıfır ağırlıkla alınır. D&amp;A yalnızca EBIT ve KVK (%20–%25, isteğe bağlı VUK FGK %10 KKEG dahil) vergi kalkanını etkiler (OCF’den düşülmez); bilanço kur farkı ise aylık EBT akışından ayrı olarak çeyreklik net EBT’de izlenir.</p>
       </div>
     </div>
   `;
@@ -4208,8 +4343,9 @@ function applyTheme(theme, persist = true) {
   }
   const btn = document.getElementById('btnThemeToggle');
   if (btn) {
-    btn.textContent = mode === 'dark' ? '☀️ Açık' : '🌙 Koyu';
-    btn.setAttribute('aria-pressed', mode === 'dark' ? 'true' : 'false');
+    btn.setAttribute('aria-checked', mode === 'dark' ? 'true' : 'false');
+    btn.classList.toggle('is-dark', mode === 'dark');
+    btn.title = mode === 'dark' ? 'Açık Temaya Geç' : 'Koyu Temaya Geç';
   }
   if (persist) {
     try { localStorage.setItem(THEME_STORAGE_KEY, mode); } catch (_) {}

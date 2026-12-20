@@ -46,7 +46,7 @@ __MAKROVIEW_STYLES__
       <div class="badge" id="dataModeBadge">● EVDS 3 Canlı Veri</div>
       <button class="print-btn btn-settings" id="btnOpenSettings" onclick="openSettingsDrawer()">⚙ Şirket &amp; Veri Ayarları</button>
       <button class="print-btn" onclick="printBoardReport()">Kurul Raporu (PDF)</button>
-      <button type="button" class="btn-theme-toggle" id="btnThemeToggle" onclick="toggleTheme()" aria-label="Tema Değiştir" title="Açık / Koyu Tema">🌙 Koyu</button>
+      <button type="button" class="theme-switch" id="btnThemeToggle" role="switch" aria-checked="false" onclick="toggleTheme()" aria-label="Koyu Tema Anahtarı" title="Açık / Koyu Tema"><span class="theme-switch-icon" aria-hidden="true">☀</span><span class="theme-switch-track"><span class="theme-switch-thumb"></span></span><span class="theme-switch-icon" aria-hidden="true">☾</span></button>
       <input id="csvFileInput" type="file" accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" style="display:none" onchange="handleCsvUpload(event)" />
     </div>
   </header>
@@ -458,7 +458,7 @@ __MAKROVIEW_STYLES__
     </div>
 
     <details class="adv-accordion" id="advBalanceAccordion">
-      <summary>Gelişmiş Hazine &amp; Bilanço Parametreleri (5 Alan)</summary>
+      <summary>Gelişmiş Hazine, Bilanço &amp; Vergi Parametreleri (7 Alan)</summary>
       <div class="drawer-sliders" style="margin-top:12px;">
         <div class="slider-group">
           <div class="slider-header"><span>NWC Şoku Yayılım Süresi</span><span id="valNwcMonths">3 ay</span></div>
@@ -480,10 +480,27 @@ __MAKROVIEW_STYLES__
           <input id="slDa" type="range" min="0" max="20" step="0.5" value="__BASE_DA_MN__" oninput="onCfoParamChange()" />
           <div class="slider-hint">EBIT ve kurumlar vergisi kalkanı hesabında kullanılır; nakit çıkışı yaratmaz.</div>
         </div>
-        <div class="slider-group" style="margin-bottom:0;">
+        <div class="slider-group">
           <div class="slider-header"><span>Mevcut Uzun Vadeli Kredi Faizi</span><span id="valFixedDebtInt">0,0 M₺/ay</span></div>
           <input id="slFixedDebtInt" type="range" min="0" max="25" step="0.5" value="0" oninput="onCfoParamChange()" />
           <div class="slider-hint">NWC rotatif kredisi dışındaki mevcut yatırım/taksitli kredilerin aylık faiz gideri.</div>
+        </div>
+        <div class="slider-group">
+          <div class="slider-header"><span>Kurumlar Vergisi Oranı (KVK)</span><span id="valCorpTaxRate">%24</span></div>
+          <input id="slCorpTaxRate" type="range" min="20" max="25" step="1" value="24" oninput="onCfoParamChange()" />
+          <div class="quick-pills">
+            <button type="button" class="quick-pill" data-target="slCorpTaxRate" data-val="20" onclick="setSliderQuick('slCorpTaxRate', 20, 'cfo')">%20 İhracat</button>
+            <button type="button" class="quick-pill active" data-target="slCorpTaxRate" data-val="24" onclick="setSliderQuick('slCorpTaxRate', 24, 'cfo')">%24 Üretim</button>
+            <button type="button" class="quick-pill" data-target="slCorpTaxRate" data-val="25" onclick="setSliderQuick('slCorpTaxRate', 25, 'cfo')">%25 Genel</button>
+          </div>
+          <div class="slider-hint">Türkiye KVK mevzuatı: Genel %25, Sanayi Sicil üretim kazancı %24 (-1p), ihracat kazancı %20 (-5p).</div>
+        </div>
+        <div class="vuk-toggle-row">
+          <label class="vuk-check-label">
+            <input type="checkbox" id="chkFgkEnabled" onchange="onCfoParamChange()" />
+            <span><strong>VUK Finansman Gider Kısıtlaması (FGK — %10 KKEG)</strong></span>
+          </label>
+          <div class="slider-hint" style="margin-top:4px;">Yabancı kaynak &gt; özkaynak durumunda finansman giderlerinin %10’u KKEG olarak çeyreklik vergi matrahına eklenir.</div>
         </div>
       </div>
     </details>

@@ -8,7 +8,10 @@ function getCfoParams() {
   const fixedDebtInt = Number(document.getElementById('slFixedDebtInt')?.value ?? 0.0);
   const exportShare = Number(document.getElementById('slExportShare')?.value ?? prof.exportShare) / 100.0;
   const fxHedgeRatio = Number(document.getElementById('slFxHedge')?.value ?? 0) / 100.0;
-  return { importShare, creditShare, nwcMonths, openFxUsd, daMonthly, fixedDebtInt, exportShare, fxHedgeRatio };
+  const corpTaxRaw = Number(document.getElementById('slCorpTaxRate')?.value ?? (prof.corpTaxRate ?? 24));
+  const corpTaxRate = Math.min(Math.max(Number.isFinite(corpTaxRaw) ? corpTaxRaw : 24, 0), 50) / 100.0;
+  const fgkEnabled = Boolean(document.getElementById('chkFgkEnabled')?.checked);
+  return { importShare, creditShare, nwcMonths, openFxUsd, daMonthly, fixedDebtInt, exportShare, fxHedgeRatio, corpTaxRate, fgkEnabled };
 }
 
 function computeScenario(fxPct, ratePp, ppiPct, passPct, dsoCutDays, churnPct=0) {
@@ -164,6 +167,14 @@ function fitBrowserOlsHac(yArr, XRows, featureNames, alpha = 0.10, maxlags = 3) 
   const n = yArr.length;
   const k = featureNames.length + 1;
   if (n <= k + 2) return null;
+  const yMeanChk = yArr.reduce((s, v) => s + v, 0) / n;
+  const yVarChk = yArr.reduce((s, v) => s + (v - yMeanChk) ** 2, 0) / n;
+  if (!isFinite(yVarChk) || yVarChk < 1e-10) return null;
+  for (let c = 0; c < featureNames.length; c++) {
+    const colMean = XRows.reduce((s, r) => s + r[c], 0) / n;
+    const colVar = XRows.reduce((s, r) => s + (r[c] - colMean) ** 2, 0) / n;
+    if (!isFinite(colVar) || colVar < 1e-10) return null;
+  }
   const X = XRows.map(r => [1, ...r]);
 
   // XtX ve Xty
@@ -329,27 +340,66 @@ function reestimateCustomOls(rows) {
       [sec.ufeMomKey, 'fx_basket_mom_pct', 'tufe_mom_pct']
     )) : null;
 
+    const warnings = [];
+    const clampCoef = (val, lo, hi, label) => {
+      if (!isFinite(val)) return 0;
+      if (val < lo || val > hi) {
+        warnings.push(`${label} ekonomik sınır [${lo}, ${hi}] dışındaydı (${val.toFixed(2)}), sınırlandı`);
+        return Math.min(Math.max(val, lo), hi);
+      }
+      return val;
+    };
+
+    let diffConfirmed = false;
+    if (diffRes && DATA.stress.econometric_models) {
+      DATA.stress.econometric_models.dso_first_diff_check = diffRes;
+      const dP = diffRes.p_values?.loan_rate_lag1_diff ?? 1.0;
+      const dC = diffRes.coefficients?.loan_rate_lag1_diff ?? 0.0;
+      diffConfirmed = dP <= 0.10 && dC > 0;
+    }
+
     if (dsoRes) {
-      DATA.base_params.dso_rate_coef = dsoRes.significant_coefficients.commercial_loan_rate_lag1 ?? 0;
-      DATA.base_params.dso_tufe_coef = isTms ? 0 : (dsoRes.significant_coefficients.tufe_mom_pct ?? 0);
-      DATA.base_params.dso_fx_coef = dsoRes.significant_coefficients.fx_basket_mom_pct ?? 0;
+      let rateCoef = dsoRes.significant_coefficients.commercial_loan_rate_lag1 ?? 0;
+      let tufeCoef = isTms ? 0 : (dsoRes.significant_coefficients.tufe_mom_pct ?? 0);
+      let fxCoef = dsoRes.significant_coefficients.fx_basket_mom_pct ?? 0;
+      const isSpurious = (dsoRes.durbin_watson < 1.0) && (dsoRes.r_squared > 0.70);
+      if (isSpurious) {
+        if (diffConfirmed && diffRes) {
+          rateCoef = diffRes.coefficients.loan_rate_lag1_diff;
+          warnings.push(`DSO seviye modelinde sahte regresyon riski (DW=${dsoRes.durbin_watson.toFixed(2)} < 1,0); 1. fark katsayısı (+${rateCoef.toFixed(2)}) kullanıldı`);
+        } else {
+          rateCoef = 0;
+          tufeCoef = 0;
+          fxCoef = 0;
+          warnings.push(`DSO modelinde sahte regresyon riski (DW=${dsoRes.durbin_watson.toFixed(2)} < 1,0, 1. fark teyitsiz); DSO şok katsayıları güvenli 0'a çekildi`);
+        }
+      }
+      DATA.base_params.dso_rate_coef = clampCoef(rateCoef, -0.5, 2.5, 'DSO/Faiz');
+      DATA.base_params.dso_tufe_coef = clampCoef(tufeCoef, -2.0, 4.0, 'DSO/TÜFE');
+      DATA.base_params.dso_fx_coef = clampCoef(fxCoef, -1.5, 3.0, 'DSO/Kur');
       if (!DATA.stress.econometric_models) DATA.stress.econometric_models = {};
       DATA.stress.econometric_models.dso_model = dsoRes;
     }
-    if (diffRes && DATA.stress.econometric_models) {
-      DATA.stress.econometric_models.dso_first_diff_check = diffRes;
-    }
     if (volRes) {
-      DATA.base_params.vol_rate_coef = volRes.significant_coefficients.commercial_loan_rate_lag1 ?? 0;
+      const rawVolCoef = volRes.significant_coefficients.commercial_loan_rate_lag1 ?? 0;
+      const baseVol = Math.max(Number(DATA.base_params.base_vol) || 1000, 1);
+      DATA.base_params.vol_rate_coef = clampCoef(rawVolCoef, -0.03 * baseVol, 0.01 * baseVol, 'Hacim/Faiz');
       if (DATA.stress.econometric_models) DATA.stress.econometric_models.sales_volume_model = volRes;
     }
     if (gmRes && DATA.stress.econometric_models) {
       DATA.stress.econometric_models.gross_margin_model = gmRes;
     }
-    CUSTOM_OLS_STATUS = { mode: 'reestimated', n: matchedPairs.length };
-    return ` · Canlı Newey-West OLS (${matchedPairs.length} eşleşen ay${isTms ? ', TMS 29 enflasyon arındırmalı' : ''}) yenilendi`;
+    CUSTOM_OLS_STATUS = {
+      mode: 'reestimated',
+      n: matchedPairs.length,
+      warnings,
+      dwDso: dsoRes?.durbin_watson ?? null,
+      diffConfirmed,
+    };
+    const warnSuffix = warnings.length ? ` · ⚠ ${warnings.length} ekonometrik koruma uygulandı` : '';
+    return ` · Canlı Newey-West OLS (${matchedPairs.length} eşleşen ay${isTms ? ', TMS 29 enflasyon arındırmalı' : ''}) yenilendi${warnSuffix}`;
   } else {
-    CUSTOM_OLS_STATUS = { mode: 'sector_default', n: matchedPairs.length };
+    CUSTOM_OLS_STATUS = { mode: 'sector_default', n: matchedPairs.length, warnings: [] };
     return ` · Eşleşen ay (${matchedPairs.length} &lt; 12) az olduğu için sektör OLS katsayıları korundu`;
   }
 }

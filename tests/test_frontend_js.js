@@ -54,9 +54,10 @@
         },
         contains(c) { return this._set.has(c); }
       },
+      _attrs: {},
       addEventListener() {},
-      setAttribute() {},
-      getAttribute() { return ''; },
+      setAttribute(k, v) { this._attrs[k] = String(v); },
+      getAttribute(k) { return this._attrs[k] ?? ''; },
       querySelectorAll() { return []; },
       querySelector() { return makeEl(''); },
       appendChild() {},
@@ -69,6 +70,7 @@
   const _store = {};
   const sandboxGlobals = {
     document: {
+      documentElement: makeEl('html'),
       getElementById(id) {
         if (!_els[id]) _els[id] = makeEl(id);
         return _els[id];
@@ -212,7 +214,53 @@
     const hedgePlanHtml = document.getElementById('actionPlanBody').innerHTML;
     assert(!hedgePlanHtml.includes('FX forward'), 'Doğal ihracat hedge varken gereksiz FX forward önerilmemeli');
 
-    return 'ALL FRONTEND JS QUALITY GATES PASSED (7 profiles, TMS 29, OLS, Deal Desk, GM<=0, DSO>180, Dynamic CFO).';
+    // 8. Dynamic Corporate Tax (%20-%25) + VUK FGK (%10 KKEG) + VUK KDV Methodology Note
+    selectProfile('kimya');
+    assert(Math.round(getCfoParams().corpTaxRate * 100) === 24, 'Kimya varsayılan KVK %24 olmalı');
+    selectProfile('toptan');
+    assert(Math.round(getCfoParams().corpTaxRate * 100) === 25, 'Toptan varsayılan KVK %25 olmalı');
+    selectProfile('kimya');
+    DATA.base_params.base_gm_pct = 26;
+    DATA.base_params.base_cogs = DATA.base_params.base_rev * 0.74;
+    DATA.base_params.base_dso = 85;
+    BASE_SIM = computeScenario(0, 0, 0, 55, 0, 0);
+    document.getElementById('chkFgkEnabled').checked = false;
+    document.getElementById('slCorpTaxRate').value = '20';
+    const tax20 = compute12mCashSummary(BASE_SIM).totalTaxOutflow;
+    document.getElementById('slCorpTaxRate').value = '24';
+    const tax24 = compute12mCashSummary(BASE_SIM).totalTaxOutflow;
+    document.getElementById('slCorpTaxRate').value = '25';
+    const tax25 = compute12mCashSummary(BASE_SIM).totalTaxOutflow;
+    assert(tax20 > 0 && tax24 > tax20 && tax25 > tax24, 'Kurumlar vergisi çıkışı %20 < %24 < %25 şeklinde artmalı');
+    document.getElementById('chkFgkEnabled').checked = true;
+    const tax25Fgk = compute12mCashSummary(BASE_SIM).totalTaxOutflow;
+    assert(tax25Fgk > tax25, 'VUK FGK (%10 KKEG) aktifken çeyreklik vergi çıkışı artmalı');
+    renderMethodologyNote();
+    const methHtml = document.getElementById('methodologyNote').innerHTML;
+    assert(methHtml.includes('%25 KVK') && methHtml.includes('VUK FGK') && methHtml.includes('VUK KDV'), 'Metodoloji notu dinamik KVK, FGK ve KDV bilgisini içermeli');
+    assert(!methHtml.includes('%22'), 'Metodoloji notunda eski sabit %22 vergi oranı kalmamalı');
+
+    // 9. Browser OLS Spurious Regression & Zero-Variance Guardrails
+    assert(fitBrowserOlsHac([10,10,10,10,10,10,10,10], [[1],[2],[3],[4],[5],[6],[7],[8]], ['x']) === null, 'Sıfır varyanslı seri null dönmeli');
+    const spuriousRows = DATA.timeseries.slice(-24).map((ts, i) => ({
+      date: ts.date, rev: 120e6, cogs: 90e6, opex: 12e6, vol: 2000,
+      rec: (120e6 / 30) * (60 + i * 2.5), inv: 40e6, pay: 40e6,
+      gmPct: 25, ebitdaPct: 15, dso: 60 + i * 2.5, dio: 45, dpo: 45,
+    }));
+    setAccountingBasis('nominal');
+    reestimateCustomOls(spuriousRows);
+    assert(CUSTOM_OLS_STATUS.mode === 'reestimated', 'Spurious test reestimate çalışmalı');
+    assert(DATA.base_params.dso_rate_coef >= -0.5 && DATA.base_params.dso_rate_coef <= 2.5, 'DSO/Faiz katsayısı ekonomik sınır [-0.5, 2.5] içinde kalmalı');
+
+    // 10. Theme Switch Toggle & ARIA state
+    const themeBtn = document.getElementById('btnThemeToggle');
+    applyTheme('dark', true);
+    assert(document.documentElement.getAttribute('data-theme') === 'dark', 'applyTheme(dark) data-theme=dark yapmalı');
+    assert(themeBtn.getAttribute('aria-checked') === 'true' && themeBtn.classList.contains('is-dark'), 'Koyu temada switch aria-checked=true olmalı');
+    toggleTheme();
+    assert(document.documentElement.getAttribute('data-theme') === 'light' && themeBtn.getAttribute('aria-checked') === 'false', 'toggleTheme() açık temaya dönmeli');
+
+    return 'ALL FRONTEND JS QUALITY GATES PASSED (10/10: profiles, TMS 29, OLS guardrails, Deal Desk, GM<=0, DSO>180, Dynamic CFO, KVK+FGK, Theme Switch).';
   `;
 
   const result = (0, eval)('(function(){\n' + mainJs + '\n' + testHarness + '\n})()');

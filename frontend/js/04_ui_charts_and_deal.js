@@ -9,7 +9,9 @@ function isDefaultCfoParams() {
     && Math.abs(cfo.daMonthly - ACTIVE_DEFAULT_DA) < 0.05
     && Math.abs(cfo.fixedDebtInt) < 0.01
     && Math.round(cfo.exportShare * 100) === 15
-    && Math.round(cfo.fxHedgeRatio * 100) === 0;
+    && Math.round(cfo.fxHedgeRatio * 100) === 0
+    && Math.round(cfo.corpTaxRate * 100) === 24
+    && !cfo.fgkEnabled;
 }
 
 function renderMethodologyNote() {
@@ -35,13 +37,19 @@ function renderMethodologyNote() {
   const tmsNote = ACCOUNTING_BASIS === 'tms29_vuk'
     ? ` <span class="warn"><strong>TMS 29 / VUK Modu:</strong> Çifte enflasyon sayımını önlemek için yerel Yİ-ÜFE/TÜFE şoku sıfırlandı, reel kur şoku (Kur − Yİ-ÜFE) uygulandı ve OLS regresyonlarından enflasyon serileri çıkarıldı.</span>`
     : '';
+  const cfo = getCfoParams();
+  const taxPctInt = Math.round(cfo.corpTaxRate * 100);
+  const fgkTxt = cfo.fgkEnabled ? ' · <strong>VUK FGK (%10 KKEG) aktif</strong>' : '';
   let customOlsTxt = '';
   if (CUSTOM_OLS_STATUS?.mode === 'reestimated') {
-    customOlsTxt = ` <span class="pos"><strong>Tarayıcı İçi Canlı OLS Aktif:</strong> Yüklenen ERP verisinden eşleşen ${CUSTOM_OLS_STATUS.n} ay üzerinden Newey-West HAC katsayıları (<code>${sec.ufeMomKey}</code> / <code>${sec.sueKey}</code>) yeniden tahmin edildi.</span>`;
+    const warnHtml = (CUSTOM_OLS_STATUS.warnings && CUSTOM_OLS_STATUS.warnings.length)
+      ? ` <span class="warn"><strong>Ekonometrik Koruma:</strong> ${CUSTOM_OLS_STATUS.warnings.map(escapeHtml).join('; ')}.</span>`
+      : '';
+    customOlsTxt = ` <span class="pos"><strong>Tarayıcı İçi Canlı OLS Aktif:</strong> Yüklenen ERP verisinden eşleşen ${CUSTOM_OLS_STATUS.n} ay üzerinden Newey-West HAC katsayıları (<code>${sec.ufeMomKey}</code> / <code>${sec.sueKey}</code>) yeniden tahmin edildi.</span>${warnHtml}`;
   } else if (CUSTOM_OLS_STATUS?.mode === 'sector_default') {
     customOlsTxt = ` <span class="warn"><strong>Uyarı:</strong> Eşleşen ay sayısı (${CUSTOM_OLS_STATUS.n} &lt; 12) yetersiz olduğundan sektör bazlı DSO/hacim katsayıları korundu.</span>`;
   }
-  el.innerHTML = `<strong>Ekonometri &amp; Muhasebe Metodolojisi (${prof.name} · ${prof.badge}):</strong> Katsayılar <strong>Newey-West (HAC) dirençli standart hatalar</strong> ve kesin <strong>Student-t</strong> dağılımıyla tahmin edilir; <strong>p &gt; 0,10</strong> olan anlamsız değişkenler (DSO filtrelenen: <code>${filteredDso}</code>) stres simülasyonuna sıfır ağırlıkla alınır. DSO seviye uyumu <strong>R² = ${fmt(r2Dso, 2)}</strong> (DW = ${fmt(dwDso, 2)})${diffTxt}. Brüt marj (<strong>R² = ${fmt(r2Gm, 2)}</strong>) ve satış hacmi (KKO/RKGE/${sec.sueLabel}, <strong>R² = ${fmt(r2Vol, 2)}</strong>) için kara kutu tahmin yerine <strong>yapısal muhasebe kimlikleri</strong> kullanılır.${customOlsTxt}${tmsNote}<br/><strong>Muhasebe Notları:</strong> (1) Brüt kâr marjı <strong>yenileme maliyeti (replacement cost)</strong> bazlıdır; gerçek bilançoda FIFO stoklar nedeniyle kur şokunun ilk ayında kâğıt üstü stok kârı oluşabilir, ancak marj aşınması stok yenilenirken nakde yansır. (2) <strong>D&amp;A</strong> yalnızca EBIT ve çeyreklik %22 kurumlar vergisi kalkanını etkiler, nakit akışından (OCF) düşülmez. (3) Bilanço kur farkı <strong>tek seferlik stok</strong> etkisidir; aylık EBT akışına eklenmez, <strong>Çeyreklik Net EBT (3 Ay Akış + Kur Farkı)</strong> satırında ayrı izlenir.`;
+  el.innerHTML = `<strong>Ekonometri &amp; Muhasebe Metodolojisi (${prof.name} · ${prof.badge}):</strong> Katsayılar <strong>Newey-West (HAC) dirençli standart hatalar</strong> ve kesin <strong>Student-t</strong> dağılımıyla tahmin edilir; <strong>p &gt; 0,10</strong> olan anlamsız değişkenler (DSO filtrelenen: <code>${filteredDso}</code>) stres simülasyonuna sıfır ağırlıkla alınır. DSO seviye uyumu <strong>R² = ${fmt(r2Dso, 2)}</strong> (DW = ${fmt(dwDso, 2)})${diffTxt}. Brüt marj (<strong>R² = ${fmt(r2Gm, 2)}</strong>) ve satış hacmi (KKO/RKGE/${sec.sueLabel}, <strong>R² = ${fmt(r2Vol, 2)}</strong>) için kara kutu tahmin yerine <strong>yapısal muhasebe kimlikleri</strong> kullanılır.${customOlsTxt}${tmsNote}<br/><strong>Muhasebe &amp; VUK Notları:</strong> (1) Brüt kâr marjı <strong>yenileme maliyeti (replacement cost)</strong> bazlıdır; FIFO stoklarda kur şokunun ilk ayında kâğıt üstü stok kârı oluşabilir, ancak marj aşınması stok yenilenirken nakde yansır. (2) <strong>D&amp;A</strong> yalnızca EBIT ve çeyreklik <strong>%${taxPctInt} KVK</strong> vergi kalkanını etkiler, nakit akışından (OCF) düşülmez${fgkTxt}. (3) Bilanço kur farkı <strong>tek seferlik stok</strong> etkisidir; aylık EBT akışına eklenmez, <strong>Çeyreklik Net EBT</strong> satırında ayrı izlenir. (4) <strong>VUK KDV Etkisi:</strong> P&amp;L ciro/SMM KDV hariçtir; ancak Türkiye B2B ticaretinde alacak ve borç bakiyeleri %20 KDV (gıda/tekstil %10) içerdiğinden brüt NWC ve devreden KDV zamanlaması fiili kredi ihtiyacını artırabilir.`;
 }
 
 function renderAgentSection(activeSim, activeParams) {
@@ -335,6 +343,10 @@ function onCfoParamChange() {
   if (valExpEl) valExpEl.textContent = `%${Math.round(cfo.exportShare * 100)}`;
   const valHedgeEl = document.getElementById('valFxHedge');
   if (valHedgeEl) valHedgeEl.textContent = `%${Math.round(cfo.fxHedgeRatio * 100)}`;
+  const taxPctInt = Math.round(cfo.corpTaxRate * 100);
+  const valTaxEl = document.getElementById('valCorpTaxRate');
+  if (valTaxEl) valTaxEl.textContent = `%${taxPctInt}`;
+  _syncQuickPills('slCorpTaxRate', taxPctInt);
   const hintImp = document.getElementById('hintImportSharePct');
   if (hintImp) hintImp.textContent = `%${impPct}`;
   BASE_SIM = computeScenario(0, 0, 0, 55, 0, 0);
@@ -356,6 +368,10 @@ function resetCfoParams() {
   if (slExp) slExp.value = prof.exportShare;
   const slHedge = document.getElementById('slFxHedge');
   if (slHedge) slHedge.value = 0;
+  const slTax = document.getElementById('slCorpTaxRate');
+  if (slTax) slTax.value = prof.corpTaxRate ?? 24;
+  const chkFgk = document.getElementById('chkFgkEnabled');
+  if (chkFgk) chkFgk.checked = false;
   onCfoParamChange();
 }
 
@@ -415,6 +431,7 @@ function setSliderQuick(sliderId, val, mode) {
   sl.value = String(val);
   if (mode === 'deal') recalcDeal();
   else if (mode === 'manual') onManualSlider();
+  else if (mode === 'cfo') onCfoParamChange();
   else recalculate();
 }
 
@@ -547,6 +564,8 @@ function compute12mCashSummary(sim) {
   const nwcMonthlyShock = nwcDeltaTotal / cfo.nwcMonths;
   let cumCash = initCash;
   let qtrEbtAcc = 0;
+  let qtrFinCostAcc = 0;
+  let totalTaxOutflow = 0;
   const points = [];
   let maxCreditNeed = 0;
   let firstBreachMonth = null;
@@ -558,10 +577,15 @@ function compute12mCashSummary(sim) {
     const mFinCost = sim.nwcFinCost * (0.85 + 0.15 * seas) + cfo.fixedDebtInt;
     const mEbt = (mEbitda - cfo.daMonthly) - mFinCost;
     qtrEbtAcc += mEbt;
+    qtrFinCostAcc += mFinCost;
     let taxOutflow = 0;
     if (m % 3 === 0) {
-      taxOutflow = qtrEbtAcc > 0 ? qtrEbtAcc * 0.22 : 0;
+      const fgkAddBack = cfo.fgkEnabled ? (qtrFinCostAcc * 0.10) : 0;
+      const taxableQtrEbt = qtrEbtAcc + fgkAddBack;
+      taxOutflow = taxableQtrEbt > 0 ? taxableQtrEbt * cfo.corpTaxRate : 0;
+      totalTaxOutflow += taxOutflow;
       qtrEbtAcc = 0;
+      qtrFinCostAcc = 0;
     }
     const shockThisMonth = m <= cfo.nwcMonths ? nwcMonthlyShock : 0;
     const mOcf = mEbitda - mFinCost - shockThisMonth;
@@ -578,7 +602,7 @@ function compute12mCashSummary(sim) {
   const utilPct = (maxCreditNeed / Math.max(creditLimit, 1)) * 100.0;
   const finalCash = points[11].cumCash;
   const breachAmt = Math.max(maxCreditNeed - creditLimit, 0);
-  return { creditLimit, initCash, debtRepay, points, maxCreditNeed, firstBreachMonth, minCumCash, utilPct, finalCash, breachAmt };
+  return { creditLimit, initCash, debtRepay, points, maxCreditNeed, firstBreachMonth, minCumCash, utilPct, finalCash, breachAmt, totalTaxOutflow };
 }
 
 function renderCashProjection(sim) {

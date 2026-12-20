@@ -48,6 +48,8 @@ function buildScenarioSnapshot(name, params, cfoOverride=null) {
   const prevFixedInt = document.getElementById('slFixedDebtInt').value;
   const prevExport = document.getElementById('slExportShare').value;
   const prevHedge = document.getElementById('slFxHedge').value;
+  const prevTax = document.getElementById('slCorpTaxRate')?.value ?? '24';
+  const prevFgk = Boolean(document.getElementById('chkFgkEnabled')?.checked);
   if (cfoOverride) {
     document.getElementById('slImportShare').value = Math.round(cfo.importShare * 100);
     document.getElementById('slCreditShare').value = Math.round(cfo.creditShare * 100);
@@ -57,6 +59,10 @@ function buildScenarioSnapshot(name, params, cfoOverride=null) {
     document.getElementById('slFixedDebtInt').value = cfo.fixedDebtInt ?? 0;
     document.getElementById('slExportShare').value = Math.round((cfo.exportShare ?? 0.15) * 100);
     document.getElementById('slFxHedge').value = Math.round((cfo.fxHedgeRatio ?? 0) * 100);
+    const slTax = document.getElementById('slCorpTaxRate');
+    if (slTax && cfo.corpTaxRate !== undefined) slTax.value = Math.round(cfo.corpTaxRate * 100);
+    const chkFgk = document.getElementById('chkFgkEnabled');
+    if (chkFgk && cfo.fgkEnabled !== undefined) chkFgk.checked = Boolean(cfo.fgkEnabled);
   }
   const sim = computeScenario(params.fx, params.rate, params.ppi, params.pass, params.dsoCut, params.churn);
   if (cfoOverride) {
@@ -68,6 +74,10 @@ function buildScenarioSnapshot(name, params, cfoOverride=null) {
     document.getElementById('slFixedDebtInt').value = prevFixedInt;
     document.getElementById('slExportShare').value = prevExport;
     document.getElementById('slFxHedge').value = prevHedge;
+    const slTax = document.getElementById('slCorpTaxRate');
+    if (slTax) slTax.value = prevTax;
+    const chkFgk = document.getElementById('chkFgkEnabled');
+    if (chkFgk) chkFgk.checked = prevFgk;
   }
   return {
     id: Date.now() + Math.floor(Math.random() * 10000),
@@ -155,6 +165,10 @@ function loadSavedScenario(id) {
   document.getElementById('slFixedDebtInt').value = item.cfo.fixedDebtInt ?? 0;
   document.getElementById('slExportShare').value = Math.round((item.cfo.exportShare ?? 0.15) * 100);
   document.getElementById('slFxHedge').value = Math.round((item.cfo.fxHedgeRatio ?? 0) * 100);
+  const slTax = document.getElementById('slCorpTaxRate');
+  if (slTax) slTax.value = Math.round((item.cfo.corpTaxRate ?? 0.24) * 100);
+  const chkFgk = document.getElementById('chkFgkEnabled');
+  if (chkFgk) chkFgk.checked = Boolean(item.cfo.fgkEnabled);
   document.getElementById('slFx').value = item.params.fx;
   document.getElementById('slRate').value = item.params.rate;
   document.getElementById('slPpi').value = item.params.ppi;
@@ -298,6 +312,7 @@ function exportCurrentSimCsv() {
     ['Kur Geçişkenliği (%)', numTr(pass, 0), 'DSO Hedefi (gün)', numTr(dsoCut, 0), 'Hacim Kaybı Churn (%)', numTr(churn, 0)],
     ['İthal Hammadde Payı (%)', numTr(cfo.importShare * 100, 0), 'NWC Kredi Fonlama (%)', numTr(cfo.creditShare * 100, 0), 'Açık Döviz Poz. (M$)', numTr(cfo.openFxUsd, 1)],
     ['Aylık Amortisman D&A (M TL)', numTr(cfo.daMonthly, 2), 'Mevcut Borç Faizi (M TL/ay)', numTr(cfo.fixedDebtInt, 2), 'İhracat Payı (%) / FX Hedge (%)', `${numTr(cfo.exportShare * 100, 0)} / ${numTr(cfo.fxHedgeRatio * 100, 0)}`],
+    ['Kurumlar Vergisi Oranı (%)', numTr(cfo.corpTaxRate * 100, 0), 'VUK FGK (%10 KKEG)', cfo.fgkEnabled ? 'Aktif' : 'Pasif'],
     [],
     ['Metrik', 'Baz Senaryo', 'Simülasyon', 'Baz Göre Fark'],
     ['Satış Hacmi (Ton)', numTr(BASE_SIM.vol, 1), numTr(sim.vol, 1), numTr(sim.vol - BASE_SIM.vol, 1)],
@@ -693,7 +708,7 @@ function renderUserGuide() {
       </div>
       <div class="guide-faq-card">
         <h3>Ekonometri &amp; Muhasebe Şeffaflığı</h3>
-        <p>Katsayılar Newey-West (HAC) dirençli standart hatalar ve kesin Student-t testiyle tahmin edilir; p &gt; 0,10 değişkenler simülasyona sıfır ağırlıkla alınır. D&amp;A yalnızca EBIT ve %22 vergi kalkanını etkiler (OCF’den düşülmez); bilanço kur farkı ise aylık EBT akışından ayrı olarak çeyreklik net EBT’de izlenir.</p>
+        <p>Katsayılar Newey-West (HAC) dirençli standart hatalar ve kesin Student-t testiyle tahmin edilir; p &gt; 0,10 değişkenler simülasyona sıfır ağırlıkla alınır. D&amp;A yalnızca EBIT ve KVK (%20–%25, isteğe bağlı VUK FGK %10 KKEG dahil) vergi kalkanını etkiler (OCF’den düşülmez); bilanço kur farkı ise aylık EBT akışından ayrı olarak çeyreklik net EBT’de izlenir.</p>
       </div>
     </div>
   `;
@@ -862,8 +877,9 @@ function applyTheme(theme, persist = true) {
   }
   const btn = document.getElementById('btnThemeToggle');
   if (btn) {
-    btn.textContent = mode === 'dark' ? '☀️ Açık' : '🌙 Koyu';
-    btn.setAttribute('aria-pressed', mode === 'dark' ? 'true' : 'false');
+    btn.setAttribute('aria-checked', mode === 'dark' ? 'true' : 'false');
+    btn.classList.toggle('is-dark', mode === 'dark');
+    btn.title = mode === 'dark' ? 'Açık Temaya Geç' : 'Koyu Temaya Geç';
   }
   if (persist) {
     try { localStorage.setItem(THEME_STORAGE_KEY, mode); } catch (_) {}
