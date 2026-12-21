@@ -260,7 +260,42 @@
     toggleTheme();
     assert(document.documentElement.getAttribute('data-theme') === 'light' && themeBtn.getAttribute('aria-checked') === 'false', 'toggleTheme() açık temaya dönmeli');
 
-    return 'ALL FRONTEND JS QUALITY GATES PASSED (10/10: profiles, TMS 29, OLS guardrails, Deal Desk, GM<=0, DSO>180, Dynamic CFO, KVK+FGK, Theme Switch).';
+    // 11. ERP Data Health Card (missing months, scale jumps, outliers, healthy set)
+    const healthyHealth = computeErpDataHealth(erpRows);
+    assert(healthyHealth.grade === 'SAĞLIKLI' && healthyHealth.missingMonths.length === 0 && healthyHealth.scaleJumps.length === 0, 'Sağlıklı 24 aylık veri SAĞLIKLI dönmeli');
+    const badRows = [
+      { date: '2025-01-01', rev: 100e6, cogs: 75e6, opex: 10e6, gmPct: 25, dso: 80 },
+      { date: '2025-02-01', rev: 105e6, cogs: 78e6, opex: 10e6, gmPct: 25.7, dso: 82 },
+      { date: '2025-05-01', rev: 1100e6, cogs: 1200e6, opex: 10e6, gmPct: -9.1, dso: 245 }, // 2 eksik ay + 10.5x ölçek sıçraması + negatif marj + DSO>210
+      { date: '2025-06-01', rev: 102e6, cogs: 76e6, opex: 10e6, gmPct: 25.5, dso: 84 },
+    ];
+    const badHealth = computeErpDataHealth(badRows);
+    assert(badHealth.missingMonths.length === 2, '2 eksik ay (2025-03, 2025-04) tespit edilmeli');
+    assert(badHealth.scaleJumps.length >= 1, '10x ölçek sıçraması tespit edilmeli');
+    assert(badHealth.outliers.length >= 2, 'Negatif marj ve DSO>210 outlier olarak yakalanmalı');
+    assert(badHealth.grade === 'KRİTİK' && badHealth.score < 55, 'Bozuk veri seti KRİTİK dönmeli');
+
+    // 12. CSV Formula Injection Protection & Turkish Excel compatibility
+    assert(csvCell('=SUM(A1:A2)') === "'=SUM(A1:A2)", '= ile başlayan formül metni tek tırnakla nötralize edilmeli');
+    assert(csvCell('=CMD("calc")').startsWith('"' + "'="), 'Tırnaklı formül metni hem tek tırnakla hem çift tırnakla korunmalı');
+    assert(csvCell('+SUM(A1:A2)').startsWith("'+"), '+ formül metni nötralize edilmeli');
+    assert(csvCell('@HYPERLINK("x")').startsWith('"' + "'@"), '@ formül metni nötralize edilmeli');
+    assert(csvCell('-12,50') === '-12,50', 'Meşru negatif Türkçe sayı (-12,50) bozulmamalı');
+    assert(csvCell('Acme; A.Ş.') === '"Acme; A.Ş."', 'Noktalı virgül içeren hücre çift tırnak içine alınmalı');
+
+    // 13. Sales Deal Desk Customer Credit Limit & One-Click Offer Summary
+    document.getElementById('slDealAmt').value = '30';
+    document.getElementById('slDealUpfront').value = '0';
+    document.getElementById('slDealCustLimit').value = '20';
+    recalcDeal();
+    assert(LAST_DEAL_SNAPSHOT && LAST_DEAL_SNAPSHOT.limitBreach === true && LAST_DEAL_SNAPSHOT.verdictCode === 'LİMİT AŞIMI', 'Vadeli risk > müşteri limiti iken LİMİT AŞIMI üretilmeli');
+    const offerTxt = buildDealOfferSummary();
+    assert(offerTxt.includes('LİMİT AŞIMI') && offerTxt.includes('Teklif Tutarı') && offerTxt.includes('Müşteri Risk Limiti'), 'Teklif özeti tüm zorunlu alanları içermeli');
+    document.getElementById('slDealUpfront').value = '40'; // Vadeli risk 30*0.6 = 18 <= 20
+    recalcDeal();
+    assert(LAST_DEAL_SNAPSHOT.limitBreach === false, '%40 peşinatla vadeli risk 18 M₺ limit içine girmeli');
+
+    return 'ALL FRONTEND JS QUALITY GATES PASSED (13/13: profiles, TMS 29, OLS guardrails, Deal Desk + Risk Limit, GM<=0, DSO>180, Dynamic CFO, KVK+FGK, Theme Switch, ERP Health Card, CSV Security).';
   `;
 
   const result = (0, eval)('(function(){\n' + mainJs + '\n' + testHarness + '\n})()');

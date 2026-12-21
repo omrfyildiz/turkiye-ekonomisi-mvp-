@@ -453,6 +453,28 @@
     }
     .upload-strip.dragover { border-color: var(--accent); background: var(--accent-tint); }
     .upload-status { font-size: 0.8rem; color: var(--muted); }
+    .erp-health-card {
+      margin-top: 10px; padding: 11px 13px; border-radius: var(--radius-md);
+      background: var(--surface); border: 1px solid var(--border-strong);
+    }
+    .erp-health-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      font-size: 0.78rem; color: var(--text-strong); padding-bottom: 8px; margin-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .erp-health-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    @media (max-width: 600px) { .erp-health-grid { grid-template-columns: 1fr; } }
+    .erp-health-item {
+      padding: 7px 9px; border-radius: var(--radius-sm);
+      background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .erp-health-lbl { font-size: 0.72rem; font-weight: 700; color: var(--text-strong); margin-bottom: 2px; }
+    .erp-health-val { font-size: 0.71rem; color: var(--muted); line-height: 1.38; }
+    .deal-share-bar {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+    }
+    .deal-copy-status { font-size: 0.74rem; color: var(--muted); }
     .seg-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
     .seg-tab {
       background: var(--surface); color: var(--text); border: 1px solid var(--border-strong);

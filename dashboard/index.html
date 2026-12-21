@@ -462,6 +462,28 @@
     }
     .upload-strip.dragover { border-color: var(--accent); background: var(--accent-tint); }
     .upload-status { font-size: 0.8rem; color: var(--muted); }
+    .erp-health-card {
+      margin-top: 10px; padding: 11px 13px; border-radius: var(--radius-md);
+      background: var(--surface); border: 1px solid var(--border-strong);
+    }
+    .erp-health-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      font-size: 0.78rem; color: var(--text-strong); padding-bottom: 8px; margin-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .erp-health-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    @media (max-width: 600px) { .erp-health-grid { grid-template-columns: 1fr; } }
+    .erp-health-item {
+      padding: 7px 9px; border-radius: var(--radius-sm);
+      background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .erp-health-lbl { font-size: 0.72rem; font-weight: 700; color: var(--text-strong); margin-bottom: 2px; }
+    .erp-health-val { font-size: 0.71rem; color: var(--muted); line-height: 1.38; }
+    .deal-share-bar {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+    }
+    .deal-copy-status { font-size: 0.74rem; color: var(--muted); }
     .seg-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
     .seg-tab {
       background: var(--surface); color: var(--text); border: 1px solid var(--border-strong);
@@ -1010,7 +1032,7 @@
               <div class="slider-header"><span id="lblDealRate">Yıllık TL Ticari Kredi Faizi (EVDS 3)</span><div class="slider-val-wrap"><span id="valDealRate">%48,0</span><input id="numDealRate" class="num-inline" type="number" min="20" max="75" step="0.5" value="48" aria-label="Yıllık Fonlama Faizi (%)" oninput="syncNumericToSlider('slDealRate', this.value, 'deal')" /></div></div>
               <input id="slDealRate" type="range" min="20" max="75" step="0.5" value="48" oninput="recalcDeal()" />
             </div>
-            <div class="slider-group" style="margin-bottom:0;">
+            <div class="slider-group">
               <div class="slider-header"><span>Tam Peşin Ödeme İskontosu</span><div class="slider-val-wrap"><span id="valDealDisc">%3,0</span><input id="numDealDisc" class="num-inline" type="number" min="0" max="15" step="0.5" value="3" aria-label="Tam Peşin İskonto (%)" oninput="syncNumericToSlider('slDealDisc', this.value, 'deal')" /></div></div>
               <input id="slDealDisc" type="range" min="0" max="15" step="0.5" value="3" oninput="recalcDeal()" />
               <div class="quick-pills">
@@ -1020,10 +1042,25 @@
                 <button type="button" class="quick-pill" data-target="slDealDisc" data-val="5" onclick="setSliderQuick('slDealDisc', 5, 'deal')">%5</button>
               </div>
             </div>
+            <div class="slider-group" style="margin-bottom:0;">
+              <div class="slider-header"><span>Müşteri Kalan Kredi Limiti (M₺)</span><div class="slider-val-wrap"><span id="valDealCustLimit">25,0 M₺</span><input id="numDealCustLimit" class="num-inline" type="number" min="0" max="100" step="1" value="25" aria-label="Müşteri Kalan Kredi Limiti (M₺)" oninput="syncNumericToSlider('slDealCustLimit', this.value, 'deal')" /></div></div>
+              <input id="slDealCustLimit" type="range" min="0" max="100" step="1" value="25" oninput="recalcDeal()" />
+              <div class="quick-pills">
+                <button type="button" class="quick-pill" data-target="slDealCustLimit" data-val="0" onclick="setSliderQuick('slDealCustLimit', 0, 'deal')">Sınırsız</button>
+                <button type="button" class="quick-pill" data-target="slDealCustLimit" data-val="10" onclick="setSliderQuick('slDealCustLimit', 10, 'deal')">10 M₺</button>
+                <button type="button" class="quick-pill active" data-target="slDealCustLimit" data-val="25" onclick="setSliderQuick('slDealCustLimit', 25, 'deal')">25 M₺</button>
+                <button type="button" class="quick-pill" data-target="slDealCustLimit" data-val="50" onclick="setSliderQuick('slDealCustLimit', 50, 'deal')">50 M₺</button>
+              </div>
+              <div class="slider-hint">Vadeli bakiye tutarı müşterinin kalan kredi limitini aşarsa risk uyarısı üretilir (0 = kapalı).</div>
+            </div>
           </div>
           <div>
             <div class="deal-kpi-grid" id="dealKpiGrid"></div>
             <div class="verdict-box verdict-ok" id="dealVerdictBox"></div>
+            <div class="deal-share-bar">
+              <button type="button" class="preset-btn active" id="btnCopyDealOffer" onclick="copyDealOfferSummary()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Teklif / Revizyon Özetini Kopyala</span></button>
+              <span class="deal-copy-status" id="dealCopyStatus">WhatsApp, e-posta veya CRM notuna yapıştırmaya hazır özet</span>
+            </div>
           </div>
         </div>
       </div>
@@ -1131,6 +1168,7 @@
         <button class="print-btn" onclick="downloadSampleCsv()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Örnek CSV İndir</span></button>
       </div>
     </div>
+    <div class="erp-health-card" id="erpHealthCard" style="display:none;"></div>
 
     <div class="col-mapper-box no-print" id="colMapperBox">
       <div class="col-mapper-header">
@@ -1978,13 +2016,33 @@ function parseRowsWithMapping(rawRows, colMap) {
   return parsed;
 }
 
+function _splitCsvLine(line, sep) {
+  const out = [];
+  let cur = '';
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+      else inQuotes = !inQuotes;
+    } else if (ch === sep && !inQuotes) {
+      out.push(cur.trim());
+      cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  out.push(cur.trim());
+  return out;
+}
+
 function extractCsvTable(text, fileName) {
   const clean = text.replace(/^\uFEFF/, '').trim();
   const rawLines = clean.split(/\r?\n/).filter(l => l.trim().length > 0);
   if (rawLines.length < 4) throw new Error('CSV dosyasında en az 3 aylık veri satırı olmalıdır.');
   const sep = (rawLines[0].split(';').length > rawLines[0].split(',').length) ? ';' : ',';
-  const headers = rawLines[0].split(sep).map(h => h.trim().replace(/^"|"$/g, ''));
-  const rows = rawLines.slice(1).map(l => l.split(sep).map(c => c.trim().replace(/^"|"$/g, '')));
+  const headers = _splitCsvLine(rawLines[0], sep).map(h => h.replace(/^"|"$/g, ''));
+  const rows = rawLines.slice(1).map(l => _splitCsvLine(l, sep).map(c => c.replace(/^"|"$/g, '')));
   return { headers, rows, fileName, sheetName: null };
 }
 
@@ -2091,10 +2149,157 @@ function parseCsvText(text) {
 }
 
 
+let LAST_ERP_HEALTH = null;
+
+function _median(arr) {
+  if (!arr.length) return 0;
+  const s = [...arr].sort((a, b) => a - b);
+  const mid = Math.floor(s.length / 2);
+  return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+}
+
+function computeErpDataHealth(rows) {
+  const sorted = [...rows].sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  const yms = sorted.map(r => String(r.date).slice(0, 7)).filter(ym => /^\d{4}-\d{2}$/.test(ym));
+  const seen = new Set();
+  const duplicateMonths = [];
+  yms.forEach(ym => {
+    if (seen.has(ym)) duplicateMonths.push(ym);
+    else seen.add(ym);
+  });
+  const uniqueYms = [...seen].sort();
+  const missingMonths = [];
+  if (uniqueYms.length >= 2) {
+    const [sy, sm] = uniqueYms[0].split('-').map(Number);
+    const [ey, em] = uniqueYms[uniqueYms.length - 1].split('-').map(Number);
+    let y = sy, m = sm;
+    let guard = 0;
+    while ((y < ey || (y === ey && m <= em)) && guard < 240) {
+      const cur = `${y}-${String(m).padStart(2, '0')}`;
+      if (!seen.has(cur)) missingMonths.push(cur);
+      m++;
+      if (m > 12) { m = 1; y++; }
+      guard++;
+    }
+  }
+
+  const scaleJumps = [];
+  for (let i = 1; i < sorted.length; i++) {
+    const prevRev = sorted[i - 1].rev;
+    const curRev = sorted[i].rev;
+    if (prevRev > 0 && curRev > 0) {
+      const ratio = curRev / prevRev;
+      if (ratio >= 8.0 || ratio <= 0.125) {
+        scaleJumps.push({ date: sorted[i].date.slice(0, 7), ratio: Number(ratio.toFixed(2)) });
+      }
+    }
+  }
+  const maxRev = Math.max(...sorted.map(r => r.rev));
+  const tinyUnitWarning = maxRev < 50000;
+
+  const revs = sorted.map(r => r.rev);
+  const medRev = _median(revs);
+  const madRev = _median(revs.map(v => Math.abs(v - medRev))) || (medRev * 0.15) || 1;
+  const outliers = [];
+  sorted.forEach(r => {
+    const ym = r.date.slice(0, 7);
+    const robustZ = Math.abs(r.rev - medRev) / (1.4826 * madRev);
+    if (robustZ > 3.5) {
+      outliers.push({ date: ym, metric: 'Ciro', detail: `${ym}: Ciro medyanın ${(r.rev / Math.max(medRev, 1)).toFixed(1)}x katı` });
+    }
+    if (r.gmPct <= 0 || r.gmPct > 85) {
+      outliers.push({ date: ym, metric: 'Brüt Marj', detail: `${ym}: Brüt marj %${fmt(r.gmPct, 1)}` });
+    }
+    if (r.dso > 210) {
+      outliers.push({ date: ym, metric: 'DSO', detail: `${ym}: DSO ${fmt(r.dso, 0)} gün` });
+    }
+  });
+
+  const meanRev = revs.reduce((s, v) => s + v, 0) / Math.max(revs.length, 1);
+  const stdRev = Math.sqrt(revs.reduce((s, v) => s + Math.pow(v - meanRev, 2), 0) / Math.max(revs.length, 1));
+  const cvRev = meanRev > 0 ? stdRev / meanRev : 0;
+  const shortSample = sorted.length < 12;
+  const highVolatility = cvRev > 0.65;
+
+  let score = 100;
+  if (missingMonths.length > 0) score -= Math.min(missingMonths.length * 6, 24);
+  if (duplicateMonths.length > 0) score -= Math.min(duplicateMonths.length * 5, 15);
+  if (scaleJumps.length > 0) score -= Math.min(scaleJumps.length * 22, 35);
+  if (tinyUnitWarning) score -= 20;
+  if (outliers.length > 0) score -= Math.min(outliers.length * 6, 20);
+  if (shortSample) score -= 12;
+  if (highVolatility) score -= 10;
+  score = Math.max(Math.min(Math.round(score), 100), 10);
+
+  const grade = score >= 80 ? 'SAĞLIKLI' : (score >= 55 ? 'DİKKAT' : 'KRİTİK');
+  const checks = [
+    {
+      label: 'Eksik / Yinelenen Ay',
+      status: (missingMonths.length === 0 && duplicateMonths.length === 0) ? 'ok' : (missingMonths.length <= 2 && duplicateMonths.length === 0 ? 'warn' : 'bad'),
+      detail: (missingMonths.length === 0 && duplicateMonths.length === 0)
+        ? `${uniqueYms.length} ardışık ay tam (${uniqueYms[0] || ''} – ${uniqueYms[uniqueYms.length - 1] || ''})`
+        : `${missingMonths.length ? `${missingMonths.length} eksik ay (${missingMonths.slice(0, 3).join(', ')}${missingMonths.length > 3 ? '…' : ''})` : ''}${missingMonths.length && duplicateMonths.length ? ' · ' : ''}${duplicateMonths.length ? `${duplicateMonths.length} tekrar eden ay` : ''}`,
+    },
+    {
+      label: 'Birim / Ölçek Tutarlılığı',
+      status: (scaleJumps.length === 0 && !tinyUnitWarning) ? 'ok' : 'bad',
+      detail: scaleJumps.length > 0
+        ? `${scaleJumps.length} ani ölçek sıçraması (${scaleJumps.slice(0, 2).map(j => `${j.date}: ${j.ratio}x`).join(', ')}) — Bin TL / M TL karışmış olabilir`
+        : (tinyUnitWarning ? 'Ciro değerleri 50 bin TL altında — veriyi TL cinsinden girin' : 'Aylar arası birim ve ölçek tutarlı (TL bazında)'),
+    },
+    {
+      label: 'Aykırı Değer (Outlier)',
+      status: outliers.length === 0 ? 'ok' : (outliers.length <= 2 ? 'warn' : 'bad'),
+      detail: outliers.length === 0
+        ? 'Ciro, brüt marj ve DSO serilerinde uç aykırı değer yok'
+        : `${outliers.length} uyarı (${outliers.slice(0, 2).map(o => o.detail).join(' · ')})`,
+    },
+    {
+      label: 'Mevsimsellik & Örneklem',
+      status: (!shortSample && !highVolatility) ? 'ok' : 'warn',
+      detail: shortSample
+        ? `${sorted.length} ay (<12 ay) — tam mevsimsellik ve canlı OLS için en az 12 ay önerilir`
+        : (highVolatility ? `Yüksek ciro oynaklığı (CV=${fmt(cvRev, 2)}) — mevsimsellik dağılımı bozulmuş olabilir` : `${sorted.length} aylık dönem yeterli (CV=${fmt(cvRev, 2)})`),
+    },
+  ];
+
+  return { score, grade, rowCount: sorted.length, missingMonths, duplicateMonths, scaleJumps, tinyUnitWarning, outliers, cvRev, shortSample, checks };
+}
+
+function renderErpHealthCard(health) {
+  const el = document.getElementById('erpHealthCard');
+  if (!el) return;
+  if (!health) {
+    el.style.display = 'none';
+    el.innerHTML = '';
+    return;
+  }
+  const pillCls = health.grade === 'SAĞLIKLI' ? 'pill-DÜŞÜK' : (health.grade === 'DİKKAT' ? 'pill-YÜKSEK' : 'pill-KRİTİK');
+  const itemsHtml = health.checks.map(c => {
+    const dotCls = c.status === 'ok' ? 'pos' : (c.status === 'warn' ? 'warn' : 'neg');
+    const mark = c.status === 'ok' ? '●' : (c.status === 'warn' ? '▲' : '✕');
+    return `
+      <div class="erp-health-item">
+        <div class="erp-health-lbl"><span class="${dotCls}">${mark}</span> ${escapeHtml(c.label)}</div>
+        <div class="erp-health-val">${escapeHtml(c.detail)}</div>
+      </div>`;
+  }).join('');
+  el.style.display = 'block';
+  el.innerHTML = `
+    <div class="erp-health-head">
+      <span><strong>ERP Veri Sağlık Karnesi</strong> (${health.rowCount} satır denetlendi)</span>
+      <span class="pill ${pillCls}">${health.grade} · ${health.score}/100</span>
+    </div>
+    <div class="erp-health-grid">${itemsHtml}</div>
+  `;
+}
+
 function applyParsedErpRows(rows, fileName, sheetName = null) {
   const statusEl = document.getElementById('csvUploadStatus');
   LAST_PARSED_ERP_ROWS = rows;
   LAST_PARSED_ERP_META = { fileName, sheetName };
+  LAST_ERP_HEALTH = computeErpDataHealth(rows);
+  renderErpHealthCard(LAST_ERP_HEALTH);
   const recent = rows.slice(-3);
   const avg = (arr, fn) => arr.reduce((s, r) => s + fn(r), 0) / arr.length;
   DATA.base_params.base_rev = avg(recent, r => r.rev) / 1e6;
@@ -3097,6 +3302,8 @@ function initDealDefaults() {
   document.getElementById('slDealRate').value = Math.min(Math.max(Math.round((b.base_loan_rate || 45) * 2) / 2, 20), 75);
 }
 
+let LAST_DEAL_SNAPSHOT = null;
+
 function recalcDeal() {
   const amt = Number(document.getElementById('slDealAmt').value);
   const gmPct = Number(document.getElementById('slDealGm').value);
@@ -3105,6 +3312,7 @@ function recalcDeal() {
   const upfrontPct = Number(document.getElementById('slDealUpfront')?.value ?? 0);
   const ratePct = Number(document.getElementById('slDealRate').value);
   const discPct = Number(document.getElementById('slDealDisc').value);
+  const custLimit = Number(document.getElementById('slDealCustLimit')?.value ?? 25);
 
   const latest = DATA.summary.latest_month_snapshot || { usd_try: 51.0, eur_try: 55.0 };
   let curInfo = `${fmt(amt, 1)} M₺`;
@@ -3133,6 +3341,9 @@ function recalcDeal() {
   }
   document.getElementById('valDealRate').textContent = `%${fmt(ratePct, 1)}`;
   document.getElementById('valDealDisc').textContent = `%${fmt(discPct, 1)}`;
+  const custLimEl = document.getElementById('valDealCustLimit');
+  if (custLimEl) custLimEl.textContent = custLimit <= 0 ? 'Kontrol kapalı' : `${fmt(custLimit, 1)} M₺`;
+
   _syncNumInput('numDealAmt', amt);
   _syncNumInput('numDealGm', gmPct);
   _syncNumInput('numDealStd', stdDays);
@@ -3140,13 +3351,20 @@ function recalcDeal() {
   _syncNumInput('numDealUpfront', upfrontPct);
   _syncNumInput('numDealRate', ratePct);
   _syncNumInput('numDealDisc', discPct);
+  _syncNumInput('numDealCustLimit', custLimit);
   _syncQuickPills('slDealStd', stdDays);
   _syncQuickPills('slDealReq', reqDays);
   _syncQuickPills('slDealUpfront', upfrontPct);
   _syncQuickPills('slDealDisc', discPct);
+  _syncQuickPills('slDealCustLimit', custLimit);
 
-  // Parçalı ödeme sonrası efektif ortalama vade
+  // Parçalı ödeme sonrası efektif ortalama vade & vadeli risk tutarı
   const effectiveDays = reqDays * (1.0 - upfrontPct / 100.0);
+  const creditExposure = amt * (1.0 - upfrontPct / 100.0);
+  const limitBreach = custLimit > 0 && creditExposure > custLimit;
+  const limitOverAmt = limitBreach ? (creditExposure - custLimit) : 0;
+  const reqUpfrontForLimit = limitBreach ? Math.min(Math.ceil(((amt - custLimit) / Math.max(amt, 0.01)) * 100), 100) : upfrontPct;
+
   const extraDays = effectiveDays - stdDays;
   const extraFinPct = (ratePct / 100.0) * (extraDays / 365.0) * 100.0;
   const extraFinAmt = amt * (extraFinPct / 100.0);
@@ -3187,10 +3405,14 @@ function recalcDeal() {
       cls: 'pos'
     },
     {
-      label: 'Tam Peşin Ödeme Net Kazanımı',
-      value: `${fmtSigned(cashNetBenefitAmt, 2, ' M₺')}`,
-      delta: `%${fmt(discPct, 1)} iskonto ile mevcut vadeye kıyasla`,
-      cls: cashNetBenefitAmt >= 0 ? 'pos' : 'neg'
+      label: custLimit > 0 ? 'Müşteri Risk Limiti Durumu' : 'Tam Peşin Ödeme Net Kazanımı',
+      value: custLimit > 0
+        ? (limitBreach ? `+${fmt(limitOverAmt, 1)} M₺ AŞIM` : `%${fmt((creditExposure / custLimit) * 100, 0)} Doluluk`)
+        : `${fmtSigned(cashNetBenefitAmt, 2, ' M₺')}`,
+      delta: custLimit > 0
+        ? `Vadeli risk: ${fmt(creditExposure, 1)} / ${fmt(custLimit, 1)} M₺ · Peşin kazanç: ${fmtSigned(cashNetBenefitAmt, 2, ' M₺')}`
+        : `%${fmt(discPct, 1)} iskonto ile mevcut vadeye kıyasla`,
+      cls: custLimit > 0 ? (limitBreach ? 'neg' : ((creditExposure / custLimit) >= 0.85 ? 'warn' : 'pos')) : (cashNetBenefitAmt >= 0 ? 'pos' : 'neg')
     }
   ];
 
@@ -3208,29 +3430,97 @@ function recalcDeal() {
   const fxNote = DEAL_CURRENCY !== 'TRY'
     ? ` <strong>${DEAL_CURRENCY} endeksli fatura</strong> sayesinde TL vadeliye kıyasla <strong>+${fmt(fxIndexingAdvantageAmt, 2)} M₺</strong> finansman/kur koruması sağlanıyor.`
     : '';
+  const limitWarnHtml = limitBreach
+    ? `<div style="margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid var(--bad-border);"><strong>Müşteri Kredi Limiti Aşımı (+${fmt(limitOverAmt, 1)} M₺):</strong> Bu teklifteki vadeli risk (<strong>${fmt(creditExposure, 1)} M₺</strong>) müşterinin kalan <strong>${fmt(custLimit, 1)} M₺</strong> risk limitini aşıyor. Onay için en az <strong>%${reqUpfrontForLimit} peşinat</strong>, DBS/teminat mektubu veya CFO limit artırımı gerekir.</div>`
+    : '';
 
   const badge = document.getElementById('dealVerdictBadge');
   const box = document.getElementById('dealVerdictBox');
-  if (discPct > breakEvenDiscPct && effectiveDays > 0) {
+  let verdictCode = 'ONAY';
+  let verdictPlain = '';
+  if (limitBreach) {
+    verdictCode = 'LİMİT AŞIMI';
     badge.className = 'pill pill-KRİTİK';
-    badge.textContent = 'İSKONTO FAZLA';
+    badge.textContent = verdictCode;
+    box.className = 'verdict-box verdict-bad';
+    box.innerHTML = `${limitWarnHtml}<strong>Finansal Marj Özeti:</strong> Vade sonrası gerçek brüt marj <strong>%${fmt(realNetGmPct, 1)}</strong> (tavan peşin iskonto %${fmt(breakEvenDiscPct, 1)}).${fxNote}`;
+    verdictPlain = `Müşteri kredi limiti +${fmt(limitOverAmt, 1)} M₺ aşılıyor; en az %${reqUpfrontForLimit} peşinat veya DBS/teminat mektubu şart.`;
+  } else if (discPct > breakEvenDiscPct && effectiveDays > 0) {
+    verdictCode = 'İSKONTO FAZLA';
+    badge.className = 'pill pill-KRİTİK';
+    badge.textContent = verdictCode;
     box.className = 'verdict-box verdict-bad';
     box.innerHTML = `<strong>Satış Masası Kararı — İskontoyu Düşürün:</strong> Önerilen <strong>%${fmt(discPct, 1)}</strong> peşin iskonto, ${fmt(effectiveDays, 0)} günlük efektif vadenin <strong>%${fmt(breakEvenDiscPct, 1)}</strong> başabaş tavanını aşıyor. Bu oran şirkete <strong>${fmt(cashNetBenefitAmt, 2)} M₺</strong> net kayıp yazar.${fxNote}`;
+    verdictPlain = `Peşin iskonto (%${fmt(discPct, 1)}) başabaş tavanını (%${fmt(breakEvenDiscPct, 1)}) aşıyor; iskontoyu düşürün.`;
   } else if (realNetGmPct < 15.0) {
+    verdictCode = 'MARJ KRİTİK';
     badge.className = 'pill pill-KRİTİK';
-    badge.textContent = 'MARJ KRİTİK';
+    badge.textContent = verdictCode;
     box.className = 'verdict-box verdict-bad';
     box.innerHTML = `<strong>Satış Masası Kararı — Fiyat Artışı, Peşinat veya Dövizli Fatura Şart:</strong> Ek ${fmt(extraDays, 0)} gün vade${splitNote} gerçek brüt marjı <strong>%${fmt(realNetGmPct, 1)}</strong> seviyesine eritiyor. Onay için fiyatı en az <strong>+%${fmt(Math.max(extraFinPct, 0), 1)}</strong> artırın, peşinatı yükseltin veya <strong>%${fmt(discPct, 1)}</strong> peşin iskonto teklif ederek <strong>+${fmt(cashNetBenefitAmt, 2)} M₺</strong> kazanın.${fxNote}`;
+    verdictPlain = `Gerçek marj %${fmt(realNetGmPct, 1)} ile kritik bölgede; en az +%${fmt(Math.max(extraFinPct, 0), 1)} fiyat revizyonu veya peşinat artırımı gerekir.`;
   } else if (extraDays > 30) {
+    verdictCode = 'KOŞULLU ONAY';
     badge.className = 'pill pill-YÜKSEK';
-    badge.textContent = 'KOŞULLU ONAY';
+    badge.textContent = verdictCode;
     box.className = 'verdict-box verdict-warn';
     box.innerHTML = `<strong>Satış Masası Kararı — Peşinat / DBS / Döviz Endeksi Önerin:</strong> ${fmt(effectiveDays, 0)} gün efektif vade${splitNote} marjdan <strong>${fmt(extraFinPct, 1)} puan</strong> yiyor. Müşteriyi <strong>%${fmt(discPct, 1)}</strong> peşin iskontoya (tavan %${fmt(breakEvenDiscPct, 1)}) veya %30 peşinatlı parçalı ödemeye ikna edin.${fxNote}`;
+    verdictPlain = `Koşullu onay: ${fmt(effectiveDays, 0)} gün efektif vade marjdan ${fmt(extraFinPct, 1)} puan yiyor; %${fmt(discPct, 1)} peşin iskonto veya %30 peşinat önerilir.`;
   } else {
+    verdictCode = 'ONAY';
     badge.className = 'pill pill-DÜŞÜK';
-    badge.textContent = 'ONAY';
+    badge.textContent = verdictCode;
     box.className = 'verdict-box verdict-ok';
     box.innerHTML = `<strong>Satış Masası Kararı — Sağlıklı Teklif:</strong> Vade sonrası gerçek brüt marj <strong>%${fmt(realNetGmPct, 1)}</strong> ile güvenli bölgede${splitNote}.${fxNote} Tam peşin seçenekte <strong>%${fmt(discPct, 1)}</strong> iskonto ile ek <strong>+${fmt(cashNetBenefitAmt, 2)} M₺</strong> nakit avantajı elde edilir.`;
+    verdictPlain = `Sağlıklı teklif (gerçek marj %${fmt(realNetGmPct, 1)}); tam peşinde %${fmt(discPct, 1)} iskonto ile +${fmt(cashNetBenefitAmt, 2)} M₺ ek nakit kazanımı.`;
+  }
+
+  LAST_DEAL_SNAPSHOT = {
+    amt, curInfo, currency: DEAL_CURRENCY, gmPct, stdDays, reqDays, upfrontPct,
+    effectiveDays, ratePct, discPct, custLimit, creditExposure, limitBreach, limitOverAmt,
+    reqUpfrontForLimit, extraFinPct, realNetGmPct, breakEvenDiscPct, cashNetBenefitAmt,
+    verdictCode, verdictPlain,
+  };
+}
+
+function buildDealOfferSummary() {
+  const d = LAST_DEAL_SNAPSHOT;
+  if (!d) return '';
+  const payPlan = d.upfrontPct > 0
+    ? `%${d.upfrontPct} peşin + %${100 - d.upfrontPct} ${d.reqDays} gün vade (Efektif: ${fmt(d.effectiveDays, 0)} gün)`
+    : `${d.reqDays} gün vadeli (Peşinat %0)`;
+  const limitLine = d.custLimit > 0
+    ? `• Müşteri Risk Limiti: ${fmt(d.creditExposure, 1)} / ${fmt(d.custLimit, 1)} M₺ (${d.limitBreach ? `AŞIM +${fmt(d.limitOverAmt, 1)} M₺ — min. %${d.reqUpfrontForLimit} peşinat/DBS` : 'Limit içi'})`
+    : '• Müşteri Risk Limiti: Kontrol kapalı';
+  return [
+    `MakroView — Teklif & Vade Revizyon Özeti [${d.verdictCode}]`,
+    `• Teklif Tutarı & Para Birimi: ${d.curInfo} (${d.currency} bazlı · Fonlama %${fmt(d.ratePct, 1)})`,
+    `• Ödeme Planı: ${payPlan} (Standart hedef: ${d.stdDays} gün)`,
+    `• Brüt Marj: Liste %${fmt(d.gmPct, 1)} → Vade Sonrası Gerçek Marj %${fmt(d.realNetGmPct, 1)} (${fmtSigned(-d.extraFinPct, 1, ' puan')})`,
+    `• Peşin İskonto Alternatifi: %${fmt(d.discPct, 1)} (Başabaş tavan: %${fmt(d.breakEvenDiscPct, 1)} · Net etki: ${fmtSigned(d.cashNetBenefitAmt, 2, ' M₺')})`,
+    limitLine,
+    `• Karar: ${d.verdictPlain}`,
+  ].join('\n');
+}
+
+function copyDealOfferSummary() {
+  const txt = buildDealOfferSummary();
+  if (!txt) return;
+  const statusEl = document.getElementById('dealCopyStatus');
+  const done = () => {
+    if (statusEl) {
+      statusEl.innerHTML = '<span class="pos"><strong>✓ Kopyalandı</strong> — e-posta, WhatsApp veya CRM’e yapıştırabilirsiniz.</span>';
+      if (typeof setTimeout === 'function') {
+        setTimeout(() => {
+          if (statusEl) statusEl.textContent = 'WhatsApp, e-posta veya CRM notuna yapıştırmaya hazır özet';
+        }, 2800);
+      }
+    }
+  };
+  if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    navigator.clipboard.writeText(txt).then(done).catch(done);
+  } else {
+    done();
   }
 }
 
@@ -3749,8 +4039,16 @@ function renderSavedScenarios() {
 }
 
 function csvCell(val) {
-  const s = String(val ?? '').replace(/"/g, '""');
-  return s.includes(';') || s.includes('"') || s.includes('\n') ? `"${s}"` : s;
+  let s = String(val ?? '');
+  const trimmed = s.trimStart();
+  const isPlainSignedNumber = /^[+-]\d+(?:[.,]\d+)?$/.test(trimmed);
+  if (!isPlainSignedNumber && /^[=+\-@\t\r]/.test(trimmed)) {
+    s = "'" + s;
+  }
+  const escaped = s.replace(/"/g, '""');
+  return escaped.includes(';') || escaped.includes('"') || escaped.includes('\n') || escaped.includes('\r')
+    ? `"${escaped}"`
+    : escaped;
 }
 
 function numTr(n, d=2) {

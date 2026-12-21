@@ -298,7 +298,7 @@ __MAKROVIEW_STYLES__
               <div class="slider-header"><span id="lblDealRate">Yıllık TL Ticari Kredi Faizi (EVDS 3)</span><div class="slider-val-wrap"><span id="valDealRate">%48,0</span><input id="numDealRate" class="num-inline" type="number" min="20" max="75" step="0.5" value="48" aria-label="Yıllık Fonlama Faizi (%)" oninput="syncNumericToSlider('slDealRate', this.value, 'deal')" /></div></div>
               <input id="slDealRate" type="range" min="20" max="75" step="0.5" value="48" oninput="recalcDeal()" />
             </div>
-            <div class="slider-group" style="margin-bottom:0;">
+            <div class="slider-group">
               <div class="slider-header"><span>Tam Peşin Ödeme İskontosu</span><div class="slider-val-wrap"><span id="valDealDisc">%3,0</span><input id="numDealDisc" class="num-inline" type="number" min="0" max="15" step="0.5" value="3" aria-label="Tam Peşin İskonto (%)" oninput="syncNumericToSlider('slDealDisc', this.value, 'deal')" /></div></div>
               <input id="slDealDisc" type="range" min="0" max="15" step="0.5" value="3" oninput="recalcDeal()" />
               <div class="quick-pills">
@@ -308,10 +308,25 @@ __MAKROVIEW_STYLES__
                 <button type="button" class="quick-pill" data-target="slDealDisc" data-val="5" onclick="setSliderQuick('slDealDisc', 5, 'deal')">%5</button>
               </div>
             </div>
+            <div class="slider-group" style="margin-bottom:0;">
+              <div class="slider-header"><span>Müşteri Kalan Kredi Limiti (M₺)</span><div class="slider-val-wrap"><span id="valDealCustLimit">25,0 M₺</span><input id="numDealCustLimit" class="num-inline" type="number" min="0" max="100" step="1" value="25" aria-label="Müşteri Kalan Kredi Limiti (M₺)" oninput="syncNumericToSlider('slDealCustLimit', this.value, 'deal')" /></div></div>
+              <input id="slDealCustLimit" type="range" min="0" max="100" step="1" value="25" oninput="recalcDeal()" />
+              <div class="quick-pills">
+                <button type="button" class="quick-pill" data-target="slDealCustLimit" data-val="0" onclick="setSliderQuick('slDealCustLimit', 0, 'deal')">Sınırsız</button>
+                <button type="button" class="quick-pill" data-target="slDealCustLimit" data-val="10" onclick="setSliderQuick('slDealCustLimit', 10, 'deal')">10 M₺</button>
+                <button type="button" class="quick-pill active" data-target="slDealCustLimit" data-val="25" onclick="setSliderQuick('slDealCustLimit', 25, 'deal')">25 M₺</button>
+                <button type="button" class="quick-pill" data-target="slDealCustLimit" data-val="50" onclick="setSliderQuick('slDealCustLimit', 50, 'deal')">50 M₺</button>
+              </div>
+              <div class="slider-hint">Vadeli bakiye tutarı müşterinin kalan kredi limitini aşarsa risk uyarısı üretilir (0 = kapalı).</div>
+            </div>
           </div>
           <div>
             <div class="deal-kpi-grid" id="dealKpiGrid"></div>
             <div class="verdict-box verdict-ok" id="dealVerdictBox"></div>
+            <div class="deal-share-bar">
+              <button type="button" class="preset-btn active" id="btnCopyDealOffer" onclick="copyDealOfferSummary()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Teklif / Revizyon Özetini Kopyala</span></button>
+              <span class="deal-copy-status" id="dealCopyStatus">WhatsApp, e-posta veya CRM notuna yapıştırmaya hazır özet</span>
+            </div>
           </div>
         </div>
       </div>
@@ -419,6 +434,7 @@ __MAKROVIEW_STYLES__
         <button class="print-btn" onclick="downloadSampleCsv()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Örnek CSV İndir</span></button>
       </div>
     </div>
+    <div class="erp-health-card" id="erpHealthCard" style="display:none;"></div>
 
     <div class="col-mapper-box no-print" id="colMapperBox">
       <div class="col-mapper-header">

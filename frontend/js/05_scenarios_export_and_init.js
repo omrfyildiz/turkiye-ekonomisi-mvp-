@@ -274,8 +274,16 @@ function renderSavedScenarios() {
 }
 
 function csvCell(val) {
-  const s = String(val ?? '').replace(/"/g, '""');
-  return s.includes(';') || s.includes('"') || s.includes('\n') ? `"${s}"` : s;
+  let s = String(val ?? '');
+  const trimmed = s.trimStart();
+  const isPlainSignedNumber = /^[+-]\d+(?:[.,]\d+)?$/.test(trimmed);
+  if (!isPlainSignedNumber && /^[=+\-@\t\r]/.test(trimmed)) {
+    s = "'" + s;
+  }
+  const escaped = s.replace(/"/g, '""');
+  return escaped.includes(';') || escaped.includes('"') || escaped.includes('\n') || escaped.includes('\r')
+    ? `"${escaped}"`
+    : escaped;
 }
 
 function numTr(n, d=2) {

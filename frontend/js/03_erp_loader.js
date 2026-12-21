@@ -150,13 +150,33 @@ function parseRowsWithMapping(rawRows, colMap) {
   return parsed;
 }
 
+function _splitCsvLine(line, sep) {
+  const out = [];
+  let cur = '';
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+      else inQuotes = !inQuotes;
+    } else if (ch === sep && !inQuotes) {
+      out.push(cur.trim());
+      cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  out.push(cur.trim());
+  return out;
+}
+
 function extractCsvTable(text, fileName) {
   const clean = text.replace(/^\uFEFF/, '').trim();
   const rawLines = clean.split(/\r?\n/).filter(l => l.trim().length > 0);
   if (rawLines.length < 4) throw new Error('CSV dosyasında en az 3 aylık veri satırı olmalıdır.');
   const sep = (rawLines[0].split(';').length > rawLines[0].split(',').length) ? ';' : ',';
-  const headers = rawLines[0].split(sep).map(h => h.trim().replace(/^"|"$/g, ''));
-  const rows = rawLines.slice(1).map(l => l.split(sep).map(c => c.trim().replace(/^"|"$/g, '')));
+  const headers = _splitCsvLine(rawLines[0], sep).map(h => h.replace(/^"|"$/g, ''));
+  const rows = rawLines.slice(1).map(l => _splitCsvLine(l, sep).map(c => c.replace(/^"|"$/g, '')));
   return { headers, rows, fileName, sheetName: null };
 }
 
@@ -263,10 +283,157 @@ function parseCsvText(text) {
 }
 
 
+let LAST_ERP_HEALTH = null;
+
+function _median(arr) {
+  if (!arr.length) return 0;
+  const s = [...arr].sort((a, b) => a - b);
+  const mid = Math.floor(s.length / 2);
+  return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+}
+
+function computeErpDataHealth(rows) {
+  const sorted = [...rows].sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  const yms = sorted.map(r => String(r.date).slice(0, 7)).filter(ym => /^\d{4}-\d{2}$/.test(ym));
+  const seen = new Set();
+  const duplicateMonths = [];
+  yms.forEach(ym => {
+    if (seen.has(ym)) duplicateMonths.push(ym);
+    else seen.add(ym);
+  });
+  const uniqueYms = [...seen].sort();
+  const missingMonths = [];
+  if (uniqueYms.length >= 2) {
+    const [sy, sm] = uniqueYms[0].split('-').map(Number);
+    const [ey, em] = uniqueYms[uniqueYms.length - 1].split('-').map(Number);
+    let y = sy, m = sm;
+    let guard = 0;
+    while ((y < ey || (y === ey && m <= em)) && guard < 240) {
+      const cur = `${y}-${String(m).padStart(2, '0')}`;
+      if (!seen.has(cur)) missingMonths.push(cur);
+      m++;
+      if (m > 12) { m = 1; y++; }
+      guard++;
+    }
+  }
+
+  const scaleJumps = [];
+  for (let i = 1; i < sorted.length; i++) {
+    const prevRev = sorted[i - 1].rev;
+    const curRev = sorted[i].rev;
+    if (prevRev > 0 && curRev > 0) {
+      const ratio = curRev / prevRev;
+      if (ratio >= 8.0 || ratio <= 0.125) {
+        scaleJumps.push({ date: sorted[i].date.slice(0, 7), ratio: Number(ratio.toFixed(2)) });
+      }
+    }
+  }
+  const maxRev = Math.max(...sorted.map(r => r.rev));
+  const tinyUnitWarning = maxRev < 50000;
+
+  const revs = sorted.map(r => r.rev);
+  const medRev = _median(revs);
+  const madRev = _median(revs.map(v => Math.abs(v - medRev))) || (medRev * 0.15) || 1;
+  const outliers = [];
+  sorted.forEach(r => {
+    const ym = r.date.slice(0, 7);
+    const robustZ = Math.abs(r.rev - medRev) / (1.4826 * madRev);
+    if (robustZ > 3.5) {
+      outliers.push({ date: ym, metric: 'Ciro', detail: `${ym}: Ciro medyanın ${(r.rev / Math.max(medRev, 1)).toFixed(1)}x katı` });
+    }
+    if (r.gmPct <= 0 || r.gmPct > 85) {
+      outliers.push({ date: ym, metric: 'Brüt Marj', detail: `${ym}: Brüt marj %${fmt(r.gmPct, 1)}` });
+    }
+    if (r.dso > 210) {
+      outliers.push({ date: ym, metric: 'DSO', detail: `${ym}: DSO ${fmt(r.dso, 0)} gün` });
+    }
+  });
+
+  const meanRev = revs.reduce((s, v) => s + v, 0) / Math.max(revs.length, 1);
+  const stdRev = Math.sqrt(revs.reduce((s, v) => s + Math.pow(v - meanRev, 2), 0) / Math.max(revs.length, 1));
+  const cvRev = meanRev > 0 ? stdRev / meanRev : 0;
+  const shortSample = sorted.length < 12;
+  const highVolatility = cvRev > 0.65;
+
+  let score = 100;
+  if (missingMonths.length > 0) score -= Math.min(missingMonths.length * 6, 24);
+  if (duplicateMonths.length > 0) score -= Math.min(duplicateMonths.length * 5, 15);
+  if (scaleJumps.length > 0) score -= Math.min(scaleJumps.length * 22, 35);
+  if (tinyUnitWarning) score -= 20;
+  if (outliers.length > 0) score -= Math.min(outliers.length * 6, 20);
+  if (shortSample) score -= 12;
+  if (highVolatility) score -= 10;
+  score = Math.max(Math.min(Math.round(score), 100), 10);
+
+  const grade = score >= 80 ? 'SAĞLIKLI' : (score >= 55 ? 'DİKKAT' : 'KRİTİK');
+  const checks = [
+    {
+      label: 'Eksik / Yinelenen Ay',
+      status: (missingMonths.length === 0 && duplicateMonths.length === 0) ? 'ok' : (missingMonths.length <= 2 && duplicateMonths.length === 0 ? 'warn' : 'bad'),
+      detail: (missingMonths.length === 0 && duplicateMonths.length === 0)
+        ? `${uniqueYms.length} ardışık ay tam (${uniqueYms[0] || ''} – ${uniqueYms[uniqueYms.length - 1] || ''})`
+        : `${missingMonths.length ? `${missingMonths.length} eksik ay (${missingMonths.slice(0, 3).join(', ')}${missingMonths.length > 3 ? '…' : ''})` : ''}${missingMonths.length && duplicateMonths.length ? ' · ' : ''}${duplicateMonths.length ? `${duplicateMonths.length} tekrar eden ay` : ''}`,
+    },
+    {
+      label: 'Birim / Ölçek Tutarlılığı',
+      status: (scaleJumps.length === 0 && !tinyUnitWarning) ? 'ok' : 'bad',
+      detail: scaleJumps.length > 0
+        ? `${scaleJumps.length} ani ölçek sıçraması (${scaleJumps.slice(0, 2).map(j => `${j.date}: ${j.ratio}x`).join(', ')}) — Bin TL / M TL karışmış olabilir`
+        : (tinyUnitWarning ? 'Ciro değerleri 50 bin TL altında — veriyi TL cinsinden girin' : 'Aylar arası birim ve ölçek tutarlı (TL bazında)'),
+    },
+    {
+      label: 'Aykırı Değer (Outlier)',
+      status: outliers.length === 0 ? 'ok' : (outliers.length <= 2 ? 'warn' : 'bad'),
+      detail: outliers.length === 0
+        ? 'Ciro, brüt marj ve DSO serilerinde uç aykırı değer yok'
+        : `${outliers.length} uyarı (${outliers.slice(0, 2).map(o => o.detail).join(' · ')})`,
+    },
+    {
+      label: 'Mevsimsellik & Örneklem',
+      status: (!shortSample && !highVolatility) ? 'ok' : 'warn',
+      detail: shortSample
+        ? `${sorted.length} ay (<12 ay) — tam mevsimsellik ve canlı OLS için en az 12 ay önerilir`
+        : (highVolatility ? `Yüksek ciro oynaklığı (CV=${fmt(cvRev, 2)}) — mevsimsellik dağılımı bozulmuş olabilir` : `${sorted.length} aylık dönem yeterli (CV=${fmt(cvRev, 2)})`),
+    },
+  ];
+
+  return { score, grade, rowCount: sorted.length, missingMonths, duplicateMonths, scaleJumps, tinyUnitWarning, outliers, cvRev, shortSample, checks };
+}
+
+function renderErpHealthCard(health) {
+  const el = document.getElementById('erpHealthCard');
+  if (!el) return;
+  if (!health) {
+    el.style.display = 'none';
+    el.innerHTML = '';
+    return;
+  }
+  const pillCls = health.grade === 'SAĞLIKLI' ? 'pill-DÜŞÜK' : (health.grade === 'DİKKAT' ? 'pill-YÜKSEK' : 'pill-KRİTİK');
+  const itemsHtml = health.checks.map(c => {
+    const dotCls = c.status === 'ok' ? 'pos' : (c.status === 'warn' ? 'warn' : 'neg');
+    const mark = c.status === 'ok' ? '●' : (c.status === 'warn' ? '▲' : '✕');
+    return `
+      <div class="erp-health-item">
+        <div class="erp-health-lbl"><span class="${dotCls}">${mark}</span> ${escapeHtml(c.label)}</div>
+        <div class="erp-health-val">${escapeHtml(c.detail)}</div>
+      </div>`;
+  }).join('');
+  el.style.display = 'block';
+  el.innerHTML = `
+    <div class="erp-health-head">
+      <span><strong>ERP Veri Sağlık Karnesi</strong> (${health.rowCount} satır denetlendi)</span>
+      <span class="pill ${pillCls}">${health.grade} · ${health.score}/100</span>
+    </div>
+    <div class="erp-health-grid">${itemsHtml}</div>
+  `;
+}
+
 function applyParsedErpRows(rows, fileName, sheetName = null) {
   const statusEl = document.getElementById('csvUploadStatus');
   LAST_PARSED_ERP_ROWS = rows;
   LAST_PARSED_ERP_META = { fileName, sheetName };
+  LAST_ERP_HEALTH = computeErpDataHealth(rows);
+  renderErpHealthCard(LAST_ERP_HEALTH);
   const recent = rows.slice(-3);
   const avg = (arr, fn) => arr.reduce((s, r) => s + fn(r), 0) / arr.length;
   DATA.base_params.base_rev = avg(recent, r => r.rev) / 1e6;

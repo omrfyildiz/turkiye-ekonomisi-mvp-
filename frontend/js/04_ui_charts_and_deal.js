@@ -884,6 +884,8 @@ function initDealDefaults() {
   document.getElementById('slDealRate').value = Math.min(Math.max(Math.round((b.base_loan_rate || 45) * 2) / 2, 20), 75);
 }
 
+let LAST_DEAL_SNAPSHOT = null;
+
 function recalcDeal() {
   const amt = Number(document.getElementById('slDealAmt').value);
   const gmPct = Number(document.getElementById('slDealGm').value);
@@ -892,6 +894,7 @@ function recalcDeal() {
   const upfrontPct = Number(document.getElementById('slDealUpfront')?.value ?? 0);
   const ratePct = Number(document.getElementById('slDealRate').value);
   const discPct = Number(document.getElementById('slDealDisc').value);
+  const custLimit = Number(document.getElementById('slDealCustLimit')?.value ?? 25);
 
   const latest = DATA.summary.latest_month_snapshot || { usd_try: 51.0, eur_try: 55.0 };
   let curInfo = `${fmt(amt, 1)} M₺`;
@@ -920,6 +923,9 @@ function recalcDeal() {
   }
   document.getElementById('valDealRate').textContent = `%${fmt(ratePct, 1)}`;
   document.getElementById('valDealDisc').textContent = `%${fmt(discPct, 1)}`;
+  const custLimEl = document.getElementById('valDealCustLimit');
+  if (custLimEl) custLimEl.textContent = custLimit <= 0 ? 'Kontrol kapalı' : `${fmt(custLimit, 1)} M₺`;
+
   _syncNumInput('numDealAmt', amt);
   _syncNumInput('numDealGm', gmPct);
   _syncNumInput('numDealStd', stdDays);
@@ -927,13 +933,20 @@ function recalcDeal() {
   _syncNumInput('numDealUpfront', upfrontPct);
   _syncNumInput('numDealRate', ratePct);
   _syncNumInput('numDealDisc', discPct);
+  _syncNumInput('numDealCustLimit', custLimit);
   _syncQuickPills('slDealStd', stdDays);
   _syncQuickPills('slDealReq', reqDays);
   _syncQuickPills('slDealUpfront', upfrontPct);
   _syncQuickPills('slDealDisc', discPct);
+  _syncQuickPills('slDealCustLimit', custLimit);
 
-  // Parçalı ödeme sonrası efektif ortalama vade
+  // Parçalı ödeme sonrası efektif ortalama vade & vadeli risk tutarı
   const effectiveDays = reqDays * (1.0 - upfrontPct / 100.0);
+  const creditExposure = amt * (1.0 - upfrontPct / 100.0);
+  const limitBreach = custLimit > 0 && creditExposure > custLimit;
+  const limitOverAmt = limitBreach ? (creditExposure - custLimit) : 0;
+  const reqUpfrontForLimit = limitBreach ? Math.min(Math.ceil(((amt - custLimit) / Math.max(amt, 0.01)) * 100), 100) : upfrontPct;
+
   const extraDays = effectiveDays - stdDays;
   const extraFinPct = (ratePct / 100.0) * (extraDays / 365.0) * 100.0;
   const extraFinAmt = amt * (extraFinPct / 100.0);
@@ -974,10 +987,14 @@ function recalcDeal() {
       cls: 'pos'
     },
     {
-      label: 'Tam Peşin Ödeme Net Kazanımı',
-      value: `${fmtSigned(cashNetBenefitAmt, 2, ' M₺')}`,
-      delta: `%${fmt(discPct, 1)} iskonto ile mevcut vadeye kıyasla`,
-      cls: cashNetBenefitAmt >= 0 ? 'pos' : 'neg'
+      label: custLimit > 0 ? 'Müşteri Risk Limiti Durumu' : 'Tam Peşin Ödeme Net Kazanımı',
+      value: custLimit > 0
+        ? (limitBreach ? `+${fmt(limitOverAmt, 1)} M₺ AŞIM` : `%${fmt((creditExposure / custLimit) * 100, 0)} Doluluk`)
+        : `${fmtSigned(cashNetBenefitAmt, 2, ' M₺')}`,
+      delta: custLimit > 0
+        ? `Vadeli risk: ${fmt(creditExposure, 1)} / ${fmt(custLimit, 1)} M₺ · Peşin kazanç: ${fmtSigned(cashNetBenefitAmt, 2, ' M₺')}`
+        : `%${fmt(discPct, 1)} iskonto ile mevcut vadeye kıyasla`,
+      cls: custLimit > 0 ? (limitBreach ? 'neg' : ((creditExposure / custLimit) >= 0.85 ? 'warn' : 'pos')) : (cashNetBenefitAmt >= 0 ? 'pos' : 'neg')
     }
   ];
 
@@ -995,29 +1012,97 @@ function recalcDeal() {
   const fxNote = DEAL_CURRENCY !== 'TRY'
     ? ` <strong>${DEAL_CURRENCY} endeksli fatura</strong> sayesinde TL vadeliye kıyasla <strong>+${fmt(fxIndexingAdvantageAmt, 2)} M₺</strong> finansman/kur koruması sağlanıyor.`
     : '';
+  const limitWarnHtml = limitBreach
+    ? `<div style="margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid var(--bad-border);"><strong>Müşteri Kredi Limiti Aşımı (+${fmt(limitOverAmt, 1)} M₺):</strong> Bu teklifteki vadeli risk (<strong>${fmt(creditExposure, 1)} M₺</strong>) müşterinin kalan <strong>${fmt(custLimit, 1)} M₺</strong> risk limitini aşıyor. Onay için en az <strong>%${reqUpfrontForLimit} peşinat</strong>, DBS/teminat mektubu veya CFO limit artırımı gerekir.</div>`
+    : '';
 
   const badge = document.getElementById('dealVerdictBadge');
   const box = document.getElementById('dealVerdictBox');
-  if (discPct > breakEvenDiscPct && effectiveDays > 0) {
+  let verdictCode = 'ONAY';
+  let verdictPlain = '';
+  if (limitBreach) {
+    verdictCode = 'LİMİT AŞIMI';
     badge.className = 'pill pill-KRİTİK';
-    badge.textContent = 'İSKONTO FAZLA';
+    badge.textContent = verdictCode;
+    box.className = 'verdict-box verdict-bad';
+    box.innerHTML = `${limitWarnHtml}<strong>Finansal Marj Özeti:</strong> Vade sonrası gerçek brüt marj <strong>%${fmt(realNetGmPct, 1)}</strong> (tavan peşin iskonto %${fmt(breakEvenDiscPct, 1)}).${fxNote}`;
+    verdictPlain = `Müşteri kredi limiti +${fmt(limitOverAmt, 1)} M₺ aşılıyor; en az %${reqUpfrontForLimit} peşinat veya DBS/teminat mektubu şart.`;
+  } else if (discPct > breakEvenDiscPct && effectiveDays > 0) {
+    verdictCode = 'İSKONTO FAZLA';
+    badge.className = 'pill pill-KRİTİK';
+    badge.textContent = verdictCode;
     box.className = 'verdict-box verdict-bad';
     box.innerHTML = `<strong>Satış Masası Kararı — İskontoyu Düşürün:</strong> Önerilen <strong>%${fmt(discPct, 1)}</strong> peşin iskonto, ${fmt(effectiveDays, 0)} günlük efektif vadenin <strong>%${fmt(breakEvenDiscPct, 1)}</strong> başabaş tavanını aşıyor. Bu oran şirkete <strong>${fmt(cashNetBenefitAmt, 2)} M₺</strong> net kayıp yazar.${fxNote}`;
+    verdictPlain = `Peşin iskonto (%${fmt(discPct, 1)}) başabaş tavanını (%${fmt(breakEvenDiscPct, 1)}) aşıyor; iskontoyu düşürün.`;
   } else if (realNetGmPct < 15.0) {
+    verdictCode = 'MARJ KRİTİK';
     badge.className = 'pill pill-KRİTİK';
-    badge.textContent = 'MARJ KRİTİK';
+    badge.textContent = verdictCode;
     box.className = 'verdict-box verdict-bad';
     box.innerHTML = `<strong>Satış Masası Kararı — Fiyat Artışı, Peşinat veya Dövizli Fatura Şart:</strong> Ek ${fmt(extraDays, 0)} gün vade${splitNote} gerçek brüt marjı <strong>%${fmt(realNetGmPct, 1)}</strong> seviyesine eritiyor. Onay için fiyatı en az <strong>+%${fmt(Math.max(extraFinPct, 0), 1)}</strong> artırın, peşinatı yükseltin veya <strong>%${fmt(discPct, 1)}</strong> peşin iskonto teklif ederek <strong>+${fmt(cashNetBenefitAmt, 2)} M₺</strong> kazanın.${fxNote}`;
+    verdictPlain = `Gerçek marj %${fmt(realNetGmPct, 1)} ile kritik bölgede; en az +%${fmt(Math.max(extraFinPct, 0), 1)} fiyat revizyonu veya peşinat artırımı gerekir.`;
   } else if (extraDays > 30) {
+    verdictCode = 'KOŞULLU ONAY';
     badge.className = 'pill pill-YÜKSEK';
-    badge.textContent = 'KOŞULLU ONAY';
+    badge.textContent = verdictCode;
     box.className = 'verdict-box verdict-warn';
     box.innerHTML = `<strong>Satış Masası Kararı — Peşinat / DBS / Döviz Endeksi Önerin:</strong> ${fmt(effectiveDays, 0)} gün efektif vade${splitNote} marjdan <strong>${fmt(extraFinPct, 1)} puan</strong> yiyor. Müşteriyi <strong>%${fmt(discPct, 1)}</strong> peşin iskontoya (tavan %${fmt(breakEvenDiscPct, 1)}) veya %30 peşinatlı parçalı ödemeye ikna edin.${fxNote}`;
+    verdictPlain = `Koşullu onay: ${fmt(effectiveDays, 0)} gün efektif vade marjdan ${fmt(extraFinPct, 1)} puan yiyor; %${fmt(discPct, 1)} peşin iskonto veya %30 peşinat önerilir.`;
   } else {
+    verdictCode = 'ONAY';
     badge.className = 'pill pill-DÜŞÜK';
-    badge.textContent = 'ONAY';
+    badge.textContent = verdictCode;
     box.className = 'verdict-box verdict-ok';
     box.innerHTML = `<strong>Satış Masası Kararı — Sağlıklı Teklif:</strong> Vade sonrası gerçek brüt marj <strong>%${fmt(realNetGmPct, 1)}</strong> ile güvenli bölgede${splitNote}.${fxNote} Tam peşin seçenekte <strong>%${fmt(discPct, 1)}</strong> iskonto ile ek <strong>+${fmt(cashNetBenefitAmt, 2)} M₺</strong> nakit avantajı elde edilir.`;
+    verdictPlain = `Sağlıklı teklif (gerçek marj %${fmt(realNetGmPct, 1)}); tam peşinde %${fmt(discPct, 1)} iskonto ile +${fmt(cashNetBenefitAmt, 2)} M₺ ek nakit kazanımı.`;
+  }
+
+  LAST_DEAL_SNAPSHOT = {
+    amt, curInfo, currency: DEAL_CURRENCY, gmPct, stdDays, reqDays, upfrontPct,
+    effectiveDays, ratePct, discPct, custLimit, creditExposure, limitBreach, limitOverAmt,
+    reqUpfrontForLimit, extraFinPct, realNetGmPct, breakEvenDiscPct, cashNetBenefitAmt,
+    verdictCode, verdictPlain,
+  };
+}
+
+function buildDealOfferSummary() {
+  const d = LAST_DEAL_SNAPSHOT;
+  if (!d) return '';
+  const payPlan = d.upfrontPct > 0
+    ? `%${d.upfrontPct} peşin + %${100 - d.upfrontPct} ${d.reqDays} gün vade (Efektif: ${fmt(d.effectiveDays, 0)} gün)`
+    : `${d.reqDays} gün vadeli (Peşinat %0)`;
+  const limitLine = d.custLimit > 0
+    ? `• Müşteri Risk Limiti: ${fmt(d.creditExposure, 1)} / ${fmt(d.custLimit, 1)} M₺ (${d.limitBreach ? `AŞIM +${fmt(d.limitOverAmt, 1)} M₺ — min. %${d.reqUpfrontForLimit} peşinat/DBS` : 'Limit içi'})`
+    : '• Müşteri Risk Limiti: Kontrol kapalı';
+  return [
+    `MakroView — Teklif & Vade Revizyon Özeti [${d.verdictCode}]`,
+    `• Teklif Tutarı & Para Birimi: ${d.curInfo} (${d.currency} bazlı · Fonlama %${fmt(d.ratePct, 1)})`,
+    `• Ödeme Planı: ${payPlan} (Standart hedef: ${d.stdDays} gün)`,
+    `• Brüt Marj: Liste %${fmt(d.gmPct, 1)} → Vade Sonrası Gerçek Marj %${fmt(d.realNetGmPct, 1)} (${fmtSigned(-d.extraFinPct, 1, ' puan')})`,
+    `• Peşin İskonto Alternatifi: %${fmt(d.discPct, 1)} (Başabaş tavan: %${fmt(d.breakEvenDiscPct, 1)} · Net etki: ${fmtSigned(d.cashNetBenefitAmt, 2, ' M₺')})`,
+    limitLine,
+    `• Karar: ${d.verdictPlain}`,
+  ].join('\n');
+}
+
+function copyDealOfferSummary() {
+  const txt = buildDealOfferSummary();
+  if (!txt) return;
+  const statusEl = document.getElementById('dealCopyStatus');
+  const done = () => {
+    if (statusEl) {
+      statusEl.innerHTML = '<span class="pos"><strong>✓ Kopyalandı</strong> — e-posta, WhatsApp veya CRM’e yapıştırabilirsiniz.</span>';
+      if (typeof setTimeout === 'function') {
+        setTimeout(() => {
+          if (statusEl) statusEl.textContent = 'WhatsApp, e-posta veya CRM notuna yapıştırmaya hazır özet';
+        }, 2800);
+      }
+    }
+  };
+  if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    navigator.clipboard.writeText(txt).then(done).catch(done);
+  } else {
+    done();
   }
 }
 
