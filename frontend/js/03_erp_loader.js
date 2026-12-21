@@ -114,40 +114,89 @@ function autoDetectColumns(headers) {
   return map;
 }
 
-function parseRowsWithMapping(rawRows, colMap) {
+let ERP_FREQUENCY = 'auto';
+let ACTIVE_ERP_FREQUENCY = 'monthly';
+let ACTIVE_BIST_TICKER = null;
+
+function setErpFrequency(mode) {
+  ERP_FREQUENCY = (mode === 'quarterly' || mode === 'monthly') ? mode : 'auto';
+  document.getElementById('btnFreqAuto')?.classList.toggle('active', ERP_FREQUENCY === 'auto');
+  document.getElementById('btnFreqMonthly')?.classList.toggle('active', ERP_FREQUENCY === 'monthly');
+  document.getElementById('btnFreqQuarterly')?.classList.toggle('active', ERP_FREQUENCY === 'quarterly');
+  if (PENDING_UPLOAD_TABLE && IS_CUSTOM_COMPANY) {
+    applyMappedTable();
+  }
+}
+
+function detectErpFrequency(dates) {
+  const ts = [...new Set(dates)]
+    .map(d => Date.parse(String(d).slice(0, 10)))
+    .filter(t => isFinite(t))
+    .sort((a, b) => a - b);
+  if (ts.length < 2) return 'monthly';
+  const gaps = [];
+  for (let i = 1; i < ts.length; i++) {
+    const diffDays = (ts[i] - ts[i - 1]) / 86400000;
+    if (diffDays > 0) gaps.push(diffDays);
+  }
+  if (!gaps.length) return 'monthly';
+  gaps.sort((a, b) => a - b);
+  const mid = Math.floor(gaps.length / 2);
+  const medGap = gaps.length % 2 ? gaps[mid] : (gaps[mid - 1] + gaps[mid]) / 2;
+  return medGap >= 75 ? 'quarterly' : 'monthly';
+}
+
+function parseRowsWithMapping(rawRows, colMap, freqOverride = null) {
   if (colMap.date < 0 || colMap.rev < 0 || colMap.cogs < 0 || colMap.opex < 0) {
     throw new Error('Zorunlu kolonlar eşleşmedi: Tarih, Ciro, SMM/COGS ve OPEX kolonlarını seçin.');
   }
-  const parsed = [];
+  const rawItems = [];
   for (let i = 0; i < rawRows.length; i++) {
     const parts = rawRows[i];
     if (!parts || parts.length === 0) continue;
     const dStr = _parseSmartDate(parts[colMap.date]);
-    const rev = _parseSmartNumber(parts[colMap.rev]);
-    const cogs = _parseSmartNumber(parts[colMap.cogs]);
-    const opex = _parseSmartNumber(parts[colMap.opex]);
-    if (!dStr || isNaN(rev) || rev <= 0 || isNaN(cogs) || isNaN(opex)) continue;
-    const volRaw = colMap.vol >= 0 ? _parseSmartNumber(parts[colMap.vol]) : NaN;
-    const recRaw = colMap.rec >= 0 ? _parseSmartNumber(parts[colMap.rec]) : NaN;
-    const invRaw = colMap.inv >= 0 ? _parseSmartNumber(parts[colMap.inv]) : NaN;
-    const payRaw = colMap.pay >= 0 ? _parseSmartNumber(parts[colMap.pay]) : NaN;
-    const vol = !isNaN(volRaw) && volRaw > 0 ? volRaw : rev / 50000;
-    const rec = !isNaN(recRaw) && recRaw >= 0 ? recRaw : (rev / 30) * 90;
-    const inv = !isNaN(invRaw) && invRaw >= 0 ? invRaw : (cogs / 30) * 48;
-    const pay = !isNaN(payRaw) && payRaw >= 0 ? payRaw : (cogs / 30) * 52;
-    const gp = rev - cogs;
-    const ebitda = gp - opex;
-    parsed.push({
-      date: dStr, rev, cogs, opex, vol, rec, inv, pay,
-      gmPct: (gp / rev) * 100,
-      ebitdaPct: (ebitda / rev) * 100,
-      dso: Math.min(Math.max((rec / rev) * 30, 5), 365),
-      dio: Math.min(Math.max((inv / Math.max(cogs, 1)) * 30, 0), 365),
-      dpo: Math.min(Math.max((pay / Math.max(cogs, 1)) * 30, 0), 365),
+    const revRaw = _parseSmartNumber(parts[colMap.rev]);
+    const cogsRaw = _parseSmartNumber(parts[colMap.cogs]);
+    const opexRaw = _parseSmartNumber(parts[colMap.opex]);
+    if (!dStr || isNaN(revRaw) || revRaw <= 0 || isNaN(cogsRaw) || isNaN(opexRaw)) continue;
+    rawItems.push({
+      dStr, revRaw, cogsRaw, opexRaw,
+      volRaw: colMap.vol >= 0 ? _parseSmartNumber(parts[colMap.vol]) : NaN,
+      recRaw: colMap.rec >= 0 ? _parseSmartNumber(parts[colMap.rec]) : NaN,
+      invRaw: colMap.inv >= 0 ? _parseSmartNumber(parts[colMap.inv]) : NaN,
+      payRaw: colMap.pay >= 0 ? _parseSmartNumber(parts[colMap.pay]) : NaN,
     });
   }
-  if (parsed.length < 3) throw new Error('Geçerli en az 3 aylık veri satırı bulunamadı. Kolon eşleştirmesini kontrol edin.');
-  return parsed;
+  if (rawItems.length < 3) throw new Error('Geçerli en az 3 dönemlik veri satırı bulunamadı. Kolon eşleştirmesini kontrol edin.');
+  const mode = freqOverride || ERP_FREQUENCY;
+  const resolvedFreq = mode === 'auto' ? detectErpFrequency(rawItems.map(x => x.dStr)) : mode;
+  const dayMult = resolvedFreq === 'quarterly' ? 90 : 30;
+  const pnlDiv = resolvedFreq === 'quarterly' ? 3 : 1;
+  ACTIVE_ERP_FREQUENCY = resolvedFreq;
+
+  return rawItems.map(it => {
+    const vol = (!isNaN(it.volRaw) && it.volRaw > 0 ? it.volRaw : it.revRaw / 50000) / pnlDiv;
+    const rec = !isNaN(it.recRaw) && it.recRaw >= 0 ? it.recRaw : (it.revRaw / dayMult) * 90;
+    const inv = !isNaN(it.invRaw) && it.invRaw >= 0 ? it.invRaw : (it.cogsRaw / dayMult) * 48;
+    const pay = !isNaN(it.payRaw) && it.payRaw >= 0 ? it.payRaw : (it.cogsRaw / dayMult) * 52;
+    const gpRaw = it.revRaw - it.cogsRaw;
+    const ebitdaRaw = gpRaw - it.opexRaw;
+    return {
+      date: it.dStr,
+      frequency: resolvedFreq,
+      dayMultiplier: dayMult,
+      rawRev: it.revRaw,
+      rev: it.revRaw / pnlDiv,
+      cogs: it.cogsRaw / pnlDiv,
+      opex: it.opexRaw / pnlDiv,
+      vol, rec, inv, pay,
+      gmPct: (gpRaw / it.revRaw) * 100,
+      ebitdaPct: (ebitdaRaw / it.revRaw) * 100,
+      dso: Math.min(Math.max((rec / it.revRaw) * dayMult, 5), 365),
+      dio: Math.min(Math.max((inv / Math.max(it.cogsRaw, 1)) * dayMult, 0), 365),
+      dpo: Math.min(Math.max((pay / Math.max(it.cogsRaw, 1)) * dayMult, 0), 365),
+    };
+  });
 }
 
 function _splitCsvLine(line, sep) {
@@ -294,6 +343,9 @@ function _median(arr) {
 
 function computeErpDataHealth(rows) {
   const sorted = [...rows].sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  const isQuarterly = (sorted[0]?.frequency === 'quarterly') || detectErpFrequency(sorted.map(r => r.date)) === 'quarterly';
+  const stepMonths = isQuarterly ? 3 : 1;
+  const unitLbl = isQuarterly ? 'çeyrek' : 'ay';
   const yms = sorted.map(r => String(r.date).slice(0, 7)).filter(ym => /^\d{4}-\d{2}$/.test(ym));
   const seen = new Set();
   const duplicateMonths = [];
@@ -311,8 +363,8 @@ function computeErpDataHealth(rows) {
     while ((y < ey || (y === ey && m <= em)) && guard < 240) {
       const cur = `${y}-${String(m).padStart(2, '0')}`;
       if (!seen.has(cur)) missingMonths.push(cur);
-      m++;
-      if (m > 12) { m = 1; y++; }
+      m += stepMonths;
+      while (m > 12) { m -= 12; y++; }
       guard++;
     }
   }
@@ -352,7 +404,8 @@ function computeErpDataHealth(rows) {
   const meanRev = revs.reduce((s, v) => s + v, 0) / Math.max(revs.length, 1);
   const stdRev = Math.sqrt(revs.reduce((s, v) => s + Math.pow(v - meanRev, 2), 0) / Math.max(revs.length, 1));
   const cvRev = meanRev > 0 ? stdRev / meanRev : 0;
-  const shortSample = sorted.length < 12;
+  const minSample = isQuarterly ? 4 : 12;
+  const shortSample = sorted.length < minSample;
   const highVolatility = cvRev > 0.65;
 
   let score = 100;
@@ -368,18 +421,18 @@ function computeErpDataHealth(rows) {
   const grade = score >= 80 ? 'SAĞLIKLI' : (score >= 55 ? 'DİKKAT' : 'KRİTİK');
   const checks = [
     {
-      label: 'Eksik / Yinelenen Ay',
+      label: isQuarterly ? 'Eksik / Yinelenen Çeyrek' : 'Eksik / Yinelenen Ay',
       status: (missingMonths.length === 0 && duplicateMonths.length === 0) ? 'ok' : (missingMonths.length <= 2 && duplicateMonths.length === 0 ? 'warn' : 'bad'),
       detail: (missingMonths.length === 0 && duplicateMonths.length === 0)
-        ? `${uniqueYms.length} ardışık ay tam (${uniqueYms[0] || ''} – ${uniqueYms[uniqueYms.length - 1] || ''})`
-        : `${missingMonths.length ? `${missingMonths.length} eksik ay (${missingMonths.slice(0, 3).join(', ')}${missingMonths.length > 3 ? '…' : ''})` : ''}${missingMonths.length && duplicateMonths.length ? ' · ' : ''}${duplicateMonths.length ? `${duplicateMonths.length} tekrar eden ay` : ''}`,
+        ? `${uniqueYms.length} ardışık ${unitLbl} tam (${uniqueYms[0] || ''} – ${uniqueYms[uniqueYms.length - 1] || ''})`
+        : `${missingMonths.length ? `${missingMonths.length} eksik ${unitLbl} (${missingMonths.slice(0, 3).join(', ')}${missingMonths.length > 3 ? '…' : ''})` : ''}${missingMonths.length && duplicateMonths.length ? ' · ' : ''}${duplicateMonths.length ? `${duplicateMonths.length} tekrar eden ${unitLbl}` : ''}`,
     },
     {
       label: 'Birim / Ölçek Tutarlılığı',
       status: (scaleJumps.length === 0 && !tinyUnitWarning) ? 'ok' : 'bad',
       detail: scaleJumps.length > 0
         ? `${scaleJumps.length} ani ölçek sıçraması (${scaleJumps.slice(0, 2).map(j => `${j.date}: ${j.ratio}x`).join(', ')}) — Bin TL / M TL karışmış olabilir`
-        : (tinyUnitWarning ? 'Ciro değerleri 50 bin TL altında — veriyi TL cinsinden girin' : 'Aylar arası birim ve ölçek tutarlı (TL bazında)'),
+        : (tinyUnitWarning ? 'Ciro değerleri 50 bin TL altında — veriyi TL cinsinden girin' : `Dönemler arası ölçek tutarlı (${isQuarterly ? 'Çeyreklik 90g → Aylık run-rate /3' : 'Aylık 30g TL bazında'})`),
     },
     {
       label: 'Aykırı Değer (Outlier)',
@@ -392,12 +445,12 @@ function computeErpDataHealth(rows) {
       label: 'Mevsimsellik & Örneklem',
       status: (!shortSample && !highVolatility) ? 'ok' : 'warn',
       detail: shortSample
-        ? `${sorted.length} ay (<12 ay) — tam mevsimsellik ve canlı OLS için en az 12 ay önerilir`
-        : (highVolatility ? `Yüksek ciro oynaklığı (CV=${fmt(cvRev, 2)}) — mevsimsellik dağılımı bozulmuş olabilir` : `${sorted.length} aylık dönem yeterli (CV=${fmt(cvRev, 2)})`),
+        ? `${sorted.length} ${unitLbl} (<${minSample} ${unitLbl}) — tam mevsimsellik için en az ${minSample} ${unitLbl} önerilir`
+        : (highVolatility ? `Yüksek ciro oynaklığı (CV=${fmt(cvRev, 2)}) — mevsimsellik dağılımı bozulmuş olabilir` : `${sorted.length} ${unitLbl} dönemi yeterli (CV=${fmt(cvRev, 2)})`),
     },
   ];
 
-  return { score, grade, rowCount: sorted.length, missingMonths, duplicateMonths, scaleJumps, tinyUnitWarning, outliers, cvRev, shortSample, checks };
+  return { score, grade, frequency: isQuarterly ? 'quarterly' : 'monthly', rowCount: sorted.length, missingMonths, duplicateMonths, scaleJumps, tinyUnitWarning, outliers, cvRev, shortSample, checks };
 }
 
 function renderErpHealthCard(health) {
@@ -480,8 +533,10 @@ function applyParsedErpRows(rows, fileName, sheetName = null) {
 
   const olsNote = reestimateCustomOls(rows);
   const sheetTxt = sheetName ? ` [${sheetName}]` : '';
+  const isQ = rows[0]?.frequency === 'quarterly';
+  const freqTag = isQ ? `${rows.length} çeyrek (90g → aylık /3)` : `${rows.length} ay (30g)`;
   if (statusEl) {
-    statusEl.innerHTML = `<span class="pos"><strong>Yüklendi:</strong> ${escapeHtml(fileName)}${escapeHtml(sheetTxt)} (${rows.length} ay · Son 3 ay ort. Ciro ${fmt(DATA.base_params.base_rev, 1)} M₺ · Brüt Marj %${fmt(DATA.base_params.base_gm_pct, 1)} · DSO ${fmt(DATA.base_params.base_dso, 1)} gün · D&amp;A ${fmt(scaledDa, 1)} M₺, kredi limiti ${scaledCreditLim} M₺, açık FX ${fmt(scaledOpenFx, 1)} M$${olsNote})</span>`;
+    statusEl.innerHTML = `<span class="pos"><strong>Yüklendi:</strong> ${escapeHtml(fileName)}${escapeHtml(sheetTxt)} (${freqTag} · Aylık Run-Rate Ciro ${fmt(DATA.base_params.base_rev, 1)} M₺ · Brüt Marj %${fmt(DATA.base_params.base_gm_pct, 1)} · DSO ${fmt(DATA.base_params.base_dso, 1)} gün · D&amp;A ${fmt(scaledDa, 1)} M₺, kredi limiti ${scaledCreditLim} M₺${olsNote})</span>`;
   }
 
   initHeaderAndAgent();
@@ -489,6 +544,74 @@ function applyParsedErpRows(rows, fileName, sheetName = null) {
   renderTrendChart();
   onCfoParamChange();
   recalcDeal();
+}
+
+function renderBistBacktestCard(comp) {
+  const el = document.getElementById('bistBacktestCard');
+  if (!el) return;
+  if (!comp) {
+    el.style.display = 'none';
+    el.innerHTML = '';
+    return;
+  }
+  const m = comp.backtest_metrics || {};
+  const basisBadge = comp.accounting_basis === 'tms29_vuk'
+    ? '<span class="pill pill-YÜKSEK">TMS 29 Aktif</span>'
+    : '<span class="pill pill-ORTA">Nominal (USD Fonksiyonel)</span>';
+  el.style.display = 'block';
+  el.innerHTML = `
+    <div class="bist-bt-head">
+      <span><strong>${escapeHtml(comp.ticker)}</strong> — ${escapeHtml(comp.name)} (${escapeHtml(comp.sector_label)})</span>
+      ${basisBadge}
+    </div>
+    <div class="bist-metric-grid">
+      <div class="bist-metric"><div class="bist-metric-lbl">Brüt Marj MAE</div><div class="bist-metric-val">${fmt(m.gross_margin_mae_pp ?? 0, 2)} p</div></div>
+      <div class="bist-metric"><div class="bist-metric-lbl">FAVÖK MAE</div><div class="bist-metric-val">${fmt(m.ebitda_margin_mae_pp ?? 0, 2)} p</div></div>
+      <div class="bist-metric"><div class="bist-metric-lbl">FAVÖK RMSE</div><div class="bist-metric-val">${fmt(m.ebitda_margin_rmse_pp ?? 0, 2)} p</div></div>
+      <div class="bist-metric"><div class="bist-metric-lbl">Yön Doğruluğu</div><div class="bist-metric-val">%${fmt(m.directional_accuracy_pct ?? 0, 1)}</div></div>
+    </div>
+    <div style="font-size:0.72rem;color:var(--muted);line-height:1.42;">
+      <strong>Walk-Forward Backtest (${m.evaluated_quarters ?? 0} çeyrek geçişi):</strong> ${escapeHtml(comp.tms29_note || '')}
+    </div>
+  `;
+}
+
+function loadBistBenchmark(ticker) {
+  const list = DATA.bist_benchmarks?.companies || [];
+  const comp = list.find(c => c.ticker === ticker);
+  if (!comp) return null;
+  ACTIVE_BIST_TICKER = comp.ticker;
+  ['AKSA', 'FROTO', 'EREGL', 'ULKER'].forEach(t => {
+    document.getElementById(`btnBist${t}`)?.classList.toggle('active', t === comp.ticker);
+  });
+
+  const sel = document.getElementById('selIndustryProfile');
+  if (sel && INDUSTRY_PROFILES[comp.sector_key]) {
+    sel.value = comp.sector_key;
+    onIndustryProfileChange();
+  }
+  setAccountingBasis(comp.accounting_basis === 'tms29_vuk' ? 'tms29_vuk' : 'nominal');
+  const setSl = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
+  setSl('slImportShare', comp.import_share_pct ?? 55);
+  setSl('slExportShare', comp.export_share_pct ?? 20);
+  setSl('slCreditShare', comp.credit_share_pct ?? 50);
+  setSl('slCorpTaxRate', comp.corp_tax_rate_pct ?? 24);
+
+  const rawRows = comp.quarters.map(q => [
+    q.date,
+    Math.round(q.revenue_mn * 1e6),
+    Math.round(q.cogs_mn * 1e6),
+    Math.round(q.opex_mn * 1e6),
+    Math.round((q.revenue_mn * 1e6) / 100000),
+    Math.round(q.receivables_mn * 1e6),
+    Math.round(q.inventory_mn * 1e6),
+    Math.round(q.payables_mn * 1e6),
+  ]);
+  const colMap = { date: 0, rev: 1, cogs: 2, opex: 3, vol: 4, rec: 5, inv: 6, pay: 7 };
+  const parsed = parseRowsWithMapping(rawRows, colMap, 'quarterly');
+  applyParsedErpRows(parsed, `BIST:${comp.ticker}_KAP`, comp.sector_label);
+  renderBistBacktestCard(comp);
+  return comp;
 }
 
 function applyUploadedCsv(file) {

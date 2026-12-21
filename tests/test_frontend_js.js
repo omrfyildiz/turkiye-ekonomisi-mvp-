@@ -297,7 +297,29 @@
     recalcDeal();
     assert(LAST_DEAL_SNAPSHOT.limitBreach === false, '%40 peşinatla vadeli risk 18 M₺ limit içine girmeli');
 
-    return 'ALL FRONTEND JS QUALITY GATES PASSED (13/13: profiles, TMS 29, OLS guardrails, Deal Desk + Risk Limit, GM<=0, DSO>180, Dynamic CFO, KVK+FGK, Theme Switch, ERP Health Card, CSV Security).';
+    // 14. Quarterly (90-day) ERP Frequency Auto-Detection, Explicit Toggle & Even-Length Gap Regression
+    assert(detectErpFrequency(['2025-01-01', '2025-04-01', '2025-05-01']) === 'monthly', '2 eksik aylı 3 satırlık aylık veri quarterly olarak yanlış sınıflandırılmamalı');
+    assert(detectErpFrequency(['2025-03-31', '2025-06-30', '2025-09-30', '2025-12-31']) === 'quarterly', 'Çeyreklik tarihler quarterly olarak algılanmalı');
+    const qRaw = [
+      ['2025-03-31', 900e6, 720e6, 60e6, 9000, 450e6, 360e6, 320e6],
+      ['2025-06-30', 930e6, 744e6, 62e6, 9300, 465e6, 372e6, 330e6],
+      ['2025-09-30', 960e6, 768e6, 64e6, 9600, 480e6, 384e6, 340e6],
+    ];
+    const qMap = { date: 0, rev: 1, cogs: 2, opex: 3, vol: 4, rec: 5, inv: 6, pay: 7 };
+    const qParsed = parseRowsWithMapping(qRaw, qMap, 'auto');
+    assert(qParsed[0].frequency === 'quarterly' && qParsed[0].dayMultiplier === 90 && Math.abs(qParsed[0].rev - 300e6) < 1 && Math.abs(qParsed[0].dso - 45) < 0.01, 'Çeyreklik 90g DSO ve aylık /3 run-rate doğru hesaplanmalı');
+
+    // 15. 4-Sector Real BIST One-Click Benchmark Loading & Backtest Scorecard
+    assert(DATA.bist_benchmarks && DATA.bist_benchmarks.companies && DATA.bist_benchmarks.companies.length === 4, '4 BIST referans şirketi gömülü olmalı');
+    for (const tk of ['AKSA', 'FROTO', 'EREGL', 'ULKER']) {
+      const comp = loadBistBenchmark(tk);
+      assert(comp && ACTIVE_BIST_TICKER === tk && ACTIVE_ERP_FREQUENCY === 'quarterly', tk + ' tek tık yükleme başarısız');
+      const expectedBasis = tk === 'EREGL' ? 'nominal' : 'tms29_vuk';
+      assert(ACCOUNTING_BASIS === expectedBasis, tk + ' muhasebe bazı uyuşmuyor: ' + ACCOUNTING_BASIS);
+      assert(document.getElementById('bistBacktestCard').innerHTML.includes(tk), tk + ' backtest kartı render edilmeli');
+    }
+
+    return 'ALL FRONTEND JS QUALITY GATES PASSED (15/15: profiles, TMS 29, OLS guardrails, Deal Desk + Risk Limit, GM<=0, DSO>180, Dynamic CFO, KVK+FGK, Theme Switch, ERP Health Card, CSV Security, Quarterly ERP Auto-Detect, 4-Sector BIST Backtest).';
   `;
 
   const result = (0, eval)('(function(){\n' + mainJs + '\n' + testHarness + '\n})()');
