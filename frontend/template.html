@@ -98,6 +98,17 @@ __MAKROVIEW_STYLES__
             <input id="slPpi" type="range" min="0" max="15" step="0.5" value="6.5" oninput="onManualSlider()" />
             <div class="slider-hint">Yerli enerji, lojistik ve OPEX giderlerini doğrudan etkiler.</div>
           </div>
+          <div class="slider-group">
+            <div class="slider-header"><span>Küresel Emtia / Hammadde Şoku (USD)</span><div class="slider-val-wrap"><span id="valCommodity">Şok yok (%0)</span><input id="numCommodity" class="num-inline" type="number" min="-20" max="40" step="1" value="0" aria-label="Küresel Emtia Şoku (%)" oninput="syncNumericToSlider('slCommodity', this.value, 'manual')" /></div></div>
+            <input id="slCommodity" type="range" min="-20" max="40" step="1" value="0" oninput="onManualSlider()" />
+            <div class="quick-pills">
+              <button type="button" class="quick-pill" data-target="slCommodity" data-val="-10" onclick="setSliderQuick('slCommodity', -10, 'manual')">-%10</button>
+              <button type="button" class="quick-pill active" data-target="slCommodity" data-val="0" onclick="setSliderQuick('slCommodity', 0, 'manual')">%0</button>
+              <button type="button" class="quick-pill" data-target="slCommodity" data-val="15" onclick="setSliderQuick('slCommodity', 15, 'manual')">+%15</button>
+              <button type="button" class="quick-pill" data-target="slCommodity" data-val="25" onclick="setSliderQuick('slCommodity', 25, 'manual')">+%25</button>
+            </div>
+            <div class="slider-hint">Çelik (HRC), kakao, petrol/polimer gibi yerel kurdan bağımsız küresel hammadde şokları (TMS 29’da da aktif kalır).</div>
+          </div>
 
           <div class="divider"></div>
           <div class="section-micro-label">Yönetici Karşı Aksiyon Kaldıraçları</div>
@@ -426,8 +437,36 @@ __MAKROVIEW_STYLES__
       <strong>TMS 29 / VUK Enflasyon Düzeltmesi Aktif:</strong> Tablolarınız halihazırda satın alma gücüne göre endekslenmiş kabul edilir. Çifte enflasyon sayımını (<em>double-counting</em>) engellemek için yerel Yİ-ÜFE / TÜFE şokları SMM ve OPEX’e tekrar eklenmez; kur şoku yalnızca enflasyon üstü <strong>reel kur sapması (Kur − Yİ-ÜFE)</strong> kadar etki eder. Tarayıcı OLS regresyonlarından enflasyon serileri otomatik dışlanır.
     </div>
 
+    <div class="bist-showcase-box" id="bistShowcaseBox">
+      <div class="bist-showcase-head">
+        <div>
+          <strong>Gerçek BIST Şirketiyle Test Et (KAP Çeyreklik)</strong>
+          <div class="slider-hint" style="margin-top:2px;">4 farklı NACE sektöründen doğrulanmış KAP verileriyle tek tıkla 90 günlük çeyreklik yükleme &amp; walk-forward backtest.</div>
+        </div>
+      </div>
+      <div class="bist-btn-grid">
+        <button type="button" class="preset-btn" id="btnBistAKSA" onclick="loadBistBenchmark('AKSA')">AKSA · Kimya</button>
+        <button type="button" class="preset-btn" id="btnBistFROTO" onclick="loadBistBenchmark('FROTO')">FROTO · Otomotiv</button>
+        <button type="button" class="preset-btn" id="btnBistEREGL" onclick="loadBistBenchmark('EREGL')">EREGL · Ana Metal</button>
+        <button type="button" class="preset-btn" id="btnBistULKER" onclick="loadBistBenchmark('ULKER')">ULKER · Gıda</button>
+      </div>
+      <div class="bist-backtest-card" id="bistBacktestCard" style="display:none;"></div>
+    </div>
+
     <div class="upload-strip" id="csvDropZone">
-      <div class="upload-status" id="csvUploadStatus"><strong>Tarayıcıdan ERP Excel / CSV Yükle:</strong> Aylık P&amp;L/bilanço <code>.xlsx</code>, <code>.xls</code> veya <code>.csv</code> dosyanızı sürükleyin. Veriler tarayıcınızdan hiç çıkmaz.</div>
+      <div class="upload-status" id="csvUploadStatus"><strong>Tarayıcıdan ERP Excel / CSV Yükle:</strong> Aylık veya çeyreklik P&amp;L/bilanço <code>.xlsx</code>, <code>.xls</code> veya <code>.csv</code> dosyanızı sürükleyin. Veriler tarayıcınızdan hiç çıkmaz.</div>
+      <div class="freq-toggle-row">
+        <span class="freq-lbl">Veri Frekansı:</span>
+        <div class="seg-tabs">
+          <button type="button" class="seg-tab active" id="btnFreqAuto" onclick="setErpFrequency('auto')">Otomatik</button>
+          <button type="button" class="seg-tab" id="btnFreqMonthly" onclick="setErpFrequency('monthly')">Aylık (30g)</button>
+          <button type="button" class="seg-tab" id="btnFreqQuarterly" onclick="setErpFrequency('quarterly')">Çeyreklik (90g)</button>
+        </div>
+      </div>
+      <label class="vuk-check-label" style="font-size:0.76rem;margin-top:2px;">
+        <input type="checkbox" id="chkExcludeOneOffs" onchange="onOneOffFilterToggle()" />
+        <span>Tek seferlik (one-off) OPEX/FAVÖK sıçramalarını bazdan dışla (MAD filtresi)</span>
+      </label>
       <div style="display:flex;gap:8px;flex-wrap:wrap;width:100%;">
         <button class="preset-btn active" onclick="document.getElementById('csvFileInput').click()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>ERP Dosyası Seç (.xlsx / .csv)</span></button>
         <button class="print-btn" id="btnToggleMapper" style="display:none;" onclick="toggleColMapper()">Kolon Eşleştir</button>

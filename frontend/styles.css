@@ -470,6 +470,26 @@
     }
     .erp-health-lbl { font-size: 0.72rem; font-weight: 700; color: var(--text-strong); margin-bottom: 2px; }
     .erp-health-val { font-size: 0.71rem; color: var(--muted); line-height: 1.38; }
+    .bist-showcase-box {
+      margin-bottom: 12px; padding: 12px 14px; border-radius: var(--radius-md);
+      background: var(--surface-2); border: 1px solid var(--border-strong);
+    }
+    .bist-showcase-head { font-size: 0.82rem; color: var(--text-strong); margin-bottom: 9px; }
+    .bist-btn-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    @media (max-width: 520px) { .bist-btn-grid { grid-template-columns: 1fr; } }
+    .bist-backtest-card {
+      margin-top: 10px; padding: 10px 12px; border-radius: var(--radius-sm);
+      background: var(--surface); border: 1px solid var(--accent-border); border-left: 3px solid var(--accent);
+      font-size: 0.76rem; color: var(--text);
+    }
+    .bist-bt-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 7px; color: var(--text-strong); }
+    .bist-metric-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 7px; }
+    @media (max-width: 520px) { .bist-metric-grid { grid-template-columns: repeat(2, 1fr); } }
+    .bist-metric { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px 8px; }
+    .bist-metric-lbl { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 700; }
+    .bist-metric-val { font-size: 0.88rem; font-weight: 800; color: var(--text-strong); font-variant-numeric: tabular-nums; margin-top: 2px; }
+    .freq-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; flex-wrap: wrap; }
+    .freq-lbl { font-size: 0.74rem; font-weight: 700; color: var(--text-strong); }
     .deal-share-bar {
       display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
       margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);

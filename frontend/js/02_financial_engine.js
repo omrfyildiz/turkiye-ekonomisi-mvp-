@@ -14,7 +14,7 @@ function getCfoParams() {
   return { importShare, creditShare, nwcMonths, openFxUsd, daMonthly, fixedDebtInt, exportShare, fxHedgeRatio, corpTaxRate, fgkEnabled };
 }
 
-function computeScenario(fxPct, ratePp, ppiPct, passPct, dsoCutDays, churnPct=0) {
+function computeScenario(fxPct, ratePp, ppiPct, passPct, dsoCutDays, churnPct=0, commodityPct=0) {
   const b = DATA.base_params;
   const cfo = getCfoParams();
   const isTms29 = ACCOUNTING_BASIS === 'tms29_vuk';
@@ -22,6 +22,7 @@ function computeScenario(fxPct, ratePp, ppiPct, passPct, dsoCutDays, churnPct=0)
   const effPpiPct = isTms29 ? 0.0 : ppiPct;
   const effCpiPct = effPpiPct * 0.75;
   const effFxPct = isTms29 ? (fxPct - ppiPct) : fxPct;
+  const safeCommodityPct = Number.isFinite(Number(commodityPct)) ? Number(commodityPct) : 0.0;
 
   const safeBaseVol = Math.max(Number(b.base_vol) || 1.0, 1e-6);
   const safeBaseRev = Math.max(Number(b.base_rev) || 0.01, 0.01);
@@ -39,8 +40,10 @@ function computeScenario(fxPct, ratePp, ppiPct, passPct, dsoCutDays, churnPct=0)
   const localShare = 1.0 - cfo.importShare;
   const domesticRevShare = 1.0 - cfo.exportShare;
   const effectiveFxPass = cfo.exportShare * 1.0 + domesticRevShare * (passPct / 100.0);
-  const unitCogsMult = Math.max(1.0 + cfo.importShare * (effFxPct / 100.0) + localShare * (effPpiPct / 100.0), 0.1);
-  const unitPriceMult = Math.max(1.0 + effectiveFxPass * (effFxPct / 100.0) + domesticRevShare * 0.15 * (effPpiPct / 100.0), 0.1);
+  // Küresel emtia şoku göreli fiyat şokudur; TMS 29'da sıfırlanmaz, satış fiyatına kısmi yansır
+  const commodityPass = cfo.exportShare * 0.50 + domesticRevShare * 0.35 * (passPct / 100.0);
+  const unitCogsMult = Math.max(1.0 + cfo.importShare * (effFxPct / 100.0) + localShare * (effPpiPct / 100.0) + (safeCommodityPct / 100.0), 0.1);
+  const unitPriceMult = Math.max(1.0 + effectiveFxPass * (effFxPct / 100.0) + domesticRevShare * 0.15 * (effPpiPct / 100.0) + commodityPass * (safeCommodityPct / 100.0), 0.1);
 
   const rev = Math.max(safeBaseRev * volRatio * unitPriceMult, 0.01);
   const cogs = safeBaseCogs * volRatio * unitCogsMult;
@@ -79,7 +82,7 @@ function computeScenario(fxPct, ratePp, ppiPct, passPct, dsoCutDays, churnPct=0)
     vol: simVol, rev, cogs, gp, gmPct, ebitda, da: cfo.daMonthly, ebit,
     dso, ccc, nwc, nwcFinCost, hedgeCarryCost, finCost, ebt, ocf,
     netOpenFxUsd, effectiveFxPassPct: effectiveFxPass * 100.0,
-    effFxPct, effPpiPct, isTms29,
+    effFxPct, effPpiPct, commodityPct: safeCommodityPct, isTms29,
     fxBalanceImpact, quarterlyEbtAfterFx, netAfterFx: quarterlyEbtAfterFx
   };
 }

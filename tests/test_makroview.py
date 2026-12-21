@@ -231,9 +231,32 @@ if (isNode) console.log(out); else print(out);
     print("PASS [Py-4]: Python vs. JS formül paritesi (4 senaryo x 13 metrik + ihracat/FX hedge/TMS 29) doğrulandı.")
 
 
+def test_step2b_bist_quarterly_backtest() -> None:
+    """Faz 2: 4 farklı sektörden gerçek BIST walk-forward backtest sözleşmesi."""
+    import json
+    import step2b_bist_backtest as s2b
+
+    payload = s2b.run_bist_backtest()
+    out_path = ROOT / "data" / "processed" / "bist_backtest_results.json"
+    assert out_path.exists(), "bist_backtest_results.json üretilmedi"
+    assert isinstance(payload, dict), "run_bist_backtest dict dönmeli"
+    companies = payload.get("companies", [])
+    tickers = {c["ticker"] for c in companies}
+    sectors = {c["sector_key"] for c in companies}
+    assert tickers == {"AKSA", "FROTO", "EREGL", "ULKER"}, f"Beklenen 4 BIST şirketi eksik: {tickers}"
+    assert len(sectors) == 4, f"4 farklı sektör bekleniyordu, bulunan: {sectors}"
+    for comp in companies:
+        m = comp["backtest_metrics"]
+        assert m["evaluated_quarters"] >= 5, f"{comp['ticker']} yetersiz çeyrek geçişi"
+        for k in ("gross_margin_mae_pp", "ebitda_margin_mae_pp", "ebitda_margin_rmse_pp", "directional_accuracy_pct"):
+            assert np.isfinite(m[k]), f"{comp['ticker']} {k} sonlu değil"
+    print(f"PASS [Py-5]: step2b 4-sektör BIST walk-forward backtest doğrulandı ({', '.join(sorted(tickers))}).")
+
+
 if __name__ == "__main__":
     test_step1_nace_config()
     test_step2_sector_map_and_edge_cases()
     test_step4_bundle_integrity()
     test_python_js_formula_parity()
+    test_step2b_bist_quarterly_backtest()
     print("ALL PYTHON QUALITY GATES PASSED.")

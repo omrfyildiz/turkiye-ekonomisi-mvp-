@@ -1,0 +1,123 @@
+{
+  "schema_version": "1.0",
+  "generated_date": "2026-12-21",
+  "note": "Gerçek KAP / BIST çeyreklik finansal verileri (4 farklı NACE sektörü). Tüm tutarlar Milyon TL bazındadır.",
+  "companies": [
+    {
+      "ticker": "AKSA",
+      "name": "Aksa Akrilik Kimya Sanayii A.Ş.",
+      "sector_key": "kimya",
+      "sector_label": "Kimya (NACE C20)",
+      "accounting_basis": "tms29_vuk",
+      "tms29_note": "TMS 29 enflasyon muhasebesi uygulanmaktadır (30.09.2026 satın alma gücü bazlı).",
+      "import_share_pct": 72,
+      "export_share_pct": 64,
+      "credit_share_pct": 55,
+      "corp_tax_rate_pct": 24,
+      "default_dso_days": 62,
+      "default_dio_days": 85,
+      "default_dpo_days": 68,
+      "sources": [
+        "https://yatirimci.ai/hisse-senedi/aksa/bilanco",
+        "https://stockanalysis.com/quote/ist/AKSA/financials/income-statement/",
+        "https://asset.aksa.com/media-data/docs/2026/08/18/financial-result-presentation-2026-march-ydzfmotn.pdf",
+        "https://www.denizyatirim.com/Uploads/Deniz_Yat_r_m_Strateji_ve_Ara_t_rma_AKSA_Toplant__Notu_15441.pdf"
+      ],
+      "quarters": [
+        { "period": "2025Q2", "date": "2025-06-30", "revenue_mn": 9800.0, "gross_margin_pct": 15.19, "ebitda_mn": 1500.0, "dso_days": 61.0, "dio_days": 84.0, "dpo_days": 67.0 },
+        { "period": "2025Q3", "date": "2025-09-30", "revenue_mn": 4600.0, "gross_margin_pct": 15.19, "ebitda_mn": 456.0, "dso_days": 66.0, "dio_days": 90.0, "dpo_days": 70.0 },
+        { "period": "2025Q4", "date": "2025-12-31", "revenue_mn": 9000.0, "gross_margin_pct": 15.19, "ebitda_mn": 2500.0, "dso_days": 62.0, "dio_days": 85.0, "dpo_days": 68.0 },
+        { "period": "2026Q1", "date": "2026-03-31", "revenue_mn": 10700.0, "gross_margin_pct": 14.89, "ebitda_mn": 1900.0, "dso_days": 60.0, "dio_days": 83.0, "dpo_days": 67.0 },
+        { "period": "2026Q2", "date": "2026-06-30", "revenue_mn": 12000.0, "gross_margin_pct": 14.76, "ebitda_mn": 2300.0, "dso_days": 59.0, "dio_days": 82.0, "dpo_days": 66.0 },
+        { "period": "2026Q3", "date": "2026-09-30", "revenue_mn": 11686.0, "gross_margin_pct": 15.65, "ebitda_mn": 1683.0, "dso_days": 61.0, "dio_days": 85.0, "dpo_days": 68.0 }
+      ]
+    },
+    {
+      "ticker": "FROTO",
+      "name": "Ford Otomotiv Sanayi A.Ş.",
+      "sector_key": "otomotiv",
+      "sector_label": "Otomotiv (NACE C29)",
+      "accounting_basis": "tms29_vuk",
+      "tms29_note": "TMS 29 enflasyon muhasebesi uygulanmaktadır; cironun ~%80'i ihracat (EUR ağırlıklı doğal hedge).",
+      "import_share_pct": 62,
+      "export_share_pct": 80,
+      "credit_share_pct": 50,
+      "corp_tax_rate_pct": 20,
+      "default_dso_days": 38,
+      "default_dio_days": 42,
+      "default_dpo_days": 64,
+      "sources": [
+        "https://yatirimci.ai/en/stock/froto",
+        "https://stockanalysis.com/quote/ist/FROTO/financials/income-statement/",
+        "https://marbas.com.tr/bilanco-degerlendirme-raporlari/froto-bilanco-analizi-1c26/",
+        "https://marbas.com.tr/assets/FROTO-2C26-BILANCO-ANALIZI.pdf"
+      ],
+      "quarters": [
+        { "period": "2025Q2", "date": "2025-06-30", "revenue_mn": 272000.0, "gross_margin_pct": 8.35, "ebitda_mn": 17600.0, "dso_days": 37.0, "dio_days": 41.0, "dpo_days": 63.0 },
+        { "period": "2025Q3", "date": "2025-09-30", "revenue_mn": 246000.0, "gross_margin_pct": 8.35, "ebitda_mn": 15200.0, "dso_days": 39.0, "dio_days": 43.0, "dpo_days": 64.0 },
+        { "period": "2025Q4", "date": "2025-12-31", "revenue_mn": 277000.0, "gross_margin_pct": 8.35, "ebitda_mn": 17100.0, "dso_days": 38.0, "dio_days": 42.0, "dpo_days": 65.0 },
+        { "period": "2026Q1", "date": "2026-03-31", "revenue_mn": 192443.0, "gross_margin_pct": 6.96, "ebitda_mn": 9594.0, "dso_days": 41.0, "dio_days": 45.0, "dpo_days": 66.0 },
+        { "period": "2026Q2", "date": "2026-06-30", "revenue_mn": 221129.0, "gross_margin_pct": 6.96, "ebitda_mn": 9900.0, "dso_days": 39.0, "dio_days": 43.0, "dpo_days": 64.0 },
+        { "period": "2026Q3", "date": "2026-09-30", "revenue_mn": 233800.0, "gross_margin_pct": 6.96, "ebitda_mn": 12200.0, "dso_days": 38.0, "dio_days": 42.0, "dpo_days": 64.0 }
+      ]
+    },
+    {
+      "ticker": "EREGL",
+      "name": "Ereğli Demir ve Çelik Fabrikaları T.A.Ş.",
+      "sector_key": "metal",
+      "sector_label": "Ana Metal (NACE C24)",
+      "accounting_basis": "nominal",
+      "tms29_note": "Fonksiyonel para birimi ABD Doları olduğu için TMS 29 enflasyon muhasebesi kapsamı dışındadır.",
+      "import_share_pct": 70,
+      "export_share_pct": 25,
+      "credit_share_pct": 55,
+      "corp_tax_rate_pct": 24,
+      "default_dso_days": 35,
+      "default_dio_days": 152,
+      "default_dpo_days": 118,
+      "sources": [
+        "https://stockanalysis.com/quote/ist/EREGL/financials/balance-sheet/",
+        "https://www.ahlatciyatirim.com.tr/arastirma/sirket-raporlari/35960/EREGL_Finansal_Degerlendirme.pdf",
+        "https://marbas.com.tr/bilanco-degerlendirme-raporlari/eregl-bilanco-degerlendirme-2025-4-ceyrek/",
+        "https://www.getmidas.com/midasin-kulaklari/eregl-2c26-bilanco-analizi-net-karda-vergi-etkisi-one-cikti-p-676392"
+      ],
+      "quarters": [
+        { "period": "2025Q2", "date": "2025-06-30", "revenue_mn": 41400.0, "gross_margin_pct": 8.00, "ebitda_mn": 4133.0, "dso_days": 39.0, "dio_days": 156.0, "dpo_days": 110.0 },
+        { "period": "2025Q3", "date": "2025-09-30", "revenue_mn": 52958.0, "gross_margin_pct": 7.88, "ebitda_mn": 4737.0, "dso_days": 38.0, "dio_days": 150.0, "dpo_days": 112.0 },
+        { "period": "2025Q4", "date": "2025-12-31", "revenue_mn": 60990.0, "gross_margin_pct": 8.00, "ebitda_mn": 7450.0, "dso_days": 40.5, "dio_days": 143.4, "dpo_days": 110.1 },
+        { "period": "2026Q1", "date": "2026-03-31", "revenue_mn": 59688.0, "gross_margin_pct": 8.05, "ebitda_mn": 5821.0, "dso_days": 38.0, "dio_days": 148.0, "dpo_days": 114.0 },
+        { "period": "2026Q2", "date": "2026-06-30", "revenue_mn": 64880.0, "gross_margin_pct": 9.06, "ebitda_mn": 6580.0, "dso_days": 36.5, "dio_days": 150.0, "dpo_days": 116.0 },
+        { "period": "2026Q3", "date": "2026-09-30", "revenue_mn": 71291.0, "gross_margin_pct": 9.87, "ebitda_mn": 7977.0, "dso_days": 34.9, "dio_days": 152.3, "dpo_days": 117.9 }
+      ]
+    },
+    {
+      "ticker": "ULKER",
+      "name": "Ülker Bisküvi Sanayi A.Ş.",
+      "sector_key": "gida",
+      "sector_label": "Gıda (NACE C10)",
+      "accounting_basis": "tms29_vuk",
+      "tms29_note": "TMS 29 enflasyon muhasebesi uygulanmaktadır; kakao emtia maliyetleri ve promosyon baskısı marjları etkilemiştir.",
+      "import_share_pct": 35,
+      "export_share_pct": 30,
+      "credit_share_pct": 45,
+      "corp_tax_rate_pct": 24,
+      "default_dso_days": 58,
+      "default_dio_days": 62,
+      "default_dpo_days": 74,
+      "sources": [
+        "https://yatirimci.ai/en/stock/ulker/financials",
+        "https://stockanalysis.com/quote/ist/ULKER/statistics/"
+      ],
+      "quarters": [
+        { "period": "2024Q4", "date": "2024-12-31", "revenue_mn": 36500.0, "gross_margin_pct": 26.50, "ebitda_mn": 6600.0, "dso_days": 56.0, "dio_days": 60.0, "dpo_days": 72.0 },
+        { "period": "2025Q1", "date": "2025-03-31", "revenue_mn": 39900.0, "gross_margin_pct": 27.80, "ebitda_mn": 8100.0, "dso_days": 55.0, "dio_days": 59.0, "dpo_days": 73.0 },
+        { "period": "2025Q2", "date": "2025-06-30", "revenue_mn": 32200.0, "gross_margin_pct": 24.80, "ebitda_mn": 4700.0, "dso_days": 59.0, "dio_days": 63.0, "dpo_days": 74.0 },
+        { "period": "2025Q3", "date": "2025-09-30", "revenue_mn": 33000.0, "gross_margin_pct": 26.20, "ebitda_mn": 5800.0, "dso_days": 58.0, "dio_days": 62.0, "dpo_days": 74.0 },
+        { "period": "2025Q4", "date": "2025-12-31", "revenue_mn": 34100.0, "gross_margin_pct": 23.50, "ebitda_mn": 4200.0, "dso_days": 60.0, "dio_days": 64.0, "dpo_days": 75.0 },
+        { "period": "2026Q1", "date": "2026-03-31", "revenue_mn": 38300.0, "gross_margin_pct": 24.60, "ebitda_mn": 5800.0, "dso_days": 57.0, "dio_days": 61.0, "dpo_days": 74.0 },
+        { "period": "2026Q2", "date": "2026-06-30", "revenue_mn": 28500.0, "gross_margin_pct": 22.90, "ebitda_mn": 3000.0, "dso_days": 61.0, "dio_days": 65.0, "dpo_days": 75.0 },
+        { "period": "2026Q3", "date": "2026-09-30", "revenue_mn": 29000.0, "gross_margin_pct": 21.80, "ebitda_mn": 2400.0, "dso_days": 62.0, "dio_days": 66.0, "dpo_days": 76.0 }
+      ]
+    }
+  ]
+}

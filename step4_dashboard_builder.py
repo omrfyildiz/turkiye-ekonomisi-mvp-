@@ -108,11 +108,18 @@ def build_dashboard() -> Path:
     series_records["revenue_mn_try"] = (series_records["revenue_try"] / 1e6).round(2)
     series_records = series_records.drop(columns=["revenue_try"])
 
+    bist_json = DATA_PROCESSED_DIR / "bist_backtest_results.json"
+    if not bist_json.exists() and (BASE_DIR / "data" / "bist_quarterly_benchmarks.json").exists():
+        import step2b_bist_backtest
+        step2b_bist_backtest.run_bist_backtest()
+    bist_data = json.loads(bist_json.read_text(encoding="utf-8")) if bist_json.exists() else {"companies": []}
+
     embedded_payload = {
         "summary": summary_data,
         "base_params": base_params,
         "stress": stress_data,
         "agent": agent_data,
+        "bist_benchmarks": bist_data,
         "timeseries": series_records.to_dict(orient="records"),
     }
     data_json_str = json.dumps(embedded_payload, ensure_ascii=False)
