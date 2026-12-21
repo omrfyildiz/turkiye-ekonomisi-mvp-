@@ -121,12 +121,7 @@ function mk(id, val) {
   };
 }
 const _store = {};
-Object.defineProperty(globalThis, 'navigator', {
-  value: { clipboard: { writeText(){return Promise.resolve();} } },
-  configurable: true,
-  writable: true,
-});
-Object.assign(globalThis, {
+const _globals = {
   document: {
     documentElement: mk('html'),
     getElementById(id){ if(!_els[id]) _els[id]=mk(id); return _els[id]; },
@@ -135,9 +130,13 @@ Object.assign(globalThis, {
   },
   localStorage: { getItem(k){return _store[k]??null;}, setItem(k,v){_store[k]=String(v);}, removeItem(k){delete _store[k];} },
   window: { addEventListener(){}, print(){}, scrollTo(){}, location: { href: 'http://localhost/' } },
+  navigator: { clipboard: { writeText(){return Promise.resolve();} } },
   URL: { createObjectURL(){return 'blob:t';}, revokeObjectURL(){} },
   Blob: function(){}, alert(){}, confirm(){return true;}, prompt(){return '';},
-});
+};
+for (const [k, v] of Object.entries(_globals)) {
+  Object.defineProperty(globalThis, k, { value: v, writable: true, configurable: true });
+}
 const out = (0, eval)('(function(){\n' + mainJs + '\n' + `
   document.getElementById('selIndustryProfile').value = 'kimya';
   onIndustryProfileChange();

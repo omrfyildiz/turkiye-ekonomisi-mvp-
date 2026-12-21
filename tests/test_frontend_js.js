@@ -95,7 +95,9 @@
     prompt: () => 'Test Senaryo',
   };
 
-  Object.assign(globalThis, sandboxGlobals);
+  for (const [k, v] of Object.entries(sandboxGlobals)) {
+    Object.defineProperty(globalThis, k, { value: v, writable: true, configurable: true });
+  }
 
   const testHarness = `
     function assert(cond, msg) {

@@ -86,15 +86,15 @@ jobs:
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
         run: python step3_decision_agent.py
 
+      - name: Node.js kur (kalite kapıları için)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
       - name: Adım 4 — MakroView dashboard'unu derle ve kalite kapısından geçir
         run: |
           python -W error step4_dashboard_builder.py
           python -W error tests/test_makroview.py
-
-      - name: Node.js kur ve frontend finansal motor testlerini çalıştır
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
 
       - name: Frontend JS kalite kapısı (7 profil, TMS 29, OLS, uç durumlar)
         run: node tests/test_frontend_js.js
