@@ -179,11 +179,41 @@ def run_bist_backtest() -> dict:
 
             enriched_q.append(row_out)
 
+        # Tek seferlik (one-off) FAVÖK marjı sıçramalarını Median + MAD ile tespit et
+        eb_margins_all = [r["ebitda_margin_pct"] for r in enriched_q]
+        sorted_eb = sorted(eb_margins_all)
+        mid_i = len(sorted_eb) // 2
+        med_eb = sorted_eb[mid_i] if len(sorted_eb) % 2 else (sorted_eb[mid_i - 1] + sorted_eb[mid_i]) / 2.0
+        abs_devs = sorted(abs(v - med_eb) for v in eb_margins_all)
+        mad_eb = abs_devs[mid_i] if len(abs_devs) % 2 else (abs_devs[mid_i - 1] + abs_devs[mid_i]) / 2.0
+        robust_thresh = max(3.0 * 1.4826 * mad_eb, 5.0)
+        one_off_periods = [
+            r["period"] for r in enriched_q if abs(r["ebitda_margin_pct"] - med_eb) > robust_thresh
+        ]
+        one_off_set = set(one_off_periods)
+
+        clean_eb_abs_errs = []
+        clean_eb_sq_errs = []
+        for idx_q in range(1, len(enriched_q)):
+            cur_r = enriched_q[idx_q]
+            prev_r = enriched_q[idx_q - 1]
+            if "pred_ebitda_margin_pct" not in cur_r:
+                continue
+            if cur_r["period"] in one_off_set or prev_r["period"] in one_off_set:
+                cur_r["is_one_off_transition"] = True
+                continue
+            err_c = abs(cur_r["pred_ebitda_margin_pct"] - cur_r["ebitda_margin_pct"])
+            clean_eb_abs_errs.append(err_c)
+            clean_eb_sq_errs.append(err_c ** 2)
+
         n_eval = max(len(eb_abs_errs), 1)
         gm_mae = round(sum(gm_abs_errs) / n_eval, 2)
         eb_mae = round(sum(eb_abs_errs) / n_eval, 2)
         eb_rmse = round(math.sqrt(sum(eb_sq_errs) / n_eval), 2)
         dir_acc = round((dir_hits / dir_total) * 100.0, 1) if dir_total > 0 else 0.0
+        n_clean = len(clean_eb_abs_errs)
+        eb_mae_clean = round(sum(clean_eb_abs_errs) / n_clean, 2) if n_clean > 0 else eb_mae
+        eb_rmse_clean = round(math.sqrt(sum(clean_eb_sq_errs) / n_clean), 2) if n_clean > 0 else eb_rmse
 
         results.append({
             "ticker": comp["ticker"],
@@ -204,6 +234,10 @@ def run_bist_backtest() -> dict:
                 "ebitda_margin_mae_pp": eb_mae,
                 "ebitda_margin_rmse_pp": eb_rmse,
                 "directional_accuracy_pct": dir_acc,
+                "one_off_quarters": one_off_periods,
+                "one_off_quarters_detected": len(one_off_periods),
+                "ebitda_margin_mae_clean_pp": eb_mae_clean,
+                "ebitda_margin_rmse_clean_pp": eb_rmse_clean,
             },
             "quarters": enriched_q,
         })

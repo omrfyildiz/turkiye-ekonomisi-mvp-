@@ -26,7 +26,13 @@
         "gross_margin_mae_pp": 0.51,
         "ebitda_margin_mae_pp": 7.2,
         "ebitda_margin_rmse_pp": 9.23,
-        "directional_accuracy_pct": 60.0
+        "directional_accuracy_pct": 60.0,
+        "one_off_quarters": [
+          "2025Q4"
+        ],
+        "one_off_quarters_detected": 1,
+        "ebitda_margin_mae_clean_pp": 4.09,
+        "ebitda_margin_rmse_clean_pp": 4.84
       },
       "quarters": [
         {
@@ -83,7 +89,8 @@
           "pred_gross_margin_pct": 15.14,
           "pred_ebitda_margin_pct": 9.85,
           "macro_fx_qoq_pct": 3.22,
-          "macro_rate_pct": 60.19
+          "macro_rate_pct": 60.19,
+          "is_one_off_transition": true
         },
         {
           "period": "2026Q1",
@@ -103,7 +110,8 @@
           "pred_gross_margin_pct": 14.09,
           "pred_ebitda_margin_pct": 11.94,
           "macro_fx_qoq_pct": 2.99,
-          "macro_rate_pct": 59.16
+          "macro_rate_pct": 59.16,
+          "is_one_off_transition": true
         },
         {
           "period": "2026Q2",
@@ -170,7 +178,11 @@
         "gross_margin_mae_pp": 0.33,
         "ebitda_margin_mae_pp": 0.39,
         "ebitda_margin_rmse_pp": 0.54,
-        "directional_accuracy_pct": 75.0
+        "directional_accuracy_pct": 75.0,
+        "one_off_quarters": [],
+        "one_off_quarters_detected": 0,
+        "ebitda_margin_mae_clean_pp": 0.39,
+        "ebitda_margin_rmse_clean_pp": 0.54
       },
       "quarters": [
         {
@@ -314,7 +326,11 @@
         "gross_margin_mae_pp": 0.57,
         "ebitda_margin_mae_pp": 3.29,
         "ebitda_margin_rmse_pp": 3.54,
-        "directional_accuracy_pct": 40.0
+        "directional_accuracy_pct": 40.0,
+        "one_off_quarters": [],
+        "one_off_quarters_detected": 0,
+        "ebitda_margin_mae_clean_pp": 3.29,
+        "ebitda_margin_rmse_clean_pp": 3.54
       },
       "quarters": [
         {
@@ -456,7 +472,11 @@
         "gross_margin_mae_pp": 1.88,
         "ebitda_margin_mae_pp": 3.85,
         "ebitda_margin_rmse_pp": 4.13,
-        "directional_accuracy_pct": 42.9
+        "directional_accuracy_pct": 42.9,
+        "one_off_quarters": [],
+        "one_off_quarters_detected": 0,
+        "ebitda_margin_mae_clean_pp": 3.85,
+        "ebitda_margin_rmse_clean_pp": 4.13
       },
       "quarters": [
         {

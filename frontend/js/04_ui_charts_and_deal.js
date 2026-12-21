@@ -62,12 +62,13 @@ function renderAgentSection(activeSim, activeParams) {
   const rate = activeParams ? activeParams.rate : Number(document.getElementById('slRate')?.value ?? 0);
   const ppi = activeParams ? activeParams.ppi : Number(document.getElementById('slPpi')?.value ?? 0);
   const pass = activeParams ? activeParams.pass : Number(document.getElementById('slPass')?.value ?? 55);
-  const dsoCut = activeParams ? activeParams.dsoCut : Number(document.getElementById('slDso')?.value ?? 0);
+  const dsoCut = activeParams ? activeParams.dsoCut : Number(document.getElementById('slDsoCut')?.value ?? 0);
   const churn = activeParams ? activeParams.churn : Number(document.getElementById('slChurn')?.value ?? 0);
-  const sim = activeSim || computeScenario(fx, rate, ppi, pass, dsoCut, churn);
+  const commodity = activeParams ? (activeParams.commodity ?? 0) : Number(document.getElementById('slCommodity')?.value ?? 0);
+  const sim = activeSim || computeScenario(fx, rate, ppi, pass, dsoCut, churn, commodity);
   const cash12m = compute12mCashSummary(sim);
 
-  const isStressActive = Math.abs(fx) > 0.01 || Math.abs(rate) > 0.01 || Math.abs(ppi) > 0.01
+  const isStressActive = Math.abs(fx) > 0.01 || Math.abs(rate) > 0.01 || Math.abs(ppi) > 0.01 || Math.abs(commodity) > 0.01
     || Math.abs(pass - 55) > 0.01 || Math.abs(dsoCut) > 0.01 || Math.abs(churn) > 0.01;
   const hasCashAlert = cash12m.firstBreachMonth !== null || cash12m.utilPct >= 85;
   const useDynamic = IS_CUSTOM_COMPANY || !isDefaultCfoParams() || isStressActive || hasCashAlert;
@@ -379,6 +380,8 @@ function applyPreset(fx, rate, ppi, pass, dsoCut, btn) {
   document.getElementById('slFx').value = fx;
   document.getElementById('slRate').value = rate;
   document.getElementById('slPpi').value = ppi;
+  const slCom = document.getElementById('slCommodity');
+  if (slCom) slCom.value = 0;
   document.getElementById('slPass').value = pass;
   document.getElementById('slDsoCut').value = dsoCut;
   document.getElementById('slChurn').value = 0;
@@ -444,6 +447,7 @@ function recalculate() {
   const fx = Number(document.getElementById('slFx').value);
   const rate = Number(document.getElementById('slRate').value);
   const ppi = Number(document.getElementById('slPpi').value);
+  const commodity = Number(document.getElementById('slCommodity')?.value ?? 0);
   const pass = Number(document.getElementById('slPass').value);
   const dsoCut = Number(document.getElementById('slDsoCut').value);
   const churn = Number(document.getElementById('slChurn').value);
@@ -451,19 +455,23 @@ function recalculate() {
   document.getElementById('valFx').textContent = fx === 0 ? 'Şok yok (0%)' : `${fx > 0 ? '+' : ''}${fx}%`;
   document.getElementById('valRate').textContent = rate === 0 ? 'Şok yok (0 puan)' : `${rate > 0 ? '+' : ''}${rate} puan`;
   document.getElementById('valPpi').textContent = ppi === 0 ? 'Şok yok (0%)' : `+${ppi.toFixed(1)}%`;
+  const valComEl = document.getElementById('valCommodity');
+  if (valComEl) valComEl.textContent = commodity === 0 ? 'Şok yok (%0)' : `${commodity > 0 ? '+' : ''}${commodity}%`;
   document.getElementById('valPass').textContent = `%${pass}`;
   document.getElementById('valDsoCut').textContent = dsoCut === 0 ? 'Değişiklik yok' : `${dsoCut} gün`;
   document.getElementById('valChurn').textContent = churn === 0 ? 'Kayıp yok (%0)' : `-%${churn} tonaj`;
   _syncNumInput('numFx', fx);
   _syncNumInput('numRate', rate);
   _syncNumInput('numPpi', ppi);
+  _syncNumInput('numCommodity', commodity);
   _syncNumInput('numPass', pass);
   _syncNumInput('numDsoCut', dsoCut);
   _syncNumInput('numChurn', churn);
+  _syncQuickPills('slCommodity', commodity);
   _syncQuickPills('slDsoCut', dsoCut);
 
-  const sim = computeScenario(fx, rate, ppi, pass, dsoCut, churn);
-  const noActionSim = computeScenario(fx, rate, ppi, 55, 0, 0);
+  const sim = computeScenario(fx, rate, ppi, pass, dsoCut, churn, commodity);
+  const noActionSim = computeScenario(fx, rate, ppi, 55, 0, 0, commodity);
   const actionCashGain = sim.ocf - noActionSim.ocf;
   const actionBox = document.getElementById('actionImpactBox');
   if (pass > 55 || dsoCut < 0 || churn > 0) {
@@ -549,7 +557,7 @@ function recalculate() {
   renderBarChart(sim);
   renderSegments(sim, fx, rate, ppi, pass, dsoCut);
   renderCashProjection(sim);
-  renderAgentSection(sim, { fx, rate, ppi, pass, dsoCut, churn });
+  renderAgentSection(sim, { fx, rate, ppi, pass, dsoCut, churn, commodity });
 }
 
 const SEASONALITY_12M = [0.92, 0.95, 1.00, 1.04, 1.08, 1.10, 1.06, 1.03, 1.05, 1.01, 0.96, 0.90];

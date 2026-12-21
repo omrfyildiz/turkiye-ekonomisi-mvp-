@@ -64,7 +64,7 @@ function buildScenarioSnapshot(name, params, cfoOverride=null) {
     const chkFgk = document.getElementById('chkFgkEnabled');
     if (chkFgk && cfo.fgkEnabled !== undefined) chkFgk.checked = Boolean(cfo.fgkEnabled);
   }
-  const sim = computeScenario(params.fx, params.rate, params.ppi, params.pass, params.dsoCut, params.churn);
+  const sim = computeScenario(params.fx, params.rate, params.ppi, params.pass, params.dsoCut, params.churn, params.commodity ?? 0);
   if (cfoOverride) {
     document.getElementById('slImportShare').value = prevImport;
     document.getElementById('slCreditShare').value = prevCredit;
@@ -112,13 +112,14 @@ function saveCurrentScenario() {
   const fx = Number(document.getElementById('slFx').value);
   const rate = Number(document.getElementById('slRate').value);
   const ppi = Number(document.getElementById('slPpi').value);
+  const commodity = Number(document.getElementById('slCommodity')?.value ?? 0);
   const pass = Number(document.getElementById('slPass').value);
   const dsoCut = Number(document.getElementById('slDsoCut').value);
   const churn = Number(document.getElementById('slChurn').value);
 
   const rawName = (inputEl?.value || '').trim();
   const autoName = `Senaryo #${SAVED_SCENARIOS.length + 1} (Kur ${fx >= 0 ? '+' : ''}${fx}%, Faiz ${rate >= 0 ? '+' : ''}${rate}p)`;
-  const snap = buildScenarioSnapshot(rawName || autoName, { fx, rate, ppi, pass, dsoCut, churn });
+  const snap = buildScenarioSnapshot(rawName || autoName, { fx, rate, ppi, commodity, pass, dsoCut, churn });
   SAVED_SCENARIOS.push(snap);
   persistScenarios();
   if (inputEl) inputEl.value = '';
@@ -172,6 +173,8 @@ function loadSavedScenario(id) {
   document.getElementById('slFx').value = item.params.fx;
   document.getElementById('slRate').value = item.params.rate;
   document.getElementById('slPpi').value = item.params.ppi;
+  const slCom = document.getElementById('slCommodity');
+  if (slCom) slCom.value = item.params.commodity ?? 0;
   document.getElementById('slPass').value = item.params.pass;
   document.getElementById('slDsoCut').value = item.params.dsoCut;
   document.getElementById('slChurn').value = item.params.churn;

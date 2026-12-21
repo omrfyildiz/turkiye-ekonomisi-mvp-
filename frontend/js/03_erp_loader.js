@@ -481,13 +481,38 @@ function renderErpHealthCard(health) {
   `;
 }
 
+function filterOneOffErpRows(rows) {
+  if (!rows || rows.length < 4) return { cleanRows: rows || [], excludedRows: [] };
+  const ebs = rows.map(r => Number(r.ebitdaPct)).filter(v => isFinite(v));
+  const med = _median(ebs);
+  const mad = _median(ebs.map(v => Math.abs(v - med)));
+  const thresh = Math.max(3.0 * 1.4826 * mad, 5.0);
+  const cleanRows = [];
+  const excludedRows = [];
+  rows.forEach(r => {
+    if (isFinite(r.ebitdaPct) && Math.abs(r.ebitdaPct - med) > thresh) excludedRows.push(r);
+    else cleanRows.push(r);
+  });
+  if (cleanRows.length < 3) return { cleanRows: rows, excludedRows: [] };
+  return { cleanRows, excludedRows };
+}
+
+function onOneOffFilterToggle() {
+  if (LAST_PARSED_ERP_ROWS && LAST_PARSED_ERP_META) {
+    applyParsedErpRows(LAST_PARSED_ERP_ROWS, LAST_PARSED_ERP_META.fileName, LAST_PARSED_ERP_META.sheetName);
+  }
+}
+
 function applyParsedErpRows(rows, fileName, sheetName = null) {
   const statusEl = document.getElementById('csvUploadStatus');
   LAST_PARSED_ERP_ROWS = rows;
   LAST_PARSED_ERP_META = { fileName, sheetName };
   LAST_ERP_HEALTH = computeErpDataHealth(rows);
   renderErpHealthCard(LAST_ERP_HEALTH);
-  const recent = rows.slice(-3);
+  const excludeOneOffs = Boolean(document.getElementById('chkExcludeOneOffs')?.checked);
+  const filtered = excludeOneOffs ? filterOneOffErpRows(rows) : { cleanRows: rows, excludedRows: [] };
+  const activeRows = filtered.cleanRows;
+  const recent = activeRows.slice(-3);
   const avg = (arr, fn) => arr.reduce((s, r) => s + fn(r), 0) / arr.length;
   DATA.base_params.base_rev = avg(recent, r => r.rev) / 1e6;
   DATA.base_params.base_cogs = avg(recent, r => r.cogs) / 1e6;
@@ -531,12 +556,13 @@ function applyParsedErpRows(rows, fileName, sheetName = null) {
   document.getElementById('slDebtRepay').value = scaledDebtRepay;
   document.getElementById('slDealAmt').value = scaledDealAmt;
 
-  const olsNote = reestimateCustomOls(rows);
+  const olsNote = reestimateCustomOls(activeRows);
   const sheetTxt = sheetName ? ` [${sheetName}]` : '';
   const isQ = rows[0]?.frequency === 'quarterly';
   const freqTag = isQ ? `${rows.length} çeyrek (90g → aylık /3)` : `${rows.length} ay (30g)`;
+  const oneOffTag = filtered.excludedRows.length > 0 ? ` · ${filtered.excludedRows.length} one-off dönem dışlandı` : '';
   if (statusEl) {
-    statusEl.innerHTML = `<span class="pos"><strong>Yüklendi:</strong> ${escapeHtml(fileName)}${escapeHtml(sheetTxt)} (${freqTag} · Aylık Run-Rate Ciro ${fmt(DATA.base_params.base_rev, 1)} M₺ · Brüt Marj %${fmt(DATA.base_params.base_gm_pct, 1)} · DSO ${fmt(DATA.base_params.base_dso, 1)} gün · D&amp;A ${fmt(scaledDa, 1)} M₺, kredi limiti ${scaledCreditLim} M₺${olsNote})</span>`;
+    statusEl.innerHTML = `<span class="pos"><strong>Yüklendi:</strong> ${escapeHtml(fileName)}${escapeHtml(sheetTxt)} (${freqTag}${oneOffTag} · Aylık Run-Rate Ciro ${fmt(DATA.base_params.base_rev, 1)} M₺ · Brüt Marj %${fmt(DATA.base_params.base_gm_pct, 1)} · DSO ${fmt(DATA.base_params.base_dso, 1)} gün · D&amp;A ${fmt(scaledDa, 1)} M₺, kredi limiti ${scaledCreditLim} M₺${olsNote})</span>`;
   }
 
   initHeaderAndAgent();
@@ -558,6 +584,9 @@ function renderBistBacktestCard(comp) {
   const basisBadge = comp.accounting_basis === 'tms29_vuk'
     ? '<span class="pill pill-YÜKSEK">TMS 29 Aktif</span>'
     : '<span class="pill pill-ORTA">Nominal (USD Fonksiyonel)</span>';
+  const oneOffNote = (m.one_off_quarters_detected || 0) > 0
+    ? ` · <strong>One-Off Filtreli FAVÖK MAE:</strong> ${fmt(m.ebitda_margin_mae_clean_pp ?? m.ebitda_margin_mae_pp ?? 0, 2)} p (${escapeHtml((m.one_off_quarters || []).join(', '))} dışlandı)`
+    : '';
   el.style.display = 'block';
   el.innerHTML = `
     <div class="bist-bt-head">
@@ -571,7 +600,7 @@ function renderBistBacktestCard(comp) {
       <div class="bist-metric"><div class="bist-metric-lbl">Yön Doğruluğu</div><div class="bist-metric-val">%${fmt(m.directional_accuracy_pct ?? 0, 1)}</div></div>
     </div>
     <div style="font-size:0.72rem;color:var(--muted);line-height:1.42;">
-      <strong>Walk-Forward Backtest (${m.evaluated_quarters ?? 0} çeyrek geçişi):</strong> ${escapeHtml(comp.tms29_note || '')}
+      <strong>Walk-Forward Backtest (${m.evaluated_quarters ?? 0} çeyrek geçişi${oneOffNote}):</strong> ${escapeHtml(comp.tms29_note || '')}
     </div>
   `;
 }

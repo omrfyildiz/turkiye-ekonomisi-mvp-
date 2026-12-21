@@ -319,7 +319,29 @@
       assert(document.getElementById('bistBacktestCard').innerHTML.includes(tk), tk + ' backtest kartı render edilmeli');
     }
 
-    return 'ALL FRONTEND JS QUALITY GATES PASSED (15/15: profiles, TMS 29, OLS guardrails, Deal Desk + Risk Limit, GM<=0, DSO>180, Dynamic CFO, KVK+FGK, Theme Switch, ERP Health Card, CSV Security, Quarterly ERP Auto-Detect, 4-Sector BIST Backtest).';
+    // 16. Global Commodity Shock Slider (active under both Nominal and TMS 29)
+    setAccountingBasis('tms29_vuk');
+    const tmsNoCom = computeScenario(20, 5, 10, 55, 0, 0, 0);
+    const tmsWithCom = computeScenario(20, 5, 10, 55, 0, 0, 20);
+    assert(tmsWithCom.commodityPct === 20 && tmsWithCom.gmPct < tmsNoCom.gmPct - 3.0, 'Küresel emtia şoku TMS 29 modunda da brüt marjı baskılamalı');
+    setAccountingBasis('nominal');
+    document.getElementById('slCommodity').value = '15';
+    recalculate();
+    assert(document.getElementById('valCommodity').textContent === '+15%', 'Küresel emtia etiketi +15% olmalı');
+    document.getElementById('slCommodity').value = '0';
+
+    // 17. One-Off (MAD) OPEX/EBITDA Outlier Filter in ERP Loader
+    const oneOffRows = [
+      { date: '2025-01-01', rev: 100e6, cogs: 75e6, opex: 10e6, vol: 1000, rec: 250e6, inv: 100e6, pay: 100e6, gmPct: 25, ebitdaPct: 15.0, dso: 75, dio: 40, dpo: 40 },
+      { date: '2025-02-01', rev: 102e6, cogs: 76e6, opex: 10e6, vol: 1020, rec: 255e6, inv: 102e6, pay: 102e6, gmPct: 25.5, ebitdaPct: 15.7, dso: 75, dio: 40, dpo: 40 },
+      { date: '2025-03-01', rev: 101e6, cogs: 75e6, opex: 10e6, vol: 1010, rec: 252e6, inv: 101e6, pay: 101e6, gmPct: 25.7, ebitdaPct: 15.8, dso: 75, dio: 40, dpo: 40 },
+      { date: '2025-04-01', rev: 103e6, cogs: 77e6, opex: 24e6, vol: 1030, rec: 257e6, inv: 103e6, pay: 103e6, gmPct: 25.2, ebitdaPct: 1.9, dso: 75, dio: 40, dpo: 40 },
+      { date: '2025-05-01', rev: 104e6, cogs: 78e6, opex: 10e6, vol: 1040, rec: 260e6, inv: 104e6, pay: 104e6, gmPct: 25.0, ebitdaPct: 15.4, dso: 75, dio: 40, dpo: 40 },
+    ];
+    const filt = filterOneOffErpRows(oneOffRows);
+    assert(filt.excludedRows.length === 1 && filt.excludedRows[0].date === '2025-04-01' && filt.cleanRows.length === 4, 'One-off MAD filtresi 2025-04-01 FAVÖK düşüşünü ayıklamalı');
+
+    return 'ALL FRONTEND JS QUALITY GATES PASSED (17/17: profiles, TMS 29, OLS guardrails, Deal Desk + Risk Limit, GM<=0, DSO>180, Dynamic CFO, KVK+FGK, Theme Switch, ERP Health Card, CSV Security, Quarterly ERP Auto-Detect, 4-Sector BIST Backtest, Global Commodity Shock, One-Off MAD Filter).';
   `;
 
   const result = (0, eval)('(function(){\n' + mainJs + '\n' + testHarness + '\n})()');
