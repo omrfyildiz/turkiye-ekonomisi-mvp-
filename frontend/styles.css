@@ -361,10 +361,20 @@
     }
     .preset-btn:hover { background: var(--surface-2); color: var(--text-strong); border-color: var(--text-strong); }
     .preset-btn.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
-    .slider-group { margin-bottom: 14px; }
-    .slider-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.83rem; margin-bottom: 5px; color: var(--text-strong); font-weight: 500; }
+    .slider-group {
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      transition: border-color 0.14s ease;
+    }
+    .slider-group:hover, .slider-group:focus-within { border-color: var(--border-strong); }
+    .card:not(.card-controls) .slider-group, .drawer-body > .drawer-sliders .slider-group { background: var(--controls-bg); }
+    .slider-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.83rem; margin-bottom: 4px; color: var(--text-strong); font-weight: 600; }
     .slider-header span:last-child, .slider-val-wrap > span { font-weight: 700; color: var(--accent-soft); font-variant-numeric: tabular-nums; }
     .slider-hint { font-size: 0.73rem; color: var(--muted); margin-top: 3px; line-height: 1.42; }
+    .slider-group .slider-hint { font-size: 0.72rem; margin: 0 0 7px 0; }
     input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
     .divider { border-top: 1px solid var(--border-strong); margin: 15px 0; }
     .slider-val-wrap { display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; }
@@ -704,6 +714,7 @@
       .preset-row { gap: 6px; }
       .preset-btn, .seg-tab { padding: 7px 10px; font-size: 0.76rem; min-height: 36px; }
       .print-btn { min-height: 36px; padding: 7px 10px; font-size: 0.77rem; }
+      .slider-group { padding: 9px 10px; margin-bottom: 9px; }
       input[type="range"] { height: 28px; }
       .slider-header { font-size: 0.8rem; gap: 8px; flex-wrap: wrap; }
       .slider-header > span:first-child { min-width: 0; }

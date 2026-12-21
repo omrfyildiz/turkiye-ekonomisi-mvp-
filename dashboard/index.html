@@ -370,10 +370,20 @@
     }
     .preset-btn:hover { background: var(--surface-2); color: var(--text-strong); border-color: var(--text-strong); }
     .preset-btn.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
-    .slider-group { margin-bottom: 14px; }
-    .slider-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.83rem; margin-bottom: 5px; color: var(--text-strong); font-weight: 500; }
+    .slider-group {
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      transition: border-color 0.14s ease;
+    }
+    .slider-group:hover, .slider-group:focus-within { border-color: var(--border-strong); }
+    .card:not(.card-controls) .slider-group, .drawer-body > .drawer-sliders .slider-group { background: var(--controls-bg); }
+    .slider-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.83rem; margin-bottom: 4px; color: var(--text-strong); font-weight: 600; }
     .slider-header span:last-child, .slider-val-wrap > span { font-weight: 700; color: var(--accent-soft); font-variant-numeric: tabular-nums; }
     .slider-hint { font-size: 0.73rem; color: var(--muted); margin-top: 3px; line-height: 1.42; }
+    .slider-group .slider-hint { font-size: 0.72rem; margin: 0 0 7px 0; }
     input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
     .divider { border-top: 1px solid var(--border-strong); margin: 15px 0; }
     .slider-val-wrap { display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; }
@@ -713,6 +723,7 @@
       .preset-row { gap: 6px; }
       .preset-btn, .seg-tab { padding: 7px 10px; font-size: 0.76rem; min-height: 36px; }
       .print-btn { min-height: 36px; padding: 7px 10px; font-size: 0.77rem; }
+      .slider-group { padding: 9px 10px; margin-bottom: 9px; }
       input[type="range"] { height: 28px; }
       .slider-header { font-size: 0.8rem; gap: 8px; flex-wrap: wrap; }
       .slider-header > span:first-child { min-width: 0; }
@@ -852,21 +863,22 @@
 
           <div class="slider-group">
             <div class="slider-header"><span>Sepet Kur Şoku (USD/EUR)</span><div class="slider-val-wrap"><span id="valFx">+20%</span><input id="numFx" class="num-inline" type="number" min="-10" max="40" step="1" value="20" aria-label="Sepet Kur Şoku (%)" oninput="syncNumericToSlider('slFx', this.value, 'manual')" /></div></div>
-            <input id="slFx" type="range" min="-10" max="40" step="1" value="20" oninput="onManualSlider()" />
             <div class="slider-hint">İthal hammadde (<span id="hintImportSharePct">%72</span> COGS) kura anlık duyarlıdır; satış fiyatı sözleşme geçişkenliği oranında yansır.</div>
+            <input id="slFx" type="range" min="-10" max="40" step="1" value="20" oninput="onManualSlider()" />
           </div>
           <div class="slider-group">
             <div class="slider-header"><span>Ticari Kredi Faiz Şoku</span><div class="slider-val-wrap"><span id="valRate">+10 puan</span><input id="numRate" class="num-inline" type="number" min="-10" max="20" step="1" value="10" aria-label="Ticari Kredi Faiz Şoku (puan)" oninput="syncNumericToSlider('slRate', this.value, 'manual')" /></div></div>
-            <input id="slRate" type="range" min="-10" max="20" step="1" value="10" oninput="onManualSlider()" />
             <div class="slider-hint">Faiz artışı 1 ay gecikmeli olarak tahsilat vadesini (DSO) ve kredi maliyetini yükseltir.</div>
+            <input id="slRate" type="range" min="-10" max="20" step="1" value="10" oninput="onManualSlider()" />
           </div>
           <div class="slider-group">
             <div class="slider-header"><span>Yİ-ÜFE / Yerel Maliyet Şoku</span><div class="slider-val-wrap"><span id="valPpi">+6.5%</span><input id="numPpi" class="num-inline" type="number" min="0" max="15" step="0.5" value="6.5" aria-label="Yİ-ÜFE Şoku (%)" oninput="syncNumericToSlider('slPpi', this.value, 'manual')" /></div></div>
-            <input id="slPpi" type="range" min="0" max="15" step="0.5" value="6.5" oninput="onManualSlider()" />
             <div class="slider-hint">Yerli enerji, lojistik ve OPEX giderlerini doğrudan etkiler.</div>
+            <input id="slPpi" type="range" min="0" max="15" step="0.5" value="6.5" oninput="onManualSlider()" />
           </div>
           <div class="slider-group">
             <div class="slider-header"><span>Küresel Emtia / Hammadde Şoku (USD)</span><div class="slider-val-wrap"><span id="valCommodity">Şok yok (%0)</span><input id="numCommodity" class="num-inline" type="number" min="-20" max="40" step="1" value="0" aria-label="Küresel Emtia Şoku (%)" oninput="syncNumericToSlider('slCommodity', this.value, 'manual')" /></div></div>
+            <div class="slider-hint">Çelik (HRC), kakao, petrol/polimer gibi yerel kurdan bağımsız küresel hammadde şokları (TMS 29’da da aktif kalır).</div>
             <input id="slCommodity" type="range" min="-20" max="40" step="1" value="0" oninput="onManualSlider()" />
             <div class="quick-pills">
               <button type="button" class="quick-pill" data-target="slCommodity" data-val="-10" onclick="setSliderQuick('slCommodity', -10, 'manual')">-%10</button>
@@ -874,7 +886,6 @@
               <button type="button" class="quick-pill" data-target="slCommodity" data-val="15" onclick="setSliderQuick('slCommodity', 15, 'manual')">+%15</button>
               <button type="button" class="quick-pill" data-target="slCommodity" data-val="25" onclick="setSliderQuick('slCommodity', 25, 'manual')">+%25</button>
             </div>
-            <div class="slider-hint">Çelik (HRC), kakao, petrol/polimer gibi yerel kurdan bağımsız küresel hammadde şokları (TMS 29’da da aktif kalır).</div>
           </div>
 
           <div class="divider"></div>
@@ -882,8 +893,8 @@
 
           <div class="slider-group">
             <div class="slider-header"><span>B2B Sözleşme Kur Geçişkenliği (Baz: %55)</span><div class="slider-val-wrap"><span id="valPass">%55</span><input id="numPass" class="num-inline" type="number" min="55" max="85" step="5" value="55" aria-label="Kur Geçişkenliği (%)" oninput="syncNumericToSlider('slPass', this.value, 'manual')" /></div></div>
-            <input id="slPass" type="range" min="55" max="85" step="5" value="55" oninput="onManualSlider()" />
             <div class="slider-hint">Haftalık/döviz endeksli fiyatlamayla kur şokunun satış fiyatına yansıma oranı.</div>
+            <input id="slPass" type="range" min="55" max="85" step="5" value="55" oninput="onManualSlider()" />
           </div>
           <div class="slider-group">
             <div class="slider-header"><span>DSO Vade İyileştirme Hedefi (DBS / İskonto)</span><div class="slider-val-wrap"><span id="valDsoCut">0 gün</span><input id="numDsoCut" class="num-inline" type="number" min="-25" max="0" step="1" value="0" aria-label="DSO İyileştirme (gün)" oninput="syncNumericToSlider('slDsoCut', this.value, 'manual')" /></div></div>
@@ -897,8 +908,8 @@
           </div>
           <div class="slider-group">
             <div class="slider-header"><span>Fiyat / Vade Sıkılaştırması Hacim Kaybı (Churn)</span><div class="slider-val-wrap"><span id="valChurn">%0</span><input id="numChurn" class="num-inline" type="number" min="0" max="25" step="1" value="0" aria-label="Hacim Kaybı Churn (%)" oninput="syncNumericToSlider('slChurn', this.value, 'manual')" /></div></div>
-            <input id="slChurn" type="range" min="0" max="25" step="1" value="0" oninput="onManualSlider()" />
             <div class="slider-hint">Daha sık fiyat revizyonu veya kısa vade nedeniyle olası müşteri / tonaj kaybı hassasiyeti.</div>
+            <input id="slChurn" type="range" min="0" max="25" step="1" value="0" oninput="onManualSlider()" />
           </div>
 
           <div class="action-impact-box" id="actionImpactBox"></div>
@@ -976,18 +987,18 @@
         <div class="cfo-grid-3" style="margin-bottom: 14px;">
           <div class="slider-group" style="margin-bottom:0;">
             <div class="slider-header"><span>Mevcut Banka Kredi Limiti</span><div class="slider-val-wrap"><span id="valCreditLimit">450 M₺</span><input id="numCreditLimit" class="num-inline" type="number" min="100" max="1200" step="25" value="450" aria-label="Banka Kredi Limiti (M₺)" oninput="syncNumericToSlider('slCreditLimit', this.value, 'recalc')" /></div></div>
-            <input id="slCreditLimit" type="range" min="100" max="1200" step="25" value="450" oninput="recalculate()" />
             <div class="slider-hint">Toplam rotatif + DBS + spot ticari kredi tavanı.</div>
+            <input id="slCreditLimit" type="range" min="100" max="1200" step="25" value="450" oninput="recalculate()" />
           </div>
           <div class="slider-group" style="margin-bottom:0;">
             <div class="slider-header"><span>Başlangıç Nakit Rezervi</span><div class="slider-val-wrap"><span id="valInitCash">50 M₺</span><input id="numInitCash" class="num-inline" type="number" min="0" max="300" step="5" value="50" aria-label="Başlangıç Nakit Rezervi (M₺)" oninput="syncNumericToSlider('slInitCash', this.value, 'recalc')" /></div></div>
-            <input id="slInitCash" type="range" min="0" max="300" step="5" value="50" oninput="recalculate()" />
             <div class="slider-hint">Dönem başı serbest nakit ve likit mevduat.</div>
+            <input id="slInitCash" type="range" min="0" max="300" step="5" value="50" oninput="recalculate()" />
           </div>
           <div class="slider-group" style="margin-bottom:0;">
             <div class="slider-header"><span>Aylık Kredi Anapara İtfası</span><div class="slider-val-wrap"><span id="valDebtRepay">8 M₺/ay</span><input id="numDebtRepay" class="num-inline" type="number" min="0" max="50" step="1" value="8" aria-label="Aylık Anapara İtfası (M₺)" oninput="syncNumericToSlider('slDebtRepay', this.value, 'recalc')" /></div></div>
-            <input id="slDebtRepay" type="range" min="0" max="50" step="1" value="8" oninput="recalculate()" />
             <div class="slider-hint">Mevcut taksitli kredilerin aylık anapara ödemesi.</div>
+            <input id="slDebtRepay" type="range" min="0" max="50" step="1" value="8" oninput="recalculate()" />
           </div>
         </div>
         <div class="kpi-grid-4" id="cashProjKpis" style="margin-bottom: 14px;"></div>
@@ -1088,6 +1099,7 @@
             </div>
             <div class="slider-group" style="margin-bottom:0;">
               <div class="slider-header"><span>Müşteri Kalan Kredi Limiti (M₺)</span><div class="slider-val-wrap"><span id="valDealCustLimit">25,0 M₺</span><input id="numDealCustLimit" class="num-inline" type="number" min="0" max="100" step="1" value="25" aria-label="Müşteri Kalan Kredi Limiti (M₺)" oninput="syncNumericToSlider('slDealCustLimit', this.value, 'deal')" /></div></div>
+              <div class="slider-hint">Vadeli bakiye tutarı müşterinin kalan kredi limitini aşarsa risk uyarısı üretilir (0 = kapalı).</div>
               <input id="slDealCustLimit" type="range" min="0" max="100" step="1" value="25" oninput="recalcDeal()" />
               <div class="quick-pills">
                 <button type="button" class="quick-pill" data-target="slDealCustLimit" data-val="0" onclick="setSliderQuick('slDealCustLimit', 0, 'deal')">Sınırsız</button>
@@ -1095,7 +1107,6 @@
                 <button type="button" class="quick-pill active" data-target="slDealCustLimit" data-val="25" onclick="setSliderQuick('slDealCustLimit', 25, 'deal')">25 M₺</button>
                 <button type="button" class="quick-pill" data-target="slDealCustLimit" data-val="50" onclick="setSliderQuick('slDealCustLimit', 50, 'deal')">50 M₺</button>
               </div>
-              <div class="slider-hint">Vadeli bakiye tutarı müşterinin kalan kredi limitini aşarsa risk uyarısı üretilir (0 = kapalı).</div>
             </div>
           </div>
           <div>
@@ -1123,13 +1134,13 @@
         <div id="commissionControls" class="cfo-grid-2" style="display:none; margin-bottom: 14px;">
           <div class="slider-group" style="margin-bottom:0;">
             <div class="slider-header"><span>Eski Model — Ciro Bazlı Prim Oranı</span><span id="valRevComm">%1,0 ciro</span></div>
-            <input id="slRevComm" type="range" min="0.2" max="3.0" step="0.1" value="1.0" oninput="recalculate()" />
             <div class="slider-hint">Vade ve kârlılıktan bağımsız fatura tutarı üzerinden ödenen prim.</div>
+            <input id="slRevComm" type="range" min="0.2" max="3.0" step="0.1" value="1.0" oninput="recalculate()" />
           </div>
           <div class="slider-group" style="margin-bottom:0;">
             <div class="slider-header"><span>Yeni Model — Vade Düzeltmeli Net Katkı Primi</span><span id="valNetComm">%5,5 net katkı</span></div>
-            <input id="slNetComm" type="range" min="1.0" max="12.0" step="0.5" value="5.5" oninput="recalculate()" />
             <div class="slider-hint">Brüt kârdan vade finansman maliyeti düşüldükten sonra kalan net katkı üzerinden prim.</div>
+            <input id="slNetComm" type="range" min="1.0" max="12.0" step="0.5" value="5.5" oninput="recalculate()" />
           </div>
         </div>
         <div class="table-scroll">
@@ -1264,18 +1275,18 @@
     <div class="drawer-sliders">
       <div class="slider-group">
         <div class="slider-header"><span>İthal Hammadde Payı (% COGS)</span><span id="valImportShare">%72</span></div>
-        <input id="slImportShare" type="range" min="30" max="95" step="1" value="72" oninput="onCfoParamChange()" />
         <div class="slider-hint">COGS içinde döviz bazlı ithal girdi ağırlığı.</div>
+        <input id="slImportShare" type="range" min="30" max="95" step="1" value="72" oninput="onCfoParamChange()" />
       </div>
       <div class="slider-group">
         <div class="slider-header"><span>İhracat / Dövizli Satış Payı</span><span id="valExportShare">%15</span></div>
-        <input id="slExportShare" type="range" min="0" max="90" step="5" value="15" oninput="onCfoParamChange()" />
         <div class="slider-hint">Cironun döviz bazlı (doğal hedge) kısmı; kur şokuna %100 otomatik fiyat uyumu sağlar.</div>
+        <input id="slExportShare" type="range" min="0" max="90" step="5" value="15" oninput="onCfoParamChange()" />
       </div>
       <div class="slider-group">
         <div class="slider-header"><span>NWC Kredi Fonlama Oranı</span><span id="valCreditShare">%55</span></div>
-        <input id="slCreditShare" type="range" min="10" max="90" step="5" value="55" oninput="onCfoParamChange()" />
         <div class="slider-hint">İşletme sermayesinin ticari krediyle fonlanan kısmı.</div>
+        <input id="slCreditShare" type="range" min="10" max="90" step="5" value="55" oninput="onCfoParamChange()" />
       </div>
     </div>
 
@@ -1284,38 +1295,38 @@
       <div class="drawer-sliders" style="margin-top:12px;">
         <div class="slider-group">
           <div class="slider-header"><span>NWC Şoku Yayılım Süresi</span><span id="valNwcMonths">3 ay</span></div>
-          <input id="slNwcMonths" type="range" min="1" max="6" step="1" value="3" oninput="onCfoParamChange()" />
           <div class="slider-hint">Artan NWC yükünün nakit akışına bölündüğü ay sayısı.</div>
+          <input id="slNwcMonths" type="range" min="1" max="6" step="1" value="3" oninput="onCfoParamChange()" />
         </div>
         <div class="slider-group">
           <div class="slider-header"><span>Net Açık Döviz Pozisyonu</span><span id="valOpenFx">5,0 M$</span></div>
-          <input id="slOpenFx" type="range" min="0" max="25" step="0.5" value="5" oninput="onCfoParamChange()" />
           <div class="slider-hint">Hedge edilmemiş döviz borç/alacak açığının tek seferlik kur farkı etkisi.</div>
+          <input id="slOpenFx" type="range" min="0" max="25" step="0.5" value="5" oninput="onCfoParamChange()" />
         </div>
         <div class="slider-group">
           <div class="slider-header"><span>Kur Hedge Oranı (Forward/Opsiyon)</span><span id="valFxHedge">%0</span></div>
-          <input id="slFxHedge" type="range" min="0" max="100" step="5" value="0" oninput="onCfoParamChange()" />
           <div class="slider-hint">Açık FX pozisyonunun korunan oranı (yıllık ~%3,5 net taşıma maliyeti dahil).</div>
+          <input id="slFxHedge" type="range" min="0" max="100" step="5" value="0" oninput="onCfoParamChange()" />
         </div>
         <div class="slider-group">
           <div class="slider-header"><span>Aylık Amortisman &amp; İtfa (D&amp;A)</span><span id="valDa">4,0 M₺/ay</span></div>
-          <input id="slDa" type="range" min="0" max="20" step="0.5" value="4.0" oninput="onCfoParamChange()" />
           <div class="slider-hint">EBIT ve kurumlar vergisi kalkanı hesabında kullanılır; nakit çıkışı yaratmaz.</div>
+          <input id="slDa" type="range" min="0" max="20" step="0.5" value="4.0" oninput="onCfoParamChange()" />
         </div>
         <div class="slider-group">
           <div class="slider-header"><span>Mevcut Uzun Vadeli Kredi Faizi</span><span id="valFixedDebtInt">0,0 M₺/ay</span></div>
-          <input id="slFixedDebtInt" type="range" min="0" max="25" step="0.5" value="0" oninput="onCfoParamChange()" />
           <div class="slider-hint">NWC rotatif kredisi dışındaki mevcut yatırım/taksitli kredilerin aylık faiz gideri.</div>
+          <input id="slFixedDebtInt" type="range" min="0" max="25" step="0.5" value="0" oninput="onCfoParamChange()" />
         </div>
         <div class="slider-group">
           <div class="slider-header"><span>Kurumlar Vergisi Oranı (KVK)</span><span id="valCorpTaxRate">%24</span></div>
+          <div class="slider-hint">Türkiye KVK mevzuatı: Genel %25, Sanayi Sicil üretim kazancı %24 (-1p), ihracat kazancı %20 (-5p).</div>
           <input id="slCorpTaxRate" type="range" min="20" max="25" step="1" value="24" oninput="onCfoParamChange()" />
           <div class="quick-pills">
             <button type="button" class="quick-pill" data-target="slCorpTaxRate" data-val="20" onclick="setSliderQuick('slCorpTaxRate', 20, 'cfo')">%20 İhracat</button>
             <button type="button" class="quick-pill active" data-target="slCorpTaxRate" data-val="24" onclick="setSliderQuick('slCorpTaxRate', 24, 'cfo')">%24 Üretim</button>
             <button type="button" class="quick-pill" data-target="slCorpTaxRate" data-val="25" onclick="setSliderQuick('slCorpTaxRate', 25, 'cfo')">%25 Genel</button>
           </div>
-          <div class="slider-hint">Türkiye KVK mevzuatı: Genel %25, Sanayi Sicil üretim kazancı %24 (-1p), ihracat kazancı %20 (-5p).</div>
         </div>
         <div class="vuk-toggle-row">
           <label class="vuk-check-label">
