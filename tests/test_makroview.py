@@ -121,6 +121,11 @@ function mk(id, val) {
   };
 }
 const _store = {};
+Object.defineProperty(globalThis, 'navigator', {
+  value: { clipboard: { writeText(){return Promise.resolve();} } },
+  configurable: true,
+  writable: true,
+});
 Object.assign(globalThis, {
   document: {
     documentElement: mk('html'),
@@ -130,7 +135,6 @@ Object.assign(globalThis, {
   },
   localStorage: { getItem(k){return _store[k]??null;}, setItem(k,v){_store[k]=String(v);}, removeItem(k){delete _store[k];} },
   window: { addEventListener(){}, print(){}, scrollTo(){}, location: { href: 'http://localhost/' } },
-  navigator: { clipboard: { writeText(){return Promise.resolve();} } },
   URL: { createObjectURL(){return 'blob:t';}, revokeObjectURL(){} },
   Blob: function(){}, alert(){}, confirm(){return true;}, prompt(){return '';},
 });
@@ -178,7 +182,13 @@ if (isNode) console.log(out); else print(out);
     tmp_js = ROOT / "tests" / "_tmp_parity.js"
     try:
         tmp_js.write_text(eval_script.replace("__PY_BASE_DA__", str(py_by_id["baseline"]["monthly_da_mn_try"])), encoding="utf-8")
-        proc = subprocess.run([js_runner, str(tmp_js)], cwd=str(ROOT), capture_output=True, text=True, check=True)
+        proc = subprocess.run([js_runner, str(tmp_js)], cwd=str(ROOT), capture_output=True, text=True)
+        if proc.returncode != 0:
+            raise RuntimeError(
+                f"Node parity runner exited with status {proc.returncode}\n"
+                f"stdout:\n{proc.stdout}\n"
+                f"stderr:\n{proc.stderr}"
+            )
         payload = json.loads(proc.stdout.strip().splitlines()[-1])
     finally:
         if tmp_js.exists():
