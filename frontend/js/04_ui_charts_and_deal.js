@@ -35,7 +35,7 @@ function renderMethodologyNote() {
     ? ` · 1. Fark sağlaması (ΔDSO/ΔFaiz<sub>t-1</sub>): <strong>+${fmt(diffCoef, 2)}</strong> (p=${fmt(diffP ?? 0, 3)})`
     : '';
   const tmsNote = ACCOUNTING_BASIS === 'tms29_vuk'
-    ? ` <span class="warn"><strong>TMS 29 / VUK Modu:</strong> Çifte enflasyon sayımını önlemek için yerel Yİ-ÜFE/TÜFE şoku sıfırlandı, reel kur şoku (Kur − Yİ-ÜFE) uygulandı ve OLS regresyonlarından enflasyon serileri çıkarıldı.</span>`
+    ? `<div class="meth-status-note"><span class="warn"><strong>TMS 29 / VUK Modu Aktif:</strong> Çifte enflasyon sayımını önlemek için yerel Yİ-ÜFE/TÜFE şoku sıfırlandı ve reel kur şoku (Kur − Yİ-ÜFE) uygulandı.</span></div>`
     : '';
   const cfo = getCfoParams();
   const taxPctInt = Math.round(cfo.corpTaxRate * 100);
@@ -43,13 +43,28 @@ function renderMethodologyNote() {
   let customOlsTxt = '';
   if (CUSTOM_OLS_STATUS?.mode === 'reestimated') {
     const warnHtml = (CUSTOM_OLS_STATUS.warnings && CUSTOM_OLS_STATUS.warnings.length)
-      ? ` <span class="warn"><strong>Ekonometrik Koruma:</strong> ${CUSTOM_OLS_STATUS.warnings.map(escapeHtml).join('; ')}.</span>`
+      ? ` <span class="warn"><strong>Koruma:</strong> ${CUSTOM_OLS_STATUS.warnings.map(escapeHtml).join('; ')}.</span>`
       : '';
-    customOlsTxt = ` <span class="pos"><strong>Tarayıcı İçi Canlı OLS Aktif:</strong> Yüklenen ERP verisinden eşleşen ${CUSTOM_OLS_STATUS.n} ay üzerinden Newey-West HAC katsayıları (<code>${sec.ufeMomKey}</code> / <code>${sec.sueKey}</code>) yeniden tahmin edildi.</span>${warnHtml}`;
+    customOlsTxt = `<div class="meth-status-note"><span class="pos"><strong>Özel ERP Canlı Kalibrasyon:</strong> Yüklenen verideki ${CUSTOM_OLS_STATUS.n} eşleşen ay üzerinden şirket katsayıları (<code>${sec.ufeMomKey}</code> / <code>${sec.sueKey}</code>) güncellendi.</span>${warnHtml}</div>`;
   } else if (CUSTOM_OLS_STATUS?.mode === 'sector_default') {
-    customOlsTxt = ` <span class="warn"><strong>Uyarı:</strong> Eşleşen ay sayısı (${CUSTOM_OLS_STATUS.n} &lt; 12) yetersiz olduğundan sektör bazlı DSO/hacim katsayıları korundu.</span>`;
+    customOlsTxt = `<div class="meth-status-note"><span class="warn"><strong>Not:</strong> Eşleşen ay sayısı (${CUSTOM_OLS_STATUS.n} &lt; 12) az olduğu için sektör varsayılan katsayıları kullanılıyor.</span></div>`;
   }
-  el.innerHTML = `<strong>Ekonometri &amp; Muhasebe Metodolojisi (${prof.name} · ${prof.badge}):</strong> Katsayılar <strong>Newey-West (HAC) dirençli standart hatalar</strong> ve kesin <strong>Student-t</strong> dağılımıyla tahmin edilir; <strong>p &gt; 0,10</strong> olan anlamsız değişkenler (DSO filtrelenen: <code>${filteredDso}</code>) stres simülasyonuna sıfır ağırlıkla alınır. DSO seviye uyumu <strong>R² = ${fmt(r2Dso, 2)}</strong> (DW = ${fmt(dwDso, 2)})${diffTxt}. Brüt marj (<strong>R² = ${fmt(r2Gm, 2)}</strong>) ve satış hacmi (KKO/RKGE/${sec.sueLabel}, <strong>R² = ${fmt(r2Vol, 2)}</strong>) için kara kutu tahmin yerine <strong>yapısal muhasebe kimlikleri</strong> kullanılır.${customOlsTxt}${tmsNote}<br/><strong>Muhasebe &amp; VUK Notları:</strong> (1) Brüt kâr marjı <strong>yenileme maliyeti (replacement cost)</strong> bazlıdır; FIFO stoklarda kur şokunun ilk ayında kâğıt üstü stok kârı oluşabilir, ancak marj aşınması stok yenilenirken nakde yansır. (2) <strong>D&amp;A</strong> yalnızca EBIT ve çeyreklik <strong>%${taxPctInt} KVK</strong> vergi kalkanını etkiler, nakit akışından (OCF) düşülmez${fgkTxt}. (3) Bilanço kur farkı <strong>tek seferlik stok</strong> etkisidir; aylık EBT akışına eklenmez, <strong>Çeyreklik Net EBT</strong> satırında ayrı izlenir. (4) <strong>VUK KDV Etkisi:</strong> P&amp;L ciro/SMM KDV hariçtir; ancak Türkiye B2B ticaretinde alacak ve borç bakiyeleri %20 KDV (gıda/tekstil %10) içerdiğinden brüt NWC ve devreden KDV zamanlaması fiili kredi ihtiyacını artırabilir.`;
+  el.innerHTML = `
+    <div class="meth-head"><strong>Temel Hesaplama Kuralları (${prof.name} · ${prof.badge})</strong></div>
+    <ul class="meth-list">
+      <li><strong>Model Mantığı:</strong> Tarihsel veriden yalnızca istatistiksel olarak anlamlı kur ve faiz etkileri alınır; brüt kâr ve nakit hesabı doğrudan bilanço kurallarıyla yapılır.</li>
+      <li><strong>Yenileme Maliyeti:</strong> Brüt marj eski stok maliyetine göre değil, bugünkü kur ve girdi fiyatıyla yeniden üretim maliyetine göre hesaplanır.</li>
+      <li><strong>Nakit, Vergi ve Kur Farkı:</strong> Amortisman (D&amp;A) nakit çıkışı yaratmaz, yalnızca çeyreklik <strong>%${taxPctInt} KVK</strong> matrahını azaltır${fgkTxt}. Açık döviz kur farkı aylık akışa eklenmez, çeyreklik sonuca ayrı yansıtılır.</li>
+      <li><strong>VUK KDV Hatırlatması:</strong> Tablo KDV hariçtir; ancak B2B alacak ve borçlardaki %10–%20 KDV, fiili kredi ihtiyacını bir miktar artırabilir.</li>
+    </ul>
+    ${customOlsTxt}${tmsNote}
+    <details class="meth-tech-details">
+      <summary>Teknik &amp; Ekonometrik Detaylar</summary>
+      <div class="meth-tech-body">
+        Katsayılar <strong>Newey-West (HAC)</strong> dirençli standart hatalar ve <strong>Student-t</strong> dağılımıyla tahmin edilir; <strong>p &gt; 0,10</strong> olan değişkenler (DSO filtrelenen: <code>${filteredDso}</code>) simülasyona sıfır ağırlıkla alınır. DSO seviye uyumu <strong>R² = ${fmt(r2Dso, 2)}</strong> (DW = ${fmt(dwDso, 2)})${diffTxt}. Brüt marj (<strong>R² = ${fmt(r2Gm, 2)}</strong>) ve satış hacmi (KKO/RKGE/${sec.sueLabel}, <strong>R² = ${fmt(r2Vol, 2)}</strong>) için yapısal muhasebe kimlikleri kullanılır.
+      </div>
+    </details>
+  `;
 }
 
 function renderAgentSection(activeSim, activeParams) {
