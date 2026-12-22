@@ -675,10 +675,8 @@ function welcomePickSector(key) {
 }
 
 function initWelcomeModal() {
-  if (typeof window === 'undefined' || typeof sessionStorage === 'undefined') return;
-  try {
-    if (!sessionStorage.getItem(WELCOME_SESSION_KEY)) openWelcomeModal();
-  } catch (_) {}
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  openWelcomeModal();
 }
 
 if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
