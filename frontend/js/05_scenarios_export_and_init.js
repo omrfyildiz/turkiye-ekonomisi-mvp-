@@ -625,9 +625,68 @@ function openTerminalSection(secId) {
   }
 }
 
+const WELCOME_SESSION_KEY = 'makroview_welcomed_v1';
+
+function openWelcomeModal() {
+  const modal = document.getElementById('welcomeModal');
+  const backdrop = document.getElementById('welcomeBackdrop');
+  if (modal) {
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+  }
+  if (backdrop) {
+    backdrop.classList.add('open');
+    backdrop.setAttribute('aria-hidden', 'false');
+  }
+}
+
+function closeWelcomeModal() {
+  const modal = document.getElementById('welcomeModal');
+  const backdrop = document.getElementById('welcomeBackdrop');
+  if (modal) {
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+  }
+  if (backdrop) {
+    backdrop.classList.remove('open');
+    backdrop.setAttribute('aria-hidden', 'true');
+  }
+  try {
+    if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(WELCOME_SESSION_KEY, '1');
+  } catch (_) {}
+}
+
+function welcomeUploadExcel() {
+  closeWelcomeModal();
+  const input = document.getElementById('csvFileInput');
+  if (input) input.click();
+}
+
+function welcomePickBist(ticker) {
+  if (typeof loadBistBenchmark === 'function') loadBistBenchmark(ticker);
+  closeWelcomeModal();
+}
+
+function welcomePickSector(key) {
+  const sel = document.getElementById('selIndustryProfile');
+  if (sel) sel.value = key;
+  if (typeof onIndustryProfileChange === 'function') onIndustryProfileChange();
+  closeWelcomeModal();
+}
+
+function initWelcomeModal() {
+  if (typeof window === 'undefined' || typeof sessionStorage === 'undefined') return;
+  try {
+    if (!sessionStorage.getItem(WELCOME_SESSION_KEY)) openWelcomeModal();
+  } catch (_) {}
+}
+
 if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeSettingsDrawer();
+    if (e.key === 'Escape') {
+      closeSettingsDrawer();
+      closeWelcomeModal();
+    }
   });
 }
 
@@ -923,3 +982,4 @@ onCfoParamChange();
 recalcDeal();
 renderSavedScenarios();
 renderUserGuide();
+initWelcomeModal();

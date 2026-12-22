@@ -95,6 +95,7 @@ function renderAgentSection(activeSim, activeParams) {
         <td class="pos" style="font-weight:600;">${a.expected_impact}</td>
       </tr>
     `).join('');
+    renderExecVerdictStrip(sim, cash12m, getSeverityOf(sim), DATA.agent.action_plan_30_60_90?.[0]?.action || '', 'Baz Senaryo (Stres Yok)');
     renderMethodologyNote();
     return;
   }
@@ -244,7 +245,72 @@ function renderAgentSection(activeSim, activeParams) {
       <td class="pos" style="font-weight:600;">${a.impact}</td>
     </tr>
   `).join('');
+  renderExecVerdictStrip(sim, cash12m, sevAct, dynPlan[0]?.action || '', topBottleneck);
   renderMethodologyNote();
+}
+
+function renderExecVerdictStrip(sim, cash12m, sevAct, topAction, topBottleneck) {
+  const grid = document.getElementById('heroOutcomeGrid');
+  if (!grid || !sim || !cash12m) return;
+  const ocfDiff = sim.ocf - BASE_SIM.ocf;
+  const gmDiff = sim.gmPct - BASE_SIM.gmPct;
+  const ocfCls = sim.ocf < 0 ? 'ho-neg' : (ocfDiff < -0.5 ? 'ho-warn' : 'ho-pos');
+  const gmCls = sim.gmPct < 15 ? 'ho-neg' : (gmDiff < -0.5 ? 'ho-warn' : 'ho-pos');
+  const limCls = cash12m.firstBreachMonth !== null ? 'ho-neg' : (cash12m.utilPct >= 85 ? 'ho-warn' : 'ho-pos');
+  const limVal = cash12m.firstBreachMonth !== null ? `Ay ${cash12m.firstBreachMonth} Aşım` : `%${fmt(cash12m.utilPct, 0)} Doluluk`;
+  const limSub = cash12m.firstBreachMonth !== null ? `+${fmt(cash12m.breachAmt, 1)} M₺ açık` : `Limit güvenli`;
+  grid.innerHTML = `
+    <div class="hero-outcome-card ${ocfCls}">
+      <div class="ho-label">Aylık Nakit Akışı</div>
+      <div class="ho-value ${sim.ocf >= 0 ? 'pos' : 'neg'}">${fmt(sim.ocf, 2)} M₺</div>
+      <div class="ho-sub"><span>${formatDeltaText(ocfDiff, 2, ' M₺')}</span></div>
+    </div>
+    <div class="hero-outcome-card ${gmCls}">
+      <div class="ho-label">Brüt Kâr Marjı</div>
+      <div class="ho-value ${gmDiff >= -0.01 ? 'pos' : 'neg'}">%${fmt(sim.gmPct, 1)}</div>
+      <div class="ho-sub"><span>${formatDeltaText(gmDiff, 1, ' puan')}</span></div>
+    </div>
+    <div class="hero-outcome-card ${limCls}">
+      <div class="ho-label">12 Ay Banka Limiti</div>
+      <div class="ho-value ${cash12m.firstBreachMonth !== null ? 'neg' : (cash12m.utilPct >= 85 ? 'warn' : 'pos')}">${limVal}</div>
+      <div class="ho-sub"><span>${limSub}</span><button type="button" class="ho-link" onclick="switchWorkspace('cash')">Grafiği Gör →</button></div>
+    </div>
+  `;
+}
+
+let SIM_TABLE_EXPANDED = false;
+
+function toggleSimTableDetails() {
+  SIM_TABLE_EXPANDED = !SIM_TABLE_EXPANDED;
+  const tbl = document.getElementById('simTable');
+  const btn = document.getElementById('btnToggleSimDetails');
+  const note = document.getElementById('simTableCountNote');
+  if (tbl) tbl.classList.toggle('sim-table-compact', !SIM_TABLE_EXPANDED);
+  if (btn) btn.textContent = SIM_TABLE_EXPANDED ? 'Özet Görünüme Dön (5 satır) ▴' : 'Tüm 12 Satırı Göster (+7 detay) ▾';
+  if (note) note.textContent = SIM_TABLE_EXPANDED ? 'Tüm 12 P&L ve bilanço satırı gösteriliyor' : '5 ana yönetici satırı gösteriliyor';
+}
+
+function switchOutputView(mode) {
+  const isChart = mode === 'chart';
+  const tblWrap = document.getElementById('outViewTable');
+  const chartWrap = document.getElementById('outViewChart');
+  const btnT = document.getElementById('btnOutTable');
+  const btnC = document.getElementById('btnOutChart');
+  if (tblWrap) tblWrap.style.display = isChart ? 'none' : 'block';
+  if (chartWrap) chartWrap.style.display = isChart ? 'block' : 'none';
+  if (btnT) {
+    btnT.classList.toggle('active', !isChart);
+    btnT.setAttribute('aria-selected', isChart ? 'false' : 'true');
+  }
+  if (btnC) {
+    btnC.classList.toggle('active', isChart);
+    btnC.setAttribute('aria-selected', isChart ? 'true' : 'false');
+  }
+}
+
+function focusStressSimulator() {
+  switchWorkspace('overview');
+  document.getElementById('secSim')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function renderTickerBar() {
@@ -324,6 +390,12 @@ function initHeaderAndAgent() {
   document.getElementById('subtitle').textContent = IS_CUSTOM_COMPANY
     ? `${prof.name} · Makro Stres Testi, Nakit & Teklif Karar Terminali · Özel ERP Aktif${basisTag}`
     : `${prof.name} · Makro Stres Testi, Nakit & Teklif Karar Terminali${basisTag}`;
+  const shortEl = document.getElementById('activeCompanyShort');
+  if (shortEl) {
+    shortEl.textContent = IS_CUSTOM_COMPANY ? `${prof.name} (Özel ERP)` : `${prof.name} (Örnek)`;
+  }
+  const dotEl = document.getElementById('csStatusDot');
+  if (dotEl) dotEl.classList.toggle('is-custom', Boolean(IS_CUSTOM_COMPANY));
   renderTickerBar();
   renderAgentSection();
 }
@@ -385,6 +457,8 @@ function applyPreset(fx, rate, ppi, pass, dsoCut, btn) {
   document.getElementById('slPass').value = pass;
   document.getElementById('slDsoCut').value = dsoCut;
   document.getElementById('slChurn').value = 0;
+  const advAcc = document.getElementById('simAdvAccordion');
+  if (advAcc && (pass !== 55 || dsoCut !== 0)) advAcc.open = true;
   document.querySelectorAll('.preset-btn').forEach(el => el.classList.remove('active'));
   if (btn) {
     btn.classList.add('active');
@@ -506,46 +580,47 @@ function recalculate() {
     cfoStrip.innerHTML = `<strong>Aktif Bilanço Etkisi:</strong> İthal Girdi <strong>%${Math.round(cfo.importShare * 100)}</strong> · D&amp;A <strong>${fmt(cfo.daMonthly, 1)} M₺/ay</strong> · Toplam Fin. Maliyeti <strong>${fmt(sim.finCost, 2)} M₺/ay</strong>${fixedNote} · NWC Yayılımı <strong>${fmtSigned(-nwcMonthly, 2, ' M₺/ay')}</strong> (${cfo.nwcMonths} ay) · Bilanço FX Stok Etkisi <strong class="${sim.fxBalanceImpact < 0 ? 'neg' : 'pos'}">${fmtSigned(sim.fxBalanceImpact, 1, ' M₺')}</strong>${tmsTag}${zeroShockNote}`;
   }
 
-  const kpis = [
-    { label: 'Güncel USD / TRY', value: fmt(latest.usd_try, 2) + ' ₺', delta: 'EUR/TRY: ' + fmt(latest.eur_try, 2) + ' ₺', cls: '' },
-    { label: 'Brüt Marj (Yenileme)', value: '%' + fmt(sim.gmPct, 1), delta: formatDeltaText(sim.gmPct - BASE_SIM.gmPct, 1, ' puan'), cls: Math.abs(sim.gmPct - BASE_SIM.gmPct) < 0.01 ? '' : (sim.gmPct >= BASE_SIM.gmPct ? 'pos' : 'neg') },
-    { label: 'Simüle Aylık FAVÖK', value: fmt(sim.ebitda, 2) + ' M₺', delta: 'EBIT (FAVÖK−D&A): ' + fmt(sim.ebit, 2) + ' M₺', cls: Math.abs(sim.ebitda - BASE_SIM.ebitda) < 0.01 ? '' : (sim.ebitda >= BASE_SIM.ebitda ? 'pos' : 'neg') },
-    { label: 'Simüle DSO Vadesi', value: fmt(sim.dso, 1) + ' gün', delta: formatDeltaText(sim.dso - BASE_SIM.dso, 1, ' gün'), cls: Math.abs(sim.dso - BASE_SIM.dso) < 0.01 ? '' : (sim.dso <= BASE_SIM.dso ? 'pos' : 'neg') },
-    { label: 'Aylık Fin. Maliyeti', value: fmt(sim.finCost, 2) + ' M₺', delta: formatDeltaText(sim.finCost - BASE_SIM.finCost, 2, ' M₺'), cls: Math.abs(sim.finCost - BASE_SIM.finCost) < 0.01 ? '' : (sim.finCost <= BASE_SIM.finCost ? 'pos' : 'neg') },
-    { label: 'İşletme Nakit Akışı', value: fmt(sim.ocf, 2) + ' M₺', delta: formatDeltaText(sim.ocf - BASE_SIM.ocf, 2, ' M₺'), cls: sim.ocf >= 0 ? 'pos' : 'neg' },
-  ];
-  document.getElementById('kpiGrid').innerHTML = kpis.map(k => {
-    const accentCls = k.cls === 'pos' ? 'kpi-pos' : (k.cls === 'neg' ? 'kpi-neg' : 'kpi-accent');
-    return `
-    <div class="kpi-card ${accentCls}">
-      <div class="kpi-label">${k.label}</div>
-      <div class="kpi-value ${k.cls}">${k.value}</div>
-      <div class="kpi-delta">${k.delta}</div>
-    </div>`;
-  }).join('');
+  const kpiGridEl = document.getElementById('kpiGrid');
+  if (kpiGridEl) {
+    const kpis = [
+      { label: 'Brüt Marj (Yenileme)', value: '%' + fmt(sim.gmPct, 1), delta: formatDeltaText(sim.gmPct - BASE_SIM.gmPct, 1, ' puan'), cls: Math.abs(sim.gmPct - BASE_SIM.gmPct) < 0.01 ? '' : (sim.gmPct >= BASE_SIM.gmPct ? 'pos' : 'neg') },
+      { label: 'Simüle Aylık FAVÖK', value: fmt(sim.ebitda, 2) + ' M₺', delta: 'EBIT (FAVÖK−D&A): ' + fmt(sim.ebit, 2) + ' M₺', cls: Math.abs(sim.ebitda - BASE_SIM.ebitda) < 0.01 ? '' : (sim.ebitda >= BASE_SIM.ebitda ? 'pos' : 'neg') },
+      { label: 'Simüle DSO Vadesi', value: fmt(sim.dso, 1) + ' gün', delta: formatDeltaText(sim.dso - BASE_SIM.dso, 1, ' gün'), cls: Math.abs(sim.dso - BASE_SIM.dso) < 0.01 ? '' : (sim.dso <= BASE_SIM.dso ? 'pos' : 'neg') },
+      { label: 'İşletme Nakit Akışı', value: fmt(sim.ocf, 2) + ' M₺', delta: formatDeltaText(sim.ocf - BASE_SIM.ocf, 2, ' M₺'), cls: sim.ocf >= 0 ? 'pos' : 'neg' },
+    ];
+    kpiGridEl.innerHTML = kpis.map(k => {
+      const accentCls = k.cls === 'pos' ? 'kpi-pos' : (k.cls === 'neg' ? 'kpi-neg' : 'kpi-accent');
+      return `
+      <div class="kpi-card ${accentCls}">
+        <div class="kpi-label">${k.label}</div>
+        <div class="kpi-value ${k.cls}">${k.value}</div>
+        <div class="kpi-delta">${k.delta}</div>
+      </div>`;
+    }).join('');
+  }
 
   const rows = [
-    ['Satış Hacmi (Ton)', BASE_SIM.vol, sim.vol, true],
-    ['Aylık Ciro (M TL)', BASE_SIM.rev, sim.rev, true],
-    ['Brüt Kâr Marjı — Yenileme Maliyeti (%)', BASE_SIM.gmPct, sim.gmPct, true],
-    ['Aylık FAVÖK (M TL)', BASE_SIM.ebitda, sim.ebitda, true],
-    ['Aylık Faaliyet Kârı — EBIT (FAVÖK − D&A)', BASE_SIM.ebit, sim.ebit, true],
-    ['Tahsilat Vadesi — DSO (Gün)', BASE_SIM.dso, sim.dso, false],
-    ['Net İşletme Sermayesi (M TL)', BASE_SIM.nwc, sim.nwc, false],
-    ['Toplam Aylık Finansman Maliyeti (NWC + Sabit Borç)', BASE_SIM.finCost, sim.finCost, false],
-    ['Aylık Vergi Öncesi Kâr — EBT (Saf Akış)', BASE_SIM.ebt, sim.ebt, true],
-    ['İşletme Nakit Akışı — OCF (M TL)', BASE_SIM.ocf, sim.ocf, true],
-    ['Bilanço Kur Farkı — Tek Seferlik Stok (M TL)', BASE_SIM.fxBalanceImpact, sim.fxBalanceImpact, true],
-    ['Çeyreklik Net EBT (3 Ay Akış + Kur Farkı)', BASE_SIM.quarterlyEbtAfterFx, sim.quarterlyEbtAfterFx, true],
+    ['Satış Hacmi (Ton)', BASE_SIM.vol, sim.vol, true, false],
+    ['Aylık Ciro (M TL)', BASE_SIM.rev, sim.rev, true, true],
+    ['Brüt Kâr Marjı — Yenileme Maliyeti (%)', BASE_SIM.gmPct, sim.gmPct, true, true],
+    ['Aylık FAVÖK (M TL)', BASE_SIM.ebitda, sim.ebitda, true, true],
+    ['Aylık Faaliyet Kârı — EBIT (FAVÖK − D&A)', BASE_SIM.ebit, sim.ebit, true, false],
+    ['Tahsilat Vadesi — DSO (Gün)', BASE_SIM.dso, sim.dso, false, true],
+    ['Net İşletme Sermayesi (M TL)', BASE_SIM.nwc, sim.nwc, false, false],
+    ['Toplam Aylık Finansman Maliyeti (NWC + Sabit Borç)', BASE_SIM.finCost, sim.finCost, false, false],
+    ['Aylık Vergi Öncesi Kâr — EBT (Saf Akış)', BASE_SIM.ebt, sim.ebt, true, false],
+    ['İşletme Nakit Akışı — OCF (M TL)', BASE_SIM.ocf, sim.ocf, true, true],
+    ['Bilanço Kur Farkı — Tek Seferlik Stok (M TL)', BASE_SIM.fxBalanceImpact, sim.fxBalanceImpact, true, false],
+    ['Çeyreklik Net EBT (3 Ay Akış + Kur Farkı)', BASE_SIM.quarterlyEbtAfterFx, sim.quarterlyEbtAfterFx, true, false],
   ];
-  document.getElementById('simTableBody').innerHTML = rows.map(([label, bVal, sVal, higherBetter]) => {
+  document.getElementById('simTableBody').innerHTML = rows.map(([label, bVal, sVal, higherBetter, isCore]) => {
     const diff = sVal - bVal;
     const isZero = Math.abs(diff) < 0.01;
     const good = higherBetter ? diff >= -0.01 : diff <= 0.01;
     const cls = isZero ? '' : (good ? 'pos' : 'neg');
     const diffTxt = isZero ? '—' : fmtSigned(diff, 2);
     return `
-      <tr>
+      <tr class="${isCore ? 'sim-row-core' : 'sim-row-detail'}">
         <td>${label}</td>
         <td class="num">${fmt(bVal, 2)}</td>
         <td class="num" style="font-weight:700;">${fmt(sVal, 2)}</td>

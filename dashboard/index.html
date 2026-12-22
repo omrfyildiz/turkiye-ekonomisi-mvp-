@@ -324,7 +324,7 @@
     .ws-panel { display: none; min-width: 0; max-width: 100%; }
     .ws-panel.active { display: block; }
     .grid-2 {
-      display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.35fr); gap: 18px; margin-bottom: 18px;
+      display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.35fr); gap: 22px; margin-bottom: 22px;
       scroll-margin-top: 96px;
     }
     .grid-2 > *, .deal-grid > *, .cfo-grid > *, .cfo-grid-3 > *, .cfo-grid-2 > *, .kpi-grid-4 > *, .guide-roles-grid > *, .guide-faq-grid > * {
@@ -334,7 +334,7 @@
     @media (max-width: 980px) { .grid-2 { grid-template-columns: minmax(0, 1fr); } }
     .card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius-md); padding: 20px 22px; margin-bottom: 18px;
+      border-radius: var(--radius-md); padding: 20px 22px; margin-bottom: 22px;
       min-width: 0; max-width: 100%;
       box-shadow: var(--shadow-card);
       scroll-margin-top: 96px;
@@ -685,9 +685,143 @@
     .drawer-section-title { font-size: 0.71rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 16px 0 10px; }
     .drawer-sliders { display: flex; flex-direction: column; gap: 4px; }
     .adv-accordion { margin-top: 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface-2); padding: 10px 12px; }
-    .adv-accordion summary { cursor: pointer; font-size: 0.8rem; font-weight: 700; color: var(--text-strong); list-style: none; display: flex; align-items: center; justify-content: space-between; }
-    .adv-accordion summary::after { content: '▾'; color: var(--muted); transition: transform 0.15s ease; }
+    .adv-accordion summary { cursor: pointer; font-size: 0.8rem; font-weight: 700; color: var(--text-strong); list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .adv-accordion summary::after { content: '▾'; color: var(--muted); transition: transform 0.15s ease; flex-shrink: 0; }
     .adv-accordion[open] summary::after { transform: rotate(180deg); }
+    .sim-adv-accordion { background: var(--surface); margin-top: 10px; }
+
+    /* Company Switcher (Top-Left Workspace Pill) */
+    .brand-sep {
+      width: 1px; height: 28px; background: var(--border-strong); flex-shrink: 0; margin: 0 2px;
+    }
+    .company-switcher {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md); padding: 6px 12px; cursor: pointer;
+      text-align: left; box-shadow: var(--shadow-card);
+      transition: all 0.14s ease;
+    }
+    .company-switcher:hover {
+      border-color: var(--accent); background: var(--surface-2); box-shadow: var(--shadow-card-hover);
+    }
+    .cs-dot {
+      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+      background: var(--accent);
+    }
+    .cs-dot.is-custom { background: var(--green); box-shadow: 0 0 6px var(--green); }
+    .cs-meta { display: flex; flex-direction: column; line-height: 1.18; min-width: 0; }
+    .cs-kicker { font-size: 0.61rem; font-weight: 800; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+    .cs-name { font-size: 0.82rem; font-weight: 700; color: var(--text-strong); white-space: nowrap; }
+    .cs-caret { font-size: 0.78rem; color: var(--muted); margin-left: 2px; }
+
+    /* 3-Block Step Headings & Hero Outcome Grid */
+    .step-heading {
+      display: inline-flex; align-items: center; gap: 9px; flex-wrap: wrap;
+    }
+    .step-pill {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+      background: var(--accent); color: #ffffff;
+      font-family: var(--font-sans); font-size: 0.78rem; font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .block-head-actions {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .hero-outcome-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 640px) { .hero-outcome-grid { grid-template-columns: minmax(0, 1fr); } }
+    .hero-outcome-card {
+      background: var(--surface-2); border: 1px solid var(--border); border-top: 3px solid var(--accent);
+      border-radius: var(--radius-sm); padding: 11px 13px; min-width: 0;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .hero-outcome-card.ho-pos { border-top-color: var(--green); background: var(--ok-bg); border-color: var(--ok-border); }
+    .hero-outcome-card.ho-warn { border-top-color: var(--amber); background: var(--warn-bg); border-color: var(--warn-border); }
+    .hero-outcome-card.ho-neg { border-top-color: var(--red); background: var(--bad-bg); border-color: var(--bad-border); }
+    .ho-label { font-size: 0.67rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+    .ho-value { font-size: 1.32rem; font-weight: 800; color: var(--text-strong); margin-top: 4px; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+    .ho-sub { font-size: 0.74rem; color: var(--muted); margin-top: 3px; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .ho-link {
+      background: none; border: none; padding: 0; color: var(--accent-soft);
+      font-size: 0.73rem; font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 2px;
+    }
+    .ho-link:hover { color: var(--text-strong); }
+
+    /* First-Visit Welcome Modal */
+    .welcome-backdrop {
+      position: fixed; inset: 0; z-index: 110;
+      background: var(--backdrop-bg); backdrop-filter: blur(4px);
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+    }
+    .welcome-backdrop.open { opacity: 1; pointer-events: auto; }
+    .welcome-modal {
+      position: fixed; top: 50%; left: 50%; z-index: 120;
+      transform: translate(-50%, -48%) scale(0.98);
+      width: min(860px, calc(100vw - 24px)); max-height: calc(100vh - 28px); overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg); padding: 24px 26px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .welcome-modal.open { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }
+    .welcome-head {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 14px;
+      padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid var(--border-strong);
+    }
+    .welcome-kicker {
+      display: inline-block; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.09em;
+      text-transform: uppercase; color: var(--accent-soft); background: var(--accent-tint);
+      border: 1px solid var(--accent-border); padding: 2px 8px; border-radius: var(--radius-sm);
+      margin-bottom: 6px;
+    }
+    .welcome-head h2 {
+      font-family: var(--font-serif); font-size: 1.38rem; color: var(--text-strong); margin: 0 0 4px 0;
+    }
+    .welcome-sub { font-size: 0.84rem; color: var(--muted); }
+    .welcome-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px;
+    }
+    @media (max-width: 760px) { .welcome-grid { grid-template-columns: minmax(0, 1fr); } }
+    .welcome-card {
+      background: var(--surface-2); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md); padding: 16px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .welcome-card-primary {
+      background: linear-gradient(160deg, var(--accent-tint) 0%, var(--surface) 75%);
+      border-color: var(--accent-border);
+    }
+    .welcome-step-tag {
+      font-size: 0.66rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
+      color: var(--accent-soft);
+    }
+    .welcome-card h3 {
+      font-family: var(--font-serif); font-size: 1.02rem; color: var(--text-strong); margin: 0;
+    }
+    .welcome-card p { font-size: 0.79rem; color: var(--muted); line-height: 1.46; }
+    .welcome-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 4px; }
+    .welcome-pill {
+      background: var(--surface); color: var(--text-strong); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm); padding: 6px 10px; font-size: 0.75rem; font-weight: 700;
+      cursor: pointer; transition: all 0.14s ease;
+    }
+    .welcome-pill:hover { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .welcome-foot {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border);
+      font-size: 0.78rem; color: var(--muted);
+    }
+    .welcome-foot strong { color: var(--text-strong); }
+
+    .sim-table-compact .sim-row-detail { display: none; }
+    .sim-toggle-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border-strong);
+    }
+    .sim-toggle-note { font-size: 0.74rem; color: var(--muted); }
 
     /* Responsive */
     @media (max-width: 980px) {
@@ -820,9 +954,18 @@
         <h1>MakroView</h1>
         <p id="subtitle">Makro Stres Testi, Nakit &amp; Teklif Karar Terminali</p>
       </div>
+      <span class="brand-sep" aria-hidden="true"></span>
+      <button type="button" class="company-switcher" id="btnOpenSettings" onclick="openSettingsDrawer()" title="Şirket değiştir, BIST yükle veya Excel/CSV aktar">
+        <span class="cs-dot" id="csStatusDot" aria-hidden="true"></span>
+        <span class="cs-meta">
+          <span class="cs-kicker">AKTİF ŞİRKET</span>
+          <span class="cs-name" id="activeCompanyShort">B2B Kimya (Örnek)</span>
+        </span>
+        <span class="cs-caret" aria-hidden="true">▾</span>
+      </button>
     </div>
     <div class="header-actions">
-      <button class="print-btn btn-settings" id="btnOpenSettings" onclick="openSettingsDrawer()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg><span>Şirket &amp; Veri Ayarları</span></button>
+      <button type="button" class="print-btn" onclick="openWelcomeModal()" title="Başlangıç ekranını aç"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg><span>Başlangıç</span></button>
       <button class="print-btn" onclick="printBoardReport()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg><span>Kurul Raporu (PDF)</span></button>
       <button type="button" class="theme-switch" id="btnThemeToggle" role="switch" aria-checked="false" onclick="toggleTheme()" aria-label="Koyu Tema Anahtarı" title="Açık / Koyu Tema"><span class="theme-switch-icon" aria-hidden="true"><svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span><span class="theme-switch-track"><span class="theme-switch-thumb"></span></span><span class="theme-switch-icon" aria-hidden="true"><svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span></button>
       <input id="csvFileInput" type="file" accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" style="display:none" onchange="handleCsvUpload(event)" />
@@ -843,15 +986,12 @@
   </nav>
 
   <div id="tabViewTerminal">
-    <div class="kpi-grid" id="kpiGrid"></div>
-
     <!-- WORKSPACE 1: ÖZET & STRES (CFO ANA EKRANI) -->
     <div class="ws-panel active" id="ws-overview" data-ws="overview">
       <div class="grid-2" id="secSim">
         <div class="card card-controls">
           <h2>
-            <span>Canlı Stres Testi &amp; Aksiyon Simülatörü</span>
-            <span id="liveSeverityBadge" class="pill pill-KRİTİK">KRİTİK</span>
+            <span class="step-heading"><span class="step-pill">1</span><span>Senaryo Seç</span></span>
           </h2>
           <div class="preset-row">
             <button class="preset-btn" data-name="Baz Senaryo" onclick="applyPreset(0, 0, 0, 55, 0, this)">Baz</button>
@@ -876,41 +1016,45 @@
             <div class="slider-hint">Yerli enerji, lojistik ve OPEX giderlerini doğrudan etkiler.</div>
             <input id="slPpi" type="range" min="0" max="15" step="0.5" value="6.5" oninput="onManualSlider()" />
           </div>
-          <div class="slider-group">
-            <div class="slider-header"><span>Küresel Emtia / Hammadde Şoku (USD)</span><div class="slider-val-wrap"><span id="valCommodity">Şok yok (%0)</span><input id="numCommodity" class="num-inline" type="number" min="-20" max="40" step="1" value="0" aria-label="Küresel Emtia Şoku (%)" oninput="syncNumericToSlider('slCommodity', this.value, 'manual')" /></div></div>
-            <div class="slider-hint">Çelik (HRC), kakao, petrol/polimer gibi yerel kurdan bağımsız küresel hammadde şokları (TMS 29’da da aktif kalır).</div>
-            <input id="slCommodity" type="range" min="-20" max="40" step="1" value="0" oninput="onManualSlider()" />
-            <div class="quick-pills">
-              <button type="button" class="quick-pill" data-target="slCommodity" data-val="-10" onclick="setSliderQuick('slCommodity', -10, 'manual')">-%10</button>
-              <button type="button" class="quick-pill active" data-target="slCommodity" data-val="0" onclick="setSliderQuick('slCommodity', 0, 'manual')">%0</button>
-              <button type="button" class="quick-pill" data-target="slCommodity" data-val="15" onclick="setSliderQuick('slCommodity', 15, 'manual')">+%15</button>
-              <button type="button" class="quick-pill" data-target="slCommodity" data-val="25" onclick="setSliderQuick('slCommodity', 25, 'manual')">+%25</button>
-            </div>
-          </div>
+          <details class="adv-accordion sim-adv-accordion" id="simAdvAccordion">
+            <summary><span>Karşı Aksiyon Kaldıraçları &amp; Küresel Emtia Şoku (4 İnce Ayar)</span></summary>
+            <div style="margin-top:10px;">
+              <div class="slider-group">
+                <div class="slider-header"><span>Küresel Emtia / Hammadde Şoku (USD)</span><div class="slider-val-wrap"><span id="valCommodity">Şok yok (%0)</span><input id="numCommodity" class="num-inline" type="number" min="-20" max="40" step="1" value="0" aria-label="Küresel Emtia Şoku (%)" oninput="syncNumericToSlider('slCommodity', this.value, 'manual')" /></div></div>
+                <div class="slider-hint">Çelik (HRC), kakao, petrol/polimer gibi yerel kurdan bağımsız küresel hammadde şokları (TMS 29’da da aktif kalır).</div>
+                <input id="slCommodity" type="range" min="-20" max="40" step="1" value="0" oninput="onManualSlider()" />
+                <div class="quick-pills">
+                  <button type="button" class="quick-pill" data-target="slCommodity" data-val="-10" onclick="setSliderQuick('slCommodity', -10, 'manual')">-%10</button>
+                  <button type="button" class="quick-pill active" data-target="slCommodity" data-val="0" onclick="setSliderQuick('slCommodity', 0, 'manual')">%0</button>
+                  <button type="button" class="quick-pill" data-target="slCommodity" data-val="15" onclick="setSliderQuick('slCommodity', 15, 'manual')">+%15</button>
+                  <button type="button" class="quick-pill" data-target="slCommodity" data-val="25" onclick="setSliderQuick('slCommodity', 25, 'manual')">+%25</button>
+                </div>
+              </div>
 
-          <div class="divider"></div>
-          <div class="section-micro-label">Yönetici Karşı Aksiyon Kaldıraçları</div>
+              <div class="section-micro-label" style="margin-top:12px;">Yönetici Karşı Aksiyon Kaldıraçları</div>
 
-          <div class="slider-group">
-            <div class="slider-header"><span>B2B Sözleşme Kur Geçişkenliği (Baz: %55)</span><div class="slider-val-wrap"><span id="valPass">%55</span><input id="numPass" class="num-inline" type="number" min="55" max="85" step="5" value="55" aria-label="Kur Geçişkenliği (%)" oninput="syncNumericToSlider('slPass', this.value, 'manual')" /></div></div>
-            <div class="slider-hint">Haftalık/döviz endeksli fiyatlamayla kur şokunun satış fiyatına yansıma oranı.</div>
-            <input id="slPass" type="range" min="55" max="85" step="5" value="55" oninput="onManualSlider()" />
-          </div>
-          <div class="slider-group">
-            <div class="slider-header"><span>DSO Vade İyileştirme Hedefi (DBS / İskonto)</span><div class="slider-val-wrap"><span id="valDsoCut">0 gün</span><input id="numDsoCut" class="num-inline" type="number" min="-25" max="0" step="1" value="0" aria-label="DSO İyileştirme (gün)" oninput="syncNumericToSlider('slDsoCut', this.value, 'manual')" /></div></div>
-            <input id="slDsoCut" type="range" min="-25" max="0" step="1" value="0" oninput="onManualSlider()" />
-            <div class="quick-pills">
-              <button type="button" class="quick-pill" data-target="slDsoCut" data-val="0" onclick="setSliderQuick('slDsoCut', 0, 'manual')">0g</button>
-              <button type="button" class="quick-pill" data-target="slDsoCut" data-val="-10" onclick="setSliderQuick('slDsoCut', -10, 'manual')">-10g</button>
-              <button type="button" class="quick-pill" data-target="slDsoCut" data-val="-15" onclick="setSliderQuick('slDsoCut', -15, 'manual')">-15g</button>
-              <button type="button" class="quick-pill" data-target="slDsoCut" data-val="-20" onclick="setSliderQuick('slDsoCut', -20, 'manual')">-20g</button>
+              <div class="slider-group">
+                <div class="slider-header"><span>B2B Sözleşme Kur Geçişkenliği (Baz: %55)</span><div class="slider-val-wrap"><span id="valPass">%55</span><input id="numPass" class="num-inline" type="number" min="55" max="85" step="5" value="55" aria-label="Kur Geçişkenliği (%)" oninput="syncNumericToSlider('slPass', this.value, 'manual')" /></div></div>
+                <div class="slider-hint">Haftalık/döviz endeksli fiyatlamayla kur şokunun satış fiyatına yansıma oranı.</div>
+                <input id="slPass" type="range" min="55" max="85" step="5" value="55" oninput="onManualSlider()" />
+              </div>
+              <div class="slider-group">
+                <div class="slider-header"><span>Tahsilat Vadesi (DSO) İyileştirme Hedefi</span><div class="slider-val-wrap"><span id="valDsoCut">0 gün</span><input id="numDsoCut" class="num-inline" type="number" min="-25" max="0" step="1" value="0" aria-label="DSO İyileştirme (gün)" oninput="syncNumericToSlider('slDsoCut', this.value, 'manual')" /></div></div>
+                <input id="slDsoCut" type="range" min="-25" max="0" step="1" value="0" oninput="onManualSlider()" />
+                <div class="quick-pills">
+                  <button type="button" class="quick-pill" data-target="slDsoCut" data-val="0" onclick="setSliderQuick('slDsoCut', 0, 'manual')">0g</button>
+                  <button type="button" class="quick-pill" data-target="slDsoCut" data-val="-10" onclick="setSliderQuick('slDsoCut', -10, 'manual')">-10g</button>
+                  <button type="button" class="quick-pill" data-target="slDsoCut" data-val="-15" onclick="setSliderQuick('slDsoCut', -15, 'manual')">-15g</button>
+                  <button type="button" class="quick-pill" data-target="slDsoCut" data-val="-20" onclick="setSliderQuick('slDsoCut', -20, 'manual')">-20g</button>
+                </div>
+              </div>
+              <div class="slider-group" style="margin-bottom:0;">
+                <div class="slider-header"><span>Fiyat / Vade Sıkılaştırması Hacim Kaybı (Churn)</span><div class="slider-val-wrap"><span id="valChurn">%0</span><input id="numChurn" class="num-inline" type="number" min="0" max="25" step="1" value="0" aria-label="Hacim Kaybı Churn (%)" oninput="syncNumericToSlider('slChurn', this.value, 'manual')" /></div></div>
+                <div class="slider-hint">Daha sık fiyat revizyonu veya kısa vade nedeniyle olası müşteri / tonaj kaybı hassasiyeti.</div>
+                <input id="slChurn" type="range" min="0" max="25" step="1" value="0" oninput="onManualSlider()" />
+              </div>
             </div>
-          </div>
-          <div class="slider-group">
-            <div class="slider-header"><span>Fiyat / Vade Sıkılaştırması Hacim Kaybı (Churn)</span><div class="slider-val-wrap"><span id="valChurn">%0</span><input id="numChurn" class="num-inline" type="number" min="0" max="25" step="1" value="0" aria-label="Hacim Kaybı Churn (%)" oninput="syncNumericToSlider('slChurn', this.value, 'manual')" /></div></div>
-            <div class="slider-hint">Daha sık fiyat revizyonu veya kısa vade nedeniyle olası müşteri / tonaj kaybı hassasiyeti.</div>
-            <input id="slChurn" type="range" min="0" max="25" step="1" value="0" oninput="onManualSlider()" />
-          </div>
+          </details>
 
           <div class="action-impact-box" id="actionImpactBox"></div>
           <div class="save-bar">
@@ -921,43 +1065,59 @@
 
         <div class="card">
           <h2>
-            <span>Aylık P&amp;L ve Nakit Akışı Simülasyon Çıktısı (Milyon TL)</span>
-            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-              <span style="font-size:0.78rem;color:var(--muted);font-weight:500;">Fark = Simülasyon − Baz</span>
+            <span class="step-heading">
+              <span class="step-pill">2</span>
+              <span>Sonuç Ne? (Aylık Etki)</span>
+              <span id="liveSeverityBadge" class="pill pill-KRİTİK">KRİTİK</span>
+            </span>
+            <div class="block-head-actions">
+              <div class="seg-tabs" role="tablist" aria-label="Çıktı Görünümü">
+                <button type="button" class="seg-tab active" id="btnOutTable" role="tab" aria-selected="true" onclick="switchOutputView('table')">Tablo</button>
+                <button type="button" class="seg-tab" id="btnOutChart" role="tab" aria-selected="false" onclick="switchOutputView('chart')">Grafik</button>
+              </div>
               <button class="print-btn" onclick="exportCurrentSimCsv()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>CSV İndir</span></button>
             </div>
           </h2>
-          <div class="table-scroll">
-            <table class="sim-table">
-              <thead>
-                <tr>
-                  <th>Metrik</th>
-                  <th class="num">Baz Senaryo</th>
-                  <th class="num">Simülasyon</th>
-                  <th class="num">Baz’a Göre Fark</th>
-                </tr>
-              </thead>
-              <tbody id="simTableBody"></tbody>
-            </table>
+          <div class="hero-outcome-grid" id="heroOutcomeGrid" role="status" aria-live="polite"></div>
+          <div id="outViewTable">
+            <div class="table-scroll">
+              <table class="sim-table sim-table-compact" id="simTable">
+                <thead>
+                  <tr>
+                    <th>Metrik</th>
+                    <th class="num">Baz Senaryo</th>
+                    <th class="num">Simülasyon</th>
+                    <th class="num">Fark</th>
+                  </tr>
+                </thead>
+                <tbody id="simTableBody"></tbody>
+              </table>
+            </div>
+            <div class="sim-toggle-row">
+              <span class="sim-toggle-note" id="simTableCountNote">5 ana yönetici satırı gösteriliyor</span>
+              <button type="button" class="mini-btn" id="btnToggleSimDetails" onclick="toggleSimTableDetails()">Tüm 12 Satırı Göster (+7 detay) ▾</button>
+            </div>
           </div>
-          <div class="chart-wrap" style="margin-top:16px;">
-            <svg id="barChart" class="chart-svg-bar" width="100%" height="190" viewBox="0 0 640 190"></svg>
-          </div>
-          <div class="mobile-scroll-hint">← Tablo ve grafiği yatay kaydırabilirsiniz →</div>
-          <div style="display:flex;gap:16px;font-size:0.76rem;color:var(--muted);margin-top:6px;">
-            <span><span class="legend-dot" style="background:var(--chart-bar-base)"></span> Baz Senaryo</span>
-            <span><span class="legend-dot" style="background:#089981"></span> Simülasyon (Pozitif)</span>
-            <span><span class="legend-dot" style="background:#f23645"></span> Simülasyon (Negatif)</span>
+          <div id="outViewChart" style="display:none;">
+            <div class="chart-wrap" style="margin-top:6px;">
+              <svg id="barChart" class="chart-svg-bar" width="100%" height="210" viewBox="0 0 640 190"></svg>
+            </div>
+            <div class="mobile-scroll-hint">← Grafiği yatay kaydırabilirsiniz →</div>
+            <div style="display:flex;gap:16px;font-size:0.76rem;color:var(--muted);margin-top:8px;flex-wrap:wrap;">
+              <span><span class="legend-dot" style="background:var(--chart-bar-base)"></span> Baz Senaryo</span>
+              <span><span class="legend-dot" style="background:#089981"></span> Simülasyon (Pozitif)</span>
+              <span><span class="legend-dot" style="background:#f23645"></span> Simülasyon (Negatif)</span>
+            </div>
           </div>
         </div>
       </div>
 
       <div class="card" id="secAgent">
         <h2>
-          <span>CFO Karar Ajanı — Değerlendirme &amp; 30-60-90 Gün Aksiyon Planı</span>
+          <span class="step-heading"><span class="step-pill">3</span><span>Ne Yapmalısın? (30-60-90 Gün Aksiyon Planı)</span></span>
           <span id="agentModePill" class="pill pill-ORTA">Canlı AI · Varsayılan Şirket</span>
         </h2>
-        <div class="summary-box" id="agentSummaryBox"></div>
+        <div class="summary-box" id="agentSummaryBox" style="display:none;" aria-hidden="true"></div>
         <div class="table-scroll">
           <table class="sim-table">
             <thead>
@@ -973,7 +1133,10 @@
           </table>
         </div>
         <div class="mobile-scroll-hint">← Aksiyon tablosunu yatay kaydırabilirsiniz →</div>
-        <div class="seg-insight" id="methodologyNote" style="margin-top:14px;"></div>
+        <details class="adv-accordion" style="margin-top:12px;">
+          <summary>Metodoloji, Ekonometri &amp; Muhasebe Notları</summary>
+          <div class="seg-insight" id="methodologyNote" style="margin-top:10px;"></div>
+        </details>
       </div>
     </div>
 
@@ -1341,6 +1504,60 @@
     <div class="seg-insight" id="cfoLiveImpactStrip" style="margin-top:14px;"></div>
   </div>
 </aside>
+
+<!-- İLK GİRİŞ KARŞILAMA EKRANI -->
+<div class="welcome-backdrop" id="welcomeBackdrop" onclick="closeWelcomeModal()" aria-hidden="true"></div>
+<div class="welcome-modal" id="welcomeModal" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle" aria-hidden="true">
+  <div class="welcome-head">
+    <div>
+      <span class="welcome-kicker">MAKROVIEW · 30 SANİYEDE STRES TESTİ</span>
+      <h2 id="welcomeTitle">Hangi şirketle başlamak istersin?</h2>
+      <p class="welcome-sub">Kur, faiz ve maliyet şoklarının nakit akışına, kârlılığa ve banka kredi limitine etkisini hemen gör.</p>
+    </div>
+    <button type="button" class="drawer-close-btn" onclick="closeWelcomeModal()" aria-label="Kapat">✕</button>
+  </div>
+  <div class="welcome-grid">
+    <div class="welcome-card welcome-card-primary">
+      <div class="welcome-card-top">
+        <span class="welcome-step-tag">Önerilen · %100 Gizli</span>
+      </div>
+      <h3>Kendi Excel / CSV’ni Yükle</h3>
+      <p>Aylık veya çeyreklik gelir tablosu dosyanı yükle. Veriler sunucuya gitmez, sadece tarayıcında hesaplanır.</p>
+      <button type="button" class="preset-btn active" style="width:100%;margin-top:auto;" onclick="welcomeUploadExcel()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>Dosya Seç (.xlsx / .csv)</span></button>
+    </div>
+    <div class="welcome-card">
+      <div class="welcome-card-top">
+        <span class="welcome-step-tag">KAP Gerçek Verisi</span>
+      </div>
+      <h3>Gerçek BIST Şirketiyle Dene</h3>
+      <p>Doğrulanmış gerçek çeyreklik bilançolarla stres testini ve tahmin doğruluğunu tek tıkla gör:</p>
+      <div class="welcome-pills">
+        <button type="button" class="welcome-pill" onclick="welcomePickBist('AKSA')">AKSA · Kimya</button>
+        <button type="button" class="welcome-pill" onclick="welcomePickBist('FROTO')">FROTO · Oto</button>
+        <button type="button" class="welcome-pill" onclick="welcomePickBist('EREGL')">EREGL · Metal</button>
+        <button type="button" class="welcome-pill" onclick="welcomePickBist('ULKER')">ULKER · Gıda</button>
+      </div>
+    </div>
+    <div class="welcome-card">
+      <div class="welcome-card-top">
+        <span class="welcome-step-tag">Hazır Sektör Şablonu</span>
+      </div>
+      <h3>Örnek Sektörle Hızlı Başla</h3>
+      <p>Kendi dosyanı hazırlamadan önce sektörüne yakın bir şablonla senaryoları hemen test et:</p>
+      <div class="welcome-pills">
+        <button type="button" class="welcome-pill" onclick="welcomePickSector('kimya')">Kimya</button>
+        <button type="button" class="welcome-pill" onclick="welcomePickSector('otomotiv')">Otomotiv</button>
+        <button type="button" class="welcome-pill" onclick="welcomePickSector('tekstil')">Tekstil</button>
+        <button type="button" class="welcome-pill" onclick="welcomePickSector('gida')">Gıda</button>
+        <button type="button" class="welcome-pill" onclick="welcomePickSector('metal')">Metal</button>
+      </div>
+    </div>
+  </div>
+  <div class="welcome-foot">
+    <span>İstediğin zaman sol üstteki <strong>Aktif Şirket</strong> seçicisinden şirket değiştirebilirsin.</span>
+    <button type="button" class="mini-btn" onclick="closeWelcomeModal()">Mevcut örnekle devam et →</button>
+  </div>
+</div>
 
 <div id="boardPrintReport" aria-hidden="true"></div>
 
@@ -2751,6 +2968,7 @@ function renderAgentSection(activeSim, activeParams) {
         <td class="pos" style="font-weight:600;">${a.expected_impact}</td>
       </tr>
     `).join('');
+    renderExecVerdictStrip(sim, cash12m, getSeverityOf(sim), DATA.agent.action_plan_30_60_90?.[0]?.action || '', 'Baz Senaryo (Stres Yok)');
     renderMethodologyNote();
     return;
   }
@@ -2900,7 +3118,72 @@ function renderAgentSection(activeSim, activeParams) {
       <td class="pos" style="font-weight:600;">${a.impact}</td>
     </tr>
   `).join('');
+  renderExecVerdictStrip(sim, cash12m, sevAct, dynPlan[0]?.action || '', topBottleneck);
   renderMethodologyNote();
+}
+
+function renderExecVerdictStrip(sim, cash12m, sevAct, topAction, topBottleneck) {
+  const grid = document.getElementById('heroOutcomeGrid');
+  if (!grid || !sim || !cash12m) return;
+  const ocfDiff = sim.ocf - BASE_SIM.ocf;
+  const gmDiff = sim.gmPct - BASE_SIM.gmPct;
+  const ocfCls = sim.ocf < 0 ? 'ho-neg' : (ocfDiff < -0.5 ? 'ho-warn' : 'ho-pos');
+  const gmCls = sim.gmPct < 15 ? 'ho-neg' : (gmDiff < -0.5 ? 'ho-warn' : 'ho-pos');
+  const limCls = cash12m.firstBreachMonth !== null ? 'ho-neg' : (cash12m.utilPct >= 85 ? 'ho-warn' : 'ho-pos');
+  const limVal = cash12m.firstBreachMonth !== null ? `Ay ${cash12m.firstBreachMonth} Aşım` : `%${fmt(cash12m.utilPct, 0)} Doluluk`;
+  const limSub = cash12m.firstBreachMonth !== null ? `+${fmt(cash12m.breachAmt, 1)} M₺ açık` : `Limit güvenli`;
+  grid.innerHTML = `
+    <div class="hero-outcome-card ${ocfCls}">
+      <div class="ho-label">Aylık Nakit Akışı</div>
+      <div class="ho-value ${sim.ocf >= 0 ? 'pos' : 'neg'}">${fmt(sim.ocf, 2)} M₺</div>
+      <div class="ho-sub"><span>${formatDeltaText(ocfDiff, 2, ' M₺')}</span></div>
+    </div>
+    <div class="hero-outcome-card ${gmCls}">
+      <div class="ho-label">Brüt Kâr Marjı</div>
+      <div class="ho-value ${gmDiff >= -0.01 ? 'pos' : 'neg'}">%${fmt(sim.gmPct, 1)}</div>
+      <div class="ho-sub"><span>${formatDeltaText(gmDiff, 1, ' puan')}</span></div>
+    </div>
+    <div class="hero-outcome-card ${limCls}">
+      <div class="ho-label">12 Ay Banka Limiti</div>
+      <div class="ho-value ${cash12m.firstBreachMonth !== null ? 'neg' : (cash12m.utilPct >= 85 ? 'warn' : 'pos')}">${limVal}</div>
+      <div class="ho-sub"><span>${limSub}</span><button type="button" class="ho-link" onclick="switchWorkspace('cash')">Grafiği Gör →</button></div>
+    </div>
+  `;
+}
+
+let SIM_TABLE_EXPANDED = false;
+
+function toggleSimTableDetails() {
+  SIM_TABLE_EXPANDED = !SIM_TABLE_EXPANDED;
+  const tbl = document.getElementById('simTable');
+  const btn = document.getElementById('btnToggleSimDetails');
+  const note = document.getElementById('simTableCountNote');
+  if (tbl) tbl.classList.toggle('sim-table-compact', !SIM_TABLE_EXPANDED);
+  if (btn) btn.textContent = SIM_TABLE_EXPANDED ? 'Özet Görünüme Dön (5 satır) ▴' : 'Tüm 12 Satırı Göster (+7 detay) ▾';
+  if (note) note.textContent = SIM_TABLE_EXPANDED ? 'Tüm 12 P&L ve bilanço satırı gösteriliyor' : '5 ana yönetici satırı gösteriliyor';
+}
+
+function switchOutputView(mode) {
+  const isChart = mode === 'chart';
+  const tblWrap = document.getElementById('outViewTable');
+  const chartWrap = document.getElementById('outViewChart');
+  const btnT = document.getElementById('btnOutTable');
+  const btnC = document.getElementById('btnOutChart');
+  if (tblWrap) tblWrap.style.display = isChart ? 'none' : 'block';
+  if (chartWrap) chartWrap.style.display = isChart ? 'block' : 'none';
+  if (btnT) {
+    btnT.classList.toggle('active', !isChart);
+    btnT.setAttribute('aria-selected', isChart ? 'false' : 'true');
+  }
+  if (btnC) {
+    btnC.classList.toggle('active', isChart);
+    btnC.setAttribute('aria-selected', isChart ? 'true' : 'false');
+  }
+}
+
+function focusStressSimulator() {
+  switchWorkspace('overview');
+  document.getElementById('secSim')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function renderTickerBar() {
@@ -2980,6 +3263,12 @@ function initHeaderAndAgent() {
   document.getElementById('subtitle').textContent = IS_CUSTOM_COMPANY
     ? `${prof.name} · Makro Stres Testi, Nakit & Teklif Karar Terminali · Özel ERP Aktif${basisTag}`
     : `${prof.name} · Makro Stres Testi, Nakit & Teklif Karar Terminali${basisTag}`;
+  const shortEl = document.getElementById('activeCompanyShort');
+  if (shortEl) {
+    shortEl.textContent = IS_CUSTOM_COMPANY ? `${prof.name} (Özel ERP)` : `${prof.name} (Örnek)`;
+  }
+  const dotEl = document.getElementById('csStatusDot');
+  if (dotEl) dotEl.classList.toggle('is-custom', Boolean(IS_CUSTOM_COMPANY));
   renderTickerBar();
   renderAgentSection();
 }
@@ -3041,6 +3330,8 @@ function applyPreset(fx, rate, ppi, pass, dsoCut, btn) {
   document.getElementById('slPass').value = pass;
   document.getElementById('slDsoCut').value = dsoCut;
   document.getElementById('slChurn').value = 0;
+  const advAcc = document.getElementById('simAdvAccordion');
+  if (advAcc && (pass !== 55 || dsoCut !== 0)) advAcc.open = true;
   document.querySelectorAll('.preset-btn').forEach(el => el.classList.remove('active'));
   if (btn) {
     btn.classList.add('active');
@@ -3162,46 +3453,47 @@ function recalculate() {
     cfoStrip.innerHTML = `<strong>Aktif Bilanço Etkisi:</strong> İthal Girdi <strong>%${Math.round(cfo.importShare * 100)}</strong> · D&amp;A <strong>${fmt(cfo.daMonthly, 1)} M₺/ay</strong> · Toplam Fin. Maliyeti <strong>${fmt(sim.finCost, 2)} M₺/ay</strong>${fixedNote} · NWC Yayılımı <strong>${fmtSigned(-nwcMonthly, 2, ' M₺/ay')}</strong> (${cfo.nwcMonths} ay) · Bilanço FX Stok Etkisi <strong class="${sim.fxBalanceImpact < 0 ? 'neg' : 'pos'}">${fmtSigned(sim.fxBalanceImpact, 1, ' M₺')}</strong>${tmsTag}${zeroShockNote}`;
   }
 
-  const kpis = [
-    { label: 'Güncel USD / TRY', value: fmt(latest.usd_try, 2) + ' ₺', delta: 'EUR/TRY: ' + fmt(latest.eur_try, 2) + ' ₺', cls: '' },
-    { label: 'Brüt Marj (Yenileme)', value: '%' + fmt(sim.gmPct, 1), delta: formatDeltaText(sim.gmPct - BASE_SIM.gmPct, 1, ' puan'), cls: Math.abs(sim.gmPct - BASE_SIM.gmPct) < 0.01 ? '' : (sim.gmPct >= BASE_SIM.gmPct ? 'pos' : 'neg') },
-    { label: 'Simüle Aylık FAVÖK', value: fmt(sim.ebitda, 2) + ' M₺', delta: 'EBIT (FAVÖK−D&A): ' + fmt(sim.ebit, 2) + ' M₺', cls: Math.abs(sim.ebitda - BASE_SIM.ebitda) < 0.01 ? '' : (sim.ebitda >= BASE_SIM.ebitda ? 'pos' : 'neg') },
-    { label: 'Simüle DSO Vadesi', value: fmt(sim.dso, 1) + ' gün', delta: formatDeltaText(sim.dso - BASE_SIM.dso, 1, ' gün'), cls: Math.abs(sim.dso - BASE_SIM.dso) < 0.01 ? '' : (sim.dso <= BASE_SIM.dso ? 'pos' : 'neg') },
-    { label: 'Aylık Fin. Maliyeti', value: fmt(sim.finCost, 2) + ' M₺', delta: formatDeltaText(sim.finCost - BASE_SIM.finCost, 2, ' M₺'), cls: Math.abs(sim.finCost - BASE_SIM.finCost) < 0.01 ? '' : (sim.finCost <= BASE_SIM.finCost ? 'pos' : 'neg') },
-    { label: 'İşletme Nakit Akışı', value: fmt(sim.ocf, 2) + ' M₺', delta: formatDeltaText(sim.ocf - BASE_SIM.ocf, 2, ' M₺'), cls: sim.ocf >= 0 ? 'pos' : 'neg' },
-  ];
-  document.getElementById('kpiGrid').innerHTML = kpis.map(k => {
-    const accentCls = k.cls === 'pos' ? 'kpi-pos' : (k.cls === 'neg' ? 'kpi-neg' : 'kpi-accent');
-    return `
-    <div class="kpi-card ${accentCls}">
-      <div class="kpi-label">${k.label}</div>
-      <div class="kpi-value ${k.cls}">${k.value}</div>
-      <div class="kpi-delta">${k.delta}</div>
-    </div>`;
-  }).join('');
+  const kpiGridEl = document.getElementById('kpiGrid');
+  if (kpiGridEl) {
+    const kpis = [
+      { label: 'Brüt Marj (Yenileme)', value: '%' + fmt(sim.gmPct, 1), delta: formatDeltaText(sim.gmPct - BASE_SIM.gmPct, 1, ' puan'), cls: Math.abs(sim.gmPct - BASE_SIM.gmPct) < 0.01 ? '' : (sim.gmPct >= BASE_SIM.gmPct ? 'pos' : 'neg') },
+      { label: 'Simüle Aylık FAVÖK', value: fmt(sim.ebitda, 2) + ' M₺', delta: 'EBIT (FAVÖK−D&A): ' + fmt(sim.ebit, 2) + ' M₺', cls: Math.abs(sim.ebitda - BASE_SIM.ebitda) < 0.01 ? '' : (sim.ebitda >= BASE_SIM.ebitda ? 'pos' : 'neg') },
+      { label: 'Simüle DSO Vadesi', value: fmt(sim.dso, 1) + ' gün', delta: formatDeltaText(sim.dso - BASE_SIM.dso, 1, ' gün'), cls: Math.abs(sim.dso - BASE_SIM.dso) < 0.01 ? '' : (sim.dso <= BASE_SIM.dso ? 'pos' : 'neg') },
+      { label: 'İşletme Nakit Akışı', value: fmt(sim.ocf, 2) + ' M₺', delta: formatDeltaText(sim.ocf - BASE_SIM.ocf, 2, ' M₺'), cls: sim.ocf >= 0 ? 'pos' : 'neg' },
+    ];
+    kpiGridEl.innerHTML = kpis.map(k => {
+      const accentCls = k.cls === 'pos' ? 'kpi-pos' : (k.cls === 'neg' ? 'kpi-neg' : 'kpi-accent');
+      return `
+      <div class="kpi-card ${accentCls}">
+        <div class="kpi-label">${k.label}</div>
+        <div class="kpi-value ${k.cls}">${k.value}</div>
+        <div class="kpi-delta">${k.delta}</div>
+      </div>`;
+    }).join('');
+  }
 
   const rows = [
-    ['Satış Hacmi (Ton)', BASE_SIM.vol, sim.vol, true],
-    ['Aylık Ciro (M TL)', BASE_SIM.rev, sim.rev, true],
-    ['Brüt Kâr Marjı — Yenileme Maliyeti (%)', BASE_SIM.gmPct, sim.gmPct, true],
-    ['Aylık FAVÖK (M TL)', BASE_SIM.ebitda, sim.ebitda, true],
-    ['Aylık Faaliyet Kârı — EBIT (FAVÖK − D&A)', BASE_SIM.ebit, sim.ebit, true],
-    ['Tahsilat Vadesi — DSO (Gün)', BASE_SIM.dso, sim.dso, false],
-    ['Net İşletme Sermayesi (M TL)', BASE_SIM.nwc, sim.nwc, false],
-    ['Toplam Aylık Finansman Maliyeti (NWC + Sabit Borç)', BASE_SIM.finCost, sim.finCost, false],
-    ['Aylık Vergi Öncesi Kâr — EBT (Saf Akış)', BASE_SIM.ebt, sim.ebt, true],
-    ['İşletme Nakit Akışı — OCF (M TL)', BASE_SIM.ocf, sim.ocf, true],
-    ['Bilanço Kur Farkı — Tek Seferlik Stok (M TL)', BASE_SIM.fxBalanceImpact, sim.fxBalanceImpact, true],
-    ['Çeyreklik Net EBT (3 Ay Akış + Kur Farkı)', BASE_SIM.quarterlyEbtAfterFx, sim.quarterlyEbtAfterFx, true],
+    ['Satış Hacmi (Ton)', BASE_SIM.vol, sim.vol, true, false],
+    ['Aylık Ciro (M TL)', BASE_SIM.rev, sim.rev, true, true],
+    ['Brüt Kâr Marjı — Yenileme Maliyeti (%)', BASE_SIM.gmPct, sim.gmPct, true, true],
+    ['Aylık FAVÖK (M TL)', BASE_SIM.ebitda, sim.ebitda, true, true],
+    ['Aylık Faaliyet Kârı — EBIT (FAVÖK − D&A)', BASE_SIM.ebit, sim.ebit, true, false],
+    ['Tahsilat Vadesi — DSO (Gün)', BASE_SIM.dso, sim.dso, false, true],
+    ['Net İşletme Sermayesi (M TL)', BASE_SIM.nwc, sim.nwc, false, false],
+    ['Toplam Aylık Finansman Maliyeti (NWC + Sabit Borç)', BASE_SIM.finCost, sim.finCost, false, false],
+    ['Aylık Vergi Öncesi Kâr — EBT (Saf Akış)', BASE_SIM.ebt, sim.ebt, true, false],
+    ['İşletme Nakit Akışı — OCF (M TL)', BASE_SIM.ocf, sim.ocf, true, true],
+    ['Bilanço Kur Farkı — Tek Seferlik Stok (M TL)', BASE_SIM.fxBalanceImpact, sim.fxBalanceImpact, true, false],
+    ['Çeyreklik Net EBT (3 Ay Akış + Kur Farkı)', BASE_SIM.quarterlyEbtAfterFx, sim.quarterlyEbtAfterFx, true, false],
   ];
-  document.getElementById('simTableBody').innerHTML = rows.map(([label, bVal, sVal, higherBetter]) => {
+  document.getElementById('simTableBody').innerHTML = rows.map(([label, bVal, sVal, higherBetter, isCore]) => {
     const diff = sVal - bVal;
     const isZero = Math.abs(diff) < 0.01;
     const good = higherBetter ? diff >= -0.01 : diff <= 0.01;
     const cls = isZero ? '' : (good ? 'pos' : 'neg');
     const diffTxt = isZero ? '—' : fmtSigned(diff, 2);
     return `
-      <tr>
+      <tr class="${isCore ? 'sim-row-core' : 'sim-row-detail'}">
         <td>${label}</td>
         <td class="num">${fmt(bVal, 2)}</td>
         <td class="num" style="font-weight:700;">${fmt(sVal, 2)}</td>
@@ -4636,9 +4928,68 @@ function openTerminalSection(secId) {
   }
 }
 
+const WELCOME_SESSION_KEY = 'makroview_welcomed_v1';
+
+function openWelcomeModal() {
+  const modal = document.getElementById('welcomeModal');
+  const backdrop = document.getElementById('welcomeBackdrop');
+  if (modal) {
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+  }
+  if (backdrop) {
+    backdrop.classList.add('open');
+    backdrop.setAttribute('aria-hidden', 'false');
+  }
+}
+
+function closeWelcomeModal() {
+  const modal = document.getElementById('welcomeModal');
+  const backdrop = document.getElementById('welcomeBackdrop');
+  if (modal) {
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+  }
+  if (backdrop) {
+    backdrop.classList.remove('open');
+    backdrop.setAttribute('aria-hidden', 'true');
+  }
+  try {
+    if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(WELCOME_SESSION_KEY, '1');
+  } catch (_) {}
+}
+
+function welcomeUploadExcel() {
+  closeWelcomeModal();
+  const input = document.getElementById('csvFileInput');
+  if (input) input.click();
+}
+
+function welcomePickBist(ticker) {
+  if (typeof loadBistBenchmark === 'function') loadBistBenchmark(ticker);
+  closeWelcomeModal();
+}
+
+function welcomePickSector(key) {
+  const sel = document.getElementById('selIndustryProfile');
+  if (sel) sel.value = key;
+  if (typeof onIndustryProfileChange === 'function') onIndustryProfileChange();
+  closeWelcomeModal();
+}
+
+function initWelcomeModal() {
+  if (typeof window === 'undefined' || typeof sessionStorage === 'undefined') return;
+  try {
+    if (!sessionStorage.getItem(WELCOME_SESSION_KEY)) openWelcomeModal();
+  } catch (_) {}
+}
+
 if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeSettingsDrawer();
+    if (e.key === 'Escape') {
+      closeSettingsDrawer();
+      closeWelcomeModal();
+    }
   });
 }
 
@@ -4934,6 +5285,7 @@ onCfoParamChange();
 recalcDeal();
 renderSavedScenarios();
 renderUserGuide();
+initWelcomeModal();
 
 </script>
 </body>

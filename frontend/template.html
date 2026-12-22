@@ -41,9 +41,18 @@ __MAKROVIEW_STYLES__
         <h1>MakroView</h1>
         <p id="subtitle">Makro Stres Testi, Nakit &amp; Teklif Karar Terminali</p>
       </div>
+      <span class="brand-sep" aria-hidden="true"></span>
+      <button type="button" class="company-switcher" id="btnOpenSettings" onclick="openSettingsDrawer()" title="Şirket değiştir, BIST yükle veya Excel/CSV aktar">
+        <span class="cs-dot" id="csStatusDot" aria-hidden="true"></span>
+        <span class="cs-meta">
+          <span class="cs-kicker">AKTİF ŞİRKET</span>
+          <span class="cs-name" id="activeCompanyShort">B2B Kimya (Örnek)</span>
+        </span>
+        <span class="cs-caret" aria-hidden="true">▾</span>
+      </button>
     </div>
     <div class="header-actions">
-      <button class="print-btn btn-settings" id="btnOpenSettings" onclick="openSettingsDrawer()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg><span>Şirket &amp; Veri Ayarları</span></button>
+      <button type="button" class="print-btn" onclick="openWelcomeModal()" title="Başlangıç ekranını aç"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg><span>Başlangıç</span></button>
       <button class="print-btn" onclick="printBoardReport()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg><span>Kurul Raporu (PDF)</span></button>
       <button type="button" class="theme-switch" id="btnThemeToggle" role="switch" aria-checked="false" onclick="toggleTheme()" aria-label="Koyu Tema Anahtarı" title="Açık / Koyu Tema"><span class="theme-switch-icon" aria-hidden="true"><svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span><span class="theme-switch-track"><span class="theme-switch-thumb"></span></span><span class="theme-switch-icon" aria-hidden="true"><svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span></button>
       <input id="csvFileInput" type="file" accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" style="display:none" onchange="handleCsvUpload(event)" />
@@ -64,15 +73,12 @@ __MAKROVIEW_STYLES__
   </nav>
 
   <div id="tabViewTerminal">
-    <div class="kpi-grid" id="kpiGrid"></div>
-
     <!-- WORKSPACE 1: ÖZET & STRES (CFO ANA EKRANI) -->
     <div class="ws-panel active" id="ws-overview" data-ws="overview">
       <div class="grid-2" id="secSim">
         <div class="card card-controls">
           <h2>
-            <span>Canlı Stres Testi &amp; Aksiyon Simülatörü</span>
-            <span id="liveSeverityBadge" class="pill pill-KRİTİK">KRİTİK</span>
+            <span class="step-heading"><span class="step-pill">1</span><span>Senaryo Seç</span></span>
           </h2>
           <div class="preset-row">
             <button class="preset-btn" data-name="Baz Senaryo" onclick="applyPreset(0, 0, 0, 55, 0, this)">Baz</button>
@@ -97,41 +103,45 @@ __MAKROVIEW_STYLES__
             <div class="slider-hint">Yerli enerji, lojistik ve OPEX giderlerini doğrudan etkiler.</div>
             <input id="slPpi" type="range" min="0" max="15" step="0.5" value="6.5" oninput="onManualSlider()" />
           </div>
-          <div class="slider-group">
-            <div class="slider-header"><span>Küresel Emtia / Hammadde Şoku (USD)</span><div class="slider-val-wrap"><span id="valCommodity">Şok yok (%0)</span><input id="numCommodity" class="num-inline" type="number" min="-20" max="40" step="1" value="0" aria-label="Küresel Emtia Şoku (%)" oninput="syncNumericToSlider('slCommodity', this.value, 'manual')" /></div></div>
-            <div class="slider-hint">Çelik (HRC), kakao, petrol/polimer gibi yerel kurdan bağımsız küresel hammadde şokları (TMS 29’da da aktif kalır).</div>
-            <input id="slCommodity" type="range" min="-20" max="40" step="1" value="0" oninput="onManualSlider()" />
-            <div class="quick-pills">
-              <button type="button" class="quick-pill" data-target="slCommodity" data-val="-10" onclick="setSliderQuick('slCommodity', -10, 'manual')">-%10</button>
-              <button type="button" class="quick-pill active" data-target="slCommodity" data-val="0" onclick="setSliderQuick('slCommodity', 0, 'manual')">%0</button>
-              <button type="button" class="quick-pill" data-target="slCommodity" data-val="15" onclick="setSliderQuick('slCommodity', 15, 'manual')">+%15</button>
-              <button type="button" class="quick-pill" data-target="slCommodity" data-val="25" onclick="setSliderQuick('slCommodity', 25, 'manual')">+%25</button>
-            </div>
-          </div>
+          <details class="adv-accordion sim-adv-accordion" id="simAdvAccordion">
+            <summary><span>Karşı Aksiyon Kaldıraçları &amp; Küresel Emtia Şoku (4 İnce Ayar)</span></summary>
+            <div style="margin-top:10px;">
+              <div class="slider-group">
+                <div class="slider-header"><span>Küresel Emtia / Hammadde Şoku (USD)</span><div class="slider-val-wrap"><span id="valCommodity">Şok yok (%0)</span><input id="numCommodity" class="num-inline" type="number" min="-20" max="40" step="1" value="0" aria-label="Küresel Emtia Şoku (%)" oninput="syncNumericToSlider('slCommodity', this.value, 'manual')" /></div></div>
+                <div class="slider-hint">Çelik (HRC), kakao, petrol/polimer gibi yerel kurdan bağımsız küresel hammadde şokları (TMS 29’da da aktif kalır).</div>
+                <input id="slCommodity" type="range" min="-20" max="40" step="1" value="0" oninput="onManualSlider()" />
+                <div class="quick-pills">
+                  <button type="button" class="quick-pill" data-target="slCommodity" data-val="-10" onclick="setSliderQuick('slCommodity', -10, 'manual')">-%10</button>
+                  <button type="button" class="quick-pill active" data-target="slCommodity" data-val="0" onclick="setSliderQuick('slCommodity', 0, 'manual')">%0</button>
+                  <button type="button" class="quick-pill" data-target="slCommodity" data-val="15" onclick="setSliderQuick('slCommodity', 15, 'manual')">+%15</button>
+                  <button type="button" class="quick-pill" data-target="slCommodity" data-val="25" onclick="setSliderQuick('slCommodity', 25, 'manual')">+%25</button>
+                </div>
+              </div>
 
-          <div class="divider"></div>
-          <div class="section-micro-label">Yönetici Karşı Aksiyon Kaldıraçları</div>
+              <div class="section-micro-label" style="margin-top:12px;">Yönetici Karşı Aksiyon Kaldıraçları</div>
 
-          <div class="slider-group">
-            <div class="slider-header"><span>B2B Sözleşme Kur Geçişkenliği (Baz: %55)</span><div class="slider-val-wrap"><span id="valPass">%55</span><input id="numPass" class="num-inline" type="number" min="55" max="85" step="5" value="55" aria-label="Kur Geçişkenliği (%)" oninput="syncNumericToSlider('slPass', this.value, 'manual')" /></div></div>
-            <div class="slider-hint">Haftalık/döviz endeksli fiyatlamayla kur şokunun satış fiyatına yansıma oranı.</div>
-            <input id="slPass" type="range" min="55" max="85" step="5" value="55" oninput="onManualSlider()" />
-          </div>
-          <div class="slider-group">
-            <div class="slider-header"><span>DSO Vade İyileştirme Hedefi (DBS / İskonto)</span><div class="slider-val-wrap"><span id="valDsoCut">0 gün</span><input id="numDsoCut" class="num-inline" type="number" min="-25" max="0" step="1" value="0" aria-label="DSO İyileştirme (gün)" oninput="syncNumericToSlider('slDsoCut', this.value, 'manual')" /></div></div>
-            <input id="slDsoCut" type="range" min="-25" max="0" step="1" value="0" oninput="onManualSlider()" />
-            <div class="quick-pills">
-              <button type="button" class="quick-pill" data-target="slDsoCut" data-val="0" onclick="setSliderQuick('slDsoCut', 0, 'manual')">0g</button>
-              <button type="button" class="quick-pill" data-target="slDsoCut" data-val="-10" onclick="setSliderQuick('slDsoCut', -10, 'manual')">-10g</button>
-              <button type="button" class="quick-pill" data-target="slDsoCut" data-val="-15" onclick="setSliderQuick('slDsoCut', -15, 'manual')">-15g</button>
-              <button type="button" class="quick-pill" data-target="slDsoCut" data-val="-20" onclick="setSliderQuick('slDsoCut', -20, 'manual')">-20g</button>
+              <div class="slider-group">
+                <div class="slider-header"><span>B2B Sözleşme Kur Geçişkenliği (Baz: %55)</span><div class="slider-val-wrap"><span id="valPass">%55</span><input id="numPass" class="num-inline" type="number" min="55" max="85" step="5" value="55" aria-label="Kur Geçişkenliği (%)" oninput="syncNumericToSlider('slPass', this.value, 'manual')" /></div></div>
+                <div class="slider-hint">Haftalık/döviz endeksli fiyatlamayla kur şokunun satış fiyatına yansıma oranı.</div>
+                <input id="slPass" type="range" min="55" max="85" step="5" value="55" oninput="onManualSlider()" />
+              </div>
+              <div class="slider-group">
+                <div class="slider-header"><span>Tahsilat Vadesi (DSO) İyileştirme Hedefi</span><div class="slider-val-wrap"><span id="valDsoCut">0 gün</span><input id="numDsoCut" class="num-inline" type="number" min="-25" max="0" step="1" value="0" aria-label="DSO İyileştirme (gün)" oninput="syncNumericToSlider('slDsoCut', this.value, 'manual')" /></div></div>
+                <input id="slDsoCut" type="range" min="-25" max="0" step="1" value="0" oninput="onManualSlider()" />
+                <div class="quick-pills">
+                  <button type="button" class="quick-pill" data-target="slDsoCut" data-val="0" onclick="setSliderQuick('slDsoCut', 0, 'manual')">0g</button>
+                  <button type="button" class="quick-pill" data-target="slDsoCut" data-val="-10" onclick="setSliderQuick('slDsoCut', -10, 'manual')">-10g</button>
+                  <button type="button" class="quick-pill" data-target="slDsoCut" data-val="-15" onclick="setSliderQuick('slDsoCut', -15, 'manual')">-15g</button>
+                  <button type="button" class="quick-pill" data-target="slDsoCut" data-val="-20" onclick="setSliderQuick('slDsoCut', -20, 'manual')">-20g</button>
+                </div>
+              </div>
+              <div class="slider-group" style="margin-bottom:0;">
+                <div class="slider-header"><span>Fiyat / Vade Sıkılaştırması Hacim Kaybı (Churn)</span><div class="slider-val-wrap"><span id="valChurn">%0</span><input id="numChurn" class="num-inline" type="number" min="0" max="25" step="1" value="0" aria-label="Hacim Kaybı Churn (%)" oninput="syncNumericToSlider('slChurn', this.value, 'manual')" /></div></div>
+                <div class="slider-hint">Daha sık fiyat revizyonu veya kısa vade nedeniyle olası müşteri / tonaj kaybı hassasiyeti.</div>
+                <input id="slChurn" type="range" min="0" max="25" step="1" value="0" oninput="onManualSlider()" />
+              </div>
             </div>
-          </div>
-          <div class="slider-group">
-            <div class="slider-header"><span>Fiyat / Vade Sıkılaştırması Hacim Kaybı (Churn)</span><div class="slider-val-wrap"><span id="valChurn">%0</span><input id="numChurn" class="num-inline" type="number" min="0" max="25" step="1" value="0" aria-label="Hacim Kaybı Churn (%)" oninput="syncNumericToSlider('slChurn', this.value, 'manual')" /></div></div>
-            <div class="slider-hint">Daha sık fiyat revizyonu veya kısa vade nedeniyle olası müşteri / tonaj kaybı hassasiyeti.</div>
-            <input id="slChurn" type="range" min="0" max="25" step="1" value="0" oninput="onManualSlider()" />
-          </div>
+          </details>
 
           <div class="action-impact-box" id="actionImpactBox"></div>
           <div class="save-bar">
@@ -142,43 +152,59 @@ __MAKROVIEW_STYLES__
 
         <div class="card">
           <h2>
-            <span>Aylık P&amp;L ve Nakit Akışı Simülasyon Çıktısı (Milyon TL)</span>
-            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-              <span style="font-size:0.78rem;color:var(--muted);font-weight:500;">Fark = Simülasyon − Baz</span>
+            <span class="step-heading">
+              <span class="step-pill">2</span>
+              <span>Sonuç Ne? (Aylık Etki)</span>
+              <span id="liveSeverityBadge" class="pill pill-KRİTİK">KRİTİK</span>
+            </span>
+            <div class="block-head-actions">
+              <div class="seg-tabs" role="tablist" aria-label="Çıktı Görünümü">
+                <button type="button" class="seg-tab active" id="btnOutTable" role="tab" aria-selected="true" onclick="switchOutputView('table')">Tablo</button>
+                <button type="button" class="seg-tab" id="btnOutChart" role="tab" aria-selected="false" onclick="switchOutputView('chart')">Grafik</button>
+              </div>
               <button class="print-btn" onclick="exportCurrentSimCsv()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>CSV İndir</span></button>
             </div>
           </h2>
-          <div class="table-scroll">
-            <table class="sim-table">
-              <thead>
-                <tr>
-                  <th>Metrik</th>
-                  <th class="num">Baz Senaryo</th>
-                  <th class="num">Simülasyon</th>
-                  <th class="num">Baz’a Göre Fark</th>
-                </tr>
-              </thead>
-              <tbody id="simTableBody"></tbody>
-            </table>
+          <div class="hero-outcome-grid" id="heroOutcomeGrid" role="status" aria-live="polite"></div>
+          <div id="outViewTable">
+            <div class="table-scroll">
+              <table class="sim-table sim-table-compact" id="simTable">
+                <thead>
+                  <tr>
+                    <th>Metrik</th>
+                    <th class="num">Baz Senaryo</th>
+                    <th class="num">Simülasyon</th>
+                    <th class="num">Fark</th>
+                  </tr>
+                </thead>
+                <tbody id="simTableBody"></tbody>
+              </table>
+            </div>
+            <div class="sim-toggle-row">
+              <span class="sim-toggle-note" id="simTableCountNote">5 ana yönetici satırı gösteriliyor</span>
+              <button type="button" class="mini-btn" id="btnToggleSimDetails" onclick="toggleSimTableDetails()">Tüm 12 Satırı Göster (+7 detay) ▾</button>
+            </div>
           </div>
-          <div class="chart-wrap" style="margin-top:16px;">
-            <svg id="barChart" class="chart-svg-bar" width="100%" height="190" viewBox="0 0 640 190"></svg>
-          </div>
-          <div class="mobile-scroll-hint">← Tablo ve grafiği yatay kaydırabilirsiniz →</div>
-          <div style="display:flex;gap:16px;font-size:0.76rem;color:var(--muted);margin-top:6px;">
-            <span><span class="legend-dot" style="background:var(--chart-bar-base)"></span> Baz Senaryo</span>
-            <span><span class="legend-dot" style="background:#089981"></span> Simülasyon (Pozitif)</span>
-            <span><span class="legend-dot" style="background:#f23645"></span> Simülasyon (Negatif)</span>
+          <div id="outViewChart" style="display:none;">
+            <div class="chart-wrap" style="margin-top:6px;">
+              <svg id="barChart" class="chart-svg-bar" width="100%" height="210" viewBox="0 0 640 190"></svg>
+            </div>
+            <div class="mobile-scroll-hint">← Grafiği yatay kaydırabilirsiniz →</div>
+            <div style="display:flex;gap:16px;font-size:0.76rem;color:var(--muted);margin-top:8px;flex-wrap:wrap;">
+              <span><span class="legend-dot" style="background:var(--chart-bar-base)"></span> Baz Senaryo</span>
+              <span><span class="legend-dot" style="background:#089981"></span> Simülasyon (Pozitif)</span>
+              <span><span class="legend-dot" style="background:#f23645"></span> Simülasyon (Negatif)</span>
+            </div>
           </div>
         </div>
       </div>
 
       <div class="card" id="secAgent">
         <h2>
-          <span>CFO Karar Ajanı — Değerlendirme &amp; 30-60-90 Gün Aksiyon Planı</span>
+          <span class="step-heading"><span class="step-pill">3</span><span>Ne Yapmalısın? (30-60-90 Gün Aksiyon Planı)</span></span>
           <span id="agentModePill" class="pill pill-ORTA">Canlı AI · Varsayılan Şirket</span>
         </h2>
-        <div class="summary-box" id="agentSummaryBox"></div>
+        <div class="summary-box" id="agentSummaryBox" style="display:none;" aria-hidden="true"></div>
         <div class="table-scroll">
           <table class="sim-table">
             <thead>
@@ -194,7 +220,10 @@ __MAKROVIEW_STYLES__
           </table>
         </div>
         <div class="mobile-scroll-hint">← Aksiyon tablosunu yatay kaydırabilirsiniz →</div>
-        <div class="seg-insight" id="methodologyNote" style="margin-top:14px;"></div>
+        <details class="adv-accordion" style="margin-top:12px;">
+          <summary>Metodoloji, Ekonometri &amp; Muhasebe Notları</summary>
+          <div class="seg-insight" id="methodologyNote" style="margin-top:10px;"></div>
+        </details>
       </div>
     </div>
 
@@ -562,6 +591,60 @@ __MAKROVIEW_STYLES__
     <div class="seg-insight" id="cfoLiveImpactStrip" style="margin-top:14px;"></div>
   </div>
 </aside>
+
+<!-- İLK GİRİŞ KARŞILAMA EKRANI -->
+<div class="welcome-backdrop" id="welcomeBackdrop" onclick="closeWelcomeModal()" aria-hidden="true"></div>
+<div class="welcome-modal" id="welcomeModal" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle" aria-hidden="true">
+  <div class="welcome-head">
+    <div>
+      <span class="welcome-kicker">MAKROVIEW · 30 SANİYEDE STRES TESTİ</span>
+      <h2 id="welcomeTitle">Hangi şirketle başlamak istersin?</h2>
+      <p class="welcome-sub">Kur, faiz ve maliyet şoklarının nakit akışına, kârlılığa ve banka kredi limitine etkisini hemen gör.</p>
+    </div>
+    <button type="button" class="drawer-close-btn" onclick="closeWelcomeModal()" aria-label="Kapat">✕</button>
+  </div>
+  <div class="welcome-grid">
+    <div class="welcome-card welcome-card-primary">
+      <div class="welcome-card-top">
+        <span class="welcome-step-tag">Önerilen · %100 Gizli</span>
+      </div>
+      <h3>Kendi Excel / CSV’ni Yükle</h3>
+      <p>Aylık veya çeyreklik gelir tablosu dosyanı yükle. Veriler sunucuya gitmez, sadece tarayıcında hesaplanır.</p>
+      <button type="button" class="preset-btn active" style="width:100%;margin-top:auto;" onclick="welcomeUploadExcel()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>Dosya Seç (.xlsx / .csv)</span></button>
+    </div>
+    <div class="welcome-card">
+      <div class="welcome-card-top">
+        <span class="welcome-step-tag">KAP Gerçek Verisi</span>
+      </div>
+      <h3>Gerçek BIST Şirketiyle Dene</h3>
+      <p>Doğrulanmış gerçek çeyreklik bilançolarla stres testini ve tahmin doğruluğunu tek tıkla gör:</p>
+      <div class="welcome-pills">
+        <button type="button" class="welcome-pill" onclick="welcomePickBist('AKSA')">AKSA · Kimya</button>
+        <button type="button" class="welcome-pill" onclick="welcomePickBist('FROTO')">FROTO · Oto</button>
+        <button type="button" class="welcome-pill" onclick="welcomePickBist('EREGL')">EREGL · Metal</button>
+        <button type="button" class="welcome-pill" onclick="welcomePickBist('ULKER')">ULKER · Gıda</button>
+      </div>
+    </div>
+    <div class="welcome-card">
+      <div class="welcome-card-top">
+        <span class="welcome-step-tag">Hazır Sektör Şablonu</span>
+      </div>
+      <h3>Örnek Sektörle Hızlı Başla</h3>
+      <p>Kendi dosyanı hazırlamadan önce sektörüne yakın bir şablonla senaryoları hemen test et:</p>
+      <div class="welcome-pills">
+        <button type="button" class="welcome-pill" onclick="welcomePickSector('kimya')">Kimya</button>
+        <button type="button" class="welcome-pill" onclick="welcomePickSector('otomotiv')">Otomotiv</button>
+        <button type="button" class="welcome-pill" onclick="welcomePickSector('tekstil')">Tekstil</button>
+        <button type="button" class="welcome-pill" onclick="welcomePickSector('gida')">Gıda</button>
+        <button type="button" class="welcome-pill" onclick="welcomePickSector('metal')">Metal</button>
+      </div>
+    </div>
+  </div>
+  <div class="welcome-foot">
+    <span>İstediğin zaman sol üstteki <strong>Aktif Şirket</strong> seçicisinden şirket değiştirebilirsin.</span>
+    <button type="button" class="mini-btn" onclick="closeWelcomeModal()">Mevcut örnekle devam et →</button>
+  </div>
+</div>
 
 <div id="boardPrintReport" aria-hidden="true"></div>
 
