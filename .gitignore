@@ -6,3 +6,7 @@ venv/
 .DS_Store
 .ipynb_checkpoints/
 data/raw/
+
+# Local-only context & internal presentation
+CONTEXT.md
+Turkiye_Ekonomisi_B2B_Kimya_Satis_Direktoru_Sunumu.pptx
