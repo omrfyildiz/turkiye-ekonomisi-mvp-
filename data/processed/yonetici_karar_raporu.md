@@ -1,4 +1,4 @@
-# Türkiye Ekonomisi Asistanı — Yönetici Karar & Aksiyon Raporu
+# MakroView-Finans Asistan — Yönetici Karar & Aksiyon Raporu
 
 **Makro Mod:** `evds3_live` | **Şirket Verisi:** `erp_file:sample_b2b_kimya_erp.xlsx` | **Yorum Motoru:** `deterministic_cfo_fallback`
 

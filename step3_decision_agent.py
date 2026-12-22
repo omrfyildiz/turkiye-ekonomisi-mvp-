@@ -1,6 +1,6 @@
 """
-Türkiye Ekonomisi Asistanı — MVP Adım 3: Karar & Aksiyon Öneri Ajanı
-====================================================================
+MakroView-Finans Asistan — MVP Adım 3: Karar & Aksiyon Öneri Ajanı
+==================================================================
 - Adım 2'nin ekonometrik ve stres testi çıktılarını (econometric_stress_results.json)
   ve Adım 1 özetini (pipeline_summary.json) okur.
 - 5 düğümlü ajan iş akışı (LangGraph StateGraph varsa onu, yoksa eşdeğer
@@ -389,7 +389,7 @@ def build_and_run_agent() -> AgentState:
     json_out.write_text(json.dumps(report_payload, indent=2, ensure_ascii=False), encoding="utf-8")
 
     md_lines = [
-        "# Türkiye Ekonomisi Asistanı — Yönetici Karar & Aksiyon Raporu",
+        "# MakroView-Finans Asistan — Yönetici Karar & Aksiyon Raporu",
         "",
         f"**Makro Mod:** `{initial_state['pipeline_summary']['data_mode']}` | "
         f"**Şirket Verisi:** `{initial_state['pipeline_summary'].get('company_data_source', 'synthetic')}` | "
@@ -427,7 +427,7 @@ def build_and_run_agent() -> AgentState:
 
 if __name__ == "__main__":
     out = build_and_run_agent()
-    print("=== Türkiye Ekonomisi Asistanı | Adım 3 Karar Ajanı Tamamlandı ===")
+    print("=== MakroView-Finans Asistan | Adım 3 Karar Ajanı Tamamlandı ===")
     print(f"Orkestratör  : {out['orchestrator']}")
     print(f"Yorum Motoru : {out['cfo_commentary_mode']}")
     print(f"\nCFO Değerlendirmesi:\n{out['cfo_commentary']}\n")

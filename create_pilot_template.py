@@ -1,6 +1,6 @@
 """
-Türkiye Ekonomisi Asistanı — Pilot Veri Talep Şablonu & İkinci Demo CSV Üreticisi
-================================================================================
+MakroView-Finans Asistan — Pilot Veri Talep Şablonu & İkinci Demo CSV Üreticisi
+==============================================================================
 1. data/input/pilot_veri_sablonu_bos.xlsx
    Finans/Satış ekiplerinden gerçek (veya katsayıyla anonimleştirilmiş) 24-48 aylık
    ERP verisi istemek için kullanıma hazır, iki sekmeli Excel şablonu.
@@ -100,7 +100,7 @@ def create_empty_pilot_excel() -> Path:
     # Sekme 2: Talimatlar_ve_Gizlilik
     ws2 = wb.create_sheet("Talimatlar_ve_Gizlilik")
     notes = [
-        ("Türkiye Ekonomisi Asistanı — Pilot Veri Hazırlama Rehberi", ""),
+        ("MakroView-Finans Asistan — Pilot Veri Hazırlama Rehberi", ""),
         ("", ""),
         ("1. Zorunlu Kolonlar (Mavi Başlıklar)", "Tarih, Ciro_TL, SMM_COGS_TL ve Faaliyet_Giderleri_OPEX_TL (minimum 12-24 ay, ideal 36-48 ay)."),
         ("2. İsteğe Bağlı Kolonlar (Lacivert)", "Ticari_Alacaklar_TL, Stoklar_TL, Ticari_Borclar_TL, Satis_Hacmi_Ton ve Finansman_Gideri_TL. Girilmezse sektör varsayılanlarıyla otomatik türetilir."),

@@ -1,4 +1,4 @@
-# Türkiye Ekonomisi Asistanı — B2B Kimya Sektörü MVP
+# MakroView-Finans Asistan
 
 Canlı **TCMB EVDS 3** makro verileriyle beslenen, makroekonomik şokların orta-büyük ölçekli bir B2B kimya şirketinin P&L, brüt marj, tahsilat vadesi (DSO) ve nakit akışı üzerindeki etkisini modelleyen 4 katmanlı karar destek MVP'si.
 

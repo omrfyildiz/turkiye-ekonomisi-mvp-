@@ -1,6 +1,6 @@
 """
-Türkiye Ekonomisi Asistanı — MVP Adım 1: Veri Hattı (Data Pipeline)
-==================================================================
+MakroView-Finans Asistan — MVP Adım 1: Veri Hattı (Data Pipeline)
+=================================================================
 - TCMB EVDS 3 API (header tabanlı kimlik doğrulama) üzerinden makro serileri çeker.
 - EVDS_API_KEY tanımlı değilse veya bağlantı başarısız olursa otomatik olarak
   48 aylık gerçekçi Türkiye makroekonomik serilerine (offline fallback) geçer.
@@ -655,7 +655,7 @@ def run_pipeline(input_file: Optional[str] = None) -> Tuple[pd.DataFrame, Dict]:
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Türkiye Ekonomisi Asistanı — Adım 1 Veri Hattı")
+    parser = argparse.ArgumentParser(description="MakroView-Finans Asistan — Adım 1 Veri Hattı")
     parser.add_argument(
         "--input",
         dest="input_file",
@@ -664,7 +664,7 @@ if __name__ == "__main__":
     )
     args = parser.parse_args()
     _, result_summary = run_pipeline(input_file=args.input_file)
-    print("=== Türkiye Ekonomisi Asistanı | Adım 1 Veri Hattı Tamamlandı ===")
+    print("=== MakroView-Finans Asistan | Adım 1 Veri Hattı Tamamlandı ===")
     print(f"Makro Mod     : {result_summary['data_mode']}")
     print(f"Şirket Verisi : {result_summary['company_data_source']}")
     print(f"Not           : {result_summary['note']}")
