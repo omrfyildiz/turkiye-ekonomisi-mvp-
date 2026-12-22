@@ -814,6 +814,51 @@
     }
     .sim-toggle-note { font-size: 0.74rem; color: var(--muted); }
 
+    /* Inline CFO Glossary Tooltips (?) */
+    .term-tip {
+      position: relative;
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 15px; height: 15px; margin-left: 5px; vertical-align: middle;
+      border-radius: 50%;
+      background: var(--surface-2); border: 1px solid var(--border-strong);
+      color: var(--muted); font-family: var(--font-sans);
+      font-size: 0.64rem; font-weight: 800; line-height: 1;
+      text-transform: none; letter-spacing: 0;
+      cursor: help; user-select: none;
+      transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+    }
+    .term-tip:hover, .term-tip:focus {
+      outline: none;
+      border-color: var(--accent); background: var(--accent-tint); color: var(--accent-soft);
+    }
+    .term-tip::after {
+      content: attr(data-tip);
+      position: absolute; left: 0; bottom: calc(100% + 7px);
+      width: max-content; max-width: 260px;
+      padding: 8px 10px; border-radius: var(--radius-sm);
+      background: var(--tooltip-bg); color: var(--tooltip-text);
+      border: 1px solid var(--tooltip-border);
+      box-shadow: 0 8px 22px rgba(28, 25, 23, 0.28);
+      font-size: 0.73rem; font-weight: 500; line-height: 1.42;
+      text-align: left; text-transform: none; letter-spacing: 0; white-space: normal;
+      opacity: 0; visibility: hidden; pointer-events: none;
+      transform: translateY(3px);
+      transition: opacity 0.14s ease, transform 0.14s ease, visibility 0.14s ease;
+      z-index: 60;
+    }
+    .term-tip:hover::after, .term-tip:focus::after {
+      opacity: 1; visibility: visible; transform: translateY(0);
+    }
+    .hero-outcome-card:last-child .term-tip::after { left: auto; right: 0; }
+    .sim-table tbody tr:nth-child(-n+3) .term-tip::after {
+      bottom: auto; top: calc(100% + 7px);
+      transform: translateY(-3px);
+    }
+    .sim-table tbody tr:nth-child(-n+3) .term-tip:hover::after,
+    .sim-table tbody tr:nth-child(-n+3) .term-tip:focus::after {
+      transform: translateY(0);
+    }
+
     /* Responsive */
     @media (max-width: 980px) {
       .cfo-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -883,7 +928,7 @@
     @media print {
       @page { size: A4 portrait; margin: 12mm 14mm; }
       html, body { background: #ffffff !important; color: #1c1917 !important; padding: 0 !important; margin: 0 !important; font-size: 11px !important; }
-      .tv-ticker-bar, .container, .drawer-backdrop, .settings-drawer { display: none !important; }
+      .tv-ticker-bar, .container, .drawer-backdrop, .settings-drawer, .term-tip { display: none !important; }
       #boardPrintReport { display: block !important; color: #1c1917; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
       .bp-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #0f4c5c; padding-bottom: 10px; margin-bottom: 14px; }
       .bp-title { font-family: Georgia, serif; font-size: 19px; font-weight: 700; color: #1c1917; margin: 0 0 3px 0; }

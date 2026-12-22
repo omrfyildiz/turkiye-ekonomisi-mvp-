@@ -249,6 +249,12 @@ function renderAgentSection(activeSim, activeParams) {
   renderMethodologyNote();
 }
 
+function termTip(tip) {
+  if (!tip) return '';
+  const safe = escapeHtml(tip);
+  return `<span class="term-tip" tabindex="0" role="note" data-tip="${safe}" aria-label="${safe}">?</span>`;
+}
+
 function renderExecVerdictStrip(sim, cash12m, sevAct, topAction, topBottleneck) {
   const grid = document.getElementById('heroOutcomeGrid');
   if (!grid || !sim || !cash12m) return;
@@ -261,17 +267,17 @@ function renderExecVerdictStrip(sim, cash12m, sevAct, topAction, topBottleneck) 
   const limSub = cash12m.firstBreachMonth !== null ? `+${fmt(cash12m.breachAmt, 1)} M₺ açık` : `Limit güvenli`;
   grid.innerHTML = `
     <div class="hero-outcome-card ${ocfCls}">
-      <div class="ho-label">Aylık Nakit Akışı</div>
+      <div class="ho-label">Aylık Nakit Akışı${termTip('FAVÖK’ten kredi faizi ve aylık işletme sermayesi (NWC) nakit bağlaması düşüldükten sonra kasada kalan gerçek nakit.')}</div>
       <div class="ho-value ${sim.ocf >= 0 ? 'pos' : 'neg'}">${fmt(sim.ocf, 2)} M₺</div>
       <div class="ho-sub"><span>${formatDeltaText(ocfDiff, 2, ' M₺')}</span></div>
     </div>
     <div class="hero-outcome-card ${gmCls}">
-      <div class="ho-label">Brüt Kâr Marjı</div>
+      <div class="ho-label">Brüt Kâr Marjı${termTip('Stokları bugünkü kur ve girdi fiyatıyla yeniden yerine koyma (yenileme) maliyetine göre hesaplanan gerçek brüt kâr oranı.')}</div>
       <div class="ho-value ${gmDiff >= -0.01 ? 'pos' : 'neg'}">%${fmt(sim.gmPct, 1)}</div>
       <div class="ho-sub"><span>${formatDeltaText(gmDiff, 1, ' puan')}</span></div>
     </div>
     <div class="hero-outcome-card ${limCls}">
-      <div class="ho-label">12 Ay Banka Limiti</div>
+      <div class="ho-label">12 Ay Banka Limiti${termTip('Mevsimsellik, vergi ve kredi anapara ödemeleri dahil 12 ayda ulaşılacak en yüksek kredi ihtiyacının banka limitine oranı.')}</div>
       <div class="ho-value ${cash12m.firstBreachMonth !== null ? 'neg' : (cash12m.utilPct >= 85 ? 'warn' : 'pos')}">${limVal}</div>
       <div class="ho-sub"><span>${limSub}</span><button type="button" class="ho-link" onclick="switchWorkspace('cash')">Grafiği Gör →</button></div>
     </div>
@@ -600,20 +606,20 @@ function recalculate() {
   }
 
   const rows = [
-    ['Satış Hacmi (Ton)', BASE_SIM.vol, sim.vol, true, false],
-    ['Aylık Ciro (M TL)', BASE_SIM.rev, sim.rev, true, true],
-    ['Brüt Kâr Marjı — Yenileme Maliyeti (%)', BASE_SIM.gmPct, sim.gmPct, true, true],
-    ['Aylık FAVÖK (M TL)', BASE_SIM.ebitda, sim.ebitda, true, true],
-    ['Aylık Faaliyet Kârı — EBIT (FAVÖK − D&A)', BASE_SIM.ebit, sim.ebit, true, false],
-    ['Tahsilat Vadesi — DSO (Gün)', BASE_SIM.dso, sim.dso, false, true],
-    ['Net İşletme Sermayesi (M TL)', BASE_SIM.nwc, sim.nwc, false, false],
-    ['Toplam Aylık Finansman Maliyeti (NWC + Sabit Borç)', BASE_SIM.finCost, sim.finCost, false, false],
-    ['Aylık Vergi Öncesi Kâr — EBT (Saf Akış)', BASE_SIM.ebt, sim.ebt, true, false],
-    ['İşletme Nakit Akışı — OCF (M TL)', BASE_SIM.ocf, sim.ocf, true, true],
-    ['Bilanço Kur Farkı — Tek Seferlik Stok (M TL)', BASE_SIM.fxBalanceImpact, sim.fxBalanceImpact, true, false],
-    ['Çeyreklik Net EBT (3 Ay Akış + Kur Farkı)', BASE_SIM.quarterlyEbtAfterFx, sim.quarterlyEbtAfterFx, true, false],
+    ['Satış Hacmi (Ton)', BASE_SIM.vol, sim.vol, true, false, ''],
+    ['Aylık Ciro (M TL)', BASE_SIM.rev, sim.rev, true, true, ''],
+    ['Brüt Kâr Marjı — Yenileme Maliyeti (%)', BASE_SIM.gmPct, sim.gmPct, true, true, 'Eski stok maliyeti yerine güncel kur ve girdi fiyatıyla yeniden üretim maliyetine göre hesaplanan gerçek brüt marj.'],
+    ['Aylık FAVÖK (M TL)', BASE_SIM.ebitda, sim.ebitda, true, true, 'Faiz, vergi ve amortisman (D&A) öncesi operasyonel kâr; işin çekirdek nakit üretme gücünü gösterir.'],
+    ['Aylık Faaliyet Kârı — EBIT (FAVÖK − D&A)', BASE_SIM.ebit, sim.ebit, true, false, 'FAVÖK’ten nakit dışı amortisman (D&A) düşüldükten sonra kalan esas faaliyet kârı.'],
+    ['Tahsilat Vadesi — DSO (Gün)', BASE_SIM.dso, sim.dso, false, true, 'Kesilen faturaların ortalama kaç günde tahsil edildiğini gösterir; her ek gün kredi ihtiyacını artırır.'],
+    ['Net İşletme Sermayesi (M TL)', BASE_SIM.nwc, sim.nwc, false, false, 'Alacaklar + Stoklar − Ticari Borçlar; işi döndürmek için bilançoda bağlı tutulan toplam nakit sermaye.'],
+    ['Toplam Aylık Finansman Maliyeti (NWC + Sabit Borç)', BASE_SIM.finCost, sim.finCost, false, false, 'İşletme sermayesinin krediyle fonlanan kısmına ödenen aylık faiz ile sabit borç faizlerinin toplamı.'],
+    ['Aylık Vergi Öncesi Kâr — EBT (Saf Akış)', BASE_SIM.ebt, sim.ebt, true, false, 'Faaliyet kârından (EBIT) aylık finansman giderleri düşüldükten sonra kalan tek seferlik kur farkı hariç kâr.'],
+    ['İşletme Nakit Akışı — OCF (M TL)', BASE_SIM.ocf, sim.ocf, true, true, 'FAVÖK’ten aylık faiz ve NWC artışının nakit yükü düşüldükten sonra işletmenin ürettiği net nakit.'],
+    ['Bilanço Kur Farkı — Tek Seferlik Stok (M TL)', BASE_SIM.fxBalanceImpact, sim.fxBalanceImpact, true, false, 'Açık döviz pozisyonunun kur şoku anında bilançoya yazdığı tek seferlik değerleme etkisi; aylık akışa eklenmez.'],
+    ['Çeyreklik Net EBT (3 Ay Akış + Kur Farkı)', BASE_SIM.quarterlyEbtAfterFx, sim.quarterlyEbtAfterFx, true, false, '3 aylık vergi öncesi kâr toplamına tek seferlik bilanço kur farkının eklendiği çeyreklik görünüm.'],
   ];
-  document.getElementById('simTableBody').innerHTML = rows.map(([label, bVal, sVal, higherBetter, isCore]) => {
+  document.getElementById('simTableBody').innerHTML = rows.map(([label, bVal, sVal, higherBetter, isCore, tip]) => {
     const diff = sVal - bVal;
     const isZero = Math.abs(diff) < 0.01;
     const good = higherBetter ? diff >= -0.01 : diff <= 0.01;
@@ -621,7 +627,7 @@ function recalculate() {
     const diffTxt = isZero ? '—' : fmtSigned(diff, 2);
     return `
       <tr class="${isCore ? 'sim-row-core' : 'sim-row-detail'}">
-        <td>${label}</td>
+        <td>${label}${termTip(tip)}</td>
         <td class="num">${fmt(bVal, 2)}</td>
         <td class="num" style="font-weight:700;">${fmt(sVal, 2)}</td>
         <td class="num ${cls}" style="font-weight:700;">${diffTxt}</td>
