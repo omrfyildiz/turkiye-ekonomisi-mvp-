@@ -1629,6 +1629,19 @@ const DATA = {"summary": {"data_mode": "evds3_live", "company_data_source": "erp
 // ===== 01_profiles_and_state.js =====
 const fmt = (n, d=2) => Number(n).toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
 const fmtSigned = (n, d=2, suffix='') => `${n >= 0 ? '+' : ''}${fmt(n, d)}${suffix}`;
+const fmtTl = (mnVal, d=2) => {
+  const n = Number(mnVal) || 0;
+  return Math.abs(n) >= 1000 ? `${fmt(n / 1000, d)} Milyar ₺` : `${fmt(n, d)} M₺`;
+};
+const fmtTlSigned = (mnVal, d=2, tail='') => {
+  const n = Number(mnVal) || 0;
+  const sign = n >= 0 ? '+' : '';
+  return Math.abs(n) >= 1000 ? `${sign}${fmt(n / 1000, d)} Milyar ₺${tail}` : `${sign}${fmt(n, d)} M₺${tail}`;
+};
+const getDisplayUnit = () => {
+  const rev = Number(DATA?.base_params?.base_rev) || 0;
+  return rev >= 2000 ? { div: 1000, label: 'Milyar TL', short: 'Milyar ₺' } : { div: 1, label: 'M TL', short: 'M₺' };
+};
 
 const SERIES_META = [
   { key: 'usd_try', label: 'USD/TRY Kuru', color: '#5b9cf6', suffix: ' ₺', min: 15, visible: true },
@@ -2848,6 +2861,7 @@ function applyParsedErpRows(rows, fileName, sheetName = null, opts = {}) {
   const scaledInitCash = Math.max(roundNice(50 * revScale, 5), 5);
   const scaledDebtRepay = Math.max(roundNice(8 * revScale, 1), 1);
   const scaledDealAmt = Math.max(Math.round((10 * revScale) * 2) / 2, 1);
+  const scaledDealCustLimit = Math.max(roundNice(scaledDealAmt * 2.5, 5), 25);
 
   const baseRec = (DATA.base_params.base_rev / 30.0) * DATA.base_params.base_dso;
   const baseInv = (DATA.base_params.base_cogs / 30.0) * DATA.base_params.base_dio;
@@ -2871,6 +2885,7 @@ function applyParsedErpRows(rows, fileName, sheetName = null, opts = {}) {
   _setScaledSlider('slInitCash', 'numInitCash', scaledInitCash, 300, 5);
   _setScaledSlider('slDebtRepay', 'numDebtRepay', scaledDebtRepay, 50, 1);
   _setScaledSlider('slDealAmt', 'numDealAmt', scaledDealAmt, 50, 0.5);
+  _setScaledSlider('slDealCustLimit', 'numDealCustLimit', scaledDealCustLimit, 100, 1);
 
   const olsNote = reestimateCustomOls(activeRows);
   const sheetTxt = sheetName ? ` [${sheetName}]` : '';
@@ -3339,12 +3354,13 @@ function renderExecVerdictStrip(sim, cash12m, sevAct, topAction, topBottleneck) 
   const gmCls = sim.gmPct < 15 ? 'ho-neg' : (gmDiff < -0.5 ? 'ho-warn' : 'ho-pos');
   const limCls = cash12m.firstBreachMonth !== null ? 'ho-neg' : (cash12m.utilPct >= 85 ? 'ho-warn' : 'ho-pos');
   const limVal = cash12m.firstBreachMonth !== null ? `Ay ${cash12m.firstBreachMonth} Aşım` : `%${fmt(cash12m.utilPct, 0)} Doluluk`;
-  const limSub = cash12m.firstBreachMonth !== null ? `+${fmt(cash12m.breachAmt, 1)} M₺ açık` : `Limit güvenli`;
+  const limSub = cash12m.firstBreachMonth !== null ? `+${fmtTl(cash12m.breachAmt, 1)} açık` : `Limit güvenli`;
+  const ocfDeltaTxt = Math.abs(ocfDiff) < 0.01 ? 'Baz durum (şok yok)' : `Baz’a göre: ${fmtTlSigned(ocfDiff, 2)}`;
   grid.innerHTML = `
     <div class="hero-outcome-card ${ocfCls}">
       <div class="ho-label">Aylık Nakit Akışı${termTip('FAVÖK’ten kredi faizi ve aylık işletme sermayesi (NWC) nakit bağlaması düşüldükten sonra kasada kalan gerçek nakit.')}</div>
-      <div class="ho-value ${sim.ocf >= 0 ? 'pos' : 'neg'}">${fmt(sim.ocf, 2)} M₺</div>
-      <div class="ho-sub"><span>${formatDeltaText(ocfDiff, 2, ' M₺')}</span></div>
+      <div class="ho-value ${sim.ocf >= 0 ? 'pos' : 'neg'}">${fmtTl(sim.ocf, 2)}</div>
+      <div class="ho-sub"><span>${ocfDeltaTxt}</span></div>
     </div>
     <div class="hero-outcome-card ${gmCls}">
       <div class="ho-label">Brüt Kâr Marjı${termTip('Stokları bugünkü kur ve girdi fiyatıyla yeniden yerine koyma (yenileme) maliyetine göre hesaplanan gerçek brüt kâr oranı.')}</div>
@@ -3684,13 +3700,16 @@ function recalculate() {
     cfoStrip.innerHTML = `<strong>Aktif Bilanço Etkisi:</strong> İthal Girdi <strong>%${Math.round(cfo.importShare * 100)}</strong> · D&amp;A <strong>${fmt(cfo.daMonthly, 1)} M₺/ay</strong> · Toplam Fin. Maliyeti <strong>${fmt(sim.finCost, 2)} M₺/ay</strong>${fixedNote} · NWC Yayılımı <strong>${fmtSigned(-nwcMonthly, 2, ' M₺/ay')}</strong> (${cfo.nwcMonths} ay) · Bilanço FX Stok Etkisi <strong class="${sim.fxBalanceImpact < 0 ? 'neg' : 'pos'}">${fmtSigned(sim.fxBalanceImpact, 1, ' M₺')}</strong>${tmsTag}${zeroShockNote}`;
   }
 
+  const u = getDisplayUnit();
   const kpiGridEl = document.getElementById('kpiGrid');
   if (kpiGridEl) {
+    const ocfDiff = sim.ocf - BASE_SIM.ocf;
+    const ocfDeltaKpi = Math.abs(ocfDiff) < 0.01 ? 'Baz durum (şok yok)' : `Baz’a göre: ${fmtTlSigned(ocfDiff, 2)}`;
     const kpis = [
       { label: 'Brüt Marj (Yenileme)', value: '%' + fmt(sim.gmPct, 1), delta: formatDeltaText(sim.gmPct - BASE_SIM.gmPct, 1, ' puan'), cls: Math.abs(sim.gmPct - BASE_SIM.gmPct) < 0.01 ? '' : (sim.gmPct >= BASE_SIM.gmPct ? 'pos' : 'neg') },
-      { label: 'Simüle Aylık FAVÖK', value: fmt(sim.ebitda, 2) + ' M₺', delta: 'EBIT (FAVÖK−D&A): ' + fmt(sim.ebit, 2) + ' M₺', cls: Math.abs(sim.ebitda - BASE_SIM.ebitda) < 0.01 ? '' : (sim.ebitda >= BASE_SIM.ebitda ? 'pos' : 'neg') },
+      { label: 'Simüle Aylık FAVÖK', value: fmtTl(sim.ebitda, 2), delta: 'EBIT (FAVÖK−D&A): ' + fmtTl(sim.ebit, 2), cls: Math.abs(sim.ebitda - BASE_SIM.ebitda) < 0.01 ? '' : (sim.ebitda >= BASE_SIM.ebitda ? 'pos' : 'neg') },
       { label: 'Simüle DSO Vadesi', value: fmt(sim.dso, 1) + ' gün', delta: formatDeltaText(sim.dso - BASE_SIM.dso, 1, ' gün'), cls: Math.abs(sim.dso - BASE_SIM.dso) < 0.01 ? '' : (sim.dso <= BASE_SIM.dso ? 'pos' : 'neg') },
-      { label: 'İşletme Nakit Akışı', value: fmt(sim.ocf, 2) + ' M₺', delta: formatDeltaText(sim.ocf - BASE_SIM.ocf, 2, ' M₺'), cls: sim.ocf >= 0 ? 'pos' : 'neg' },
+      { label: 'İşletme Nakit Akışı', value: fmtTl(sim.ocf, 2), delta: ocfDeltaKpi, cls: sim.ocf >= 0 ? 'pos' : 'neg' },
     ];
     kpiGridEl.innerHTML = kpis.map(k => {
       const accentCls = k.cls === 'pos' ? 'kpi-pos' : (k.cls === 'neg' ? 'kpi-neg' : 'kpi-accent');
@@ -3706,17 +3725,17 @@ function recalculate() {
   const volLabel = (typeof ACTIVE_BIST_TICKER !== 'undefined' && ACTIVE_BIST_TICKER) ? 'Satış Hacmi Endeksi' : 'Satış Hacmi (Ton)';
   const rows = [
     [volLabel, BASE_SIM.vol, sim.vol, true, false, ''],
-    ['Aylık Ciro (M TL)', BASE_SIM.rev, sim.rev, true, true, ''],
+    [`Aylık Ciro (${u.label})`, BASE_SIM.rev / u.div, sim.rev / u.div, true, true, ''],
     ['Brüt Kâr Marjı — Yenileme Maliyeti (%)', BASE_SIM.gmPct, sim.gmPct, true, true, 'Eski stok maliyeti yerine güncel kur ve girdi fiyatıyla yeniden üretim maliyetine göre hesaplanan gerçek brüt marj.'],
-    ['Aylık FAVÖK (M TL)', BASE_SIM.ebitda, sim.ebitda, true, true, 'Faiz, vergi ve amortisman (D&A) öncesi operasyonel kâr; işin çekirdek nakit üretme gücünü gösterir.'],
-    ['Aylık Faaliyet Kârı — EBIT (FAVÖK − D&A)', BASE_SIM.ebit, sim.ebit, true, false, 'FAVÖK’ten nakit dışı amortisman (D&A) düşüldükten sonra kalan esas faaliyet kârı.'],
+    [`Aylık FAVÖK (${u.label})`, BASE_SIM.ebitda / u.div, sim.ebitda / u.div, true, true, 'Faiz, vergi ve amortisman (D&A) öncesi operasyonel kâr; işin çekirdek nakit üretme gücünü gösterir.'],
+    [`Aylık Faaliyet Kârı — EBIT (${u.label})`, BASE_SIM.ebit / u.div, sim.ebit / u.div, true, false, 'FAVÖK’ten nakit dışı amortisman (D&A) düşüldükten sonra kalan esas faaliyet kârı.'],
     ['Tahsilat Vadesi — DSO (Gün)', BASE_SIM.dso, sim.dso, false, true, 'Kesilen faturaların ortalama kaç günde tahsil edildiğini gösterir; her ek gün kredi ihtiyacını artırır.'],
-    ['Net İşletme Sermayesi (M TL)', BASE_SIM.nwc, sim.nwc, false, false, 'Alacaklar + Stoklar − Ticari Borçlar; işi döndürmek için bilançoda bağlı tutulan toplam nakit sermaye.'],
-    ['Toplam Aylık Finansman Maliyeti (NWC + Sabit Borç)', BASE_SIM.finCost, sim.finCost, false, false, 'İşletme sermayesinin krediyle fonlanan kısmına ödenen aylık faiz ile sabit borç faizlerinin toplamı.'],
-    ['Aylık Vergi Öncesi Kâr — EBT (Saf Akış)', BASE_SIM.ebt, sim.ebt, true, false, 'Faaliyet kârından (EBIT) aylık finansman giderleri düşüldükten sonra kalan tek seferlik kur farkı hariç kâr.'],
-    ['İşletme Nakit Akışı — OCF (M TL)', BASE_SIM.ocf, sim.ocf, true, true, 'FAVÖK’ten aylık faiz ve NWC artışının nakit yükü düşüldükten sonra işletmenin ürettiği net nakit.'],
-    ['Bilanço Kur Farkı — Tek Seferlik Stok (M TL)', BASE_SIM.fxBalanceImpact, sim.fxBalanceImpact, true, false, 'Açık döviz pozisyonunun kur şoku anında bilançoya yazdığı tek seferlik değerleme etkisi; aylık akışa eklenmez.'],
-    ['Çeyreklik Net EBT (3 Ay Akış + Kur Farkı)', BASE_SIM.quarterlyEbtAfterFx, sim.quarterlyEbtAfterFx, true, false, '3 aylık vergi öncesi kâr toplamına tek seferlik bilanço kur farkının eklendiği çeyreklik görünüm.'],
+    [`Net İşletme Sermayesi (${u.label})`, BASE_SIM.nwc / u.div, sim.nwc / u.div, false, false, 'Alacaklar + Stoklar − Ticari Borçlar; işi döndürmek için bilançoda bağlı tutulan toplam nakit sermaye.'],
+    [`Toplam Aylık Finansman Maliyeti (${u.label})`, BASE_SIM.finCost / u.div, sim.finCost / u.div, false, false, 'İşletme sermayesinin krediyle fonlanan kısmına ödenen aylık faiz ile sabit borç faizlerinin toplamı.'],
+    [`Aylık Vergi Öncesi Kâr — EBT (${u.label})`, BASE_SIM.ebt / u.div, sim.ebt / u.div, true, false, 'Faaliyet kârından (EBIT) aylık finansman giderleri düşüldükten sonra kalan tek seferlik kur farkı hariç kâr.'],
+    [`İşletme Nakit Akışı — OCF (${u.label})`, BASE_SIM.ocf / u.div, sim.ocf / u.div, true, true, 'FAVÖK’ten aylık faiz ve NWC artışının nakit yükü düşüldükten sonra işletmenin ürettiği net nakit.'],
+    [`Bilanço Kur Farkı — Tek Seferlik Stok (${u.label})`, BASE_SIM.fxBalanceImpact / u.div, sim.fxBalanceImpact / u.div, true, false, 'Açık döviz pozisyonunun kur şoku anında bilançoya yazdığı tek seferlik değerleme etkisi; aylık akışa eklenmez.'],
+    [`Çeyreklik Net EBT — 3 Ay + Kur Farkı (${u.label})`, BASE_SIM.quarterlyEbtAfterFx / u.div, sim.quarterlyEbtAfterFx / u.div, true, false, '3 aylık vergi öncesi kâr toplamına tek seferlik bilanço kur farkının eklendiği çeyreklik görünüm.'],
   ];
   document.getElementById('simTableBody').innerHTML = rows.map(([label, bVal, sVal, higherBetter, isCore, tip]) => {
     const diff = sVal - bVal;
@@ -3802,12 +3821,13 @@ function renderCashProjection(sim) {
 
   const { creditLimit, initCash, debtRepay, points, maxCreditNeed, firstBreachMonth, minCumCash, utilPct, finalCash, breachAmt } = compute12mCashSummary(sim);
 
+  const u = getDisplayUnit();
   const lblLim = document.getElementById('valCreditLimit');
   const lblCash = document.getElementById('valInitCash');
   const lblDebt = document.getElementById('valDebtRepay');
-  if (lblLim) lblLim.textContent = `${fmt(creditLimit, 0)} M₺`;
-  if (lblCash) lblCash.textContent = `${fmt(initCash, 0)} M₺`;
-  if (lblDebt) lblDebt.textContent = `${fmt(debtRepay, 0)} M₺/ay`;
+  if (lblLim) lblLim.textContent = fmtTl(creditLimit, creditLimit >= 1000 ? 1 : 0);
+  if (lblCash) lblCash.textContent = fmtTl(initCash, initCash >= 1000 ? 1 : 0);
+  if (lblDebt) lblDebt.textContent = `${fmtTl(debtRepay, debtRepay >= 1000 ? 1 : 0)}/ay`;
   _syncNumInput('numCreditLimit', creditLimit);
   _syncNumInput('numInitCash', initCash);
   _syncNumInput('numDebtRepay', debtRepay);
@@ -3826,9 +3846,9 @@ function renderCashProjection(sim) {
   }
 
   kpiWrap.innerHTML = [
-    { label: '12. Ay Kümülatif Nakit', value: `${fmt(finalCash, 1)} M₺`, delta: `En düşük bakiye: ${fmt(minCumCash, 1)} M₺`, cls: finalCash >= 0 ? 'pos' : 'neg' },
-    { label: 'Pik Kredi İhtiyacı', value: `${fmt(maxCreditNeed, 1)} M₺`, delta: `Banka limiti: ${fmt(creditLimit, 0)} M₺`, cls: breachAmt > 0 ? 'neg' : 'pos' },
-    { label: 'Maks. Limit Doluluğu', value: `%${fmt(utilPct, 0)}`, delta: breachAmt > 0 ? `+${fmt(breachAmt, 1)} M₺ ek limit gerekli` : `${fmt(creditLimit - maxCreditNeed, 1)} M₺ boş kapasite`, cls: utilPct > 100 ? 'neg' : (utilPct >= 85 ? 'warn' : 'pos') },
+    { label: '12. Ay Kümülatif Nakit', value: fmtTl(finalCash, 2), delta: `En düşük bakiye: ${fmtTl(minCumCash, 1)}`, cls: finalCash >= 0 ? 'pos' : 'neg' },
+    { label: 'Pik Kredi İhtiyacı', value: fmtTl(maxCreditNeed, 2), delta: `Banka limiti: ${fmtTl(creditLimit, creditLimit >= 1000 ? 1 : 0)}`, cls: breachAmt > 0 ? 'neg' : 'pos' },
+    { label: 'Maks. Limit Doluluğu', value: `%${fmt(utilPct, 0)}`, delta: breachAmt > 0 ? `+${fmtTl(breachAmt, 1)} ek limit gerekli` : `${fmtTl(creditLimit - maxCreditNeed, 1)} boş kapasite`, cls: utilPct > 100 ? 'neg' : (utilPct >= 85 ? 'warn' : 'pos') },
     { label: 'İlk Limit Aşımı', value: firstBreachMonth ? `${firstBreachMonth}. Ay` : 'Aşım Yok', delta: 'Mevsimsellik + D&A vergi kalkanı + itfa', cls: firstBreachMonth ? 'neg' : 'pos' },
   ].map(k => `
     <div class="deal-kpi">
@@ -3854,7 +3874,7 @@ function renderCashProjection(sim) {
     const v = minV + (g / 4) * (maxV - minV);
     const y = yOf(v);
     html += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="var(--chart-grid)" />`;
-    html += `<text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="10">${fmt(v, 0)}</text>`;
+    html += `<text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="10">${fmt(v / u.div, u.div > 1 ? 1 : 0)}</text>`;
   }
   html += `<line x1="${padL}" y1="${y0.toFixed(1)}" x2="${W - padR}" y2="${y0.toFixed(1)}" stroke="var(--chart-axis)" stroke-width="1.2" />`;
 
@@ -3871,7 +3891,7 @@ function renderCashProjection(sim) {
   });
 
   html += `<line x1="${padL}" y1="${yLim.toFixed(1)}" x2="${W - padR}" y2="${yLim.toFixed(1)}" stroke="var(--red)" stroke-width="1.8" stroke-dasharray="6,4" />`;
-  html += `<text x="${W - padR - 4}" y="${(yLim - 6).toFixed(1)}" text-anchor="end" fill="var(--red)" font-size="11" font-weight="700">Banka Kredi Limiti: ${fmt(creditLimit, 0)} M₺</text>`;
+  html += `<text x="${W - padR - 4}" y="${(yLim - 6).toFixed(1)}" text-anchor="end" fill="var(--red)" font-size="11" font-weight="700">Banka Kredi Limiti: ${fmtTl(creditLimit, creditLimit >= 1000 ? 1 : 0)}</text>`;
   html += `<polyline fill="none" stroke="var(--green)" stroke-width="2.6" points="${cashPts.join(' ')}" />`;
   points.forEach((p, i) => {
     const cx = padL + i * colW + colW / 2;
@@ -3881,25 +3901,26 @@ function renderCashProjection(sim) {
 
   if (firstBreachMonth !== null) {
     alertBox.className = 'verdict-box verdict-bad';
-    alertBox.innerHTML = `<strong>Banka Kredi Limiti Uyarısı:</strong> Mevcut stres ve mevsimsellik altında <strong>${firstBreachMonth}. ayda</strong> toplam kredi ihtiyacı <strong>${fmt(creditLimit, 0)} M₺</strong> banka limitini aşıyor (12 aylık pik: <strong>${fmt(maxCreditNeed, 1)} M₺</strong>, açık: <strong>+${fmt(breachAmt, 1)} M₺</strong>). Limit aşımını önlemek için <strong>DSO vadesini kısaltın</strong> veya en geç ${Math.max(firstBreachMonth - 1, 1)}. ay sonunda ek kredi/DBS limiti tanımlayın.`;
+    alertBox.innerHTML = `<strong>Banka Kredi Limiti Uyarısı:</strong> Mevcut stres ve mevsimsellik altında <strong>${firstBreachMonth}. ayda</strong> toplam kredi ihtiyacı <strong>${fmtTl(creditLimit, creditLimit >= 1000 ? 1 : 0)}</strong> banka limitini aşıyor (12 aylık pik: <strong>${fmtTl(maxCreditNeed, 1)}</strong>, açık: <strong>+${fmtTl(breachAmt, 1)}</strong>). Limit aşımını önlemek için <strong>DSO vadesini kısaltın</strong> veya en geç ${Math.max(firstBreachMonth - 1, 1)}. ay sonunda ek kredi/DBS limiti tanımlayın.`;
   } else if (utilPct >= 85) {
     alertBox.className = 'verdict-box verdict-warn';
-    alertBox.innerHTML = `<strong>Likidite Tamponu Daralıyor:</strong> 12 ay boyunca limit aşımı yok ancak pik kredi kullanımı <strong>%${fmt(utilPct, 0)}</strong> (${fmt(maxCreditNeed, 1)} M₺) seviyesine ulaşıyor. Beklenmeyen bir kur/tahsilat gecikmesine karşı en az <strong>${fmt(creditLimit * 0.15, 0)} M₺</strong> yedek DBS/rotatif kredi hattı hazır tutulmalı.`;
+    alertBox.innerHTML = `<strong>Likidite Tamponu Daralıyor:</strong> 12 ay boyunca limit aşımı yok ancak pik kredi kullanımı <strong>%${fmt(utilPct, 0)}</strong> (${fmtTl(maxCreditNeed, 1)}) seviyesine ulaşıyor. Beklenmeyen bir kur/tahsilat gecikmesine karşı en az <strong>${fmtTl(creditLimit * 0.15, 1)}</strong> yedek DBS/rotatif kredi hattı hazır tutulmalı.`;
   } else {
     alertBox.className = 'verdict-box verdict-ok';
-    alertBox.innerHTML = `<strong>12 Aylık Likidite Dengesi Sağlıklı:</strong> Mevsimsellik, çeyreklik vergi çıkışı ve aylık ${fmt(debtRepay, 0)} M₺ anapara itfası dahil edildiğinde pik kredi kullanımı <strong>${fmt(maxCreditNeed, 1)} M₺</strong> (%${fmt(utilPct, 0)} doluluk) ile güvenli sınırlar içinde kalıyor.`;
+    alertBox.innerHTML = `<strong>12 Aylık Likidite Dengesi Sağlıklı:</strong> Mevsimsellik, çeyreklik vergi çıkışı ve aylık ${fmtTl(debtRepay, debtRepay >= 1000 ? 1 : 0)} anapara itfası dahil edildiğinde pik kredi kullanımı <strong>${fmtTl(maxCreditNeed, 1)}</strong> (%${fmt(utilPct, 0)} doluluk) ile güvenli sınırlar içinde kalıyor.`;
   }
 }
 
 function renderBarChart(sim) {
   const svg = document.getElementById('barChart');
   if (!svg) return;
-  const safeN = v => Number.isFinite(v) ? v : 0;
+  const u = getDisplayUnit();
+  const safeN = v => Number.isFinite(v) ? v / u.div : 0;
   const metrics = [
-    { name: 'FAVÖK (Akış)', base: safeN(BASE_SIM.ebitda), sim: safeN(sim.ebitda) },
-    { name: 'Aylık EBT (Akış)', base: safeN(BASE_SIM.ebt), sim: safeN(sim.ebt) },
-    { name: 'Nakit Akışı (OCF)', base: safeN(BASE_SIM.ocf), sim: safeN(sim.ocf) },
-    { name: 'Kur Farkı (Stok)', base: safeN(BASE_SIM.fxBalanceImpact), sim: safeN(sim.fxBalanceImpact) },
+    { name: `FAVÖK (${u.short})`, base: safeN(BASE_SIM.ebitda), sim: safeN(sim.ebitda) },
+    { name: `Aylık EBT (${u.short})`, base: safeN(BASE_SIM.ebt), sim: safeN(sim.ebt) },
+    { name: `Nakit Akışı (${u.short})`, base: safeN(BASE_SIM.ocf), sim: safeN(sim.ocf) },
+    { name: `Kur Farkı (${u.short})`, base: safeN(BASE_SIM.fxBalanceImpact), sim: safeN(sim.fxBalanceImpact) },
   ];
   const allVals = metrics.flatMap(m => [m.base, m.sim, 0]);
   const minV = Math.min(...allVals, -20);

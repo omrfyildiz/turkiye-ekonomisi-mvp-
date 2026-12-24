@@ -1,5 +1,18 @@
 const fmt = (n, d=2) => Number(n).toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
 const fmtSigned = (n, d=2, suffix='') => `${n >= 0 ? '+' : ''}${fmt(n, d)}${suffix}`;
+const fmtTl = (mnVal, d=2) => {
+  const n = Number(mnVal) || 0;
+  return Math.abs(n) >= 1000 ? `${fmt(n / 1000, d)} Milyar ₺` : `${fmt(n, d)} M₺`;
+};
+const fmtTlSigned = (mnVal, d=2, tail='') => {
+  const n = Number(mnVal) || 0;
+  const sign = n >= 0 ? '+' : '';
+  return Math.abs(n) >= 1000 ? `${sign}${fmt(n / 1000, d)} Milyar ₺${tail}` : `${sign}${fmt(n, d)} M₺${tail}`;
+};
+const getDisplayUnit = () => {
+  const rev = Number(DATA?.base_params?.base_rev) || 0;
+  return rev >= 2000 ? { div: 1000, label: 'Milyar TL', short: 'Milyar ₺' } : { div: 1, label: 'M TL', short: 'M₺' };
+};
 
 const SERIES_META = [
   { key: 'usd_try', label: 'USD/TRY Kuru', color: '#5b9cf6', suffix: ' ₺', min: 15, visible: true },

@@ -380,7 +380,12 @@
       const dispEbPct = (bazSim.ebitda / bazSim.rev) * 100.0;
       assert(Math.abs(dispEbPct - kapEbPct) < 2.0, comp.ticker + ' ekrandaki FAVÖK marjı (%' + dispEbPct.toFixed(1) + ') KAP verisiyle (%' + kapEbPct.toFixed(1) + ') uyuşmalı');
       assert(document.getElementById('activeCompanyShort').textContent.startsWith(comp.ticker), comp.ticker + ' üst başlıkta kendi ticker kodunu göstermeli');
+      assert(LAST_DEAL_SNAPSHOT && LAST_DEAL_SNAPSHOT.limitBreach === false, comp.ticker + ' Satış Masası ilk açılışta yanlış müşteri limiti aşımı vermemeli');
+      if (DATA.base_params.base_rev >= 2000) {
+        assert(document.getElementById('simTableBody').innerHTML.includes('Milyar TL'), comp.ticker + ' büyük ölçekli P&L tablosunda Milyar TL birimi göstermeli');
+      }
     }
+    assert(fmtTl(4830.01, 2) === '4,83 Milyar ₺' && fmtTl(190.5, 2) === '190,50 M₺', 'fmtTl 1000 M₺ eşiğinde Milyar ₺ / M₺ geçişini doğru yapmalı');
 
     return 'ALL FRONTEND JS QUALITY GATES PASSED (19/19: profiles, TMS 29, OLS guardrails, Deal Desk + Risk Limit, GM<=0, DSO>180, Dynamic CFO, KVK+FGK, Theme Switch, ERP Health Card, CSV Security, Quarterly ERP Auto-Detect, BIST 30 Dropdown & Backtest, Global Commodity Shock, One-Off MAD Filter, Sample XLSX Template, 24-Company CEO-Readiness Audit).';
   `;

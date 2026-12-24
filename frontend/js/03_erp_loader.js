@@ -616,6 +616,7 @@ function applyParsedErpRows(rows, fileName, sheetName = null, opts = {}) {
   const scaledInitCash = Math.max(roundNice(50 * revScale, 5), 5);
   const scaledDebtRepay = Math.max(roundNice(8 * revScale, 1), 1);
   const scaledDealAmt = Math.max(Math.round((10 * revScale) * 2) / 2, 1);
+  const scaledDealCustLimit = Math.max(roundNice(scaledDealAmt * 2.5, 5), 25);
 
   const baseRec = (DATA.base_params.base_rev / 30.0) * DATA.base_params.base_dso;
   const baseInv = (DATA.base_params.base_cogs / 30.0) * DATA.base_params.base_dio;
@@ -639,6 +640,7 @@ function applyParsedErpRows(rows, fileName, sheetName = null, opts = {}) {
   _setScaledSlider('slInitCash', 'numInitCash', scaledInitCash, 300, 5);
   _setScaledSlider('slDebtRepay', 'numDebtRepay', scaledDebtRepay, 50, 1);
   _setScaledSlider('slDealAmt', 'numDealAmt', scaledDealAmt, 50, 0.5);
+  _setScaledSlider('slDealCustLimit', 'numDealCustLimit', scaledDealCustLimit, 100, 1);
 
   const olsNote = reestimateCustomOls(activeRows);
   const sheetTxt = sheetName ? ` [${sheetName}]` : '';
