@@ -651,6 +651,7 @@ function applyParsedErpRows(rows, fileName, sheetName = null, opts = {}) {
     statusEl.innerHTML = `<span class="pos"><strong>Yüklendi:</strong> ${escapeHtml(fileName)}${escapeHtml(sheetTxt)} (${freqTag}${oneOffTag} · Aylık Run-Rate Ciro ${fmt(DATA.base_params.base_rev, 1)} M₺ · Brüt Marj %${fmt(DATA.base_params.base_gm_pct, 1)} · DSO ${fmt(DATA.base_params.base_dso, 1)} gün · D&amp;A ${fmt(scaledDa, 1)} M₺, kredi limiti ${scaledCreditLim} M₺${olsNote})</span>`;
   }
 
+  if (typeof exitUploadEmptyState === 'function') exitUploadEmptyState(false);
   initHeaderAndAgent();
   initDealDefaults();
   renderTrendChart();
@@ -814,8 +815,7 @@ function handleCsvUpload(evt) {
   evt.target.value = '';
 }
 
-function initCsvDropZone() {
-  const dz = document.getElementById('csvDropZone');
+function _bindDropZone(dz) {
   if (!dz) return;
   dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('dragover'); });
   dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
@@ -825,4 +825,9 @@ function initCsvDropZone() {
     const file = e.dataTransfer?.files?.[0];
     if (file) applyUploadedCsv(file);
   });
+}
+
+function initCsvDropZone() {
+  _bindDropZone(document.getElementById('csvDropZone'));
+  _bindDropZone(document.getElementById('emptyUploadDropZone'));
 }

@@ -741,10 +741,17 @@
     }
     .ho-link:hover { color: var(--text-strong); }
 
-    /* First-Visit Welcome Modal */
+    /* First-Visit Welcome Modal & Blurred Preview */
+    .container.welcome-blurred {
+      filter: blur(6px);
+      opacity: 0.62;
+      pointer-events: none;
+      user-select: none;
+      transition: filter 0.2s ease, opacity 0.2s ease;
+    }
     .welcome-backdrop {
       position: fixed; inset: 0; z-index: 110;
-      background: var(--backdrop-bg); backdrop-filter: blur(4px);
+      background: var(--backdrop-bg); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
       opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
     }
     .welcome-backdrop.open { opacity: 1; pointer-events: auto; }
@@ -809,6 +816,70 @@
       font-size: 0.78rem; color: var(--muted);
     }
     .welcome-foot strong { color: var(--text-strong); }
+
+    /* Sample-Mode Subtle Banner & Clean Zero Upload Stage */
+    .sample-mode-banner {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      margin: 0 0 14px 0; padding: 8px 13px;
+      background: var(--surface-2); border: 1px solid var(--border-strong); border-left: 3px solid var(--accent);
+      border-radius: var(--radius-sm); font-size: 0.78rem; color: var(--text);
+    }
+    .sample-mode-banner strong { color: var(--text-strong); }
+    .sample-mode-actions { display: inline-flex; flex-wrap: wrap; gap: 6px; flex-shrink: 0; }
+    .empty-upload-stage {
+      padding: 24px 0 40px;
+    }
+    .empty-upload-card {
+      max-width: 780px; margin: 0 auto;
+      background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg); padding: 28px 30px;
+      box-shadow: var(--shadow-card);
+    }
+    .empty-upload-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px;
+      margin-bottom: 6px;
+    }
+    .empty-upload-card h2 {
+      font-family: var(--font-serif); font-size: 1.46rem; color: var(--text-strong);
+      margin: 4px 0 4px 0; border: none; padding: 0;
+    }
+    .empty-upload-sub {
+      font-size: 0.86rem; color: var(--muted); line-height: 1.54; margin-bottom: 20px;
+    }
+    .empty-upload-dropzone {
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px;
+      padding: 30px 22px; border: 2px dashed var(--border-strong); border-radius: var(--radius-md);
+      background: var(--surface-2); transition: border-color 0.16s ease, background-color 0.16s ease;
+    }
+    .empty-upload-dropzone.dragover {
+      border-color: var(--accent); background: var(--accent-tint);
+    }
+    .empty-upload-ico {
+      width: 34px; height: 34px; fill: none; stroke: var(--accent-soft);
+      stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .empty-upload-dz-title {
+      font-size: 0.96rem; font-weight: 700; color: var(--text-strong);
+    }
+    .empty-upload-dz-hint {
+      font-size: 0.78rem; color: var(--muted); max-width: 560px; line-height: 1.45;
+    }
+    .empty-upload-dz-hint strong { color: var(--text-strong); }
+    .empty-upload-actions {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px;
+    }
+    .empty-upload-foot {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border);
+      font-size: 0.77rem; color: var(--muted);
+    }
+    .empty-upload-foot-actions { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+    @media (max-width: 640px) {
+      .empty-upload-card { padding: 20px 16px; }
+      .empty-upload-dropzone { padding: 22px 14px; }
+      .empty-upload-actions { width: 100%; flex-direction: column; }
+      .empty-upload-actions button { width: 100%; }
+    }
 
     .sim-table-compact .sim-row-detail { display: none; }
     .sim-toggle-row {

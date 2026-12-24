@@ -578,11 +578,19 @@ function switchWorkspace(ws) {
   ACTIVE_WORKSPACE = valid;
   ACTIVE_MAIN_TAB = valid === 'guide' ? 'guide' : 'terminal';
 
+  const wasEmptyUpload = UPLOAD_EMPTY_MODE;
+  if (wasEmptyUpload) {
+    UPLOAD_EMPTY_MODE = false;
+  }
+
   const termEl = document.getElementById('tabViewTerminal');
   const guideEl = document.getElementById('tabViewGuide');
+  const emptyEl = document.getElementById('emptyUploadStage');
   const isGuide = valid === 'guide';
+  if (emptyEl) emptyEl.style.display = 'none';
   if (termEl) termEl.style.display = isGuide ? 'none' : 'block';
   if (guideEl) guideEl.style.display = isGuide ? 'block' : 'none';
+  if (wasEmptyUpload && typeof initHeaderAndAgent === 'function') initHeaderAndAgent();
 
   Object.entries(WS_BUTTON_MAP).forEach(([key, btnId]) => {
     const btn = document.getElementById(btnId);
@@ -626,10 +634,43 @@ function openTerminalSection(secId) {
 }
 
 const WELCOME_SESSION_KEY = 'makroview_welcomed_v1';
+let UPLOAD_EMPTY_MODE = false;
+
+function enterUploadEmptyState(triggerFilePicker = false) {
+  UPLOAD_EMPTY_MODE = true;
+  closeWelcomeModal();
+  const termEl = document.getElementById('tabViewTerminal');
+  const guideEl = document.getElementById('tabViewGuide');
+  const emptyEl = document.getElementById('emptyUploadStage');
+  const bannerEl = document.getElementById('sampleModeBanner');
+  if (termEl) termEl.style.display = 'none';
+  if (guideEl) guideEl.style.display = 'none';
+  if (bannerEl) bannerEl.style.display = 'none';
+  if (emptyEl) emptyEl.style.display = 'block';
+  if (typeof initHeaderAndAgent === 'function') initHeaderAndAgent();
+  if (triggerFilePicker) {
+    const input = document.getElementById('csvFileInput');
+    if (input) input.click();
+  }
+}
+
+function exitUploadEmptyState(refreshHeader = true) {
+  UPLOAD_EMPTY_MODE = false;
+  const emptyEl = document.getElementById('emptyUploadStage');
+  const termEl = document.getElementById('tabViewTerminal');
+  const guideEl = document.getElementById('tabViewGuide');
+  const isGuide = ACTIVE_WORKSPACE === 'guide';
+  if (emptyEl) emptyEl.style.display = 'none';
+  if (termEl) termEl.style.display = isGuide ? 'none' : 'block';
+  if (guideEl) guideEl.style.display = isGuide ? 'block' : 'none';
+  if (refreshHeader && typeof initHeaderAndAgent === 'function') initHeaderAndAgent();
+}
 
 function openWelcomeModal() {
   const modal = document.getElementById('welcomeModal');
   const backdrop = document.getElementById('welcomeBackdrop');
+  const container = document.getElementById('mainContainer');
+  if (container) container.classList.add('welcome-blurred');
   if (modal) {
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');
@@ -643,6 +684,8 @@ function openWelcomeModal() {
 function closeWelcomeModal() {
   const modal = document.getElementById('welcomeModal');
   const backdrop = document.getElementById('welcomeBackdrop');
+  const container = document.getElementById('mainContainer');
+  if (container) container.classList.remove('welcome-blurred');
   if (modal) {
     modal.classList.remove('open');
     modal.setAttribute('aria-hidden', 'true');
@@ -657,17 +700,17 @@ function closeWelcomeModal() {
 }
 
 function welcomeUploadExcel() {
-  closeWelcomeModal();
-  const input = document.getElementById('csvFileInput');
-  if (input) input.click();
+  enterUploadEmptyState(false);
 }
 
 function welcomePickBist(ticker) {
+  exitUploadEmptyState(false);
   if (typeof loadBistBenchmark === 'function') loadBistBenchmark(ticker);
   closeWelcomeModal();
 }
 
 function welcomePickSector(key) {
+  exitUploadEmptyState(false);
   if (typeof ACTIVE_BIST_TICKER !== 'undefined') ACTIVE_BIST_TICKER = null;
   if (DATA?.base_params) DATA.base_params.base_da_addback = 0;
   if (typeof renderBistBacktestCard === 'function') renderBistBacktestCard(null);

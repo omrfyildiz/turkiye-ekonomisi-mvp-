@@ -425,14 +425,21 @@ function initHeaderAndAgent() {
     : (IS_CUSTOM_COMPANY
       ? `${prof.name} · Makro Stres Testi, Nakit & Teklif Karar Terminali · Özel ERP Aktif${basisTag}`
       : `${prof.name} · Makro Stres Testi, Nakit & Teklif Karar Terminali${basisTag}`);
+  const isEmptyUpload = typeof UPLOAD_EMPTY_MODE !== 'undefined' && UPLOAD_EMPTY_MODE;
   const shortEl = document.getElementById('activeCompanyShort');
   if (shortEl) {
-    shortEl.textContent = bistComp
-      ? `${bistComp.ticker} — ${bistComp.sector_label}`
-      : (IS_CUSTOM_COMPANY ? `${prof.name} (Özel ERP)` : `${prof.name} (Örnek)`);
+    shortEl.textContent = isEmptyUpload
+      ? 'Veri Bekleniyor'
+      : (bistComp
+        ? `${bistComp.ticker} — ${bistComp.sector_label}`
+        : (IS_CUSTOM_COMPANY ? `${prof.name} (Özel ERP)` : `${prof.name} (Örnek)`));
   }
   const dotEl = document.getElementById('csStatusDot');
-  if (dotEl) dotEl.classList.toggle('is-custom', Boolean(IS_CUSTOM_COMPANY));
+  if (dotEl) dotEl.classList.toggle('is-custom', !isEmptyUpload && Boolean(IS_CUSTOM_COMPANY));
+  const sampleBanner = document.getElementById('sampleModeBanner');
+  if (sampleBanner) {
+    sampleBanner.style.display = (!isEmptyUpload && !IS_CUSTOM_COMPANY && !bistComp) ? 'flex' : 'none';
+  }
   renderTickerBar();
   renderAgentSection();
 }

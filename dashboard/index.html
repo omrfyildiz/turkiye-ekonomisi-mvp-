@@ -750,10 +750,17 @@
     }
     .ho-link:hover { color: var(--text-strong); }
 
-    /* First-Visit Welcome Modal */
+    /* First-Visit Welcome Modal & Blurred Preview */
+    .container.welcome-blurred {
+      filter: blur(6px);
+      opacity: 0.62;
+      pointer-events: none;
+      user-select: none;
+      transition: filter 0.2s ease, opacity 0.2s ease;
+    }
     .welcome-backdrop {
       position: fixed; inset: 0; z-index: 110;
-      background: var(--backdrop-bg); backdrop-filter: blur(4px);
+      background: var(--backdrop-bg); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
       opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
     }
     .welcome-backdrop.open { opacity: 1; pointer-events: auto; }
@@ -818,6 +825,70 @@
       font-size: 0.78rem; color: var(--muted);
     }
     .welcome-foot strong { color: var(--text-strong); }
+
+    /* Sample-Mode Subtle Banner & Clean Zero Upload Stage */
+    .sample-mode-banner {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      margin: 0 0 14px 0; padding: 8px 13px;
+      background: var(--surface-2); border: 1px solid var(--border-strong); border-left: 3px solid var(--accent);
+      border-radius: var(--radius-sm); font-size: 0.78rem; color: var(--text);
+    }
+    .sample-mode-banner strong { color: var(--text-strong); }
+    .sample-mode-actions { display: inline-flex; flex-wrap: wrap; gap: 6px; flex-shrink: 0; }
+    .empty-upload-stage {
+      padding: 24px 0 40px;
+    }
+    .empty-upload-card {
+      max-width: 780px; margin: 0 auto;
+      background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg); padding: 28px 30px;
+      box-shadow: var(--shadow-card);
+    }
+    .empty-upload-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px;
+      margin-bottom: 6px;
+    }
+    .empty-upload-card h2 {
+      font-family: var(--font-serif); font-size: 1.46rem; color: var(--text-strong);
+      margin: 4px 0 4px 0; border: none; padding: 0;
+    }
+    .empty-upload-sub {
+      font-size: 0.86rem; color: var(--muted); line-height: 1.54; margin-bottom: 20px;
+    }
+    .empty-upload-dropzone {
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px;
+      padding: 30px 22px; border: 2px dashed var(--border-strong); border-radius: var(--radius-md);
+      background: var(--surface-2); transition: border-color 0.16s ease, background-color 0.16s ease;
+    }
+    .empty-upload-dropzone.dragover {
+      border-color: var(--accent); background: var(--accent-tint);
+    }
+    .empty-upload-ico {
+      width: 34px; height: 34px; fill: none; stroke: var(--accent-soft);
+      stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .empty-upload-dz-title {
+      font-size: 0.96rem; font-weight: 700; color: var(--text-strong);
+    }
+    .empty-upload-dz-hint {
+      font-size: 0.78rem; color: var(--muted); max-width: 560px; line-height: 1.45;
+    }
+    .empty-upload-dz-hint strong { color: var(--text-strong); }
+    .empty-upload-actions {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px;
+    }
+    .empty-upload-foot {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border);
+      font-size: 0.77rem; color: var(--muted);
+    }
+    .empty-upload-foot-actions { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+    @media (max-width: 640px) {
+      .empty-upload-card { padding: 20px 16px; }
+      .empty-upload-dropzone { padding: 22px 14px; }
+      .empty-upload-actions { width: 100%; flex-direction: column; }
+      .empty-upload-actions button { width: 100%; }
+    }
 
     .sim-table-compact .sim-row-detail { display: none; }
     .sim-toggle-row {
@@ -988,7 +1059,7 @@
   <div class="tv-ticker-inner" id="tvTickerBar"></div>
 </div>
 
-<div class="container">
+<div class="container" id="mainContainer">
   <header>
     <div class="brand-row">
       <div class="brand-mark">
@@ -1044,6 +1115,44 @@
       <span id="activeScenarioLabel" class="nav-scenario-pill">Aktif: Baz Senaryo</span>
     </div>
   </nav>
+
+  <div class="sample-mode-banner" id="sampleModeBanner" role="status">
+    <span><strong>Örnek sektör verisi gösteriliyor</strong> — Kendi Excel/CSV dosyanızı yükleyebilir veya gerçek bir BIST 30 şirketi seçebilirsiniz.</span>
+    <div class="sample-mode-actions">
+      <button type="button" class="mini-btn" onclick="enterUploadEmptyState(false)">Kendi Verimi Yükle</button>
+      <button type="button" class="mini-btn" onclick="openWelcomeModal()">BIST 30 Seç</button>
+    </div>
+  </div>
+
+  <section class="empty-upload-stage" id="emptyUploadStage" style="display:none;" aria-label="Kendi Şirket Verisini Yükle">
+    <div class="empty-upload-card">
+      <div class="empty-upload-head">
+        <div>
+          <span class="welcome-kicker">SIFIR EKRAN · %100 TARAYICI İÇİ GİZLİLİK</span>
+          <h2>Kendi Şirket Verinizle Başlayın</h2>
+        </div>
+        <button type="button" class="print-btn" onclick="exitUploadEmptyState()">← Ana Sayfaya Dön</button>
+      </div>
+      <p class="empty-upload-sub">Henüz şirket verisi yüklenmedi. Aylık veya çeyreklik gelir tablosu dosyanızı aşağıya sürükleyin ya da bilgisayarınızdan seçin; stres testi, 12 ay banka limiti ve teklif masası yalnızca kendi rakamlarınızla oluşturulsun.</p>
+      <div class="empty-upload-dropzone" id="emptyUploadDropZone">
+        <svg class="empty-upload-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <div class="empty-upload-dz-title">Excel (.xlsx, .xls) veya CSV dosyanızı buraya sürükleyin</div>
+        <div class="empty-upload-dz-hint">Zorunlu kolonlar: <strong>Tarih</strong>, <strong>Ciro</strong>, <strong>SMM (COGS)</strong>, <strong>OPEX</strong> · En az 3 dönem (önerilen: 12–24 ay)</div>
+        <div class="empty-upload-actions">
+          <button type="button" class="preset-btn active" onclick="document.getElementById('csvFileInput').click()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>Dosya Seç (.xlsx / .csv)</span></button>
+          <button type="button" class="print-btn" onclick="downloadSampleXlsx()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Örnek Excel Taslağı İndir (.xlsx)</span></button>
+          <button type="button" class="print-btn" onclick="downloadSampleCsv()"><span>CSV Taslağı</span></button>
+        </div>
+      </div>
+      <div class="empty-upload-foot">
+        <span>Verileriniz sunucuya gönderilmez; tüm hesaplamalar yalnızca kendi tarayıcınızda çalışır.</span>
+        <div class="empty-upload-foot-actions">
+          <button type="button" class="mini-btn" onclick="openWelcomeModal()">BIST 30 Şirketi Seç</button>
+          <button type="button" class="mini-btn" onclick="exitUploadEmptyState()">Örnek Sektörle Devam Et →</button>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <div id="tabViewTerminal">
     <!-- WORKSPACE 1: ÖZET & STRES (CFO ANA EKRANI) -->
@@ -1415,7 +1524,7 @@
     <div class="profile-basis-bar drawer-stack">
       <div class="pb-group">
         <label for="selIndustryProfile">Sektör Profili Şablonu (TCMB EVDS 3 NACE + Varsayılanlar)</label>
-        <select id="selIndustryProfile" class="profile-select" onchange="onIndustryProfileChange(); if (typeof resetToBaselineScenario === 'function') resetToBaselineScenario();">
+        <select id="selIndustryProfile" class="profile-select" onchange="if (typeof exitUploadEmptyState === 'function') exitUploadEmptyState(false); onIndustryProfileChange(); if (typeof resetToBaselineScenario === 'function') resetToBaselineScenario();">
           <option value="kimya">B2B Kimya (NACE C20 — MVP Varsayılan)</option>
           <option value="genel">Genel Sanayi / B2B (Sektör Bağımsız EVDS)</option>
           <option value="otomotiv">Otomotiv Yan Sanayi (NACE C29)</option>
@@ -1583,7 +1692,7 @@
       <h3>Kendi Excel / CSV’ni Yükle</h3>
       <p>Aylık veya çeyreklik gelir tablosu dosyanı yükle. Veriler sunucuya gitmez, sadece tarayıcında hesaplanır.</p>
       <div class="welcome-card-actions">
-        <button type="button" class="preset-btn active" style="width:100%;" onclick="welcomeUploadExcel()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>Dosya Seç (.xlsx / .csv)</span></button>
+        <button type="button" class="preset-btn active" style="width:100%;" onclick="welcomeUploadExcel()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>Kendi Verimi Yükle</span></button>
         <button type="button" class="print-btn welcome-template-btn" onclick="downloadSampleXlsx()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Örnek Excel Taslağı İndir (.xlsx)</span></button>
       </div>
     </div>
@@ -1617,7 +1726,7 @@
   </div>
   <div class="welcome-foot">
     <span>İstediğin zaman sol üstteki <strong>Aktif Şirket</strong> seçicisinden şirket değiştirebilirsin.</span>
-    <button type="button" class="mini-btn" onclick="closeWelcomeModal()">Mevcut örnekle devam et →</button>
+    <button type="button" class="mini-btn" onclick="exitUploadEmptyState(); closeWelcomeModal();">Mevcut örnekle devam et →</button>
   </div>
 </div>
 
@@ -2896,6 +3005,7 @@ function applyParsedErpRows(rows, fileName, sheetName = null, opts = {}) {
     statusEl.innerHTML = `<span class="pos"><strong>Yüklendi:</strong> ${escapeHtml(fileName)}${escapeHtml(sheetTxt)} (${freqTag}${oneOffTag} · Aylık Run-Rate Ciro ${fmt(DATA.base_params.base_rev, 1)} M₺ · Brüt Marj %${fmt(DATA.base_params.base_gm_pct, 1)} · DSO ${fmt(DATA.base_params.base_dso, 1)} gün · D&amp;A ${fmt(scaledDa, 1)} M₺, kredi limiti ${scaledCreditLim} M₺${olsNote})</span>`;
   }
 
+  if (typeof exitUploadEmptyState === 'function') exitUploadEmptyState(false);
   initHeaderAndAgent();
   initDealDefaults();
   renderTrendChart();
@@ -3059,8 +3169,7 @@ function handleCsvUpload(evt) {
   evt.target.value = '';
 }
 
-function initCsvDropZone() {
-  const dz = document.getElementById('csvDropZone');
+function _bindDropZone(dz) {
   if (!dz) return;
   dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('dragover'); });
   dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
@@ -3070,6 +3179,11 @@ function initCsvDropZone() {
     const file = e.dataTransfer?.files?.[0];
     if (file) applyUploadedCsv(file);
   });
+}
+
+function initCsvDropZone() {
+  _bindDropZone(document.getElementById('csvDropZone'));
+  _bindDropZone(document.getElementById('emptyUploadDropZone'));
 }
 
 // ===== 04_ui_charts_and_deal.js =====
@@ -3500,14 +3614,21 @@ function initHeaderAndAgent() {
     : (IS_CUSTOM_COMPANY
       ? `${prof.name} · Makro Stres Testi, Nakit & Teklif Karar Terminali · Özel ERP Aktif${basisTag}`
       : `${prof.name} · Makro Stres Testi, Nakit & Teklif Karar Terminali${basisTag}`);
+  const isEmptyUpload = typeof UPLOAD_EMPTY_MODE !== 'undefined' && UPLOAD_EMPTY_MODE;
   const shortEl = document.getElementById('activeCompanyShort');
   if (shortEl) {
-    shortEl.textContent = bistComp
-      ? `${bistComp.ticker} — ${bistComp.sector_label}`
-      : (IS_CUSTOM_COMPANY ? `${prof.name} (Özel ERP)` : `${prof.name} (Örnek)`);
+    shortEl.textContent = isEmptyUpload
+      ? 'Veri Bekleniyor'
+      : (bistComp
+        ? `${bistComp.ticker} — ${bistComp.sector_label}`
+        : (IS_CUSTOM_COMPANY ? `${prof.name} (Özel ERP)` : `${prof.name} (Örnek)`));
   }
   const dotEl = document.getElementById('csStatusDot');
-  if (dotEl) dotEl.classList.toggle('is-custom', Boolean(IS_CUSTOM_COMPANY));
+  if (dotEl) dotEl.classList.toggle('is-custom', !isEmptyUpload && Boolean(IS_CUSTOM_COMPANY));
+  const sampleBanner = document.getElementById('sampleModeBanner');
+  if (sampleBanner) {
+    sampleBanner.style.display = (!isEmptyUpload && !IS_CUSTOM_COMPANY && !bistComp) ? 'flex' : 'none';
+  }
   renderTickerBar();
   renderAgentSection();
 }
@@ -5134,11 +5255,19 @@ function switchWorkspace(ws) {
   ACTIVE_WORKSPACE = valid;
   ACTIVE_MAIN_TAB = valid === 'guide' ? 'guide' : 'terminal';
 
+  const wasEmptyUpload = UPLOAD_EMPTY_MODE;
+  if (wasEmptyUpload) {
+    UPLOAD_EMPTY_MODE = false;
+  }
+
   const termEl = document.getElementById('tabViewTerminal');
   const guideEl = document.getElementById('tabViewGuide');
+  const emptyEl = document.getElementById('emptyUploadStage');
   const isGuide = valid === 'guide';
+  if (emptyEl) emptyEl.style.display = 'none';
   if (termEl) termEl.style.display = isGuide ? 'none' : 'block';
   if (guideEl) guideEl.style.display = isGuide ? 'block' : 'none';
+  if (wasEmptyUpload && typeof initHeaderAndAgent === 'function') initHeaderAndAgent();
 
   Object.entries(WS_BUTTON_MAP).forEach(([key, btnId]) => {
     const btn = document.getElementById(btnId);
@@ -5182,10 +5311,43 @@ function openTerminalSection(secId) {
 }
 
 const WELCOME_SESSION_KEY = 'makroview_welcomed_v1';
+let UPLOAD_EMPTY_MODE = false;
+
+function enterUploadEmptyState(triggerFilePicker = false) {
+  UPLOAD_EMPTY_MODE = true;
+  closeWelcomeModal();
+  const termEl = document.getElementById('tabViewTerminal');
+  const guideEl = document.getElementById('tabViewGuide');
+  const emptyEl = document.getElementById('emptyUploadStage');
+  const bannerEl = document.getElementById('sampleModeBanner');
+  if (termEl) termEl.style.display = 'none';
+  if (guideEl) guideEl.style.display = 'none';
+  if (bannerEl) bannerEl.style.display = 'none';
+  if (emptyEl) emptyEl.style.display = 'block';
+  if (typeof initHeaderAndAgent === 'function') initHeaderAndAgent();
+  if (triggerFilePicker) {
+    const input = document.getElementById('csvFileInput');
+    if (input) input.click();
+  }
+}
+
+function exitUploadEmptyState(refreshHeader = true) {
+  UPLOAD_EMPTY_MODE = false;
+  const emptyEl = document.getElementById('emptyUploadStage');
+  const termEl = document.getElementById('tabViewTerminal');
+  const guideEl = document.getElementById('tabViewGuide');
+  const isGuide = ACTIVE_WORKSPACE === 'guide';
+  if (emptyEl) emptyEl.style.display = 'none';
+  if (termEl) termEl.style.display = isGuide ? 'none' : 'block';
+  if (guideEl) guideEl.style.display = isGuide ? 'block' : 'none';
+  if (refreshHeader && typeof initHeaderAndAgent === 'function') initHeaderAndAgent();
+}
 
 function openWelcomeModal() {
   const modal = document.getElementById('welcomeModal');
   const backdrop = document.getElementById('welcomeBackdrop');
+  const container = document.getElementById('mainContainer');
+  if (container) container.classList.add('welcome-blurred');
   if (modal) {
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');
@@ -5199,6 +5361,8 @@ function openWelcomeModal() {
 function closeWelcomeModal() {
   const modal = document.getElementById('welcomeModal');
   const backdrop = document.getElementById('welcomeBackdrop');
+  const container = document.getElementById('mainContainer');
+  if (container) container.classList.remove('welcome-blurred');
   if (modal) {
     modal.classList.remove('open');
     modal.setAttribute('aria-hidden', 'true');
@@ -5213,17 +5377,17 @@ function closeWelcomeModal() {
 }
 
 function welcomeUploadExcel() {
-  closeWelcomeModal();
-  const input = document.getElementById('csvFileInput');
-  if (input) input.click();
+  enterUploadEmptyState(false);
 }
 
 function welcomePickBist(ticker) {
+  exitUploadEmptyState(false);
   if (typeof loadBistBenchmark === 'function') loadBistBenchmark(ticker);
   closeWelcomeModal();
 }
 
 function welcomePickSector(key) {
+  exitUploadEmptyState(false);
   if (typeof ACTIVE_BIST_TICKER !== 'undefined') ACTIVE_BIST_TICKER = null;
   if (DATA?.base_params) DATA.base_params.base_da_addback = 0;
   if (typeof renderBistBacktestCard === 'function') renderBistBacktestCard(null);

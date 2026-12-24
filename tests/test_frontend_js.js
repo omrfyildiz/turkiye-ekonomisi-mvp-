@@ -387,7 +387,28 @@
     }
     assert(fmtTl(4830.01, 2) === '4,83 Milyar ₺' && fmtTl(190.5, 2) === '190,50 M₺', 'fmtTl 1000 M₺ eşiğinde Milyar ₺ / M₺ geçişini doğru yapmalı');
 
-    return 'ALL FRONTEND JS QUALITY GATES PASSED (19/19: profiles, TMS 29, OLS guardrails, Deal Desk + Risk Limit, GM<=0, DSO>180, Dynamic CFO, KVK+FGK, Theme Switch, ERP Health Card, CSV Security, Quarterly ERP Auto-Detect, BIST 30 Dropdown & Backtest, Global Commodity Shock, One-Off MAD Filter, Sample XLSX Template, 24-Company CEO-Readiness Audit).';
+    // 20. Blurred Welcome Preview & Clean Zero Upload Screen
+    openWelcomeModal();
+    assert(document.getElementById('mainContainer').classList.contains('welcome-blurred'), 'Karşılama modalı açılınca arka plan bulanıklaşmalı (welcome-blurred)');
+    closeWelcomeModal();
+    assert(!document.getElementById('mainContainer').classList.contains('welcome-blurred'), 'Karşılama modalı kapanınca bulanıklık kalkmalı');
+    welcomeUploadExcel();
+    assert(UPLOAD_EMPTY_MODE === true, 'welcomeUploadExcel() temiz sıfır ekran moduna geçmeli');
+    assert(document.getElementById('emptyUploadStage').style.display === 'block', 'Sıfır yükleme ekranı görünür olmalı');
+    assert(document.getElementById('tabViewTerminal').style.display === 'none', 'Sıfır yükleme ekranında örnek terminal gizlenmeli');
+    assert(document.getElementById('sampleModeBanner').style.display === 'none', 'Sıfır yükleme ekranında örnek veri bandı gizlenmeli');
+    assert(document.getElementById('activeCompanyShort').textContent === 'Veri Bekleniyor', 'Sıfır ekranda aktif şirket etiketi Veri Bekleniyor olmalı');
+    // Dosya seçmeden vazgeçip üst sekmeden ana sayfaya dönme
+    switchWorkspace('overview');
+    assert(UPLOAD_EMPTY_MODE === false && document.getElementById('emptyUploadStage').style.display === 'none' && document.getElementById('tabViewTerminal').style.display === 'block', 'Sıfır ekrandayken Özet & Stres sekmesine tıklanınca ana sayfaya dönülmeli');
+    // Tekrar sıfır ekrana girip gerçek BIST verisiyle çıkış
+    welcomeUploadExcel();
+    assert(UPLOAD_EMPTY_MODE === true, 'Tekrar sıfır ekrana girilebilmeli');
+    loadBistBenchmark('TUPRS');
+    assert(UPLOAD_EMPTY_MODE === false && document.getElementById('emptyUploadStage').style.display === 'none' && document.getElementById('tabViewTerminal').style.display === 'block', 'Gerçek veri/BIST yüklenince sıfır ekrandan çıkılıp terminal açılmalı');
+    assert(document.getElementById('sampleModeBanner').style.display === 'none', 'BIST şirketi aktifken örnek veri bandı gizli kalmalı');
+
+    return 'ALL FRONTEND JS QUALITY GATES PASSED (20/20: profiles, TMS 29, OLS guardrails, Deal Desk + Risk Limit, GM<=0, DSO>180, Dynamic CFO, KVK+FGK, Theme Switch, ERP Health Card, CSV Security, Quarterly ERP Auto-Detect, BIST 30 Dropdown & Backtest, Global Commodity Shock, One-Off MAD Filter, Sample XLSX Template, 24-Company CEO-Readiness Audit, Blurred Welcome & Clean Zero Upload Screen).';
   `;
 
   const result = (0, eval)('(function(){\n' + mainJs + '\n' + testHarness + '\n})()');

@@ -15,7 +15,7 @@ __MAKROVIEW_STYLES__
   <div class="tv-ticker-inner" id="tvTickerBar"></div>
 </div>
 
-<div class="container">
+<div class="container" id="mainContainer">
   <header>
     <div class="brand-row">
       <div class="brand-mark">
@@ -71,6 +71,44 @@ __MAKROVIEW_STYLES__
       <span id="activeScenarioLabel" class="nav-scenario-pill">Aktif: Baz Senaryo</span>
     </div>
   </nav>
+
+  <div class="sample-mode-banner" id="sampleModeBanner" role="status">
+    <span><strong>Örnek sektör verisi gösteriliyor</strong> — Kendi Excel/CSV dosyanızı yükleyebilir veya gerçek bir BIST 30 şirketi seçebilirsiniz.</span>
+    <div class="sample-mode-actions">
+      <button type="button" class="mini-btn" onclick="enterUploadEmptyState(false)">Kendi Verimi Yükle</button>
+      <button type="button" class="mini-btn" onclick="openWelcomeModal()">BIST 30 Seç</button>
+    </div>
+  </div>
+
+  <section class="empty-upload-stage" id="emptyUploadStage" style="display:none;" aria-label="Kendi Şirket Verisini Yükle">
+    <div class="empty-upload-card">
+      <div class="empty-upload-head">
+        <div>
+          <span class="welcome-kicker">SIFIR EKRAN · %100 TARAYICI İÇİ GİZLİLİK</span>
+          <h2>Kendi Şirket Verinizle Başlayın</h2>
+        </div>
+        <button type="button" class="print-btn" onclick="exitUploadEmptyState()">← Ana Sayfaya Dön</button>
+      </div>
+      <p class="empty-upload-sub">Henüz şirket verisi yüklenmedi. Aylık veya çeyreklik gelir tablosu dosyanızı aşağıya sürükleyin ya da bilgisayarınızdan seçin; stres testi, 12 ay banka limiti ve teklif masası yalnızca kendi rakamlarınızla oluşturulsun.</p>
+      <div class="empty-upload-dropzone" id="emptyUploadDropZone">
+        <svg class="empty-upload-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <div class="empty-upload-dz-title">Excel (.xlsx, .xls) veya CSV dosyanızı buraya sürükleyin</div>
+        <div class="empty-upload-dz-hint">Zorunlu kolonlar: <strong>Tarih</strong>, <strong>Ciro</strong>, <strong>SMM (COGS)</strong>, <strong>OPEX</strong> · En az 3 dönem (önerilen: 12–24 ay)</div>
+        <div class="empty-upload-actions">
+          <button type="button" class="preset-btn active" onclick="document.getElementById('csvFileInput').click()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>Dosya Seç (.xlsx / .csv)</span></button>
+          <button type="button" class="print-btn" onclick="downloadSampleXlsx()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Örnek Excel Taslağı İndir (.xlsx)</span></button>
+          <button type="button" class="print-btn" onclick="downloadSampleCsv()"><span>CSV Taslağı</span></button>
+        </div>
+      </div>
+      <div class="empty-upload-foot">
+        <span>Verileriniz sunucuya gönderilmez; tüm hesaplamalar yalnızca kendi tarayıcınızda çalışır.</span>
+        <div class="empty-upload-foot-actions">
+          <button type="button" class="mini-btn" onclick="openWelcomeModal()">BIST 30 Şirketi Seç</button>
+          <button type="button" class="mini-btn" onclick="exitUploadEmptyState()">Örnek Sektörle Devam Et →</button>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <div id="tabViewTerminal">
     <!-- WORKSPACE 1: ÖZET & STRES (CFO ANA EKRANI) -->
@@ -442,7 +480,7 @@ __MAKROVIEW_STYLES__
     <div class="profile-basis-bar drawer-stack">
       <div class="pb-group">
         <label for="selIndustryProfile">Sektör Profili Şablonu (TCMB EVDS 3 NACE + Varsayılanlar)</label>
-        <select id="selIndustryProfile" class="profile-select" onchange="onIndustryProfileChange(); if (typeof resetToBaselineScenario === 'function') resetToBaselineScenario();">
+        <select id="selIndustryProfile" class="profile-select" onchange="if (typeof exitUploadEmptyState === 'function') exitUploadEmptyState(false); onIndustryProfileChange(); if (typeof resetToBaselineScenario === 'function') resetToBaselineScenario();">
           <option value="kimya">B2B Kimya (NACE C20 — MVP Varsayılan)</option>
           <option value="genel">Genel Sanayi / B2B (Sektör Bağımsız EVDS)</option>
           <option value="otomotiv">Otomotiv Yan Sanayi (NACE C29)</option>
@@ -610,7 +648,7 @@ __MAKROVIEW_STYLES__
       <h3>Kendi Excel / CSV’ni Yükle</h3>
       <p>Aylık veya çeyreklik gelir tablosu dosyanı yükle. Veriler sunucuya gitmez, sadece tarayıcında hesaplanır.</p>
       <div class="welcome-card-actions">
-        <button type="button" class="preset-btn active" style="width:100%;" onclick="welcomeUploadExcel()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>Dosya Seç (.xlsx / .csv)</span></button>
+        <button type="button" class="preset-btn active" style="width:100%;" onclick="welcomeUploadExcel()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>Kendi Verimi Yükle</span></button>
         <button type="button" class="print-btn welcome-template-btn" onclick="downloadSampleXlsx()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Örnek Excel Taslağı İndir (.xlsx)</span></button>
       </div>
     </div>
@@ -644,7 +682,7 @@ __MAKROVIEW_STYLES__
   </div>
   <div class="welcome-foot">
     <span>İstediğin zaman sol üstteki <strong>Aktif Şirket</strong> seçicisinden şirket değiştirebilirsin.</span>
-    <button type="button" class="mini-btn" onclick="closeWelcomeModal()">Mevcut örnekle devam et →</button>
+    <button type="button" class="mini-btn" onclick="exitUploadEmptyState(); closeWelcomeModal();">Mevcut örnekle devam et →</button>
   </div>
 </div>
 
