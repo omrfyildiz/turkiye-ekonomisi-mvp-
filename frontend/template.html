@@ -68,7 +68,7 @@ __MAKROVIEW_STYLES__
       <button id="btnTabGuide" class="tv-main-tab tv-main-tab-guide" role="tab" aria-selected="false" onclick="switchWorkspace('guide')"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg><span>Rehber</span> <span class="tv-tab-badge">8</span></button>
     </div>
     <div class="tv-nav-status">
-      <span id="activeScenarioLabel" class="nav-scenario-pill">Aktif: C: Kombine Stres</span>
+      <span id="activeScenarioLabel" class="nav-scenario-pill">Aktif: Baz Senaryo</span>
     </div>
   </nav>
 
@@ -81,27 +81,27 @@ __MAKROVIEW_STYLES__
             <span class="step-heading"><span class="step-pill">1</span><span>Senaryo Seç</span></span>
           </h2>
           <div class="preset-row">
-            <button class="preset-btn" data-name="Baz Senaryo" onclick="applyPreset(0, 0, 0, 55, 0, this)">Baz</button>
+            <button id="btnPresetBaz" class="preset-btn active" data-name="Baz Senaryo" onclick="applyPreset(0, 0, 0, 55, 0, this)">Baz</button>
             <button class="preset-btn" data-name="A: Kur Şoku (+%20)" onclick="applyPreset(20, 0, 5.5, 55, 0, this)">A: Kur (+%20)</button>
             <button class="preset-btn" data-name="B: Faiz Sıkılaşması (+10 puan)" onclick="applyPreset(0, 10, 0, 55, 0, this)">B: Faiz (+10p)</button>
-            <button class="preset-btn active" data-name="C: Kombine Stres" onclick="applyPreset(20, 10, 6.5, 55, 0, this)">C: Kombine Stres</button>
+            <button class="preset-btn" data-name="C: Kombine Stres" onclick="applyPreset(20, 10, 6.5, 55, 0, this)">C: Kombine Stres</button>
             <button class="preset-btn" data-name="C + Aksiyon Paketi" onclick="applyPreset(20, 10, 6.5, 75, -15, this)">C + Aksiyon</button>
           </div>
 
           <div class="slider-group">
-            <div class="slider-header"><span>Sepet Kur Şoku (USD/EUR)</span><div class="slider-val-wrap"><span id="valFx">+20%</span><input id="numFx" class="num-inline" type="number" min="-10" max="40" step="1" value="20" aria-label="Sepet Kur Şoku (%)" oninput="syncNumericToSlider('slFx', this.value, 'manual')" /></div></div>
+            <div class="slider-header"><span>Sepet Kur Şoku (USD/EUR)</span><div class="slider-val-wrap"><span id="valFx">Şok yok (0%)</span><input id="numFx" class="num-inline" type="number" min="-10" max="40" step="1" value="0" aria-label="Sepet Kur Şoku (%)" oninput="syncNumericToSlider('slFx', this.value, 'manual')" /></div></div>
             <div class="slider-hint">İthal hammadde (<span id="hintImportSharePct">%72</span> COGS) kura anlık duyarlıdır; satış fiyatı sözleşme geçişkenliği oranında yansır.</div>
-            <input id="slFx" type="range" min="-10" max="40" step="1" value="20" oninput="onManualSlider()" />
+            <input id="slFx" type="range" min="-10" max="40" step="1" value="0" oninput="onManualSlider()" />
           </div>
           <div class="slider-group">
-            <div class="slider-header"><span>Ticari Kredi Faiz Şoku</span><div class="slider-val-wrap"><span id="valRate">+10 puan</span><input id="numRate" class="num-inline" type="number" min="-10" max="20" step="1" value="10" aria-label="Ticari Kredi Faiz Şoku (puan)" oninput="syncNumericToSlider('slRate', this.value, 'manual')" /></div></div>
+            <div class="slider-header"><span>Ticari Kredi Faiz Şoku</span><div class="slider-val-wrap"><span id="valRate">Şok yok (0 puan)</span><input id="numRate" class="num-inline" type="number" min="-10" max="20" step="1" value="0" aria-label="Ticari Kredi Faiz Şoku (puan)" oninput="syncNumericToSlider('slRate', this.value, 'manual')" /></div></div>
             <div class="slider-hint">Faiz artışı 1 ay gecikmeli olarak tahsilat vadesini (DSO) ve kredi maliyetini yükseltir.</div>
-            <input id="slRate" type="range" min="-10" max="20" step="1" value="10" oninput="onManualSlider()" />
+            <input id="slRate" type="range" min="-10" max="20" step="1" value="0" oninput="onManualSlider()" />
           </div>
           <div class="slider-group">
-            <div class="slider-header"><span>Yİ-ÜFE / Yerel Maliyet Şoku</span><div class="slider-val-wrap"><span id="valPpi">+6.5%</span><input id="numPpi" class="num-inline" type="number" min="0" max="15" step="0.5" value="6.5" aria-label="Yİ-ÜFE Şoku (%)" oninput="syncNumericToSlider('slPpi', this.value, 'manual')" /></div></div>
+            <div class="slider-header"><span>Yİ-ÜFE / Yerel Maliyet Şoku</span><div class="slider-val-wrap"><span id="valPpi">Şok yok (0%)</span><input id="numPpi" class="num-inline" type="number" min="0" max="15" step="0.5" value="0" aria-label="Yİ-ÜFE Şoku (%)" oninput="syncNumericToSlider('slPpi', this.value, 'manual')" /></div></div>
             <div class="slider-hint">Yerli enerji, lojistik ve OPEX giderlerini doğrudan etkiler.</div>
-            <input id="slPpi" type="range" min="0" max="15" step="0.5" value="6.5" oninput="onManualSlider()" />
+            <input id="slPpi" type="range" min="0" max="15" step="0.5" value="0" oninput="onManualSlider()" />
           </div>
           <details class="adv-accordion sim-adv-accordion" id="simAdvAccordion">
             <summary><span>Karşı Aksiyon Kaldıraçları &amp; Küresel Emtia Şoku (4 İnce Ayar)</span></summary>
@@ -155,7 +155,7 @@ __MAKROVIEW_STYLES__
             <span class="step-heading">
               <span class="step-pill">2</span>
               <span>Sonuç Ne? (Aylık Etki)</span>
-              <span id="liveSeverityBadge" class="pill pill-KRİTİK">KRİTİK</span>
+              <span id="liveSeverityBadge" class="pill pill-DÜŞÜK">DÜŞÜK</span>
             </span>
             <div class="block-head-actions">
               <div class="seg-tabs" role="tablist" aria-label="Çıktı Görünümü">
@@ -442,7 +442,7 @@ __MAKROVIEW_STYLES__
     <div class="profile-basis-bar drawer-stack">
       <div class="pb-group">
         <label for="selIndustryProfile">Sektör Profili Şablonu (TCMB EVDS 3 NACE + Varsayılanlar)</label>
-        <select id="selIndustryProfile" class="profile-select" onchange="onIndustryProfileChange()">
+        <select id="selIndustryProfile" class="profile-select" onchange="onIndustryProfileChange(); if (typeof resetToBaselineScenario === 'function') resetToBaselineScenario();">
           <option value="kimya">B2B Kimya (NACE C20 — MVP Varsayılan)</option>
           <option value="genel">Genel Sanayi / B2B (Sektör Bağımsız EVDS)</option>
           <option value="otomotiv">Otomotiv Yan Sanayi (NACE C29)</option>
@@ -469,15 +469,13 @@ __MAKROVIEW_STYLES__
       <div class="bist-showcase-head">
         <div>
           <strong>Gerçek BIST Şirketiyle Test Et (KAP Çeyreklik)</strong>
-          <div class="slider-hint" style="margin-top:2px;">4 farklı NACE sektöründen doğrulanmış KAP verileriyle tek tıkla 90 günlük çeyreklik yükleme &amp; walk-forward backtest.</div>
+          <div class="slider-hint" style="margin-top:2px;">BIST 30 reel sektör şirketlerinin (22 şirket) doğrulanmış çeyreklik finansallarıyla tek tıkla 90 günlük yükleme &amp; walk-forward backtest.</div>
         </div>
       </div>
-      <div class="bist-btn-grid">
-        <button type="button" class="preset-btn" id="btnBistAKSA" onclick="loadBistBenchmark('AKSA')">AKSA · Kimya</button>
-        <button type="button" class="preset-btn" id="btnBistFROTO" onclick="loadBistBenchmark('FROTO')">FROTO · Otomotiv</button>
-        <button type="button" class="preset-btn" id="btnBistEREGL" onclick="loadBistBenchmark('EREGL')">EREGL · Ana Metal</button>
-        <button type="button" class="preset-btn" id="btnBistULKER" onclick="loadBistBenchmark('ULKER')">ULKER · Gıda</button>
-      </div>
+      <select id="selBistCompany" class="profile-select" aria-label="BIST Şirketi Seç" onchange="if (this.value) loadBistBenchmark(this.value)">
+        <option value="">— BIST 30 Reel Sektör veya Referans Şirket Seçin —</option>
+      </select>
+      <div class="slider-hint welcome-bist-note">Bankalar, holdingler ve GYO (8 şirket) sanayi nakit döngüsünden farklı olduğu için hariç tutulmuştur.</div>
       <div class="bist-backtest-card" id="bistBacktestCard" style="display:none;"></div>
     </div>
 
@@ -498,7 +496,8 @@ __MAKROVIEW_STYLES__
       <div style="display:flex;gap:8px;flex-wrap:wrap;width:100%;">
         <button class="preset-btn active" onclick="document.getElementById('csvFileInput').click()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>ERP Dosyası Seç (.xlsx / .csv)</span></button>
         <button class="print-btn" id="btnToggleMapper" style="display:none;" onclick="toggleColMapper()">Kolon Eşleştir</button>
-        <button class="print-btn" onclick="downloadSampleCsv()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Örnek CSV İndir</span></button>
+        <button class="print-btn" onclick="downloadSampleXlsx()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Excel Taslağı İndir (.xlsx)</span></button>
+        <button class="print-btn" onclick="downloadSampleCsv()"><span>CSV Taslağı</span></button>
       </div>
     </div>
     <div class="erp-health-card" id="erpHealthCard" style="display:none;"></div>
@@ -610,19 +609,22 @@ __MAKROVIEW_STYLES__
       </div>
       <h3>Kendi Excel / CSV’ni Yükle</h3>
       <p>Aylık veya çeyreklik gelir tablosu dosyanı yükle. Veriler sunucuya gitmez, sadece tarayıcında hesaplanır.</p>
-      <button type="button" class="preset-btn active" style="width:100%;margin-top:auto;" onclick="welcomeUploadExcel()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>Dosya Seç (.xlsx / .csv)</span></button>
+      <div class="welcome-card-actions">
+        <button type="button" class="preset-btn active" style="width:100%;" onclick="welcomeUploadExcel()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>Dosya Seç (.xlsx / .csv)</span></button>
+        <button type="button" class="print-btn welcome-template-btn" onclick="downloadSampleXlsx()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Örnek Excel Taslağı İndir (.xlsx)</span></button>
+      </div>
     </div>
     <div class="welcome-card">
       <div class="welcome-card-top">
-        <span class="welcome-step-tag">KAP Gerçek Verisi</span>
+        <span class="welcome-step-tag">BIST 30 · KAP Gerçek Verisi</span>
       </div>
       <h3>Gerçek BIST Şirketiyle Dene</h3>
-      <p>Doğrulanmış gerçek çeyreklik bilançolarla stres testini ve tahmin doğruluğunu tek tıkla gör:</p>
-      <div class="welcome-pills">
-        <button type="button" class="welcome-pill" onclick="welcomePickBist('AKSA')">AKSA · Kimya</button>
-        <button type="button" class="welcome-pill" onclick="welcomePickBist('FROTO')">FROTO · Oto</button>
-        <button type="button" class="welcome-pill" onclick="welcomePickBist('EREGL')">EREGL · Metal</button>
-        <button type="button" class="welcome-pill" onclick="welcomePickBist('ULKER')">ULKER · Gıda</button>
+      <p>BIST 30 reel sektör şirketlerinin (22 şirket) doğrulanmış çeyreklik bilançolarıyla stres testini hemen gör:</p>
+      <div class="welcome-card-actions">
+        <select id="welcomeBistSelect" class="profile-select" aria-label="BIST 30 Şirketi Seç" onchange="if (this.value) welcomePickBist(this.value)">
+          <option value="">— BIST 30 Şirketi Seçin —</option>
+        </select>
+        <div class="welcome-bist-note">Banka, holding ve GYO (8 şirket) sanayi nakit döngüsünden farklı olduğu için hariç tutulmuştur.</div>
       </div>
     </div>
     <div class="welcome-card">

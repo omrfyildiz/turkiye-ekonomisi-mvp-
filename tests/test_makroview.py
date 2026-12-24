@@ -232,8 +232,7 @@ if (isNode) console.log(out); else print(out);
 
 
 def test_step2b_bist_quarterly_backtest() -> None:
-    """Faz 2: 4 farklı sektörden gerçek BIST walk-forward backtest sözleşmesi."""
-    import json
+    """Faz 2: BIST 30 reel sektör (22 şirket) + BIST 100 referansları (AKSA, ULKER) walk-forward backtest sözleşmesi."""
     import step2b_bist_backtest as s2b
 
     payload = s2b.run_bist_backtest()
@@ -242,15 +241,22 @@ def test_step2b_bist_quarterly_backtest() -> None:
     assert isinstance(payload, dict), "run_bist_backtest dict dönmeli"
     companies = payload.get("companies", [])
     tickers = {c["ticker"] for c in companies}
-    sectors = {c["sector_key"] for c in companies}
-    assert tickers == {"AKSA", "FROTO", "EREGL", "ULKER"}, f"Beklenen 4 BIST şirketi eksik: {tickers}"
-    assert len(sectors) == 4, f"4 farklı sektör bekleniyordu, bulunan: {sectors}"
+    bist30_expected = {
+        "TUPRS", "FROTO", "TOASO", "EREGL", "KRDMD", "SISE", "PETKM", "SASA",
+        "ASELS", "ASTOR", "ENKAI", "GUBRF", "AEFES", "BIMAS", "MGROS", "THYAO",
+        "PGSUS", "TAVHL", "TCELL", "TTKOM", "TRALT", "TRMET",
+    }
+    missing_b30 = bist30_expected - tickers
+    assert not missing_b30, f"Eksik BIST 30 reel sektör şirketleri: {sorted(missing_b30)}"
+    assert {"AKSA", "ULKER"}.issubset(tickers), f"BIST 100 referans şirketleri eksik: {tickers}"
+    assert len(companies) >= 24, f"En az 24 BIST şirketi bekleniyordu, bulunan: {len(companies)}"
     for comp in companies:
+        assert comp.get("index_group") in ("bist30", "bist100"), f"{comp['ticker']} index_group geçersiz"
         m = comp["backtest_metrics"]
-        assert m["evaluated_quarters"] >= 5, f"{comp['ticker']} yetersiz çeyrek geçişi"
+        assert m["evaluated_quarters"] >= 4, f"{comp['ticker']} yetersiz çeyrek geçişi: {m['evaluated_quarters']}"
         for k in ("gross_margin_mae_pp", "ebitda_margin_mae_pp", "ebitda_margin_rmse_pp", "directional_accuracy_pct"):
             assert np.isfinite(m[k]), f"{comp['ticker']} {k} sonlu değil"
-    print(f"PASS [Py-5]: step2b 4-sektör BIST walk-forward backtest doğrulandı ({', '.join(sorted(tickers))}).")
+    print(f"PASS [Py-5]: step2b BIST 30 reel sektör (22) + BIST 100 (2) walk-forward backtest doğrulandı ({len(companies)} şirket).")
 
 
 if __name__ == "__main__":

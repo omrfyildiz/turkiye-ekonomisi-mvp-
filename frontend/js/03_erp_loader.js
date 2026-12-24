@@ -1,7 +1,7 @@
-function downloadSampleCsv() {
+function buildSampleErpTableRows(limitMonths = 24) {
   const headers = ['Tarih', 'Satis_Hacmi_Ton', 'Ciro_TL', 'SMM_COGS_TL', 'Faaliyet_Giderleri_OPEX_TL', 'Ticari_Alacaklar_TL', 'Stoklar_TL', 'Ticari_Borclar_TL'];
-  const lines = [headers.join(';')];
-  DATA.timeseries.forEach(r => {
+  const src = (DATA.timeseries || []).slice(-limitMonths);
+  const rows = src.map(r => {
     const rev = Math.round((r.revenue_mn_try || 150) * 1e6);
     const cogs = Math.round(rev * (1 - (r.gross_margin_pct || 23) / 100));
     const opex = Math.round(rev * Math.max(((r.gross_margin_pct || 23) - (r.ebitda_margin_pct || 8)) / 100, 0.08));
@@ -9,8 +9,14 @@ function downloadSampleCsv() {
     const inv = Math.round((cogs / 30) * 48);
     const pay = Math.round((cogs / 30) * 48);
     const vol = Math.round(rev / 110000);
-    lines.push([r.date.slice(0, 10), vol, rev, cogs, opex, rec, inv, pay].join(';'));
+    return [r.date.slice(0, 10), vol, rev, cogs, opex, rec, inv, pay];
   });
+  return { headers, rows };
+}
+
+function downloadSampleCsv() {
+  const { headers, rows } = buildSampleErpTableRows(48);
+  const lines = [headers.join(';'), ...rows.map(r => r.join(';'))];
   const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -18,6 +24,41 @@ function downloadSampleCsv() {
   a.download = 'ornek_b2b_kimya_erp.csv';
   a.click();
   URL.revokeObjectURL(url);
+  return { format: 'csv', filename: 'ornek_b2b_kimya_erp.csv', rowCount: rows.length };
+}
+
+function downloadSampleXlsx() {
+  const { headers, rows } = buildSampleErpTableRows(24);
+  if (typeof XLSX === 'undefined' || !XLSX.utils || typeof XLSX.writeFile !== 'function') {
+    return downloadSampleCsv();
+  }
+  const wb = XLSX.utils.book_new();
+  const dataAoA = [headers, ...rows];
+  const wsData = XLSX.utils.aoa_to_sheet(dataAoA);
+  wsData['!cols'] = [
+    { wch: 13 }, { wch: 16 }, { wch: 18 }, { wch: 18 },
+    { wch: 24 }, { wch: 20 }, { wch: 18 }, { wch: 20 },
+  ];
+  XLSX.utils.book_append_sheet(wb, wsData, 'Veri_Giris_Tablosu');
+
+  const guideAoA = [
+    ['MakroView — ERP Veri Giriş Taslağı ve Kullanım Talimatları', ''],
+    ['', ''],
+    ['1. Veri Gizliliği', 'Yüklediğiniz Excel/CSV dosyası hiçbir sunucuya gönderilmez; tüm finansal ve ekonometrik hesaplamalar yalnızca kendi tarayıcınızda çalışır.'],
+    ['2. Zorunlu Kolonlar', 'Tarih, Ciro_TL, SMM_COGS_TL ve Faaliyet_Giderleri_OPEX_TL alanları zorunludur. En az 3 dönem (önerilen: 12-24 ay) veri girin.'],
+    ['3. Opsiyonel Kolonlar', 'Satis_Hacmi_Ton, Ticari_Alacaklar_TL, Stoklar_TL ve Ticari_Borclar_TL girilirse DSO, DIO ve DPO otomatik hesaplanır.'],
+    ['4. Para Birimi ve Ölçek', 'Tüm parasal değerleri tam TL (ör. 150000000) cinsinden girin; Bin TL veya Milyon TL karışımı kullanmayın.'],
+    ['5. Veri Frekansı', 'Aylık (30 gün) veya Çeyreklik (90 gün) dönemler desteklenir; MakroView tarih aralığından frekansı otomatik algılar.'],
+    ['6. TMS 29 / Enflasyon Muhasebesi', 'Tablolarınız TMS 29 / VUK enflasyon düzeltmeliyse yükleme sonrası Şirket Profili panelinden TMS 29 seçeneğini aktif edin.'],
+    ['7. Farklı Kolon Adları', 'Logo, Mikro, SAP veya kendi Excel başlıklarınız farklıysa Kolon Eşleştirme penceresi otomatik açılır.'],
+  ];
+  const wsGuide = XLSX.utils.aoa_to_sheet(guideAoA);
+  wsGuide['!cols'] = [{ wch: 30 }, { wch: 96 }];
+  XLSX.utils.book_append_sheet(wb, wsGuide, 'Talimatlar_ve_Gizlilik');
+
+  const filename = 'MakroView_Veri_Taslagi.xlsx';
+  XLSX.writeFile(wb, filename);
+  return { format: 'xlsx', filename, rowCount: rows.length, sheetNames: ['Veri_Giris_Tablosu', 'Talimatlar_ve_Gizlilik'] };
 }
 
 let PENDING_UPLOAD_TABLE = null;
@@ -570,6 +611,7 @@ function applyParsedErpRows(rows, fileName, sheetName = null) {
   renderTrendChart();
   onCfoParamChange();
   recalcDeal();
+  if (typeof resetToBaselineScenario === 'function') resetToBaselineScenario();
 }
 
 function renderBistBacktestCard(comp) {
@@ -583,7 +625,7 @@ function renderBistBacktestCard(comp) {
   const m = comp.backtest_metrics || {};
   const basisBadge = comp.accounting_basis === 'tms29_vuk'
     ? '<span class="pill pill-YÜKSEK">TMS 29 Aktif</span>'
-    : '<span class="pill pill-ORTA">Nominal (USD Fonksiyonel)</span>';
+    : '<span class="pill pill-ORTA">Nominal (Döviz Fonksiyonel)</span>';
   const oneOffNote = (m.one_off_quarters_detected || 0) > 0
     ? ` · <strong>One-Off Filtreli FAVÖK MAE:</strong> ${fmt(m.ebitda_margin_mae_clean_pp ?? m.ebitda_margin_mae_pp ?? 0, 2)} p (${escapeHtml((m.one_off_quarters || []).join(', '))} dışlandı)`
     : '';
@@ -605,14 +647,43 @@ function renderBistBacktestCard(comp) {
   `;
 }
 
+function populateBistDropdowns() {
+  const list = DATA.bist_benchmarks?.companies || [];
+  const bist30 = list.filter(c => c.index_group === 'bist30').sort((a, b) => a.ticker.localeCompare(b.ticker));
+  const others = list.filter(c => c.index_group !== 'bist30').sort((a, b) => a.ticker.localeCompare(b.ticker));
+  const optHtml = (c) => `<option value="${escapeHtml(c.ticker)}">${escapeHtml(c.ticker)} — ${escapeHtml(c.name)} (${escapeHtml(c.sector_label)})</option>`;
+  const buildInner = (placeholder) => {
+    let html = `<option value="">${placeholder}</option>`;
+    if (bist30.length) {
+      html += `<optgroup label="BIST 30 — Reel Sektör (${bist30.length} Şirket)">${bist30.map(optHtml).join('')}</optgroup>`;
+    }
+    if (others.length) {
+      html += `<optgroup label="Diğer BIST Referansları (${others.length} Şirket)">${others.map(optHtml).join('')}</optgroup>`;
+    }
+    return html;
+  };
+  const selDrawer = document.getElementById('selBistCompany');
+  if (selDrawer) {
+    selDrawer.innerHTML = buildInner('— BIST 30 Reel Sektör veya Referans Şirket Seçin —');
+    if (ACTIVE_BIST_TICKER) selDrawer.value = ACTIVE_BIST_TICKER;
+  }
+  const selWelcome = document.getElementById('welcomeBistSelect');
+  if (selWelcome) {
+    selWelcome.innerHTML = buildInner('— BIST 30 Şirketi Seçin —');
+    if (ACTIVE_BIST_TICKER) selWelcome.value = ACTIVE_BIST_TICKER;
+  }
+  return { total: list.length, bist30: bist30.length, others: others.length };
+}
+
 function loadBistBenchmark(ticker) {
   const list = DATA.bist_benchmarks?.companies || [];
   const comp = list.find(c => c.ticker === ticker);
   if (!comp) return null;
   ACTIVE_BIST_TICKER = comp.ticker;
-  ['AKSA', 'FROTO', 'EREGL', 'ULKER'].forEach(t => {
-    document.getElementById(`btnBist${t}`)?.classList.toggle('active', t === comp.ticker);
-  });
+  const selDrawer = document.getElementById('selBistCompany');
+  if (selDrawer) selDrawer.value = comp.ticker;
+  const selWelcome = document.getElementById('welcomeBistSelect');
+  if (selWelcome) selWelcome.value = comp.ticker;
 
   const sel = document.getElementById('selIndustryProfile');
   if (sel && INDUSTRY_PROFILES[comp.sector_key]) {

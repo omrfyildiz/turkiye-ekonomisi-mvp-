@@ -671,6 +671,7 @@ function welcomePickSector(key) {
   const sel = document.getElementById('selIndustryProfile');
   if (sel) sel.value = key;
   if (typeof onIndustryProfileChange === 'function') onIndustryProfileChange();
+  if (typeof resetToBaselineScenario === 'function') resetToBaselineScenario();
   closeWelcomeModal();
 }
 
@@ -972,6 +973,7 @@ initTheme();
 SAVED_SCENARIOS = loadStoredScenarios();
 GUIDE_COMPLETED = loadGuideProgress();
 initHeaderAndAgent();
+populateBistDropdowns();
 initDealDefaults();
 initCsvDropZone();
 renderLegend();

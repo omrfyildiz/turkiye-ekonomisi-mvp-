@@ -483,9 +483,17 @@ function applyPreset(fx, rate, ppi, pass, dsoCut, btn) {
   document.querySelectorAll('.preset-btn').forEach(el => el.classList.remove('active'));
   if (btn) {
     btn.classList.add('active');
-    document.getElementById('activeScenarioLabel').textContent = `Aktif: ${btn.dataset.name}`;
+    const lbl = document.getElementById('activeScenarioLabel');
+    if (lbl) lbl.textContent = `Aktif: ${btn.dataset?.name || 'Baz Senaryo'}`;
   }
   recalculate();
+}
+
+function resetToBaselineScenario() {
+  const bazBtn = document.getElementById('btnPresetBaz');
+  applyPreset(0, 0, 0, 55, 0, bazBtn);
+  const lbl = document.getElementById('activeScenarioLabel');
+  if (lbl) lbl.textContent = 'Aktif: Baz Senaryo';
 }
 
 function onManualSlider() {

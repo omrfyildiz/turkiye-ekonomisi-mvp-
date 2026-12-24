@@ -1,8 +1,2032 @@
 {
-  "schema_version": "1.0",
-  "generated_date": "2026-12-21",
-  "note": "Gerçek KAP / BIST çeyreklik finansal verileri (4 farklı NACE sektörü). Tüm tutarlar Milyon TL bazındadır.",
+  "schema_version": "2.0",
+  "generated_date": "2026-12-24",
+  "note": "Gerçek KAP / İş Yatırım çeyreklik finansal verileri (BIST 30 Reel Sektör — 22 şirket; 5 banka, 2 holding ve 1 GYO hariç + AKSA & ULKER BIST 100 referansları). Tüm tutarlar Milyon TL bazındadır.",
   "companies": [
+    {
+      "ticker": "TUPRS",
+      "name": "Tüpraş-Türkiye Petrol Rafinerileri A.Ş.",
+      "index_group": "bist30",
+      "sector_key": "kimya",
+      "sector_label": "Rafineri & Petrokimya (NACE C19)",
+      "accounting_basis": "tms29_vuk",
+      "tms29_note": "TMS 29 enflasyon muhasebesi uygulanmaktadır; ham petrol girdileri ve ürün marjları USD bazlı fiyatlanır.",
+      "import_share_pct": 85,
+      "export_share_pct": 25,
+      "credit_share_pct": 45,
+      "corp_tax_rate_pct": 24,
+      "default_dso_days": 20.6,
+      "default_dio_days": 25.1,
+      "default_dpo_days": 49.1,
+      "sources": [
+        "https://www.isyatirim.com.tr/tr-tr/analiz/hisse/Sayfalar/sirket-karti.aspx?hisse=TUPRS",
+        "https://www.kap.org.tr/tr/bist-sirketler"
+      ],
+      "quarters": [
+        {
+          "period": "2025Q1",
+          "date": "2025-03-31",
+          "revenue_mn": 207582.5,
+          "gross_margin_pct": 8.3,
+          "ebitda_mn": 12761.2,
+          "dso_days": 19.3,
+          "dio_days": 31.2,
+          "dpo_days": 42.9
+        },
+        {
+          "period": "2025Q2",
+          "date": "2025-06-30",
+          "revenue_mn": 256536.9,
+          "gross_margin_pct": 9.65,
+          "ebitda_mn": 19244.1,
+          "dso_days": 18.7,
+          "dio_days": 22.4,
+          "dpo_days": 42.7
+        },
+        {
+          "period": "2025Q3",
+          "date": "2025-09-30",
+          "revenue_mn": 312124.3,
+          "gross_margin_pct": 10.58,
+          "ebitda_mn": 27452.9,
+          "dso_days": 16.0,
+          "dio_days": 20.2,
+          "dpo_days": 40.6
+        },
+        {
+          "period": "2025Q4",
+          "date": "2025-12-31",
+          "revenue_mn": 256031.9,
+          "gross_margin_pct": 10.14,
+          "ebitda_mn": 17708.8,
+          "dso_days": 23.1,
+          "dio_days": 30.2,
+          "dpo_days": 51.3
+        },
+        {
+          "period": "2026Q1",
+          "date": "2026-03-31",
+          "revenue_mn": 258253.9,
+          "gross_margin_pct": 8.35,
+          "ebitda_mn": 15795.6,
+          "dso_days": 26.8,
+          "dio_days": 23.6,
+          "dpo_days": 55.5
+        },
+        {
+          "period": "2026Q2",
+          "date": "2026-06-30",
+          "revenue_mn": 404534.2,
+          "gross_margin_pct": 15.46,
+          "ebitda_mn": 55450.7,
+          "dso_days": 17.5,
+          "dio_days": 25.5,
+          "dpo_days": 55.1
+        },
+        {
+          "period": "2026Q3",
+          "date": "2026-09-30",
+          "revenue_mn": 511307.0,
+          "gross_margin_pct": 19.27,
+          "ebitda_mn": 92701.5,
+          "dso_days": 22.5,
+          "dio_days": 22.7,
+          "dpo_days": 55.7
+        }
+      ]
+    },
+    {
+      "ticker": "FROTO",
+      "name": "Ford Otomotiv Sanayi A.Ş.",
+      "index_group": "bist30",
+      "sector_key": "otomotiv",
+      "sector_label": "Otomotiv (NACE C29)",
+      "accounting_basis": "tms29_vuk",
+      "tms29_note": "TMS 29 enflasyon muhasebesi uygulanmaktadır; cironun ~%80'i ihracat (EUR ağırlıklı doğal hedge).",
+      "import_share_pct": 62,
+      "export_share_pct": 80,
+      "credit_share_pct": 50,
+      "corp_tax_rate_pct": 20,
+      "default_dso_days": 31.2,
+      "default_dio_days": 24.9,
+      "default_dpo_days": 42.4,
+      "sources": [
+        "https://www.isyatirim.com.tr/tr-tr/analiz/hisse/Sayfalar/sirket-karti.aspx?hisse=FROTO",
+        "https://www.kap.org.tr/tr/bist-sirketler"
+      ],
+      "quarters": [
+        {
+          "period": "2025Q1",
+          "date": "2025-03-31",
+          "revenue_mn": 210563.3,
+          "gross_margin_pct": 8.64,
+          "ebitda_mn": 13158.5,
+          "dso_days": 31.6,
+          "dio_days": 20.8,
+          "dpo_days": 39.9
+        },
+        {
+          "period": "2025Q2",
+          "date": "2025-06-30",
+          "revenue_mn": 272109.8,
+          "gross_margin_pct": 8.27,
+          "ebitda_mn": 17575.1,
+          "dso_days": 25.1,
+          "dio_days": 20.6,
+          "dpo_days": 36.6
+        },
+        {
+          "period": "2025Q3",
+          "date": "2025-09-30",
+          "revenue_mn": 272835.0,
+          "gross_margin_pct": 8.26,
+          "ebitda_mn": 16929.8,
+          "dso_days": 26.2,
+          "dio_days": 20.3,
+          "dpo_days": 32.0
+        },
+        {
+          "period": "2025Q4",
+          "date": "2025-12-31",
+          "revenue_mn": 277354.1,
+          "gross_margin_pct": 8.3,
+          "ebitda_mn": 17112.1,
+          "dso_days": 35.8,
+          "dio_days": 21.7,
+          "dpo_days": 45.1
+        },
+        {
+          "period": "2026Q1",
+          "date": "2026-03-31",
+          "revenue_mn": 192442.6,
+          "gross_margin_pct": 6.91,
+          "ebitda_mn": 9594.0,
+          "dso_days": 34.8,
+          "dio_days": 34.1,
+          "dpo_days": 50.9
+        },
+        {
+          "period": "2026Q2",
+          "date": "2026-06-30",
+          "revenue_mn": 234626.6,
+          "gross_margin_pct": 6.83,
+          "ebitda_mn": 10572.9,
+          "dso_days": 31.9,
+          "dio_days": 28.2,
+          "dpo_days": 45.3
+        },
+        {
+          "period": "2026Q3",
+          "date": "2026-09-30",
+          "revenue_mn": 252714.4,
+          "gross_margin_pct": 6.9,
+          "ebitda_mn": 13299.1,
+          "dso_days": 33.0,
+          "dio_days": 28.8,
+          "dpo_days": 47.2
+        }
+      ]
+    },
+    {
+      "ticker": "TOASO",
+      "name": "Tofaş Türk Otomobil Fabrikası A.Ş.",
+      "index_group": "bist30",
+      "sector_key": "otomotiv",
+      "sector_label": "Otomotiv (NACE C29)",
+      "accounting_basis": "tms29_vuk",
+      "tms29_note": "TMS 29 enflasyon muhasebesi uygulanmaktadır; Stellantis Türkiye dağıtım ve ihracat gelir dengesi izlenir.",
+      "import_share_pct": 65,
+      "export_share_pct": 35,
+      "credit_share_pct": 50,
+      "corp_tax_rate_pct": 24,
+      "default_dso_days": 44.8,
+      "default_dio_days": 28.7,
+      "default_dpo_days": 46.4,
+      "sources": [
+        "https://www.isyatirim.com.tr/tr-tr/analiz/hisse/Sayfalar/sirket-karti.aspx?hisse=TOASO",
+        "https://www.kap.org.tr/tr/bist-sirketler"
+      ],
+      "quarters": [
+        {
+          "period": "2025Q1",
+          "date": "2025-03-31",
+          "revenue_mn": 31674.6,
+          "gross_margin_pct": 6.19,
+          "ebitda_mn": 983.8,
+          "dso_days": 59.3,
+          "dio_days": 33.6,
+          "dpo_days": 53.9
+        },
+        {
+          "period": "2025Q2",
+          "date": "2025-06-30",
+          "revenue_mn": 93958.7,
+          "gross_margin_pct": 7.29,
+          "ebitda_mn": 3191.6,
+          "dso_days": 37.8,
+          "dio_days": 28.7,
+          "dpo_days": 44.0
+        },
+        {
+          "period": "2025Q3",
+          "date": "2025-09-30",
+          "revenue_mn": 120155.3,
+          "gross_margin_pct": 4.98,
+          "ebitda_mn": 2547.9,
+          "dso_days": 31.2,
+          "dio_days": 17.3,
+          "dpo_days": 32.1
+        },
+        {
+          "period": "2025Q4",
+          "date": "2025-12-31",
+          "revenue_mn": 151297.3,
+          "gross_margin_pct": 7.17,
+          "ebitda_mn": 5705.4,
+          "dso_days": 37.5,
+          "dio_days": 13.3,
+          "dpo_days": 34.4
+        },
+        {
+          "period": "2026Q1",
+          "date": "2026-03-31",
+          "revenue_mn": 95109.9,
+          "gross_margin_pct": 7.5,
+          "ebitda_mn": 2555.8,
+          "dso_days": 48.7,
+          "dio_days": 33.6,
+          "dpo_days": 54.6
+        },
+        {
+          "period": "2026Q2",
+          "date": "2026-06-30",
+          "revenue_mn": 106687.2,
+          "gross_margin_pct": 6.7,
+          "ebitda_mn": 2277.2,
+          "dso_days": 49.2,
+          "dio_days": 38.8,
+          "dpo_days": 52.9
+        },
+        {
+          "period": "2026Q3",
+          "date": "2026-09-30",
+          "revenue_mn": 91743.6,
+          "gross_margin_pct": 9.29,
+          "ebitda_mn": 2700.7,
+          "dso_days": 49.9,
+          "dio_days": 35.6,
+          "dpo_days": 52.9
+        }
+      ]
+    },
+    {
+      "ticker": "EREGL",
+      "name": "Ereğli Demir ve Çelik Fabrikaları T.A.Ş.",
+      "index_group": "bist30",
+      "sector_key": "metal",
+      "sector_label": "Ana Metal (NACE C24)",
+      "accounting_basis": "nominal",
+      "tms29_note": "Fonksiyonel para birimi ABD Doları olduğu için TMS 29 enflasyon muhasebesi kapsamı dışındadır.",
+      "import_share_pct": 70,
+      "export_share_pct": 25,
+      "credit_share_pct": 55,
+      "corp_tax_rate_pct": 24,
+      "default_dso_days": 40.6,
+      "default_dio_days": 150.1,
+      "default_dpo_days": 104.5,
+      "sources": [
+        "https://www.isyatirim.com.tr/tr-tr/analiz/hisse/Sayfalar/sirket-karti.aspx?hisse=EREGL",
+        "https://www.kap.org.tr/tr/bist-sirketler"
+      ],
+      "quarters": [
+        {
+          "period": "2025Q1",
+          "date": "2025-03-31",
+          "revenue_mn": 53544.6,
+          "gross_margin_pct": 7.1,
+          "ebitda_mn": 4127.4,
+          "dso_days": 43.3,
+          "dio_days": 137.8,
+          "dpo_days": 58.7
+        },
+        {
+          "period": "2025Q2",
+          "date": "2025-06-30",
+          "revenue_mn": 41413.0,
+          "gross_margin_pct": 9.34,
+          "ebitda_mn": 4134.0,
+          "dso_days": 56.7,
+          "dio_days": 202.4,
+          "dpo_days": 121.2
+        },
+        {
+          "period": "2025Q3",
+          "date": "2025-09-30",
+          "revenue_mn": 52957.6,
+          "gross_margin_pct": 7.88,
+          "ebitda_mn": 4736.5,
+          "dso_days": 45.2,
+          "dio_days": 161.7,
+          "dpo_days": 110.4
+        },
+        {
+          "period": "2025Q4",
+          "date": "2025-12-31",
+          "revenue_mn": 111795.8,
+          "gross_margin_pct": 10.05,
+          "ebitda_mn": 12426.5,
+          "dso_days": 27.5,
+          "dio_days": 99.5,
+          "dpo_days": 76.5
+        },
+        {
+          "period": "2026Q1",
+          "date": "2026-03-31",
+          "revenue_mn": 59684.8,
+          "gross_margin_pct": 8.05,
+          "ebitda_mn": 5820.0,
+          "dso_days": 40.8,
+          "dio_days": 145.0,
+          "dpo_days": 123.1
+        },
+        {
+          "period": "2026Q2",
+          "date": "2026-06-30",
+          "revenue_mn": 64882.6,
+          "gross_margin_pct": 9.06,
+          "ebitda_mn": 6581.5,
+          "dso_days": 36.0,
+          "dio_days": 151.8,
+          "dpo_days": 123.6
+        },
+        {
+          "period": "2026Q3",
+          "date": "2026-09-30",
+          "revenue_mn": 71291.4,
+          "gross_margin_pct": 9.87,
+          "ebitda_mn": 7976.6,
+          "dso_days": 34.9,
+          "dio_days": 152.3,
+          "dpo_days": 117.9
+        }
+      ]
+    },
+    {
+      "ticker": "KRDMD",
+      "name": "Kardemir Karabük Demir Çelik Sanayi ve Ticaret A.Ş.",
+      "index_group": "bist30",
+      "sector_key": "metal",
+      "sector_label": "Ana Metal (NACE C24)",
+      "accounting_basis": "tms29_vuk",
+      "tms29_note": "TMS 29 enflasyon muhasebesi uygulanmaktadır; cevher/kömür girdileri USD bazlı, satış ağırlığı iç pazardır.",
+      "import_share_pct": 72,
+      "export_share_pct": 12,
+      "credit_share_pct": 55,
+      "corp_tax_rate_pct": 24,
+      "default_dso_days": 36.9,
+      "default_dio_days": 110.2,
+      "default_dpo_days": 78.0,
+      "sources": [
+        "https://www.isyatirim.com.tr/tr-tr/analiz/hisse/Sayfalar/sirket-karti.aspx?hisse=KRDMD",
+        "https://www.kap.org.tr/tr/bist-sirketler"
+      ],
+      "quarters": [
+        {
+          "period": "2025Q1",
+          "date": "2025-03-31",
+          "revenue_mn": 12909.0,
+          "gross_margin_pct": 4.97,
+          "ebitda_mn": 994.8,
+          "dso_days": 29.0,
+          "dio_days": 92.4,
+          "dpo_days": 60.5
+        },
+        {
+          "period": "2025Q2",
+          "date": "2025-06-30",
+          "revenue_mn": 14123.4,
+          "gross_margin_pct": 5.43,
+          "ebitda_mn": 1113.6,
+          "dso_days": 24.9,
+          "dio_days": 92.3,
+          "dpo_days": 62.1
+        },
+        {
+          "period": "2025Q3",
+          "date": "2025-09-30",
+          "revenue_mn": 15763.5,
+          "gross_margin_pct": 8.75,
+          "ebitda_mn": 1696.4,
+          "dso_days": 31.3,
+          "dio_days": 88.7,
+          "dpo_days": 52.1
+        },
+        {
+          "period": "2025Q4",
+          "date": "2025-12-31",
+          "revenue_mn": 13971.1,
+          "gross_margin_pct": 11.63,
+          "ebitda_mn": 2009.7,
+          "dso_days": 42.8,
+          "dio_days": 132.5,
+          "dpo_days": 85.7
+        },
+        {
+          "period": "2026Q1",
+          "date": "2026-03-31",
+          "revenue_mn": 10591.5,
+          "gross_margin_pct": 8.59,
+          "ebitda_mn": 1341.5,
+          "dso_days": 52.8,
+          "dio_days": 153.6,
+          "dpo_days": 93.1
+        },
+        {
+          "period": "2026Q2",
+          "date": "2026-06-30",
+          "revenue_mn": 14973.4,
+          "gross_margin_pct": 9.57,
+          "ebitda_mn": 1838.2,
+          "dso_days": 36.8,
+          "dio_days": 109.8,
+          "dpo_days": 92.5
+        },
+        {
+          "period": "2026Q3",
+          "date": "2026-09-30",
+          "revenue_mn": 15889.7,
+          "gross_margin_pct": 7.89,
+          "ebitda_mn": 1750.1,
+          "dso_days": 40.7,
+          "dio_days": 101.8,
+          "dpo_days": 99.9
+        }
+      ]
+    },
+    {
+      "ticker": "SISE",
+      "name": "Türkiye Şişe ve Cam Fabrikaları A.Ş.",
+      "index_group": "bist30",
+      "sector_key": "genel",
+      "sector_label": "Cam & Sanayi (NACE C23)",
+      "accounting_basis": "tms29_vuk",
+      "tms29_note": "TMS 29 enflasyon muhasebesi uygulanmaktadır; küresel üretim ve ihracat payı güçlü doğal döviz hedge'i sağlar.",
+      "import_share_pct": 50,
+      "export_share_pct": 60,
+      "credit_share_pct": 55,
+      "corp_tax_rate_pct": 24,
+      "default_dso_days": 56.6,
+      "default_dio_days": 101.4,
+      "default_dpo_days": 50.9,
+      "sources": [
+        "https://www.isyatirim.com.tr/tr-tr/analiz/hisse/Sayfalar/sirket-karti.aspx?hisse=SISE",
+        "https://www.kap.org.tr/tr/bist-sirketler"
+      ],
+      "quarters": [
+        {
+          "period": "2025Q1",
+          "date": "2025-03-31",
+          "revenue_mn": 59496.7,
+          "gross_margin_pct": 23.68,
+          "ebitda_mn": 3521.1,
+          "dso_days": 50.9,
+          "dio_days": 90.2,
+          "dpo_days": 41.3
+        },
+        {
+          "period": "2025Q2",
+          "date": "2025-06-30",
+          "revenue_mn": 73636.9,
+          "gross_margin_pct": 29.11,
+          "ebitda_mn": 7226.2,
+          "dso_days": 42.2,
+          "dio_days": 83.8,
+          "dpo_days": 41.0
+        },
+        {
+          "period": "2025Q3",
+          "date": "2025-09-30",
+          "revenue_mn": 77392.4,
+          "gross_margin_pct": 30.69,
+          "ebitda_mn": 10387.4,
+          "dso_days": 40.3,
+          "dio_days": 84.8,
+          "dpo_days": 40.3
+        },
+        {
+          "period": "2025Q4",
+          "date": "2025-12-31",
+          "revenue_mn": 68599.8,
+          "gross_margin_pct": 25.92,
+          "ebitda_mn": 2275.8,
+          "dso_days": 65.2,
+          "dio_days": 111.7,
+          "dpo_days": 70.4
+        },
+        {
+          "period": "2026Q1",
+          "date": "2026-03-31",
+          "revenue_mn": 57477.9,
+          "gross_margin_pct": 27.73,
+          "ebitda_mn": 4029.6,
+          "dso_days": 70.4,
+          "dio_days": 118.9,
+          "dpo_days": 58.9
+        },
+        {
+          "period": "2026Q2",
+          "date": "2026-06-30",
+          "revenue_mn": 64847.5,
+          "gross_margin_pct": 25.88,
+          "ebitda_mn": 3876.0,
+          "dso_days": 70.2,
+          "dio_days": 114.0,
+          "dpo_days": 53.8
+        },
+        {
+          "period": "2026Q3",
+          "date": "2026-09-30",
+          "revenue_mn": 73079.2,
+          "gross_margin_pct": 25.09,
+          "ebitda_mn": 5126.2,
+          "dso_days": 57.1,
+          "dio_days": 106.1,
+          "dpo_days": 50.5
+        }
+      ]
+    },
+    {
+      "ticker": "PETKM",
+      "name": "Petkim Petrokimya Holding A.Ş.",
+      "index_group": "bist30",
+      "sector_key": "kimya",
+      "sector_label": "Petrokimya (NACE C20)",
+      "accounting_basis": "tms29_vuk",
+      "tms29_note": "TMS 29 enflasyon muhasebesi uygulanmaktadır; etilen-nafta makası ve USD bazlı hammadde geçişkenliği kritiktir.",
+      "import_share_pct": 82,
+      "export_share_pct": 35,
+      "credit_share_pct": 60,
+      "corp_tax_rate_pct": 24,
+      "default_dso_days": 43.1,
+      "default_dio_days": 29.6,
+      "default_dpo_days": 68.9,
+      "sources": [
+        "https://www.isyatirim.com.tr/tr-tr/analiz/hisse/Sayfalar/sirket-karti.aspx?hisse=PETKM",
+        "https://www.kap.org.tr/tr/bist-sirketler"
+      ],
+      "quarters": [
+        {
+          "period": "2025Q1",
+          "date": "2025-03-31",
+          "revenue_mn": 23125.8,
+          "gross_margin_pct": -5.59,
+          "ebitda_mn": -1251.8,
+          "dso_days": 37.9,
+          "dio_days": 33.6,
+          "dpo_days": 51.7
+        },
+        {
+          "period": "2025Q2",
+          "date": "2025-06-30",
+          "revenue_mn": 27910.2,
+          "gross_margin_pct": -2.42,
+          "ebitda_mn": -803.5,
+          "dso_days": 37.6,
+          "dio_days": 30.4,
+          "dpo_days": 64.0
+        },
+        {
+          "period": "2025Q3",
+          "date": "2025-09-30",
+          "revenue_mn": 31681.7,
+          "gross_margin_pct": -0.01,
+          "ebitda_mn": -196.1,
+          "dso_days": 37.5,
+          "dio_days": 25.6,
+          "dpo_days": 50.1
+        },
+        {
+          "period": "2025Q4",
+          "date": "2025-12-31",
+          "revenue_mn": 28018.6,
+          "gross_margin_pct": -6.61,
+          "ebitda_mn": -2068.4,
+          "dso_days": 53.4,
+          "dio_days": 35.4,
+          "dpo_days": 75.7
+        },
+        {
+          "period": "2026Q1",
+          "date": "2026-03-31",
+          "revenue_mn": 26995.1,
+          "gross_margin_pct": 0.02,
+          "ebitda_mn": 163.4,
+          "dso_days": 58.2,
+          "dio_days": 26.5,
+          "dpo_days": 84.9
+        },
+        {
+          "period": "2026Q2",
+          "date": "2026-06-30",
+          "revenue_mn": 38308.1,
+          "gross_margin_pct": 8.15,
+          "ebitda_mn": 3388.2,
+          "dso_days": 40.5,
+          "dio_days": 31.1,
+          "dpo_days": 83.0
+        },
+        {
+          "period": "2026Q3",
+          "date": "2026-09-30",
+          "revenue_mn": 35638.1,
+          "gross_margin_pct": 0.56,
+          "ebitda_mn": 496.5,
+          "dso_days": 36.9,
+          "dio_days": 24.8,
+          "dpo_days": 72.9
+        }
+      ]
+    },
+    {
+      "ticker": "SASA",
+      "name": "Sasa Polyester Sanayi A.Ş.",
+      "index_group": "bist30",
+      "sector_key": "kimya",
+      "sector_label": "Polyester & Kimya (NACE C20)",
+      "accounting_basis": "tms29_vuk",
+      "tms29_note": "TMS 29 enflasyon muhasebesi uygulanmaktadır; PTA/MEG hammadde ithalatı ve yatırım borç servisi yüksektir.",
+      "import_share_pct": 78,
+      "export_share_pct": 28,
+      "credit_share_pct": 65,
+      "corp_tax_rate_pct": 24,
+      "default_dso_days": 57.8,
+      "default_dio_days": 93.4,
+      "default_dpo_days": 114.4,
+      "sources": [
+        "https://www.isyatirim.com.tr/tr-tr/analiz/hisse/Sayfalar/sirket-karti.aspx?hisse=SASA",
+        "https://www.kap.org.tr/tr/bist-sirketler"
+      ],
+      "quarters": [
+        {
+          "period": "2025Q1",
+          "date": "2025-03-31",
+          "revenue_mn": 11846.6,
+          "gross_margin_pct": 7.91,
+          "ebitda_mn": 834.0,
+          "dso_days": 48.0,
+          "dio_days": 118.1,
+          "dpo_days": 76.9
+        },
+        {
+          "period": "2025Q2",
+          "date": "2025-06-30",
+          "revenue_mn": 17735.7,
+          "gross_margin_pct": 9.38,
+          "ebitda_mn": 2602.5,
+          "dso_days": 47.1,
+          "dio_days": 75.0,
+          "dpo_days": 68.5
+        },
+        {
+          "period": "2025Q3",
+          "date": "2025-09-30",
+          "revenue_mn": 20602.2,
+          "gross_margin_pct": 7.72,
+          "ebitda_mn": 2819.0,
+          "dso_days": 54.9,
+          "dio_days": 64.9,
+          "dpo_days": 69.7
+        },
+        {
+          "period": "2025Q4",
+          "date": "2025-12-31",
+          "revenue_mn": 15852.0,
+          "gross_margin_pct": 1.51,
+          "ebitda_mn": 1869.1,
+          "dso_days": 69.8,
+          "dio_days": 104.8,
+          "dpo_days": 148.7
+        },
+        {
+          "period": "2026Q1",
+          "date": "2026-03-31",
+          "revenue_mn": 16137.5,
+          "gross_margin_pct": 11.09,
+          "ebitda_mn": 3189.6,
+          "dso_days": 77.4,
+          "dio_days": 111.7,
+          "dpo_days": 158.9
+        },
+        {
+          "period": "2026Q2",
+          "date": "2026-06-30",
+          "revenue_mn": 22738.1,
+          "gross_margin_pct": 18.21,
+          "ebitda_mn": 5695.7,
+          "dso_days": 50.7,
+          "dio_days": 103.7,
+          "dpo_days": 157.0
+        },
+        {
+          "period": "2026Q3",
+          "date": "2026-09-30",
+          "revenue_mn": 27463.4,
+          "gross_margin_pct": 8.46,
+          "ebitda_mn": 4076.2,
+          "dso_days": 56.6,
+          "dio_days": 75.3,
+          "dpo_days": 120.8
+        }
+      ]
+    },
+    {
+      "ticker": "ASELS",
+      "name": "Aselsan Elektronik Sanayi ve Ticaret A.Ş.",
+      "index_group": "bist30",
+      "sector_key": "metal",
+      "sector_label": "Savunma & Elektronik (NACE C26)",
+      "accounting_basis": "tms29_vuk",
+      "tms29_note": "TMS 29 enflasyon muhasebesi uygulanmaktadır; uzun vadeli döviz bazlı bakiye siparişler ve yüksek AR-GE/stok devri öne çıkar.",
+      "import_share_pct": 48,
+      "export_share_pct": 25,
+      "credit_share_pct": 45,
+      "corp_tax_rate_pct": 24,
+      "default_dso_days": 72.7,
+      "default_dio_days": 206.8,
+      "default_dpo_days": 77.9,
+      "sources": [
+        "https://www.isyatirim.com.tr/tr-tr/analiz/hisse/Sayfalar/sirket-karti.aspx?hisse=ASELS",
+        "https://www.kap.org.tr/tr/bist-sirketler"
+      ],
+      "quarters": [
+        {
+          "period": "2025Q1",
+          "date": "2025-03-31",
+          "revenue_mn": 29825.1,
+          "gross_margin_pct": 29.93,
+          "ebitda_mn": 6729.6,
+          "dso_days": 83.5,
+          "dio_days": 200.3,
+          "dpo_days": 59.2
+        },
+        {
+          "period": "2025Q2",
+          "date": "2025-06-30",
+          "revenue_mn": 41130.9,
+          "gross_margin_pct": 33.5,
+          "ebitda_mn": 11061.6,
+          "dso_days": 57.5,
+          "dio_days": 174.3,
+          "dpo_days": 59.6
+        },
+        {
+          "period": "2025Q3",
+          "date": "2025-09-30",
+          "revenue_mn": 46934.3,
+          "gross_margin_pct": 29.26,
+          "ebitda_mn": 11616.4,
+          "dso_days": 55.4,
+          "dio_days": 177.5,
+          "dpo_days": 58.5
+        },
+        {
+          "period": "2025Q4",
+          "date": "2025-12-31",
+          "revenue_mn": 106433.8,
+          "gross_margin_pct": 32.84,
+          "ebitda_mn": 29430.5,
+          "dso_days": 40.9,
+          "dio_days": 115.3,
+          "dpo_days": 59.4
+        },
+        {
+          "period": "2026Q1",
+          "date": "2026-03-31",
+          "revenue_mn": 34305.8,
+          "gross_margin_pct": 30.72,
+          "ebitda_mn": 8632.8,
+          "dso_days": 108.9,
+          "dio_days": 260.0,
+          "dpo_days": 110.1
+        },
+        {
+          "period": "2026Q2",
+          "date": "2026-06-30",
+          "revenue_mn": 54188.5,
+          "gross_margin_pct": 32.4,
+          "ebitda_mn": 14600.5,
+          "dso_days": 78.3,
+          "dio_days": 260.0,
+          "dpo_days": 91.4
+        },
+        {
+          "period": "2026Q3",
+          "date": "2026-09-30",
+          "revenue_mn": 62991.9,
+          "gross_margin_pct": 30.8,
+          "ebitda_mn": 17322.1,
+          "dso_days": 84.5,
+          "dio_days": 260.0,
+          "dpo_days": 107.3
+        }
+      ]
+    },
+    {
+      "ticker": "ASTOR",
+      "name": "Astor Enerji A.Ş.",
+      "index_group": "bist30",
+      "sector_key": "metal",
+      "sector_label": "Elektrik Ekipmanları (NACE C27)",
+      "accounting_basis": "tms29_vuk",
+      "tms29_note": "TMS 29 enflasyon muhasebesi uygulanmaktadır; bakır/silisli sac hammadde girdisi ve güçlü ihracat büyümesi izlenir.",
+      "import_share_pct": 60,
+      "export_share_pct": 38,
+      "credit_share_pct": 40,
+      "corp_tax_rate_pct": 24,
+      "default_dso_days": 79.1,
+      "default_dio_days": 133.7,
+      "default_dpo_days": 44.4,
+      "sources": [
+        "https://www.isyatirim.com.tr/tr-tr/analiz/hisse/Sayfalar/sirket-karti.aspx?hisse=ASTOR",
+        "https://www.kap.org.tr/tr/bist-sirketler"
+      ],
+      "quarters": [
+        {
+          "period": "2025Q1",
+          "date": "2025-03-31",
+          "revenue_mn": 8215.3,
+          "gross_margin_pct": 34.8,
+          "ebitda_mn": 2297.3,
+          "dso_days": 69.7,
+          "dio_days": 67.0,
+          "dpo_days": 31.5
+        },
+        {
+          "period": "2025Q2",
+          "date": "2025-06-30",
+          "revenue_mn": 9661.7,
+          "gross_margin_pct": 42.98,
+          "ebitda_mn": 3526.0,
+          "dso_days": 58.7,
+          "dio_days": 75.1,
+          "dpo_days": 35.3
+        },
+        {
+          "period": "2025Q3",
+          "date": "2025-09-30",
+          "revenue_mn": 10998.7,
+          "gross_margin_pct": 37.45,
+          "ebitda_mn": 3530.3,
+          "dso_days": 54.1,
+          "dio_days": 102.7,
+          "dpo_days": 30.3
+        },
+        {
+          "period": "2025Q4",
+          "date": "2025-12-31",
+          "revenue_mn": 14996.8,
+          "gross_margin_pct": 33.87,
+          "ebitda_mn": 4448.9,
+          "dso_days": 87.7,
+          "dio_days": 88.0,
+          "dpo_days": 36.7
+        },
+        {
+          "period": "2026Q1",
+          "date": "2026-03-31",
+          "revenue_mn": 9286.5,
+          "gross_margin_pct": 37.95,
+          "ebitda_mn": 3032.9,
+          "dso_days": 108.9,
+          "dio_days": 139.4,
+          "dpo_days": 49.7
+        },
+        {
+          "period": "2026Q2",
+          "date": "2026-06-30",
+          "revenue_mn": 9928.2,
+          "gross_margin_pct": 43.61,
+          "ebitda_mn": 3717.9,
+          "dso_days": 99.7,
+          "dio_days": 260.0,
+          "dpo_days": 71.2
+        },
+        {
+          "period": "2026Q3",
+          "date": "2026-09-30",
+          "revenue_mn": 14407.5,
+          "gross_margin_pct": 41.87,
+          "ebitda_mn": 4818.9,
+          "dso_days": 75.0,
+          "dio_days": 203.8,
+          "dpo_days": 56.2
+        }
+      ]
+    },
+    {
+      "ticker": "ENKAI",
+      "name": "Enka İnşaat ve Sanayi A.Ş.",
+      "index_group": "bist30",
+      "sector_key": "genel",
+      "sector_label": "İnşaat & Enerji",
+      "accounting_basis": "nominal",
+      "tms29_note": "Fonksiyonel para birimi ABD Doları olduğu için TMS 29 enflasyon muhasebesi kapsamı dışındadır; yüksek net nakit yapısına sahiptir.",
+      "import_share_pct": 55,
+      "export_share_pct": 75,
+      "credit_share_pct": 20,
+      "corp_tax_rate_pct": 25,
+      "default_dso_days": 43.2,
+      "default_dio_days": 55.1,
+      "default_dpo_days": 44.4,
+      "sources": [
+        "https://www.isyatirim.com.tr/tr-tr/analiz/hisse/Sayfalar/sirket-karti.aspx?hisse=ENKAI",
+        "https://www.kap.org.tr/tr/bist-sirketler"
+      ],
+      "quarters": [
+        {
+          "period": "2025Q1",
+          "date": "2025-03-31",
+          "revenue_mn": 29867.0,
+          "gross_margin_pct": 26.87,
+          "ebitda_mn": 6494.4,
+          "dso_days": 40.1,
+          "dio_days": 65.1,
+          "dpo_days": 43.4
+        },
+        {
+          "period": "2025Q2",
+          "date": "2025-06-30",
+          "revenue_mn": 34496.8,
+          "gross_margin_pct": 27.51,
+          "ebitda_mn": 9086.0,
+          "dso_days": 41.5,
+          "dio_days": 67.2,
+          "dpo_days": 44.4
+        },
+        {
+          "period": "2025Q3",
+          "date": "2025-09-30",
+          "revenue_mn": 44602.7,
+          "gross_margin_pct": 19.43,
+          "ebitda_mn": 8409.2,
+          "dso_days": 39.9,
+          "dio_days": 48.9,
+          "dpo_days": 41.6
+        },
+        {
+          "period": "2025Q4",
+          "date": "2025-12-31",
+          "revenue_mn": 85598.7,
+          "gross_margin_pct": 23.25,
+          "ebitda_mn": 18208.2,
+          "dso_days": 29.3,
+          "dio_days": 28.9,
+          "dpo_days": 32.4
+        },
+        {
+          "period": "2026Q1",
+          "date": "2026-03-31",
+          "revenue_mn": 35829.8,
+          "gross_margin_pct": 25.4,
+          "ebitda_mn": 8056.5,
+          "dso_days": 56.6,
+          "dio_days": 71.1,
+          "dpo_days": 58.6
+        },
+        {
+          "period": "2026Q2",
+          "date": "2026-06-30",
+          "revenue_mn": 48916.0,
+          "gross_margin_pct": 17.57,
+          "ebitda_mn": 7205.3,
+          "dso_days": 48.4,
+          "dio_days": 49.3,
+          "dpo_days": 43.9
+        },
+        {
+          "period": "2026Q3",
+          "date": "2026-09-30",
+          "revenue_mn": 45476.8,
+          "gross_margin_pct": 20.08,
+          "ebitda_mn": 8538.4,
+          "dso_days": 46.8,
+          "dio_days": 55.4,
+          "dpo_days": 46.2
+        }
+      ]
+    },
+    {
+      "ticker": "GUBRF",
+      "name": "Gübre Fabrikaları T.A.Ş.",
+      "index_group": "bist30",
+      "sector_key": "kimya",
+      "sector_label": "Kimya & Gübre (NACE C20)",
+      "accounting_basis": "tms29_vuk",
+      "tms29_note": "TMS 29 enflasyon muhasebesi uygulanmaktadır; amonyak/üre emtia fiyatları ve mevsimsel tarım talebi belirleyicidir.",
+      "import_share_pct": 70,
+      "export_share_pct": 25,
+      "credit_share_pct": 55,
+      "corp_tax_rate_pct": 24,
+      "default_dso_days": 28.3,
+      "default_dio_days": 66.2,
+      "default_dpo_days": 48.3,
+      "sources": [
+        "https://www.isyatirim.com.tr/tr-tr/analiz/hisse/Sayfalar/sirket-karti.aspx?hisse=GUBRF",
+        "https://www.kap.org.tr/tr/bist-sirketler"
+      ],
+      "quarters": [
+        {
+          "period": "2025Q1",
+          "date": "2025-03-31",
+          "revenue_mn": 18161.0,
+          "gross_margin_pct": 22.68,
+          "ebitda_mn": 3288.8,
+          "dso_days": 39.3,
+          "dio_days": 48.8,
+          "dpo_days": 51.6
+        },
+        {
+          "period": "2025Q2",
+          "date": "2025-06-30",
+          "revenue_mn": 12962.4,
+          "gross_margin_pct": 32.29,
+          "ebitda_mn": 3647.0,
+          "dso_days": 35.5,
+          "dio_days": 57.7,
+          "dpo_days": 34.9
+        },
+        {
+          "period": "2025Q3",
+          "date": "2025-09-30",
+          "revenue_mn": 16648.8,
+          "gross_margin_pct": 24.16,
+          "ebitda_mn": 3532.0,
+          "dso_days": 29.3,
+          "dio_days": 51.7,
+          "dpo_days": 47.2
+        },
+        {
+          "period": "2025Q4",
+          "date": "2025-12-31",
+          "revenue_mn": 17489.5,
+          "gross_margin_pct": 22.04,
+          "ebitda_mn": 3278.9,
+          "dso_days": 31.0,
+          "dio_days": 63.8,
+          "dpo_days": 38.6
+        },
+        {
+          "period": "2026Q1",
+          "date": "2026-03-31",
+          "revenue_mn": 22387.4,
+          "gross_margin_pct": 26.41,
+          "ebitda_mn": 4947.6,
+          "dso_days": 25.7,
+          "dio_days": 53.8,
+          "dpo_days": 41.9
+        },
+        {
+          "period": "2026Q2",
+          "date": "2026-06-30",
+          "revenue_mn": 15443.8,
+          "gross_margin_pct": 27.09,
+          "ebitda_mn": 3553.6,
+          "dso_days": 14.7,
+          "dio_days": 127.5,
+          "dpo_days": 81.7
+        },
+        {
+          "period": "2026Q3",
+          "date": "2026-09-30",
+          "revenue_mn": 20231.2,
+          "gross_margin_pct": 19.14,
+          "ebitda_mn": 2895.2,
+          "dso_days": 22.4,
+          "dio_days": 60.3,
+          "dpo_days": 42.0
+        }
+      ]
+    },
+    {
+      "ticker": "AEFES",
+      "name": "Anadolu Efes Biracılık ve Malt Sanayii A.Ş.",
+      "index_group": "bist30",
+      "sector_key": "gida",
+      "sector_label": "Gıda & İçecek (NACE C11)",
+      "accounting_basis": "tms29_vuk",
+      "tms29_note": "TMS 29 enflasyon muhasebesi uygulanmaktadır; çok ülkeli içecek operasyonları ve yaz sezonu mevsimselliği etkilidir.",
+      "import_share_pct": 38,
+      "export_share_pct": 55,
+      "credit_share_pct": 45,
+      "corp_tax_rate_pct": 24,
+      "default_dso_days": 47.3,
+      "default_dio_days": 57.3,
+      "default_dpo_days": 93.9,
+      "sources": [
+        "https://www.isyatirim.com.tr/tr-tr/analiz/hisse/Sayfalar/sirket-karti.aspx?hisse=AEFES",
+        "https://www.kap.org.tr/tr/bist-sirketler"
+      ],
+      "quarters": [
+        {
+          "period": "2025Q1",
+          "date": "2025-03-31",
+          "revenue_mn": 58033.2,
+          "gross_margin_pct": 31.74,
+          "ebitda_mn": 4681.8,
+          "dso_days": 48.6,
+          "dio_days": 54.5,
+          "dpo_days": 80.5
+        },
+        {
+          "period": "2025Q2",
+          "date": "2025-06-30",
+          "revenue_mn": 89139.6,
+          "gross_margin_pct": 37.99,
+          "ebitda_mn": 16052.3,
+          "dso_days": 42.0,
+          "dio_days": 41.1,
+          "dpo_days": 72.5
+        },
+        {
+          "period": "2025Q3",
+          "date": "2025-09-30",
+          "revenue_mn": 97530.9,
+          "gross_margin_pct": 39.99,
+          "ebitda_mn": 20900.8,
+          "dso_days": 34.2,
+          "dio_days": 37.4,
+          "dpo_days": 67.7
+        },
+        {
+          "period": "2025Q4",
+          "date": "2025-12-31",
+          "revenue_mn": 58440.3,
+          "gross_margin_pct": 39.34,
+          "ebitda_mn": 7526.5,
+          "dso_days": 51.6,
+          "dio_days": 91.5,
+          "dpo_days": 131.5
+        },
+        {
+          "period": "2026Q1",
+          "date": "2026-03-31",
+          "revenue_mn": 62424.7,
+          "gross_margin_pct": 35.84,
+          "ebitda_mn": 8065.2,
+          "dso_days": 58.6,
+          "dio_days": 68.9,
+          "dpo_days": 110.1
+        },
+        {
+          "period": "2026Q2",
+          "date": "2026-06-30",
+          "revenue_mn": 91869.7,
+          "gross_margin_pct": 39.27,
+          "ebitda_mn": 18012.6,
+          "dso_days": 55.0,
+          "dio_days": 59.8,
+          "dpo_days": 101.6
+        },
+        {
+          "period": "2026Q3",
+          "date": "2026-09-30",
+          "revenue_mn": 97353.9,
+          "gross_margin_pct": 37.99,
+          "ebitda_mn": 17256.4,
+          "dso_days": 41.1,
+          "dio_days": 47.6,
+          "dpo_days": 93.1
+        }
+      ]
+    },
+    {
+      "ticker": "BIMAS",
+      "name": "BİM Birleşik Mağazalar A.Ş.",
+      "index_group": "bist30",
+      "sector_key": "toptan",
+      "sector_label": "Perakende & Dağıtım",
+      "accounting_basis": "tms29_vuk",
+      "tms29_note": "TMS 29 enflasyon muhasebesi uygulanmaktadır; negatif nakit dönüşüm döngüsü (hızlı peşin tahsilat, uzun tedarikçi vadesi) öne çıkar.",
+      "import_share_pct": 20,
+      "export_share_pct": 5,
+      "credit_share_pct": 25,
+      "corp_tax_rate_pct": 25,
+      "default_dso_days": 14.4,
+      "default_dio_days": 29.6,
+      "default_dpo_days": 48.1,
+      "sources": [
+        "https://www.isyatirim.com.tr/tr-tr/analiz/hisse/Sayfalar/sirket-karti.aspx?hisse=BIMAS",
+        "https://www.kap.org.tr/tr/bist-sirketler"
+      ],
+      "quarters": [
+        {
+          "period": "2025Q1",
+          "date": "2025-03-31",
+          "revenue_mn": 193317.9,
+          "gross_margin_pct": 17.5,
+          "ebitda_mn": 6912.8,
+          "dso_days": 12.6,
+          "dio_days": 27.1,
+          "dpo_days": 47.2
+        },
+        {
+          "period": "2025Q2",
+          "date": "2025-06-30",
+          "revenue_mn": 215985.3,
+          "gross_margin_pct": 20.35,
+          "ebitda_mn": 12933.3,
+          "dso_days": 11.9,
+          "dio_days": 26.3,
+          "dpo_days": 41.8
+        },
+        {
+          "period": "2025Q3",
+          "date": "2025-09-30",
+          "revenue_mn": 255917.3,
+          "gross_margin_pct": 19.96,
+          "ebitda_mn": 18275.6,
+          "dso_days": 11.7,
+          "dio_days": 24.4,
+          "dpo_days": 39.7
+        },
+        {
+          "period": "2025Q4",
+          "date": "2025-12-31",
+          "revenue_mn": 231184.3,
+          "gross_margin_pct": 19.23,
+          "ebitda_mn": 15937.2,
+          "dso_days": 16.8,
+          "dio_days": 32.6,
+          "dpo_days": 51.9
+        },
+        {
+          "period": "2026Q1",
+          "date": "2026-03-31",
+          "revenue_mn": 212862.3,
+          "gross_margin_pct": 18.94,
+          "ebitda_mn": 10112.2,
+          "dso_days": 16.3,
+          "dio_days": 32.8,
+          "dpo_days": 53.3
+        },
+        {
+          "period": "2026Q2",
+          "date": "2026-06-30",
+          "revenue_mn": 236832.9,
+          "gross_margin_pct": 19.21,
+          "ebitda_mn": 14280.4,
+          "dso_days": 16.2,
+          "dio_days": 33.3,
+          "dpo_days": 52.4
+        },
+        {
+          "period": "2026Q3",
+          "date": "2026-09-30",
+          "revenue_mn": 270782.5,
+          "gross_margin_pct": 19.78,
+          "ebitda_mn": 19077.5,
+          "dso_days": 15.5,
+          "dio_days": 30.5,
+          "dpo_days": 50.5
+        }
+      ]
+    },
+    {
+      "ticker": "MGROS",
+      "name": "Migros Ticaret A.Ş.",
+      "index_group": "bist30",
+      "sector_key": "toptan",
+      "sector_label": "Perakende & Dağıtım",
+      "accounting_basis": "tms29_vuk",
+      "tms29_note": "TMS 29 enflasyon muhasebesi uygulanmaktadır; negatif işletme sermayesi ve yüksek tedarikçi vadesi (DPO) nakit üretimini destekler.",
+      "import_share_pct": 22,
+      "export_share_pct": 2,
+      "credit_share_pct": 30,
+      "corp_tax_rate_pct": 25,
+      "default_dso_days": 3.0,
+      "default_dio_days": 38.5,
+      "default_dpo_days": 72.9,
+      "sources": [
+        "https://www.isyatirim.com.tr/tr-tr/analiz/hisse/Sayfalar/sirket-karti.aspx?hisse=MGROS",
+        "https://www.kap.org.tr/tr/bist-sirketler"
+      ],
+      "quarters": [
+        {
+          "period": "2025Q1",
+          "date": "2025-03-31",
+          "revenue_mn": 102646.0,
+          "gross_margin_pct": 24.25,
+          "ebitda_mn": 4824.6,
+          "dso_days": 3.0,
+          "dio_days": 37.3,
+          "dpo_days": 66.3
+        },
+        {
+          "period": "2025Q2",
+          "date": "2025-06-30",
+          "revenue_mn": 128338.8,
+          "gross_margin_pct": 23.88,
+          "ebitda_mn": 6938.2,
+          "dso_days": 3.0,
+          "dio_days": 32.7,
+          "dpo_days": 62.5
+        },
+        {
+          "period": "2025Q3",
+          "date": "2025-09-30",
+          "revenue_mn": 151526.9,
+          "gross_margin_pct": 25.03,
+          "ebitda_mn": 12865.8,
+          "dso_days": 3.0,
+          "dio_days": 27.2,
+          "dpo_days": 57.7
+        },
+        {
+          "period": "2025Q4",
+          "date": "2025-12-31",
+          "revenue_mn": 130615.6,
+          "gross_margin_pct": 23.95,
+          "ebitda_mn": 9335.0,
+          "dso_days": 3.0,
+          "dio_days": 46.5,
+          "dpo_days": 89.9
+        },
+        {
+          "period": "2026Q1",
+          "date": "2026-03-31",
+          "revenue_mn": 109237.0,
+          "gross_margin_pct": 23.56,
+          "ebitda_mn": 5289.8,
+          "dso_days": 3.0,
+          "dio_days": 46.0,
+          "dpo_days": 85.5
+        },
+        {
+          "period": "2026Q2",
+          "date": "2026-06-30",
+          "revenue_mn": 132061.1,
+          "gross_margin_pct": 22.73,
+          "ebitda_mn": 5677.7,
+          "dso_days": 3.0,
+          "dio_days": 43.0,
+          "dpo_days": 78.9
+        },
+        {
+          "period": "2026Q3",
+          "date": "2026-09-30",
+          "revenue_mn": 156715.9,
+          "gross_margin_pct": 24.26,
+          "ebitda_mn": 12518.3,
+          "dso_days": 3.0,
+          "dio_days": 36.8,
+          "dpo_days": 69.7
+        }
+      ]
+    },
+    {
+      "ticker": "THYAO",
+      "name": "Türk Hava Yolları A.O.",
+      "index_group": "bist30",
+      "sector_key": "genel",
+      "sector_label": "Havacılık & Ulaştırma",
+      "accounting_basis": "nominal",
+      "tms29_note": "Fonksiyonel para birimi ABD Doları olduğu için TMS 29 kapsamı dışındadır; gelirlerin büyük kısmı döviz bazlıdır.",
+      "import_share_pct": 70,
+      "export_share_pct": 88,
+      "credit_share_pct": 50,
+      "corp_tax_rate_pct": 25,
+      "default_dso_days": 17.1,
+      "default_dio_days": 15.0,
+      "default_dpo_days": 28.0,
+      "sources": [
+        "https://www.isyatirim.com.tr/tr-tr/analiz/hisse/Sayfalar/sirket-karti.aspx?hisse=THYAO",
+        "https://www.kap.org.tr/tr/bist-sirketler"
+      ],
+      "quarters": [
+        {
+          "period": "2025Q1",
+          "date": "2025-03-31",
+          "revenue_mn": 176712.0,
+          "gross_margin_pct": 6.64,
+          "ebitda_mn": 10167.0,
+          "dso_days": 20.8,
+          "dio_days": 15.1,
+          "dpo_days": 31.5
+        },
+        {
+          "period": "2025Q2",
+          "date": "2025-06-30",
+          "revenue_mn": 231324.0,
+          "gross_margin_pct": 19.2,
+          "ebitda_mn": 46071.0,
+          "dso_days": 15.9,
+          "dio_days": 15.4,
+          "dpo_days": 31.6
+        },
+        {
+          "period": "2025Q3",
+          "date": "2025-09-30",
+          "revenue_mn": 282789.0,
+          "gross_margin_pct": 22.12,
+          "ebitda_mn": 62536.0,
+          "dso_days": 15.2,
+          "dio_days": 15.2,
+          "dpo_days": 29.5
+        },
+        {
+          "period": "2025Q4",
+          "date": "2025-12-31",
+          "revenue_mn": 496991.2,
+          "gross_margin_pct": 15.03,
+          "ebitda_mn": 77917.0,
+          "dso_days": 10.3,
+          "dio_days": 11.0,
+          "dpo_days": 20.8
+        },
+        {
+          "period": "2026Q1",
+          "date": "2026-03-31",
+          "revenue_mn": 257961.0,
+          "gross_margin_pct": 8.36,
+          "ebitda_mn": 21261.0,
+          "dso_days": 21.5,
+          "dio_days": 18.1,
+          "dpo_days": 28.4
+        },
+        {
+          "period": "2026Q2",
+          "date": "2026-06-30",
+          "revenue_mn": 327108.0,
+          "gross_margin_pct": 6.43,
+          "ebitda_mn": 22670.0,
+          "dso_days": 19.0,
+          "dio_days": 15.2,
+          "dpo_days": 25.1
+        },
+        {
+          "period": "2026Q3",
+          "date": "2026-09-30",
+          "revenue_mn": 395961.0,
+          "gross_margin_pct": 17.12,
+          "ebitda_mn": 69184.0,
+          "dso_days": 17.1,
+          "dio_days": 15.2,
+          "dpo_days": 28.9
+        }
+      ]
+    },
+    {
+      "ticker": "PGSUS",
+      "name": "Pegasus Hava Taşımacılığı A.Ş.",
+      "index_group": "bist30",
+      "sector_key": "genel",
+      "sector_label": "Havacılık & Ulaştırma",
+      "accounting_basis": "nominal",
+      "tms29_note": "Fonksiyonel para birimi Euro olduğu için TMS 29 kapsamı dışındadır; yakıt (jet fuel) ve EUR/USD çapraz kuru ana hassasiyetlerdir.",
+      "import_share_pct": 72,
+      "export_share_pct": 80,
+      "credit_share_pct": 50,
+      "corp_tax_rate_pct": 25,
+      "default_dso_days": 9.4,
+      "default_dio_days": 5.3,
+      "default_dpo_days": 34.8,
+      "sources": [
+        "https://www.isyatirim.com.tr/tr-tr/analiz/hisse/Sayfalar/sirket-karti.aspx?hisse=PGSUS",
+        "https://www.kap.org.tr/tr/bist-sirketler"
+      ],
+      "quarters": [
+        {
+          "period": "2025Q1",
+          "date": "2025-03-31",
+          "revenue_mn": 23587.6,
+          "gross_margin_pct": -3.59,
+          "ebitda_mn": 1304.0,
+          "dso_days": 11.1,
+          "dio_days": 6.2,
+          "dpo_days": 37.0
+        },
+        {
+          "period": "2025Q2",
+          "date": "2025-06-30",
+          "revenue_mn": 38425.5,
+          "gross_margin_pct": 21.17,
+          "ebitda_mn": 10667.5,
+          "dso_days": 11.4,
+          "dio_days": 5.8,
+          "dpo_days": 42.0
+        },
+        {
+          "period": "2025Q3",
+          "date": "2025-09-30",
+          "revenue_mn": 52392.0,
+          "gross_margin_pct": 29.26,
+          "ebitda_mn": 18274.7,
+          "dso_days": 7.7,
+          "dio_days": 5.2,
+          "dpo_days": 35.5
+        },
+        {
+          "period": "2025Q4",
+          "date": "2025-12-31",
+          "revenue_mn": 77202.0,
+          "gross_margin_pct": 12.89,
+          "ebitda_mn": 15870.6,
+          "dso_days": 5.3,
+          "dio_days": 3.9,
+          "dpo_days": 24.2
+        },
+        {
+          "period": "2026Q1",
+          "date": "2026-03-31",
+          "revenue_mn": 32760.7,
+          "gross_margin_pct": -9.55,
+          "ebitda_mn": 176.0,
+          "dso_days": 11.3,
+          "dio_days": 6.1,
+          "dpo_days": 35.8
+        },
+        {
+          "period": "2026Q2",
+          "date": "2026-06-30",
+          "revenue_mn": 45708.0,
+          "gross_margin_pct": 2.0,
+          "ebitda_mn": 4185.9,
+          "dso_days": 12.6,
+          "dio_days": 5.1,
+          "dpo_days": 32.9
+        },
+        {
+          "period": "2026Q3",
+          "date": "2026-09-30",
+          "revenue_mn": 72158.1,
+          "gross_margin_pct": 25.95,
+          "ebitda_mn": 22156.6,
+          "dso_days": 6.2,
+          "dio_days": 4.8,
+          "dpo_days": 36.4
+        }
+      ]
+    },
+    {
+      "ticker": "TAVHL",
+      "name": "TAV Havalimanları Holding A.Ş.",
+      "index_group": "bist30",
+      "sector_key": "genel",
+      "sector_label": "Havalimanı İşletmeciliği",
+      "accounting_basis": "nominal",
+      "tms29_note": "Fonksiyonel para birimi Euro olduğu için TMS 29 kapsamı dışındadır; yolcu gelirleri ağırlıklı EUR/USD endekslidir.",
+      "import_share_pct": 45,
+      "export_share_pct": 85,
+      "credit_share_pct": 50,
+      "corp_tax_rate_pct": 25,
+      "default_dso_days": 34.6,
+      "default_dio_days": 16.4,
+      "default_dpo_days": 32.2,
+      "sources": [
+        "https://www.isyatirim.com.tr/tr-tr/analiz/hisse/Sayfalar/sirket-karti.aspx?hisse=TAVHL",
+        "https://www.kap.org.tr/tr/bist-sirketler"
+      ],
+      "quarters": [
+        {
+          "period": "2025Q1",
+          "date": "2025-03-31",
+          "revenue_mn": 14418.8,
+          "gross_margin_pct": 35.03,
+          "ebitda_mn": 3422.9,
+          "dso_days": 39.8,
+          "dio_days": 18.0,
+          "dpo_days": 36.1
+        },
+        {
+          "period": "2025Q2",
+          "date": "2025-06-30",
+          "revenue_mn": 19538.9,
+          "gross_margin_pct": 37.32,
+          "ebitda_mn": 6300.5,
+          "dso_days": 41.3,
+          "dio_days": 16.2,
+          "dpo_days": 34.8
+        },
+        {
+          "period": "2025Q3",
+          "date": "2025-09-30",
+          "revenue_mn": 26916.8,
+          "gross_margin_pct": 44.44,
+          "ebitda_mn": 11022.0,
+          "dso_days": 32.5,
+          "dio_days": 11.5,
+          "dpo_days": 28.1
+        },
+        {
+          "period": "2025Q4",
+          "date": "2025-12-31",
+          "revenue_mn": 41253.5,
+          "gross_margin_pct": 40.91,
+          "ebitda_mn": 10693.4,
+          "dso_days": 21.0,
+          "dio_days": 13.1,
+          "dpo_days": 22.3
+        },
+        {
+          "period": "2026Q1",
+          "date": "2026-03-31",
+          "revenue_mn": 18395.2,
+          "gross_margin_pct": 32.43,
+          "ebitda_mn": 3953.7,
+          "dso_days": 39.3,
+          "dio_days": 20.3,
+          "dpo_days": 40.2
+        },
+        {
+          "period": "2026Q2",
+          "date": "2026-06-30",
+          "revenue_mn": 26749.1,
+          "gross_margin_pct": 34.34,
+          "ebitda_mn": 8869.6,
+          "dso_days": 35.4,
+          "dio_days": 15.3,
+          "dpo_days": 31.9
+        },
+        {
+          "period": "2026Q3",
+          "date": "2026-09-30",
+          "revenue_mn": 32630.7,
+          "gross_margin_pct": 44.7,
+          "ebitda_mn": 14074.7,
+          "dso_days": 32.8,
+          "dio_days": 20.6,
+          "dpo_days": 31.9
+        }
+      ]
+    },
+    {
+      "ticker": "TCELL",
+      "name": "Turkcell İletişim Hizmetleri A.Ş.",
+      "index_group": "bist30",
+      "sector_key": "genel",
+      "sector_label": "Telekomünikasyon",
+      "accounting_basis": "tms29_vuk",
+      "tms29_note": "TMS 29 enflasyon muhasebesi uygulanmaktadır; ARPU enflasyon geçişkenliği ve yüksek FAVÖK marjı öne çıkar.",
+      "import_share_pct": 30,
+      "export_share_pct": 10,
+      "credit_share_pct": 45,
+      "corp_tax_rate_pct": 25,
+      "default_dso_days": 33.1,
+      "default_dio_days": 1.7,
+      "default_dpo_days": 61.5,
+      "sources": [
+        "https://www.isyatirim.com.tr/tr-tr/analiz/hisse/Sayfalar/sirket-karti.aspx?hisse=TCELL",
+        "https://www.kap.org.tr/tr/bist-sirketler"
+      ],
+      "quarters": [
+        {
+          "period": "2025Q1",
+          "date": "2025-03-31",
+          "revenue_mn": 59424.6,
+          "gross_margin_pct": 30.0,
+          "ebitda_mn": 27682.1,
+          "dso_days": 30.5,
+          "dio_days": 1.8,
+          "dpo_days": 41.5
+        },
+        {
+          "period": "2025Q2",
+          "date": "2025-06-30",
+          "revenue_mn": 70612.7,
+          "gross_margin_pct": 28.79,
+          "ebitda_mn": 32846.8,
+          "dso_days": 27.8,
+          "dio_days": 1.3,
+          "dpo_days": 33.3
+        },
+        {
+          "period": "2025Q3",
+          "date": "2025-09-30",
+          "revenue_mn": 80691.8,
+          "gross_margin_pct": 30.63,
+          "ebitda_mn": 37774.7,
+          "dso_days": 25.8,
+          "dio_days": 1.3,
+          "dpo_days": 30.3
+        },
+        {
+          "period": "2025Q4",
+          "date": "2025-12-31",
+          "revenue_mn": 73975.1,
+          "gross_margin_pct": 29.86,
+          "ebitda_mn": 32063.8,
+          "dso_days": 36.2,
+          "dio_days": 1.9,
+          "dpo_days": 68.5
+        },
+        {
+          "period": "2026Q1",
+          "date": "2026-03-31",
+          "revenue_mn": 64950.6,
+          "gross_margin_pct": 28.21,
+          "ebitda_mn": 28654.5,
+          "dso_days": 38.7,
+          "dio_days": 1.5,
+          "dpo_days": 93.6
+        },
+        {
+          "period": "2026Q2",
+          "date": "2026-06-30",
+          "revenue_mn": 72516.8,
+          "gross_margin_pct": 26.88,
+          "ebitda_mn": 32397.7,
+          "dso_days": 36.5,
+          "dio_days": 1.5,
+          "dpo_days": 80.1
+        },
+        {
+          "period": "2026Q3",
+          "date": "2026-09-30",
+          "revenue_mn": 85304.5,
+          "gross_margin_pct": 28.43,
+          "ebitda_mn": 40176.0,
+          "dso_days": 36.2,
+          "dio_days": 2.4,
+          "dpo_days": 82.9
+        }
+      ]
+    },
+    {
+      "ticker": "TTKOM",
+      "name": "Türk Telekomünikasyon A.Ş.",
+      "index_group": "bist30",
+      "sector_key": "genel",
+      "sector_label": "Telekomünikasyon",
+      "accounting_basis": "tms29_vuk",
+      "tms29_note": "TMS 29 enflasyon muhasebesi uygulanmaktadır; sabit/mobil tarife revizyonları ve yatırım harcaması (CAPEX) döngüsü izlenir.",
+      "import_share_pct": 32,
+      "export_share_pct": 8,
+      "credit_share_pct": 50,
+      "corp_tax_rate_pct": 25,
+      "default_dso_days": 39.8,
+      "default_dio_days": 5.3,
+      "default_dpo_days": 61.5,
+      "sources": [
+        "https://www.isyatirim.com.tr/tr-tr/analiz/hisse/Sayfalar/sirket-karti.aspx?hisse=TTKOM",
+        "https://www.kap.org.tr/tr/bist-sirketler"
+      ],
+      "quarters": [
+        {
+          "period": "2025Q1",
+          "date": "2025-03-31",
+          "revenue_mn": 59671.0,
+          "gross_margin_pct": 40.68,
+          "ebitda_mn": 23250.7,
+          "dso_days": 35.6,
+          "dio_days": 6.7,
+          "dpo_days": 49.7
+        },
+        {
+          "period": "2025Q2",
+          "date": "2025-06-30",
+          "revenue_mn": 70803.5,
+          "gross_margin_pct": 42.02,
+          "ebitda_mn": 29508.9,
+          "dso_days": 32.9,
+          "dio_days": 5.5,
+          "dpo_days": 53.3
+        },
+        {
+          "period": "2025Q3",
+          "date": "2025-09-30",
+          "revenue_mn": 84484.5,
+          "gross_margin_pct": 44.51,
+          "ebitda_mn": 37499.6,
+          "dso_days": 31.9,
+          "dio_days": 4.8,
+          "dpo_days": 53.7
+        },
+        {
+          "period": "2025Q4",
+          "date": "2025-12-31",
+          "revenue_mn": 86172.9,
+          "gross_margin_pct": 39.67,
+          "ebitda_mn": 32941.7,
+          "dso_days": 41.9,
+          "dio_days": 3.9,
+          "dpo_days": 67.4
+        },
+        {
+          "period": "2026Q1",
+          "date": "2026-03-31",
+          "revenue_mn": 64858.1,
+          "gross_margin_pct": 41.53,
+          "ebitda_mn": 27297.5,
+          "dso_days": 47.3,
+          "dio_days": 5.8,
+          "dpo_days": 73.7
+        },
+        {
+          "period": "2026Q2",
+          "date": "2026-06-30",
+          "revenue_mn": 77354.4,
+          "gross_margin_pct": 39.45,
+          "ebitda_mn": 30367.1,
+          "dso_days": 44.8,
+          "dio_days": 5.4,
+          "dpo_days": 67.0
+        },
+        {
+          "period": "2026Q3",
+          "date": "2026-09-30",
+          "revenue_mn": 94297.8,
+          "gross_margin_pct": 38.97,
+          "ebitda_mn": 40094.1,
+          "dso_days": 44.2,
+          "dio_days": 5.2,
+          "dpo_days": 65.4
+        }
+      ]
+    },
+    {
+      "ticker": "TRALT",
+      "name": "Türk Altın İşletmeleri A.Ş.",
+      "index_group": "bist30",
+      "sector_key": "metal",
+      "sector_label": "Altın Madenciliği (eski KOZAL)",
+      "accounting_basis": "tms29_vuk",
+      "tms29_note": "TMS 29 enflasyon muhasebesi uygulanmaktadır (eski kod: KOZAL); ons altın (USD) fiyatı ve düşük borçluluk öne çıkar.",
+      "import_share_pct": 40,
+      "export_share_pct": 85,
+      "credit_share_pct": 20,
+      "corp_tax_rate_pct": 25,
+      "default_dso_days": 3.0,
+      "default_dio_days": 82.5,
+      "default_dpo_days": 26.0,
+      "sources": [
+        "https://www.isyatirim.com.tr/tr-tr/analiz/hisse/Sayfalar/sirket-karti.aspx?hisse=TRALT",
+        "https://www.kap.org.tr/tr/bist-sirketler"
+      ],
+      "quarters": [
+        {
+          "period": "2025Q1",
+          "date": "2025-03-31",
+          "revenue_mn": 5522.8,
+          "gross_margin_pct": 28.51,
+          "ebitda_mn": 851.0,
+          "dso_days": 3.0,
+          "dio_days": 36.4,
+          "dpo_days": 6.2
+        },
+        {
+          "period": "2025Q2",
+          "date": "2025-06-30",
+          "revenue_mn": 4022.3,
+          "gross_margin_pct": 48.07,
+          "ebitda_mn": 1115.0,
+          "dso_days": 3.0,
+          "dio_days": 80.5,
+          "dpo_days": 31.3
+        },
+        {
+          "period": "2025Q3",
+          "date": "2025-09-30",
+          "revenue_mn": 7779.9,
+          "gross_margin_pct": 46.38,
+          "ebitda_mn": 2884.0,
+          "dso_days": 3.0,
+          "dio_days": 28.6,
+          "dpo_days": 14.8
+        },
+        {
+          "period": "2025Q4",
+          "date": "2025-12-31",
+          "revenue_mn": 3728.3,
+          "gross_margin_pct": 56.39,
+          "ebitda_mn": 1371.2,
+          "dso_days": 3.0,
+          "dio_days": 187.3,
+          "dpo_days": 24.4
+        },
+        {
+          "period": "2026Q1",
+          "date": "2026-03-31",
+          "revenue_mn": 8883.0,
+          "gross_margin_pct": 55.51,
+          "ebitda_mn": 4274.1,
+          "dso_days": 3.0,
+          "dio_days": 38.7,
+          "dpo_days": 57.2
+        },
+        {
+          "period": "2026Q2",
+          "date": "2026-06-30",
+          "revenue_mn": 5198.2,
+          "gross_margin_pct": 64.5,
+          "ebitda_mn": 1874.5,
+          "dso_days": 3.0,
+          "dio_days": 149.4,
+          "dpo_days": 30.8
+        },
+        {
+          "period": "2026Q3",
+          "date": "2026-09-30",
+          "revenue_mn": 9351.2,
+          "gross_margin_pct": 44.37,
+          "ebitda_mn": 3926.2,
+          "dso_days": 3.0,
+          "dio_days": 56.7,
+          "dpo_days": 17.3
+        }
+      ]
+    },
+    {
+      "ticker": "TRMET",
+      "name": "TR Anadolu Metal Madencilik İşletmeleri A.Ş.",
+      "index_group": "bist30",
+      "sector_key": "metal",
+      "sector_label": "Madencilik (eski KOZAA)",
+      "accounting_basis": "tms29_vuk",
+      "tms29_note": "TMS 29 enflasyon muhasebesi uygulanmaktadır (eski kod: KOZAA); altın/metal emtia fiyatları ana gelir sürükleyicisidir.",
+      "import_share_pct": 42,
+      "export_share_pct": 80,
+      "credit_share_pct": 25,
+      "corp_tax_rate_pct": 25,
+      "default_dso_days": 3.0,
+      "default_dio_days": 79.4,
+      "default_dpo_days": 24.5,
+      "sources": [
+        "https://www.isyatirim.com.tr/tr-tr/analiz/hisse/Sayfalar/sirket-karti.aspx?hisse=TRMET",
+        "https://www.kap.org.tr/tr/bist-sirketler"
+      ],
+      "quarters": [
+        {
+          "period": "2025Q1",
+          "date": "2025-03-31",
+          "revenue_mn": 5754.2,
+          "gross_margin_pct": 28.85,
+          "ebitda_mn": 914.3,
+          "dso_days": 3.0,
+          "dio_days": 41.9,
+          "dpo_days": 7.1
+        },
+        {
+          "period": "2025Q2",
+          "date": "2025-06-30",
+          "revenue_mn": 4505.9,
+          "gross_margin_pct": 44.53,
+          "ebitda_mn": 1152.3,
+          "dso_days": 3.0,
+          "dio_days": 78.7,
+          "dpo_days": 27.6
+        },
+        {
+          "period": "2025Q3",
+          "date": "2025-09-30",
+          "revenue_mn": 7906.2,
+          "gross_margin_pct": 46.11,
+          "ebitda_mn": 2886.4,
+          "dso_days": 3.0,
+          "dio_days": 36.2,
+          "dpo_days": 15.4
+        },
+        {
+          "period": "2025Q4",
+          "date": "2025-12-31",
+          "revenue_mn": 3844.6,
+          "gross_margin_pct": 45.72,
+          "ebitda_mn": 1187.5,
+          "dso_days": 3.0,
+          "dio_days": 162.5,
+          "dpo_days": 20.3
+        },
+        {
+          "period": "2026Q1",
+          "date": "2026-03-31",
+          "revenue_mn": 8973.3,
+          "gross_margin_pct": 54.74,
+          "ebitda_mn": 4194.8,
+          "dso_days": 3.0,
+          "dio_days": 45.1,
+          "dpo_days": 56.2
+        },
+        {
+          "period": "2026Q2",
+          "date": "2026-06-30",
+          "revenue_mn": 5541.1,
+          "gross_margin_pct": 62.03,
+          "ebitda_mn": 1958.8,
+          "dso_days": 3.0,
+          "dio_days": 135.8,
+          "dpo_days": 27.8
+        },
+        {
+          "period": "2026Q3",
+          "date": "2026-09-30",
+          "revenue_mn": 9514.3,
+          "gross_margin_pct": 42.44,
+          "ebitda_mn": 3762.5,
+          "dso_days": 3.0,
+          "dio_days": 55.6,
+          "dpo_days": 16.8
+        }
+      ]
+    },
     {
       "ticker": "AKSA",
       "name": "Aksa Akrilik Kimya Sanayii A.Ş.",
@@ -24,71 +2048,68 @@
         "https://www.denizyatirim.com/Uploads/Deniz_Yat_r_m_Strateji_ve_Ara_t_rma_AKSA_Toplant__Notu_15441.pdf"
       ],
       "quarters": [
-        { "period": "2025Q2", "date": "2025-06-30", "revenue_mn": 9800.0, "gross_margin_pct": 15.19, "ebitda_mn": 1500.0, "dso_days": 61.0, "dio_days": 84.0, "dpo_days": 67.0 },
-        { "period": "2025Q3", "date": "2025-09-30", "revenue_mn": 4600.0, "gross_margin_pct": 15.19, "ebitda_mn": 456.0, "dso_days": 66.0, "dio_days": 90.0, "dpo_days": 70.0 },
-        { "period": "2025Q4", "date": "2025-12-31", "revenue_mn": 9000.0, "gross_margin_pct": 15.19, "ebitda_mn": 2500.0, "dso_days": 62.0, "dio_days": 85.0, "dpo_days": 68.0 },
-        { "period": "2026Q1", "date": "2026-03-31", "revenue_mn": 10700.0, "gross_margin_pct": 14.89, "ebitda_mn": 1900.0, "dso_days": 60.0, "dio_days": 83.0, "dpo_days": 67.0 },
-        { "period": "2026Q2", "date": "2026-06-30", "revenue_mn": 12000.0, "gross_margin_pct": 14.76, "ebitda_mn": 2300.0, "dso_days": 59.0, "dio_days": 82.0, "dpo_days": 66.0 },
-        { "period": "2026Q3", "date": "2026-09-30", "revenue_mn": 11686.0, "gross_margin_pct": 15.65, "ebitda_mn": 1683.0, "dso_days": 61.0, "dio_days": 85.0, "dpo_days": 68.0 }
-      ]
-    },
-    {
-      "ticker": "FROTO",
-      "name": "Ford Otomotiv Sanayi A.Ş.",
-      "sector_key": "otomotiv",
-      "sector_label": "Otomotiv (NACE C29)",
-      "accounting_basis": "tms29_vuk",
-      "tms29_note": "TMS 29 enflasyon muhasebesi uygulanmaktadır; cironun ~%80'i ihracat (EUR ağırlıklı doğal hedge).",
-      "import_share_pct": 62,
-      "export_share_pct": 80,
-      "credit_share_pct": 50,
-      "corp_tax_rate_pct": 20,
-      "default_dso_days": 38,
-      "default_dio_days": 42,
-      "default_dpo_days": 64,
-      "sources": [
-        "https://yatirimci.ai/en/stock/froto",
-        "https://stockanalysis.com/quote/ist/FROTO/financials/income-statement/",
-        "https://marbas.com.tr/bilanco-degerlendirme-raporlari/froto-bilanco-analizi-1c26/",
-        "https://marbas.com.tr/assets/FROTO-2C26-BILANCO-ANALIZI.pdf"
+        {
+          "period": "2025Q2",
+          "date": "2025-06-30",
+          "revenue_mn": 9800.0,
+          "gross_margin_pct": 15.19,
+          "ebitda_mn": 1500.0,
+          "dso_days": 61.0,
+          "dio_days": 84.0,
+          "dpo_days": 67.0
+        },
+        {
+          "period": "2025Q3",
+          "date": "2025-09-30",
+          "revenue_mn": 4600.0,
+          "gross_margin_pct": 15.19,
+          "ebitda_mn": 456.0,
+          "dso_days": 66.0,
+          "dio_days": 90.0,
+          "dpo_days": 70.0
+        },
+        {
+          "period": "2025Q4",
+          "date": "2025-12-31",
+          "revenue_mn": 9000.0,
+          "gross_margin_pct": 15.19,
+          "ebitda_mn": 2500.0,
+          "dso_days": 62.0,
+          "dio_days": 85.0,
+          "dpo_days": 68.0
+        },
+        {
+          "period": "2026Q1",
+          "date": "2026-03-31",
+          "revenue_mn": 10700.0,
+          "gross_margin_pct": 14.89,
+          "ebitda_mn": 1900.0,
+          "dso_days": 60.0,
+          "dio_days": 83.0,
+          "dpo_days": 67.0
+        },
+        {
+          "period": "2026Q2",
+          "date": "2026-06-30",
+          "revenue_mn": 12000.0,
+          "gross_margin_pct": 14.76,
+          "ebitda_mn": 2300.0,
+          "dso_days": 59.0,
+          "dio_days": 82.0,
+          "dpo_days": 66.0
+        },
+        {
+          "period": "2026Q3",
+          "date": "2026-09-30",
+          "revenue_mn": 11686.0,
+          "gross_margin_pct": 15.65,
+          "ebitda_mn": 1683.0,
+          "dso_days": 61.0,
+          "dio_days": 85.0,
+          "dpo_days": 68.0
+        }
       ],
-      "quarters": [
-        { "period": "2025Q2", "date": "2025-06-30", "revenue_mn": 272000.0, "gross_margin_pct": 8.35, "ebitda_mn": 17600.0, "dso_days": 37.0, "dio_days": 41.0, "dpo_days": 63.0 },
-        { "period": "2025Q3", "date": "2025-09-30", "revenue_mn": 246000.0, "gross_margin_pct": 8.35, "ebitda_mn": 15200.0, "dso_days": 39.0, "dio_days": 43.0, "dpo_days": 64.0 },
-        { "period": "2025Q4", "date": "2025-12-31", "revenue_mn": 277000.0, "gross_margin_pct": 8.35, "ebitda_mn": 17100.0, "dso_days": 38.0, "dio_days": 42.0, "dpo_days": 65.0 },
-        { "period": "2026Q1", "date": "2026-03-31", "revenue_mn": 192443.0, "gross_margin_pct": 6.96, "ebitda_mn": 9594.0, "dso_days": 41.0, "dio_days": 45.0, "dpo_days": 66.0 },
-        { "period": "2026Q2", "date": "2026-06-30", "revenue_mn": 221129.0, "gross_margin_pct": 6.96, "ebitda_mn": 9900.0, "dso_days": 39.0, "dio_days": 43.0, "dpo_days": 64.0 },
-        { "period": "2026Q3", "date": "2026-09-30", "revenue_mn": 233800.0, "gross_margin_pct": 6.96, "ebitda_mn": 12200.0, "dso_days": 38.0, "dio_days": 42.0, "dpo_days": 64.0 }
-      ]
-    },
-    {
-      "ticker": "EREGL",
-      "name": "Ereğli Demir ve Çelik Fabrikaları T.A.Ş.",
-      "sector_key": "metal",
-      "sector_label": "Ana Metal (NACE C24)",
-      "accounting_basis": "nominal",
-      "tms29_note": "Fonksiyonel para birimi ABD Doları olduğu için TMS 29 enflasyon muhasebesi kapsamı dışındadır.",
-      "import_share_pct": 70,
-      "export_share_pct": 25,
-      "credit_share_pct": 55,
-      "corp_tax_rate_pct": 24,
-      "default_dso_days": 35,
-      "default_dio_days": 152,
-      "default_dpo_days": 118,
-      "sources": [
-        "https://stockanalysis.com/quote/ist/EREGL/financials/balance-sheet/",
-        "https://www.ahlatciyatirim.com.tr/arastirma/sirket-raporlari/35960/EREGL_Finansal_Degerlendirme.pdf",
-        "https://marbas.com.tr/bilanco-degerlendirme-raporlari/eregl-bilanco-degerlendirme-2025-4-ceyrek/",
-        "https://www.getmidas.com/midasin-kulaklari/eregl-2c26-bilanco-analizi-net-karda-vergi-etkisi-one-cikti-p-676392"
-      ],
-      "quarters": [
-        { "period": "2025Q2", "date": "2025-06-30", "revenue_mn": 41400.0, "gross_margin_pct": 8.00, "ebitda_mn": 4133.0, "dso_days": 39.0, "dio_days": 156.0, "dpo_days": 110.0 },
-        { "period": "2025Q3", "date": "2025-09-30", "revenue_mn": 52958.0, "gross_margin_pct": 7.88, "ebitda_mn": 4737.0, "dso_days": 38.0, "dio_days": 150.0, "dpo_days": 112.0 },
-        { "period": "2025Q4", "date": "2025-12-31", "revenue_mn": 60990.0, "gross_margin_pct": 8.00, "ebitda_mn": 7450.0, "dso_days": 40.5, "dio_days": 143.4, "dpo_days": 110.1 },
-        { "period": "2026Q1", "date": "2026-03-31", "revenue_mn": 59688.0, "gross_margin_pct": 8.05, "ebitda_mn": 5821.0, "dso_days": 38.0, "dio_days": 148.0, "dpo_days": 114.0 },
-        { "period": "2026Q2", "date": "2026-06-30", "revenue_mn": 64880.0, "gross_margin_pct": 9.06, "ebitda_mn": 6580.0, "dso_days": 36.5, "dio_days": 150.0, "dpo_days": 116.0 },
-        { "period": "2026Q3", "date": "2026-09-30", "revenue_mn": 71291.0, "gross_margin_pct": 9.87, "ebitda_mn": 7977.0, "dso_days": 34.9, "dio_days": 152.3, "dpo_days": 117.9 }
-      ]
+      "index_group": "bist100"
     },
     {
       "ticker": "ULKER",
@@ -109,15 +2130,88 @@
         "https://stockanalysis.com/quote/ist/ULKER/statistics/"
       ],
       "quarters": [
-        { "period": "2024Q4", "date": "2024-12-31", "revenue_mn": 36500.0, "gross_margin_pct": 26.50, "ebitda_mn": 6600.0, "dso_days": 56.0, "dio_days": 60.0, "dpo_days": 72.0 },
-        { "period": "2025Q1", "date": "2025-03-31", "revenue_mn": 39900.0, "gross_margin_pct": 27.80, "ebitda_mn": 8100.0, "dso_days": 55.0, "dio_days": 59.0, "dpo_days": 73.0 },
-        { "period": "2025Q2", "date": "2025-06-30", "revenue_mn": 32200.0, "gross_margin_pct": 24.80, "ebitda_mn": 4700.0, "dso_days": 59.0, "dio_days": 63.0, "dpo_days": 74.0 },
-        { "period": "2025Q3", "date": "2025-09-30", "revenue_mn": 33000.0, "gross_margin_pct": 26.20, "ebitda_mn": 5800.0, "dso_days": 58.0, "dio_days": 62.0, "dpo_days": 74.0 },
-        { "period": "2025Q4", "date": "2025-12-31", "revenue_mn": 34100.0, "gross_margin_pct": 23.50, "ebitda_mn": 4200.0, "dso_days": 60.0, "dio_days": 64.0, "dpo_days": 75.0 },
-        { "period": "2026Q1", "date": "2026-03-31", "revenue_mn": 38300.0, "gross_margin_pct": 24.60, "ebitda_mn": 5800.0, "dso_days": 57.0, "dio_days": 61.0, "dpo_days": 74.0 },
-        { "period": "2026Q2", "date": "2026-06-30", "revenue_mn": 28500.0, "gross_margin_pct": 22.90, "ebitda_mn": 3000.0, "dso_days": 61.0, "dio_days": 65.0, "dpo_days": 75.0 },
-        { "period": "2026Q3", "date": "2026-09-30", "revenue_mn": 29000.0, "gross_margin_pct": 21.80, "ebitda_mn": 2400.0, "dso_days": 62.0, "dio_days": 66.0, "dpo_days": 76.0 }
-      ]
+        {
+          "period": "2024Q4",
+          "date": "2024-12-31",
+          "revenue_mn": 36500.0,
+          "gross_margin_pct": 26.5,
+          "ebitda_mn": 6600.0,
+          "dso_days": 56.0,
+          "dio_days": 60.0,
+          "dpo_days": 72.0
+        },
+        {
+          "period": "2025Q1",
+          "date": "2025-03-31",
+          "revenue_mn": 39900.0,
+          "gross_margin_pct": 27.8,
+          "ebitda_mn": 8100.0,
+          "dso_days": 55.0,
+          "dio_days": 59.0,
+          "dpo_days": 73.0
+        },
+        {
+          "period": "2025Q2",
+          "date": "2025-06-30",
+          "revenue_mn": 32200.0,
+          "gross_margin_pct": 24.8,
+          "ebitda_mn": 4700.0,
+          "dso_days": 59.0,
+          "dio_days": 63.0,
+          "dpo_days": 74.0
+        },
+        {
+          "period": "2025Q3",
+          "date": "2025-09-30",
+          "revenue_mn": 33000.0,
+          "gross_margin_pct": 26.2,
+          "ebitda_mn": 5800.0,
+          "dso_days": 58.0,
+          "dio_days": 62.0,
+          "dpo_days": 74.0
+        },
+        {
+          "period": "2025Q4",
+          "date": "2025-12-31",
+          "revenue_mn": 34100.0,
+          "gross_margin_pct": 23.5,
+          "ebitda_mn": 4200.0,
+          "dso_days": 60.0,
+          "dio_days": 64.0,
+          "dpo_days": 75.0
+        },
+        {
+          "period": "2026Q1",
+          "date": "2026-03-31",
+          "revenue_mn": 38300.0,
+          "gross_margin_pct": 24.6,
+          "ebitda_mn": 5800.0,
+          "dso_days": 57.0,
+          "dio_days": 61.0,
+          "dpo_days": 74.0
+        },
+        {
+          "period": "2026Q2",
+          "date": "2026-06-30",
+          "revenue_mn": 28500.0,
+          "gross_margin_pct": 22.9,
+          "ebitda_mn": 3000.0,
+          "dso_days": 61.0,
+          "dio_days": 65.0,
+          "dpo_days": 75.0
+        },
+        {
+          "period": "2026Q3",
+          "date": "2026-09-30",
+          "revenue_mn": 29000.0,
+          "gross_margin_pct": 21.8,
+          "ebitda_mn": 2400.0,
+          "dso_days": 62.0,
+          "dio_days": 66.0,
+          "dpo_days": 76.0
+        }
+      ],
+      "index_group": "bist100"
     }
   ]
 }

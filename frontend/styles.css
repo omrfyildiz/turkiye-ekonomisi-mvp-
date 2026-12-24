@@ -793,6 +793,9 @@
       font-family: var(--font-serif); font-size: 1.02rem; color: var(--text-strong); margin: 0;
     }
     .welcome-card p { font-size: 0.79rem; color: var(--muted); line-height: 1.46; }
+    .welcome-card-actions { display: flex; flex-direction: column; gap: 7px; margin-top: auto; padding-top: 6px; }
+    .welcome-template-btn { width: 100%; font-size: 0.75rem; padding: 6px 10px; }
+    .welcome-bist-note { font-size: 0.7rem; color: var(--muted); line-height: 1.38; margin-top: 4px; }
     .welcome-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 4px; }
     .welcome-pill {
       background: var(--surface); color: var(--text-strong); border: 1px solid var(--border-strong);

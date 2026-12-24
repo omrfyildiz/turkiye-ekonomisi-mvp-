@@ -218,6 +218,7 @@ def run_bist_backtest() -> dict:
         results.append({
             "ticker": comp["ticker"],
             "name": comp["name"],
+            "index_group": comp.get("index_group", "bist100"),
             "sector_key": comp["sector_key"],
             "sector_label": comp["sector_label"],
             "accounting_basis": comp["accounting_basis"],

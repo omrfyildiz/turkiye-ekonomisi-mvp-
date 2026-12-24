@@ -61,6 +61,7 @@
       querySelectorAll() { return []; },
       querySelector() { return makeEl(''); },
       appendChild() {},
+      click() {},
       focus() {},
       select() {},
       scrollIntoView() {},
@@ -309,12 +310,21 @@
     const qParsed = parseRowsWithMapping(qRaw, qMap, 'auto');
     assert(qParsed[0].frequency === 'quarterly' && qParsed[0].dayMultiplier === 90 && Math.abs(qParsed[0].rev - 300e6) < 1 && Math.abs(qParsed[0].dso - 45) < 0.01, 'Çeyreklik 90g DSO ve aylık /3 run-rate doğru hesaplanmalı');
 
-    // 15. 4-Sector Real BIST One-Click Benchmark Loading & Backtest Scorecard
-    assert(DATA.bist_benchmarks && DATA.bist_benchmarks.companies && DATA.bist_benchmarks.companies.length === 4, '4 BIST referans şirketi gömülü olmalı');
-    for (const tk of ['AKSA', 'FROTO', 'EREGL', 'ULKER']) {
+    // 15. BIST 30 Real-Sector (22) + BIST 100 Reference Dropdown & Backtest Scorecard
+    assert(DATA.bist_benchmarks && DATA.bist_benchmarks.companies && DATA.bist_benchmarks.companies.length >= 24, 'En az 24 BIST şirketi gömülü olmalı');
+    const popStats = populateBistDropdowns();
+    assert(popStats.bist30 === 22 && popStats.others >= 2, 'BIST dropdown 22 BIST 30 + en az 2 referans içermeli');
+    assert(document.getElementById('welcomeBistSelect').innerHTML.includes('TUPRS') && document.getElementById('selBistCompany').innerHTML.includes('THYAO'), 'BIST dropdown optgroup/option içeriği eksik');
+    for (const tk of ['TUPRS', 'THYAO', 'EREGL', 'AKSA', 'ULKER', 'TRALT']) {
+      document.getElementById('slFx').value = '20';
+      document.getElementById('slRate').value = '10';
+      document.getElementById('slPpi').value = '6.5';
       const comp = loadBistBenchmark(tk);
       assert(comp && ACTIVE_BIST_TICKER === tk && ACTIVE_ERP_FREQUENCY === 'quarterly', tk + ' tek tık yükleme başarısız');
-      const expectedBasis = tk === 'EREGL' ? 'nominal' : 'tms29_vuk';
+      assert(Number(document.getElementById('slFx').value) === 0 && Number(document.getElementById('slRate').value) === 0 && Number(document.getElementById('slPpi').value) === 0, tk + ' yüklemesi sonrası Baz senaryo (0 şok) varsayılan olmalı');
+      assert(document.getElementById('activeScenarioLabel').textContent === 'Aktif: Baz Senaryo', tk + ' yüklemesi sonrası senaryo etiketi Baz Senaryo olmalı');
+      assert(document.getElementById('selBistCompany').value === tk && document.getElementById('welcomeBistSelect').value === tk, tk + ' dropdown senkronizasyonu başarısız');
+      const expectedBasis = ['EREGL', 'ENKAI', 'THYAO', 'PGSUS', 'TAVHL'].includes(tk) ? 'nominal' : 'tms29_vuk';
       assert(ACCOUNTING_BASIS === expectedBasis, tk + ' muhasebe bazı uyuşmuyor: ' + ACCOUNTING_BASIS);
       assert(document.getElementById('bistBacktestCard').innerHTML.includes(tk), tk + ' backtest kartı render edilmeli');
     }
@@ -341,7 +351,25 @@
     const filt = filterOneOffErpRows(oneOffRows);
     assert(filt.excludedRows.length === 1 && filt.excludedRows[0].date === '2025-04-01' && filt.cleanRows.length === 4, 'One-off MAD filtresi 2025-04-01 FAVÖK düşüşünü ayıklamalı');
 
-    return 'ALL FRONTEND JS QUALITY GATES PASSED (17/17: profiles, TMS 29, OLS guardrails, Deal Desk + Risk Limit, GM<=0, DSO>180, Dynamic CFO, KVK+FGK, Theme Switch, ERP Health Card, CSV Security, Quarterly ERP Auto-Detect, 4-Sector BIST Backtest, Global Commodity Shock, One-Off MAD Filter).';
+    // 18. Sample Excel (.xlsx) Template Generator (SheetJS + CSV fallback)
+    const fallbackRes = downloadSampleXlsx();
+    assert(fallbackRes && fallbackRes.format === 'csv' && fallbackRes.rowCount >= 24, 'SheetJS yokken CSV fallback çalışmalı');
+    let writtenFile = null;
+    let appendedSheets = [];
+    globalThis.XLSX = {
+      utils: {
+        book_new() { return { SheetNames: [], Sheets: {} }; },
+        aoa_to_sheet(aoa) { return { _rows: aoa }; },
+        book_append_sheet(wb, ws, name) { wb.SheetNames.push(name); wb.Sheets[name] = ws; appendedSheets.push(name); },
+      },
+      writeFile(wb, fname) { writtenFile = { wb, fname }; },
+    };
+    const xlsxRes = downloadSampleXlsx();
+    delete globalThis.XLSX;
+    assert(xlsxRes && xlsxRes.format === 'xlsx' && xlsxRes.filename === 'MakroView_Veri_Taslagi.xlsx' && xlsxRes.rowCount === 24, 'Excel taslak üretimi 24 satırlık .xlsx dönmeli');
+    assert(writtenFile && appendedSheets.length === 2 && appendedSheets[0] === 'Veri_Giris_Tablosu' && appendedSheets[1] === 'Talimatlar_ve_Gizlilik', 'Excel taslağı 2 sayfa (Veri_Giris_Tablosu + Talimatlar_ve_Gizlilik) içermeli');
+
+    return 'ALL FRONTEND JS QUALITY GATES PASSED (18/18: profiles, TMS 29, OLS guardrails, Deal Desk + Risk Limit, GM<=0, DSO>180, Dynamic CFO, KVK+FGK, Theme Switch, ERP Health Card, CSV Security, Quarterly ERP Auto-Detect, BIST 30 Dropdown & Backtest, Global Commodity Shock, One-Off MAD Filter, Sample XLSX Template).';
   `;
 
   const result = (0, eval)('(function(){\n' + mainJs + '\n' + testHarness + '\n})()');
