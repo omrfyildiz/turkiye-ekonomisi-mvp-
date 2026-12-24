@@ -80,7 +80,8 @@ def _predict_next_quarter_margins(
     ebitda_prev = float(prev_q["ebitda_mn"])
     cogs_prev = rev_prev * (1.0 - gm_prev)
     gp_prev = rev_prev - cogs_prev
-    opex_prev = max(gp_prev - ebitda_prev, rev_prev * 0.02)
+    da_addback_prev = max(ebitda_prev - gp_prev, 0.0)
+    opex_prev = max(gp_prev - ebitda_prev, 0.0)
 
     is_tms29 = company.get("accounting_basis") == "tms29_vuk"
     import_share = float(company.get("import_share_pct", 55)) / 100.0
@@ -105,7 +106,7 @@ def _predict_next_quarter_margins(
     opex_pred = max(opex_prev * opex_mult, 0.0)
 
     gp_pred = rev_pred - cogs_pred
-    ebitda_pred = gp_pred - opex_pred
+    ebitda_pred = gp_pred - opex_pred + da_addback_prev
 
     gm_pred_pct = (gp_pred / rev_pred) * 100.0
     ebitda_pred_pct = (ebitda_pred / rev_pred) * 100.0
@@ -133,6 +134,7 @@ def run_bist_backtest() -> dict:
             ebitda = float(q["ebitda_mn"])
             ebitda_margin_pct = round((ebitda / rev) * 100.0, 2) if rev > 0 else 0.0
             cogs = round(rev * (1.0 - gm_pct / 100.0), 2)
+            da_addback = round(max(ebitda - (rev - cogs), 0.0), 2)
             opex = round(max((rev - cogs) - ebitda, 0.0), 2)
             rec = round((rev / 90.0) * float(q["dso_days"]), 2)
             inv = round((cogs / 90.0) * float(q["dio_days"]), 2)
@@ -144,6 +146,7 @@ def run_bist_backtest() -> dict:
                 "revenue_mn": rev,
                 "cogs_mn": cogs,
                 "opex_mn": opex,
+                "da_addback_mn": da_addback,
                 "ebitda_mn": ebitda,
                 "gross_margin_pct": gm_pct,
                 "ebitda_margin_pct": ebitda_margin_pct,

@@ -538,16 +538,39 @@ function filterOneOffErpRows(rows) {
   return { cleanRows, excludedRows };
 }
 
-function onOneOffFilterToggle() {
-  if (LAST_PARSED_ERP_ROWS && LAST_PARSED_ERP_META) {
-    applyParsedErpRows(LAST_PARSED_ERP_ROWS, LAST_PARSED_ERP_META.fileName, LAST_PARSED_ERP_META.sheetName);
+function _setScaledSlider(sliderId, numId, value, defaultMax, defaultStep) {
+  const sl = document.getElementById(sliderId);
+  const num = numId ? document.getElementById(numId) : null;
+  let maxVal = defaultMax;
+  let stepVal = defaultStep;
+  if (value > defaultMax * 0.75) {
+    const rawMax = value * 2.5;
+    const mag = Math.pow(10, Math.max(Math.floor(Math.log10(Math.max(rawMax, 1))) - 2, 0));
+    stepVal = Math.max(defaultStep, mag);
+    maxVal = Math.ceil(rawMax / stepVal) * stepVal;
+  }
+  if (sl) {
+    sl.max = String(maxVal);
+    sl.step = String(stepVal);
+    sl.value = String(value);
+  }
+  if (num) {
+    num.max = String(maxVal);
+    num.step = String(stepVal);
+    num.value = String(value);
   }
 }
 
-function applyParsedErpRows(rows, fileName, sheetName = null) {
+function onOneOffFilterToggle() {
+  if (LAST_PARSED_ERP_ROWS && LAST_PARSED_ERP_META) {
+    applyParsedErpRows(LAST_PARSED_ERP_ROWS, LAST_PARSED_ERP_META.fileName, LAST_PARSED_ERP_META.sheetName, LAST_PARSED_ERP_META.opts || {});
+  }
+}
+
+function applyParsedErpRows(rows, fileName, sheetName = null, opts = {}) {
   const statusEl = document.getElementById('csvUploadStatus');
   LAST_PARSED_ERP_ROWS = rows;
-  LAST_PARSED_ERP_META = { fileName, sheetName };
+  LAST_PARSED_ERP_META = { fileName, sheetName, opts };
   LAST_ERP_HEALTH = computeErpDataHealth(rows);
   renderErpHealthCard(LAST_ERP_HEALTH);
   const excludeOneOffs = Boolean(document.getElementById('chkExcludeOneOffs')?.checked);
@@ -563,6 +586,7 @@ function applyParsedErpRows(rows, fileName, sheetName = null) {
   DATA.base_params.base_dio = avg(recent, r => r.dio);
   DATA.base_params.base_dpo = avg(recent, r => r.dpo);
   DATA.base_params.base_vol = avg(recent, r => r.vol);
+  DATA.base_params.base_da_addback = Math.max(Number(opts.daAddbackMonthlyMn) || 0.0, 0.0);
 
   const byYm = new Map(rows.map(r => [r.date.slice(0, 7), r]));
   DATA.timeseries.forEach(tsRow => {
@@ -579,23 +603,42 @@ function applyParsedErpRows(rows, fileName, sheetName = null) {
   IS_CUSTOM_COMPANY = true;
   CUSTOM_ROW_COUNT = rows.length;
 
-  // Şirket ciro ölçeğine göre bilanço, D&A, kredi limiti ve teklif parametre çubuklarını uyarla
+  // Şirket ciro ve NWC ölçeğine göre bilanço, D&A, kredi limiti ve teklif parametre çubuklarını uyarla
+  // KOBİ ölçeğinde varsayılan slider aralıkları korunur; büyük BIST/kurumsal şirketlerde tavan dinamik genişler
   const revScale = Math.max(DATA.base_params.base_rev / DEFAULT_BASE_REV, 0.15);
-  const scaledOpenFx = Math.min(Math.max(Math.round((5.0 * revScale) * 2) / 2, 0.5), 25);
-  const scaledDa = Math.min(Math.max(Math.round((DATA.base_params.base_rev * 0.02) * 2) / 2, 0.5), 20);
-  const scaledCreditLim = Math.min(Math.max(Math.round((450 * revScale) / 25) * 25, 100), 1200);
-  const scaledInitCash = Math.min(Math.max(Math.round((50 * revScale) / 5) * 5, 5), 300);
-  const scaledDebtRepay = Math.min(Math.max(Math.round(8 * revScale), 1), 50);
-  const scaledDealAmt = Math.min(Math.max(Math.round((10 * revScale) * 2) / 2, 1), 50);
+  const roundNice = (v, baseUnit) => {
+    if (v >= 10000) return Math.round(v / 500) * 500;
+    if (v >= 2000) return Math.round(v / 100) * 100;
+    return Math.round(v / baseUnit) * baseUnit;
+  };
+  const scaledOpenFx = Math.max(Math.round((5.0 * revScale) * 2) / 2, 0.5);
+  const scaledDa = Math.max(Math.round((DATA.base_params.base_rev * 0.02) * 2) / 2, 0.5);
+  const scaledInitCash = Math.max(roundNice(50 * revScale, 5), 5);
+  const scaledDebtRepay = Math.max(roundNice(8 * revScale, 1), 1);
+  const scaledDealAmt = Math.max(Math.round((10 * revScale) * 2) / 2, 1);
+
+  const baseRec = (DATA.base_params.base_rev / 30.0) * DATA.base_params.base_dso;
+  const baseInv = (DATA.base_params.base_cogs / 30.0) * DATA.base_params.base_dio;
+  const basePay = (DATA.base_params.base_cogs / 30.0) * DATA.base_params.base_dpo;
+  const estBaseNwc = baseRec + baseInv - basePay;
+  const cfoCreditShare = Number(document.getElementById('slCreditShare')?.value ?? 55) / 100.0;
+  const estCreditNeed = Math.max(estBaseNwc * cfoCreditShare, 0);
+  const baseEbitdaEst = DATA.base_params.base_rev - DATA.base_params.base_cogs - DATA.base_params.base_opex + DATA.base_params.base_da_addback;
+  const baseLoanRateEst = Math.max(DATA.base_params.base_loan_rate || 45, 10) / 100.0 / 12.0;
+  const baseMonthlyNetEst = baseEbitdaEst - (estCreditNeed * baseLoanRateEst) - scaledDebtRepay;
+  const estAnnualCashDrain = Math.max((-baseMonthlyNetEst) * 12 - scaledInitCash, 0);
+  const rawCreditLim = Math.max(450 * revScale, (estCreditNeed + estAnnualCashDrain) * 1.45, 100);
+  const scaledCreditLim = Math.max(roundNice(rawCreditLim, 25), 100);
+
   ACTIVE_DEFAULT_OPEN_FX = scaledOpenFx;
   ACTIVE_DEFAULT_DA = scaledDa;
   DATA.base_params.base_da = scaledDa;
-  document.getElementById('slOpenFx').value = scaledOpenFx;
-  document.getElementById('slDa').value = scaledDa;
-  document.getElementById('slCreditLimit').value = scaledCreditLim;
-  document.getElementById('slInitCash').value = scaledInitCash;
-  document.getElementById('slDebtRepay').value = scaledDebtRepay;
-  document.getElementById('slDealAmt').value = scaledDealAmt;
+  _setScaledSlider('slOpenFx', null, scaledOpenFx, 25, 0.5);
+  _setScaledSlider('slDa', null, scaledDa, 20, 0.5);
+  _setScaledSlider('slCreditLimit', 'numCreditLimit', scaledCreditLim, 1200, 25);
+  _setScaledSlider('slInitCash', 'numInitCash', scaledInitCash, 300, 5);
+  _setScaledSlider('slDebtRepay', 'numDebtRepay', scaledDebtRepay, 50, 1);
+  _setScaledSlider('slDealAmt', 'numDealAmt', scaledDealAmt, 50, 0.5);
 
   const olsNote = reestimateCustomOls(activeRows);
   const sheetTxt = sheetName ? ` [${sheetName}]` : '';
@@ -709,12 +752,22 @@ function loadBistBenchmark(ticker) {
   ]);
   const colMap = { date: 0, rev: 1, cogs: 2, opex: 3, vol: 4, rec: 5, inv: 6, pay: 7 };
   const parsed = parseRowsWithMapping(rawRows, colMap, 'quarterly');
-  applyParsedErpRows(parsed, `BIST:${comp.ticker}_KAP`, comp.sector_label);
+  const recentQ = (comp.quarters || []).slice(-3);
+  const daAddbackMonthlyMn = recentQ.length > 0
+    ? (recentQ.reduce((s, q) => s + (Number(q.da_addback_mn) || 0), 0) / recentQ.length) / 3.0
+    : 0.0;
+  applyParsedErpRows(parsed, `BIST:${comp.ticker}_KAP`, comp.sector_label, { daAddbackMonthlyMn });
   renderBistBacktestCard(comp);
   return comp;
 }
 
 function applyUploadedCsv(file) {
+  ACTIVE_BIST_TICKER = null;
+  const selDrawer = document.getElementById('selBistCompany');
+  if (selDrawer) selDrawer.value = '';
+  const selWelcome = document.getElementById('welcomeBistSelect');
+  if (selWelcome) selWelcome.value = '';
+  renderBistBacktestCard(null);
   const statusEl = document.getElementById('csvUploadStatus');
   const isExcel = /\.(xlsx|xls)$/i.test(file.name);
   const reader = new FileReader();

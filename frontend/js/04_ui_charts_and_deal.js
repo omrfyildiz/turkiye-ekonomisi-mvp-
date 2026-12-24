@@ -360,8 +360,13 @@ function renderTickerBar() {
   const sec = resolveSectorSeries(prof);
   const sueVal = last[sec.sueKey] ?? DATA.summary.latest_month_snapshot?.[sec.sueKey] ?? last.sue_total_index ?? null;
   const prevSueVal = prev[sec.sueKey] ?? sueVal;
+  const bistComp = (typeof ACTIVE_BIST_TICKER !== 'undefined' && ACTIVE_BIST_TICKER)
+    ? (DATA.bist_benchmarks?.companies || []).find(c => c.ticker === ACTIVE_BIST_TICKER)
+    : null;
   const rawSrc = (DATA.summary.company_data_source || '').replace(/^tarayici_(csv|erp):/, '');
-  const srcShort = IS_CUSTOM_COMPANY ? escapeHtml(rawSrc) : `${prof.name} (${prof.badge})`;
+  const srcShort = bistComp
+    ? escapeHtml(`${bistComp.ticker} — ${bistComp.name}`)
+    : (IS_CUSTOM_COMPANY ? escapeHtml(rawSrc) : `${prof.name} (${prof.badge})`);
   const extraTicks = [
     ufe !== null ? `<span class="tv-tick-sep">|</span><span class="tv-tick"><span class="tv-tick-sym">Yİ-ÜFE (YoY)</span><span class="tv-tick-val">%${fmt(ufe, 1)}</span>${chgBadge(ppDiff(ufe, prev.yi_ufe_yoy_pct ?? ufe), 'p', true)}</span>` : '',
     kko !== null ? `<span class="tv-tick-sep">|</span><span class="tv-tick"><span class="tv-tick-sym">KKO</span><span class="tv-tick-val">%${fmt(kko, 1)}</span>${chgBadge(ppDiff(kko, prev.kko_rate ?? kko), 'p', false)}</span>` : '',
@@ -394,9 +399,15 @@ function renderTickerBar() {
 function initHeaderAndAgent() {
   const s = DATA.summary;
   const prof = getActiveProfile();
+  const bistComp = (typeof ACTIVE_BIST_TICKER !== 'undefined' && ACTIVE_BIST_TICKER)
+    ? (DATA.bist_benchmarks?.companies || []).find(c => c.ticker === ACTIVE_BIST_TICKER)
+    : null;
   const badgeEl = document.getElementById('dataModeBadge');
   if (badgeEl) {
-    if (IS_CUSTOM_COMPANY) {
+    if (bistComp) {
+      badgeEl.textContent = `● BIST KAP (${bistComp.ticker} · ${CUSTOM_ROW_COUNT || s.rows} çeyrek)`;
+      badgeEl.classList.remove('badge-warn');
+    } else if (IS_CUSTOM_COMPANY) {
       badgeEl.textContent = `● Özel ERP Yüklendi (${CUSTOM_ROW_COUNT || s.rows} ay)`;
       badgeEl.classList.remove('badge-warn');
     } else if (s.data_mode === 'evds3_live') {
@@ -408,12 +419,16 @@ function initHeaderAndAgent() {
     }
   }
   const basisTag = ACCOUNTING_BASIS === 'tms29_vuk' ? ' · TMS 29 / VUK' : '';
-  document.getElementById('subtitle').textContent = IS_CUSTOM_COMPANY
-    ? `${prof.name} · Makro Stres Testi, Nakit & Teklif Karar Terminali · Özel ERP Aktif${basisTag}`
-    : `${prof.name} · Makro Stres Testi, Nakit & Teklif Karar Terminali${basisTag}`;
+  document.getElementById('subtitle').textContent = bistComp
+    ? `${bistComp.ticker} (${bistComp.name}) · ${bistComp.sector_label} · Makro Stres Testi, Nakit & Teklif Karar Terminali${basisTag}`
+    : (IS_CUSTOM_COMPANY
+      ? `${prof.name} · Makro Stres Testi, Nakit & Teklif Karar Terminali · Özel ERP Aktif${basisTag}`
+      : `${prof.name} · Makro Stres Testi, Nakit & Teklif Karar Terminali${basisTag}`);
   const shortEl = document.getElementById('activeCompanyShort');
   if (shortEl) {
-    shortEl.textContent = IS_CUSTOM_COMPANY ? `${prof.name} (Özel ERP)` : `${prof.name} (Örnek)`;
+    shortEl.textContent = bistComp
+      ? `${bistComp.ticker} — ${bistComp.sector_label}`
+      : (IS_CUSTOM_COMPANY ? `${prof.name} (Özel ERP)` : `${prof.name} (Örnek)`);
   }
   const dotEl = document.getElementById('csStatusDot');
   if (dotEl) dotEl.classList.toggle('is-custom', Boolean(IS_CUSTOM_COMPANY));
@@ -628,8 +643,9 @@ function recalculate() {
     }).join('');
   }
 
+  const volLabel = (typeof ACTIVE_BIST_TICKER !== 'undefined' && ACTIVE_BIST_TICKER) ? 'Satış Hacmi Endeksi' : 'Satış Hacmi (Ton)';
   const rows = [
-    ['Satış Hacmi (Ton)', BASE_SIM.vol, sim.vol, true, false, ''],
+    [volLabel, BASE_SIM.vol, sim.vol, true, false, ''],
     ['Aylık Ciro (M TL)', BASE_SIM.rev, sim.rev, true, true, ''],
     ['Brüt Kâr Marjı — Yenileme Maliyeti (%)', BASE_SIM.gmPct, sim.gmPct, true, true, 'Eski stok maliyeti yerine güncel kur ve girdi fiyatıyla yeniden üretim maliyetine göre hesaplanan gerçek brüt marj.'],
     ['Aylık FAVÖK (M TL)', BASE_SIM.ebitda, sim.ebitda, true, true, 'Faiz, vergi ve amortisman (D&A) öncesi operasyonel kâr; işin çekirdek nakit üretme gücünü gösterir.'],

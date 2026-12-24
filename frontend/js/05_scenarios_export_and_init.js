@@ -668,6 +668,9 @@ function welcomePickBist(ticker) {
 }
 
 function welcomePickSector(key) {
+  if (typeof ACTIVE_BIST_TICKER !== 'undefined') ACTIVE_BIST_TICKER = null;
+  if (DATA?.base_params) DATA.base_params.base_da_addback = 0;
+  if (typeof renderBistBacktestCard === 'function') renderBistBacktestCard(null);
   const sel = document.getElementById('selIndustryProfile');
   if (sel) sel.value = key;
   if (typeof onIndustryProfileChange === 'function') onIndustryProfileChange();

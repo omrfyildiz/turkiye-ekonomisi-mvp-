@@ -28,6 +28,7 @@ function computeScenario(fxPct, ratePp, ppiPct, passPct, dsoCutDays, churnPct=0,
   const safeBaseRev = Math.max(Number(b.base_rev) || 0.01, 0.01);
   const safeBaseCogs = Math.max(Number(b.base_cogs) || 0.0, 0.0);
   const safeBaseOpex = Math.max(Number(b.base_opex) || 0.0, 0.0);
+  const safeBaseDaAddback = Math.max(Number(b.base_da_addback) || 0.0, 0.0);
   const safeBaseDso = Math.min(Math.max(Number(b.base_dso) || 85.0, 5.0), 365.0);
   const safeBaseDio = Math.min(Math.max(Number(b.base_dio) || 48.0, 0.0), 365.0);
   const safeBaseDpo = Math.min(Math.max(Number(b.base_dpo) || 48.0, 0.0), 365.0);
@@ -50,7 +51,7 @@ function computeScenario(fxPct, ratePp, ppiPct, passPct, dsoCutDays, churnPct=0,
   const gp = rev - cogs;
   const gmPct = (gp / rev) * 100.0;
   const opex = safeBaseOpex * Math.max(1.0 + 0.65 * (effCpiPct / 100.0) + 0.35 * (effPpiPct / 100.0), 0.1);
-  const ebitda = gp - opex;
+  const ebitda = gp - opex + safeBaseDaAddback * volRatio;
   const ebit = ebitda - cfo.daMonthly;
 
   const deltaDso = (Number(b.dso_rate_coef) || 0) * ratePp + (Number(b.dso_tufe_coef) || 0) * effCpiPct + (Number(b.dso_fx_coef) || 0) * effFxPct + dsoCutDays;

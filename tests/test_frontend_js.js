@@ -369,7 +369,20 @@
     assert(xlsxRes && xlsxRes.format === 'xlsx' && xlsxRes.filename === 'MakroView_Veri_Taslagi.xlsx' && xlsxRes.rowCount === 24, 'Excel taslak üretimi 24 satırlık .xlsx dönmeli');
     assert(writtenFile && appendedSheets.length === 2 && appendedSheets[0] === 'Veri_Giris_Tablosu' && appendedSheets[1] === 'Talimatlar_ve_Gizlilik', 'Excel taslağı 2 sayfa (Veri_Giris_Tablosu + Talimatlar_ve_Gizlilik) içermeli');
 
-    return 'ALL FRONTEND JS QUALITY GATES PASSED (18/18: profiles, TMS 29, OLS guardrails, Deal Desk + Risk Limit, GM<=0, DSO>180, Dynamic CFO, KVK+FGK, Theme Switch, ERP Health Card, CSV Security, Quarterly ERP Auto-Detect, BIST 30 Dropdown & Backtest, Global Commodity Shock, One-Off MAD Filter, Sample XLSX Template).';
+    // 19. CEO-Readiness Audit across ALL 24 BIST Companies (Baz Senaryo limit safety, exact KAP EBITDA parity, real company label)
+    for (const comp of DATA.bist_benchmarks.companies) {
+      loadBistBenchmark(comp.ticker);
+      const bazSim = computeScenario(0, 0, 0, 55, 0, 0);
+      const cash12 = compute12mCashSummary(bazSim);
+      assert(cash12.firstBreachMonth === null, comp.ticker + ' Baz Senaryoda 12 aylık kredi limiti aşımı olmamalı (Ay ' + cash12.firstBreachMonth + ')');
+      const rec3 = comp.quarters.slice(-3);
+      const kapEbPct = (rec3.reduce((s, q) => s + q.ebitda_mn, 0) / rec3.reduce((s, q) => s + q.revenue_mn, 0)) * 100.0;
+      const dispEbPct = (bazSim.ebitda / bazSim.rev) * 100.0;
+      assert(Math.abs(dispEbPct - kapEbPct) < 2.0, comp.ticker + ' ekrandaki FAVÖK marjı (%' + dispEbPct.toFixed(1) + ') KAP verisiyle (%' + kapEbPct.toFixed(1) + ') uyuşmalı');
+      assert(document.getElementById('activeCompanyShort').textContent.startsWith(comp.ticker), comp.ticker + ' üst başlıkta kendi ticker kodunu göstermeli');
+    }
+
+    return 'ALL FRONTEND JS QUALITY GATES PASSED (19/19: profiles, TMS 29, OLS guardrails, Deal Desk + Risk Limit, GM<=0, DSO>180, Dynamic CFO, KVK+FGK, Theme Switch, ERP Health Card, CSV Security, Quarterly ERP Auto-Detect, BIST 30 Dropdown & Backtest, Global Commodity Shock, One-Off MAD Filter, Sample XLSX Template, 24-Company CEO-Readiness Audit).';
   `;
 
   const result = (0, eval)('(function(){\n' + mainJs + '\n' + testHarness + '\n})()');
