@@ -1,8 +1,8 @@
 {
   "orchestrator": "builtin_state_machine",
   "cfo_commentary_mode": "deterministic_cfo_fallback",
-  "executive_summary": "Baz senaryoda aylık 16.99 M TL FAVÖK üretilmesine karşın 18.28 M TL tutarındaki işletme sermayesi finansman maliyeti nakit akışını hafif negatifte (-1.30 M TL/ay) tutmaktadır. Kombine stres senaryosunda (Kur +%20 & Faiz +10 puan) aylık işletme nakit açığı -62.04 M TL seviyesine derinleşmektedir. Önerilen 4 aksiyon kaldıracı birlikte devreye alındığında aylık toplam +70.06 M TL nakit iyileşmesi sağlanarak kombine stres altındaki aylık nakit akışı +8.02 M TL seviyesine taşınabilmektedir.",
-  "cfo_commentary": "Mevcut finansal yapı (erp_file:sample_b2b_kimya_erp.xlsx) incelendiğinde şirketin operasyonel kârlılığı baz senaryoda aylık 16.99 M TL FAVÖK üretebilmekte, ancak 18.28 M TL seviyesindeki işletme sermayesi finansman yükü nedeniyle serbest nakit yaratımı sınırlı kalmaktadır. Özellikle %2.8 puanlık brüt marj daralmasına yol açan ani kur şokları ile DSO'yu +7.6 gün uzatan faiz sıkılaşması birleştiğinde, bilançodaki asıl kırılganlık kârlılıktan ziyade işletme sermayesi nakit açığı (-62.04 M TL/ay) kanalından gelmektedir. Bu nedenle Yönetim Kurulu gündemindeki ilk iki öncelik, yeni kredi limiti aramak yerine çerçeve satış sözleşmelerinde 7–14 günlük döviz eskalasyonuna geçmek ve 100 gün üstü alacakları DBS ile 15 gün kısaltarak işletme sermayesini iç kaynakla fonlamak olmalıdır.",
+  "executive_summary": "Baz senaryoda aylık 16.99 M TL FAVÖK üretilmesine karşın 18.26 M TL tutarındaki işletme sermayesi finansman maliyeti nakit akışını hafif negatifte (-1.27 M TL/ay) tutmaktadır. Kombine stres senaryosunda (Kur +%20 & Faiz +10 puan) aylık işletme nakit açığı -62.01 M TL seviyesine derinleşmektedir. Önerilen 4 aksiyon kaldıracı birlikte devreye alındığında aylık toplam +70.06 M TL nakit iyileşmesi sağlanarak kombine stres altındaki aylık nakit akışı +8.05 M TL seviyesine taşınabilmektedir.",
+  "cfo_commentary": "Mevcut finansal yapı (erp_file:sample_b2b_kimya_erp.xlsx) incelendiğinde şirketin operasyonel kârlılığı baz senaryoda aylık 16.99 M TL FAVÖK üretebilmekte, ancak 18.26 M TL seviyesindeki işletme sermayesi finansman yükü nedeniyle serbest nakit yaratımı sınırlı kalmaktadır. Özellikle %2.8 puanlık brüt marj daralmasına yol açan ani kur şokları ile DSO'yu +7.6 gün uzatan faiz sıkılaşması birleştiğinde, bilançodaki asıl kırılganlık kârlılıktan ziyade işletme sermayesi nakit açığı (-62.01 M TL/ay) kanalından gelmektedir. Bu nedenle Yönetim Kurulu gündemindeki ilk iki öncelik, yeni kredi limiti aramak yerine çerçeve satış sözleşmelerinde 7–14 günlük döviz eskalasyonuna geçmek ve 100 gün üstü alacakları DBS ile 15 gün kısaltarak işletme sermayesini iç kaynakla fonlamak olmalıdır.",
   "diagnostics": [
     {
       "scenario_id": "baseline",
@@ -11,13 +11,13 @@
       "dominant_channel": "Yapısal İşletme Sermayesi Finansman Yükü",
       "gm_drop_pp": 0.0,
       "dso_jump_days": 0.0,
-      "ocf_mn_try": -1.3,
+      "ocf_mn_try": -1.27,
       "ebitda_mn_try": 16.99,
-      "financing_cost_mn_try": 18.28,
+      "financing_cost_mn_try": 18.26,
       "breaches": [
-        "Finansman maliyeti FAVÖK'ü aşıyor (+1.29 M TL/ay açık)",
+        "Finansman maliyeti FAVÖK'ü aşıyor (+1.27 M TL/ay açık)",
         "Tahsilat vadesi (DSO) 100 gün kritik sınırında/üzerinde (103.1 gün)",
-        "Negatif işletme nakit akışı (-1.30 M TL/ay)"
+        "Negatif işletme nakit akışı (-1.27 M TL/ay)"
       ]
     },
     {
@@ -27,14 +27,14 @@
       "dominant_channel": "İthal Hammadde Kur Şoku & Sözleşme Fiyat Katılığı",
       "gm_drop_pp": 2.78,
       "dso_jump_days": 0.0,
-      "ocf_mn_try": -36.08,
+      "ocf_mn_try": -36.05,
       "ebitda_mn_try": 15.29,
-      "financing_cost_mn_try": 20.82,
+      "financing_cost_mn_try": 20.79,
       "breaches": [
-        "Finansman maliyeti FAVÖK'ü aşıyor (+5.53 M TL/ay açık)",
+        "Finansman maliyeti FAVÖK'ü aşıyor (+5.50 M TL/ay açık)",
         "Brüt kâr marjı %22 eşiğinin altında (%21.9)",
         "Tahsilat vadesi (DSO) 100 gün kritik sınırında/üzerinde (103.1 gün)",
-        "Şiddetli nakit çıkışı (-36.08 M TL/ay)"
+        "Şiddetli nakit çıkışı (-36.05 M TL/ay)"
       ]
     },
     {
@@ -44,13 +44,13 @@
       "dominant_channel": "Tahsilat Vadesi (DSO) Uzaması & Ticari Kredi Maliyeti",
       "gm_drop_pp": 0.0,
       "dso_jump_days": 7.6,
-      "ocf_mn_try": -23.66,
+      "ocf_mn_try": -23.63,
       "ebitda_mn_try": 16.99,
-      "financing_cost_mn_try": 23.02,
+      "financing_cost_mn_try": 22.99,
       "breaches": [
-        "Finansman maliyeti FAVÖK'ü aşıyor (+6.03 M TL/ay açık)",
+        "Finansman maliyeti FAVÖK'ü aşıyor (+6.00 M TL/ay açık)",
         "Tahsilat vadesi (DSO) 100 gün kritik sınırında/üzerinde (110.7 gün)",
-        "Şiddetli nakit çıkışı (-23.66 M TL/ay)"
+        "Şiddetli nakit çıkışı (-23.63 M TL/ay)"
       ]
     },
     {
@@ -60,14 +60,14 @@
       "dominant_channel": "Bileşik Marj Daralması + DSO/Finansman Sıkışması",
       "gm_drop_pp": 2.86,
       "dso_jump_days": 7.6,
-      "ocf_mn_try": -62.04,
+      "ocf_mn_try": -62.01,
       "ebitda_mn_try": 14.88,
-      "financing_cost_mn_try": 26.22,
+      "financing_cost_mn_try": 26.19,
       "breaches": [
-        "Finansman maliyeti FAVÖK'ü aşıyor (+11.34 M TL/ay açık)",
+        "Finansman maliyeti FAVÖK'ü aşıyor (+11.31 M TL/ay açık)",
         "Brüt kâr marjı %22 eşiğinin altında (%21.9)",
         "Tahsilat vadesi (DSO) 100 gün kritik sınırında/üzerinde (110.7 gün)",
-        "Şiddetli nakit çıkışı (-62.04 M TL/ay)"
+        "Şiddetli nakit çıkışı (-62.01 M TL/ay)"
       ]
     }
   ],
