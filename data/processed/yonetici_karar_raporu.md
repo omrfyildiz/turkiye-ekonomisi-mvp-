@@ -3,18 +3,18 @@
 **Makro Mod:** `evds3_live` | **Şirket Verisi:** `erp_file:sample_b2b_kimya_erp.xlsx` | **Yorum Motoru:** `deterministic_cfo_fallback`
 
 ## Yönetici Özeti
-Baz senaryoda aylık 16.99 M TL FAVÖK üretilmesine karşın 18.26 M TL tutarındaki işletme sermayesi finansman maliyeti nakit akışını hafif negatifte (-1.27 M TL/ay) tutmaktadır. Kombine stres senaryosunda (Kur +%20 & Faiz +10 puan) aylık işletme nakit açığı -62.01 M TL seviyesine derinleşmektedir. Önerilen 4 aksiyon kaldıracı birlikte devreye alındığında aylık toplam +70.06 M TL nakit iyileşmesi sağlanarak kombine stres altındaki aylık nakit akışı +8.05 M TL seviyesine taşınabilmektedir.
+Baz senaryoda aylık 16.99 M TL FAVÖK üretilmesine karşın 18.17 M TL tutarındaki işletme sermayesi finansman maliyeti nakit akışını hafif negatifte (-1.18 M TL/ay) tutmaktadır. Kombine stres senaryosunda (Kur +%20 & Faiz +10 puan) aylık işletme nakit açığı -61.90 M TL seviyesine derinleşmektedir. Önerilen 4 aksiyon kaldıracı birlikte devreye alındığında aylık toplam +70.06 M TL nakit iyileşmesi sağlanarak kombine stres altındaki aylık nakit akışı +8.16 M TL seviyesine taşınabilmektedir.
 
 ## CFO Doğal Dil Değerlendirmesi
-Mevcut finansal yapı (erp_file:sample_b2b_kimya_erp.xlsx) incelendiğinde şirketin operasyonel kârlılığı baz senaryoda aylık 16.99 M TL FAVÖK üretebilmekte, ancak 18.26 M TL seviyesindeki işletme sermayesi finansman yükü nedeniyle serbest nakit yaratımı sınırlı kalmaktadır. Özellikle %2.8 puanlık brüt marj daralmasına yol açan ani kur şokları ile DSO'yu +7.6 gün uzatan faiz sıkılaşması birleştiğinde, bilançodaki asıl kırılganlık kârlılıktan ziyade işletme sermayesi nakit açığı (-62.01 M TL/ay) kanalından gelmektedir. Bu nedenle Yönetim Kurulu gündemindeki ilk iki öncelik, yeni kredi limiti aramak yerine çerçeve satış sözleşmelerinde 7–14 günlük döviz eskalasyonuna geçmek ve 100 gün üstü alacakları DBS ile 15 gün kısaltarak işletme sermayesini iç kaynakla fonlamak olmalıdır.
+Mevcut finansal yapı (erp_file:sample_b2b_kimya_erp.xlsx) incelendiğinde şirketin operasyonel kârlılığı baz senaryoda aylık 16.99 M TL FAVÖK üretebilmekte, ancak 18.17 M TL seviyesindeki işletme sermayesi finansman yükü nedeniyle serbest nakit yaratımı sınırlı kalmaktadır. Özellikle %2.8 puanlık brüt marj daralmasına yol açan ani kur şokları ile DSO'yu +7.6 gün uzatan faiz sıkılaşması birleştiğinde, bilançodaki asıl kırılganlık kârlılıktan ziyade işletme sermayesi nakit açığı (-61.90 M TL/ay) kanalından gelmektedir. Bu nedenle Yönetim Kurulu gündemindeki ilk iki öncelik, yeni kredi limiti aramak yerine çerçeve satış sözleşmelerinde 7–14 günlük döviz eskalasyonuna geçmek ve 100 gün üstü alacakları DBS ile 15 gün kısaltarak işletme sermayesini iç kaynakla fonlamak olmalıdır.
 
 ## Senaryo Risk Teşhisi
 | Senaryo | Risk Seviyesi | Baskın Risk Kanalı | Aylık Nakit Akışı (M TL) |
 | :--- | :---: | :--- | :---: |
-| Baz Senaryo (Son 3 Ay Ort.) | **YÜKSEK** | Yapısal İşletme Sermayesi Finansman Yükü | -1.27 |
-| Senaryo A: Kur Şoku (+%20) | **KRİTİK** | İthal Hammadde Kur Şoku & Sözleşme Fiyat Katılığı | -36.05 |
-| Senaryo B: Faiz & Likidite Sıkılaşması (+10 puan) | **YÜKSEK** | Tahsilat Vadesi (DSO) Uzaması & Ticari Kredi Maliyeti | -23.63 |
-| Senaryo C: Kombine Stres (Kur +%20 & Faiz +10 puan) | **KRİTİK** | Bileşik Marj Daralması + DSO/Finansman Sıkışması | -62.01 |
+| Baz Senaryo (Son 3 Ay Ort.) | **YÜKSEK** | Yapısal İşletme Sermayesi Finansman Yükü | -1.18 |
+| Senaryo A: Kur Şoku (+%20) | **KRİTİK** | İthal Hammadde Kur Şoku & Sözleşme Fiyat Katılığı | -35.95 |
+| Senaryo B: Faiz & Likidite Sıkılaşması (+10 puan) | **YÜKSEK** | Tahsilat Vadesi (DSO) Uzaması & Ticari Kredi Maliyeti | -23.53 |
+| Senaryo C: Kombine Stres (Kur +%20 & Faiz +10 puan) | **KRİTİK** | Bileşik Marj Daralması + DSO/Finansman Sıkışması | -61.90 |
 
 ## 30-60-90 Gün Öncelikli Aksiyon Planı
 | Dönem | Öncelik | Sorumlu | Aksiyon | Beklenen Etki |

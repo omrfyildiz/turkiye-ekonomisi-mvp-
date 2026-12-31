@@ -17,46 +17,46 @@
       "n_obs": 48,
       "engine": "statsmodels_ols_hac",
       "hac_maxlags": 3,
-      "durbin_watson": 1.877,
+      "durbin_watson": 1.88,
       "significance_alpha": 0.1,
-      "r_squared": 0.4257,
-      "adj_r_squared": 0.3722,
+      "r_squared": 0.426,
+      "adj_r_squared": 0.3727,
       "coefficients": {
-        "const": 30.5767,
-        "fx_basket_mom_pct": -0.0347,
-        "fx_basket_mom_lag1": 0.1658,
-        "yi_ufe_chem_mom_pct": -0.4223,
-        "commercial_loan_rate": -0.1064
+        "const": 30.5735,
+        "fx_basket_mom_pct": -0.0348,
+        "fx_basket_mom_lag1": 0.1655,
+        "yi_ufe_chem_mom_pct": -0.4207,
+        "commercial_loan_rate": -0.1065
       },
       "significant_coefficients": {
-        "const": 30.5767,
+        "const": 30.5735,
         "fx_basket_mom_pct": 0.0,
-        "fx_basket_mom_lag1": 0.1658,
-        "yi_ufe_chem_mom_pct": -0.4223,
-        "commercial_loan_rate": -0.1064
+        "fx_basket_mom_lag1": 0.1655,
+        "yi_ufe_chem_mom_pct": -0.4207,
+        "commercial_loan_rate": -0.1065
       },
       "filtered_out_features": [
         "fx_basket_mom_pct"
       ],
       "std_errors": {
-        "const": 1.2532,
+        "const": 1.2521,
         "fx_basket_mom_pct": 0.0622,
-        "fx_basket_mom_lag1": 0.0523,
-        "yi_ufe_chem_mom_pct": 0.1511,
+        "fx_basket_mom_lag1": 0.0525,
+        "yi_ufe_chem_mom_pct": 0.1514,
         "commercial_loan_rate": 0.0216
       },
       "t_stats": {
-        "const": 24.4,
-        "fx_basket_mom_pct": -0.558,
-        "fx_basket_mom_lag1": 3.169,
-        "yi_ufe_chem_mom_pct": -2.796,
-        "commercial_loan_rate": -4.931
+        "const": 24.418,
+        "fx_basket_mom_pct": -0.56,
+        "fx_basket_mom_lag1": 3.154,
+        "yi_ufe_chem_mom_pct": -2.78,
+        "commercial_loan_rate": -4.928
       },
       "p_values": {
         "const": 0.0,
-        "fx_basket_mom_pct": 0.5798,
-        "fx_basket_mom_lag1": 0.0028,
-        "yi_ufe_chem_mom_pct": 0.0077,
+        "fx_basket_mom_pct": 0.5787,
+        "fx_basket_mom_lag1": 0.0029,
+        "yi_ufe_chem_mom_pct": 0.008,
         "commercial_loan_rate": 0.0
       }
     },
@@ -75,13 +75,13 @@
       "r_squared": 0.9293,
       "adj_r_squared": 0.9245,
       "coefficients": {
-        "const": 54.9521,
+        "const": 54.9503,
         "commercial_loan_rate_lag1": 0.7591,
-        "tufe_mom_pct": -0.2939,
-        "fx_basket_mom_pct": 0.1274
+        "tufe_mom_pct": -0.294,
+        "fx_basket_mom_pct": 0.1278
       },
       "significant_coefficients": {
-        "const": 54.9521,
+        "const": 54.9503,
         "commercial_loan_rate_lag1": 0.7591,
         "tufe_mom_pct": 0.0,
         "fx_basket_mom_pct": 0.0
@@ -98,15 +98,15 @@
       },
       "t_stats": {
         "const": 29.203,
-        "commercial_loan_rate_lag1": 26.064,
-        "tufe_mom_pct": -1.17,
-        "fx_basket_mom_pct": 0.83
+        "commercial_loan_rate_lag1": 26.063,
+        "tufe_mom_pct": -1.171,
+        "fx_basket_mom_pct": 0.832
       },
       "p_values": {
         "const": 0.0,
         "commercial_loan_rate_lag1": 0.0,
-        "tufe_mom_pct": 0.2481,
-        "fx_basket_mom_pct": 0.411
+        "tufe_mom_pct": 0.2479,
+        "fx_basket_mom_pct": 0.4096
       }
     },
     "dso_first_diff_check": {
@@ -121,15 +121,15 @@
       "durbin_watson": 2.977,
       "significance_alpha": 0.1,
       "r_squared": 0.3549,
-      "adj_r_squared": 0.3255,
+      "adj_r_squared": 0.3256,
       "coefficients": {
-        "const": 0.1506,
-        "loan_rate_lag1_diff": 0.7685,
-        "fx_mom_diff": 0.0974
+        "const": 0.1505,
+        "loan_rate_lag1_diff": 0.7686,
+        "fx_mom_diff": 0.0977
       },
       "significant_coefficients": {
-        "const": 0.1506,
-        "loan_rate_lag1_diff": 0.7685,
+        "const": 0.1505,
+        "loan_rate_lag1_diff": 0.7686,
         "fx_mom_diff": 0.0
       },
       "filtered_out_features": [
@@ -138,17 +138,17 @@
       "std_errors": {
         "const": 0.2979,
         "loan_rate_lag1_diff": 0.1063,
-        "fx_mom_diff": 0.2219
+        "fx_mom_diff": 0.222
       },
       "t_stats": {
-        "const": 0.506,
+        "const": 0.505,
         "loan_rate_lag1_diff": 7.227,
-        "fx_mom_diff": 0.439
+        "fx_mom_diff": 0.44
       },
       "p_values": {
-        "const": 0.6156,
+        "const": 0.6159,
         "loan_rate_lag1_diff": 0.0,
-        "fx_mom_diff": 0.6627
+        "fx_mom_diff": 0.6621
       }
     },
     "sales_volume_model": {
@@ -226,12 +226,12 @@
       "ccc_days": 104.6,
       "nwc_mn_try": 660.36,
       "nwc_delta_vs_base_mn_try": 0.0,
-      "monthly_financing_cost_mn_try": 18.26,
-      "monthly_ebt_mn_try": -5.07,
-      "monthly_ocf_mn_try": -1.27,
+      "monthly_financing_cost_mn_try": 18.17,
+      "monthly_ebt_mn_try": -4.98,
+      "monthly_ocf_mn_try": -1.18,
       "ocf_delta_vs_base_mn_try": 0.0,
       "fx_balance_onetime_mn_try": -0.0,
-      "quarterly_ebt_after_fx_mn_try": -15.22
+      "quarterly_ebt_after_fx_mn_try": -14.95
     },
     {
       "scenario_id": "scenario_a_fx_shock",
@@ -240,7 +240,7 @@
       "monthly_revenue_mn_try": 212.61,
       "monthly_cogs_mn_try": 165.96,
       "gross_margin_pct": 21.94,
-      "econ_predicted_gm_pct": 22.39,
+      "econ_predicted_gm_pct": 22.4,
       "monthly_ebitda_mn_try": 15.29,
       "monthly_da_mn_try": 3.8,
       "monthly_ebit_mn_try": 11.49,
@@ -250,12 +250,12 @@
       "ccc_days": 107.0,
       "nwc_mn_try": 752.02,
       "nwc_delta_vs_base_mn_try": 91.66,
-      "monthly_financing_cost_mn_try": 20.79,
-      "monthly_ebt_mn_try": -9.3,
-      "monthly_ocf_mn_try": -36.05,
-      "ocf_delta_vs_base_mn_try": -34.78,
-      "fx_balance_onetime_mn_try": -51.2,
-      "quarterly_ebt_after_fx_mn_try": -79.1
+      "monthly_financing_cost_mn_try": 20.69,
+      "monthly_ebt_mn_try": -9.2,
+      "monthly_ocf_mn_try": -35.95,
+      "ocf_delta_vs_base_mn_try": -34.77,
+      "fx_balance_onetime_mn_try": -51.24,
+      "quarterly_ebt_after_fx_mn_try": -78.83
     },
     {
       "scenario_id": "scenario_b_rate_tightening",
@@ -264,7 +264,7 @@
       "monthly_revenue_mn_try": 190.13,
       "monthly_cogs_mn_try": 143.14,
       "gross_margin_pct": 24.72,
-      "econ_predicted_gm_pct": 23.65,
+      "econ_predicted_gm_pct": 23.64,
       "monthly_ebitda_mn_try": 16.99,
       "monthly_da_mn_try": 3.8,
       "monthly_ebit_mn_try": 13.18,
@@ -274,12 +274,12 @@
       "ccc_days": 113.2,
       "nwc_mn_try": 713.24,
       "nwc_delta_vs_base_mn_try": 52.88,
-      "monthly_financing_cost_mn_try": 22.99,
-      "monthly_ebt_mn_try": -9.81,
-      "monthly_ocf_mn_try": -23.63,
-      "ocf_delta_vs_base_mn_try": -22.36,
+      "monthly_financing_cost_mn_try": 22.89,
+      "monthly_ebt_mn_try": -9.71,
+      "monthly_ocf_mn_try": -23.53,
+      "ocf_delta_vs_base_mn_try": -22.35,
       "fx_balance_onetime_mn_try": -0.0,
-      "quarterly_ebt_after_fx_mn_try": -29.42
+      "quarterly_ebt_after_fx_mn_try": -29.12
     },
     {
       "scenario_id": "scenario_c_combined_stress",
@@ -288,7 +288,7 @@
       "monthly_revenue_mn_try": 212.9,
       "monthly_cogs_mn_try": 166.36,
       "gross_margin_pct": 21.86,
-      "econ_predicted_gm_pct": 20.9,
+      "econ_predicted_gm_pct": 20.91,
       "monthly_ebitda_mn_try": 14.88,
       "monthly_da_mn_try": 3.8,
       "monthly_ebit_mn_try": 11.08,
@@ -298,12 +298,12 @@
       "ccc_days": 115.6,
       "nwc_mn_try": 812.47,
       "nwc_delta_vs_base_mn_try": 152.11,
-      "monthly_financing_cost_mn_try": 26.19,
-      "monthly_ebt_mn_try": -15.11,
-      "monthly_ocf_mn_try": -62.01,
-      "ocf_delta_vs_base_mn_try": -60.74,
-      "fx_balance_onetime_mn_try": -51.2,
-      "quarterly_ebt_after_fx_mn_try": -96.53
+      "monthly_financing_cost_mn_try": 26.07,
+      "monthly_ebt_mn_try": -15.0,
+      "monthly_ocf_mn_try": -61.9,
+      "ocf_delta_vs_base_mn_try": -60.72,
+      "fx_balance_onetime_mn_try": -51.24,
+      "quarterly_ebt_after_fx_mn_try": -96.23
     }
   ],
   "outputs": {
